@@ -114,26 +114,21 @@ async function loadAndRenderYear(year, forceNetwork = false) {
   // 1. Fast local cache / bundled JSON load (0ms instantaneous render)
   if (!forceNetwork && allEvents.length === 0) {
     const stored = await chrome.storage.local.get([cacheKey]);
-    if (Array.isArray(stored[cacheKey]) && stored[cacheKey].length > 0) {
-      allEvents = stored[cacheKey];
+    const cached = stored[cacheKey];
+    if (isValidTrackerPayload(cached)) {
+      allEvents = cached;
       updateDisciplineCounters();
       updateFilterCounters();
       applyAndRender();
     } else if (year === 2026) {
-      try {
-        const bundledUrl = chrome.runtime?.getURL ? chrome.runtime.getURL('rkf-competitions-2026.json') : './rkf-competitions-2026.json';
-        const bundledRes = await fetch(bundledUrl);
-        if (bundledRes.ok) {
-          const bundledData = await bundledRes.json();
-          if (Array.isArray(bundledData) && bundledData.length > 0) {
-            allEvents = bundledData;
-            updateDisciplineCounters();
-            updateFilterCounters();
-            applyAndRender();
-            chrome.storage.local.set({ [cacheKey]: bundledData, [timeKey]: Date.now() });
-          }
-        }
-      } catch (_) {}
+      const bundled = await loadBundled2026();
+      if (bundled.length > 0) {
+        allEvents = bundled;
+        updateDisciplineCounters();
+        updateFilterCounters();
+        applyAndRender();
+        chrome.storage.local.set({ [cacheKey]: bundled, [timeKey]: Date.now() });
+      }
     }
   }
 
@@ -143,7 +138,7 @@ async function loadAndRenderYear(year, forceNetwork = false) {
     if (container) container.innerHTML = '<div class="comp-loading">Загрузка календаря соревнований...</div>';
   }
 
-  // 2. Network revalidation (with fast 2.5s timeout and CDN fallback)
+  // 2. Network revalidation (with fast timeout)
   const fresh = await fetchNetworkEvents(year);
   if (Array.isArray(fresh) && fresh.length > 0) {
     allEvents = fresh;
@@ -154,31 +149,40 @@ async function loadAndRenderYear(year, forceNetwork = false) {
   }
 }
 
+function isValidTrackerPayload(events) {
+  if (!Array.isArray(events) || events.length === 0) return false;
+  const first = events[0];
+  return Boolean(first && (first.discipline || first.sheetName || first.competition_type));
+}
+
+async function loadBundled2026() {
+  try {
+    const url = chrome.runtime?.getURL ? chrome.runtime.getURL('rkf-competitions-2026.json') : './rkf-competitions-2026.json';
+    const res = await fetch(url);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) return data;
+    }
+  } catch (_) {}
+  return [];
+}
+
 function isCalendarYearPayload(events, expectedYear) {
   let matching = 0;
   let other = 0;
   for (const ev of events) {
-    const m = String(ev?.dateRaw || '').match(/\b(20\d{2})\b/);
+    const m = String(ev?.dateRaw || ev?.date_start || '').match(/\b(20\d{2})\b/);
     if (!m) continue;
     if (Number(m[1]) === expectedYear) matching += 1;
     else other += 1;
   }
-  if (matching + other === 0) return true;
+  if (matching + other === 0) return false;
   return matching > 0 && matching >= other;
 }
 
 async function fetchNetworkEvents(year) {
   if (year === 2026) {
-    // 1. Try fast CDN first (300ms, hosted in Russia on Yandex Cloud S3)
-    const cdnRes = await fetchWithTimeout('https://coursing-stats.ru/data/v1/calendar/2026.json', 3000);
-    if (cdnRes?.ok) {
-      try {
-        const cdnData = await cdnRes.json();
-        if (Array.isArray(cdnData.events) && cdnData.events.length > 0) return cdnData.events;
-      } catch (_) {}
-    }
-    // 2. Fallback to Cloudflare worker (2.5s timeout)
-    const workerRes = await fetchWithTimeout('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/competitions', 2500);
+    const workerRes = await fetchWithTimeout('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/competitions', 4000);
     if (workerRes?.ok) {
       try {
         const payload = await workerRes.json();
@@ -187,7 +191,7 @@ async function fetchNetworkEvents(year) {
         }
       } catch (_) {}
     }
-    return null;
+    return allEvents.length > 0 ? allEvents : await loadBundled2026();
   }
 
   const res = await fetchWithTimeout(`https://coursing-stats.ru/data/v1/calendar/${year}.json`, 3000);
@@ -256,7 +260,7 @@ function updateTrackedBadge() {
 }
 
 function isMatchDiscipline(ev, disc) {
-  const target = (ev.discipline || ev.sheetName || '').toLowerCase();
+  const target = (ev.discipline || ev.competition_type || ev.sheetName || '').toLowerCase();
   return disc === 'БЗМП' ? (target.includes('бзмп') || target.includes('приманк')) : target.includes(disc.toLowerCase());
 }
 
