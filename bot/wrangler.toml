@@ -15,6 +15,10 @@ crons = ["*/15 * * * *"]
 binding = "CACHE"
 id = "f8937ddcfdf241d69a6ef7704c98d2a4"
 
+[[kv_namespaces]]
+binding = "TRACKER_KV"
+id = "dc8298e10534438898ab1f56c6ffc0c6"
+
 # RATE_LIMIT uses same KV namespace as CACHE with different key prefixes
 # Keys: "rate_limit:{user_id}:{window}"
 

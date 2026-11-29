@@ -327,7 +327,7 @@ export default function AboutPage() {
                 РКФ Трекер
               </h2>
               <span className="rounded-full border border-camel-200/80 bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-camel-900">
-                @coursing_stats_notify_bot
+                @coursing_stats_bot
               </span>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-charcoal-600">

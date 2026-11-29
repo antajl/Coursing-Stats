@@ -120,7 +120,9 @@ export async function handleAuthTicket(request: Request, env: Env, corsHeaders: 
     const encSecret = env.TOKEN_ENC_KEY || env.BOT_TOKEN || env.TELEGRAM_BOT_TOKEN;
     const storedTicketValue = encSecret ? await encryptSecret(apikey, encSecret) : apikey;
     await env.KV_STORAGE.put(`pair:ticket:${ticket}`, storedTicketValue, { expirationTtl: 600 });
-    const botName = env.BOT_USERNAME || 'coursing_stats_notify_bot';
+    const plainTicketId = ticket.replace(/^tk_/, '');
+    await env.KV_STORAGE.put(`trk:ticket:${plainTicketId}`, JSON.stringify({ token: storedTicketValue, createdAt: Date.now() }), { expirationTtl: 600 });
+    const botName = env.BOT_USERNAME || 'coursing_stats_bot';
 
     return new Response(JSON.stringify({ ok: true, ticket, botUrl: `https://t.me/${botName}?start=bind_${ticket}` }), {
       status: 200,

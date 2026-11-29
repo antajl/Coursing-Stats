@@ -9,7 +9,7 @@ export function createBot(token: string, env: Env): Bot<BotContext> {
       id: 9278827269,
       is_bot: true,
       first_name: 'CoursingStats Tracker',
-      username: 'coursing_stats_notify_bot',
+      username: 'coursing_stats_bot',
       can_join_groups: false,
       can_read_all_group_messages: false,
       supports_inline_queries: false,

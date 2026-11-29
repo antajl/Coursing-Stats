@@ -135,7 +135,7 @@ async function handleTelegramConnect(showToast) {
       }
     } else {
       const ticket = 'tk_' + Math.random().toString(36).substring(2, 10);
-      const url = 'https://t.me/coursing_stats_notify_bot?start=bind_tk_' + ticket;
+      const url = 'https://t.me/coursing_stats_bot?start=bind_tk_' + ticket;
       window.open(url, '_blank');
       if (typeof showToast === 'function') {
         showToast('Бот открыт. Нажмите Запустить в Telegram для привязки.');
@@ -143,7 +143,7 @@ async function handleTelegramConnect(showToast) {
     }
   } catch (err) {
     const ticket = 'tk_' + Math.random().toString(36).substring(2, 10);
-    window.open('https://t.me/coursing_stats_notify_bot?start=bind_tk_' + ticket, '_blank');
+    window.open('https://t.me/coursing_stats_bot?start=bind_tk_' + ticket, '_blank');
   }
 }
 

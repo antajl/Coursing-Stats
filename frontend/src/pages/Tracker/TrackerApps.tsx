@@ -22,7 +22,7 @@ const EXTENSION_ZIP_URL =
   'https://github.com/antajl/Coursing-Stats/releases/download/v1.0.0-tracker/CoursingStats-Tracker-Chrome-Extension.zip';
 const DESKTOP_EXE_URL =
   'https://github.com/antajl/Coursing-Stats/releases/download/v1.0.0-tracker/CoursingStats-Tracker-Windows-x64.exe';
-const TELEGRAM_BOT_URL = 'https://t.me/coursing_stats_notify_bot';
+const TELEGRAM_BOT_URL = 'https://t.me/coursing_stats_bot';
 
 let globalDeferredPrompt: any = null;
 if (typeof window !== 'undefined') {
@@ -116,7 +116,7 @@ export function TrackerApps() {
           badgeText="Мгновенные пуши"
           badgeClass="bg-emerald-50 text-emerald-800 border-emerald-200/80"
           title="Telegram-бот уведомлений"
-          subtitle="@coursing_stats_notify_bot"
+          subtitle="@coursing_stats_bot"
           description="Бот ежечасно опрашивает сервер РКФ Онлайн. Как только чемпионский титул или рабочий сертификат перейдет в статус «Изготовлено», вы сразу получите личное сообщение в Telegram."
           features={[
             'Оповещения об изготовлении дипломов и сертификатов',
