@@ -90,7 +90,7 @@ function createEventCardHtml(ev, trackedIds) {
   if (ev.judges) metaItems.push(`<span class="comp-meta-item"><strong class="comp-lbl">Судьи:</strong> ${escapeHtml(ev.judges)}</span>`);
   if (ev.reglament) metaItems.push(`<span class="comp-meta-item"><strong class="comp-lbl">Регламент:</strong> ${escapeHtml(ev.reglament)}</span>`);
   if (ev.summary) metaItems.push(`<span class="comp-meta-item"><strong class="comp-lbl">Заявка:</strong> ${escapeHtml(ev.summary)}</span>`);
-  if (ev.notes) metaItems.push(`<span class="comp-meta-item comp-meta-note"><strong class="comp-lbl">Прим:</strong> ${escapeHtml(ev.notes)}</span>`);
+  if (ev.notes) metaItems.push(`<span class="comp-meta-item comp-meta-note"><strong class="comp-lbl">Примечание:</strong> ${escapeHtml(ev.notes)}</span>`);
 
   // Title without redundant discipline repeat if already clear
   const rawTitle = ev.title || rank || 'Соревнование РКФ';
