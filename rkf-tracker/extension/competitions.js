@@ -1,5 +1,14 @@
 // RKF Competitions & Trials Controller (ES Module)
 import { renderCompetitionsList, getCompetitionStatus } from './competitions-render.js';
+import {
+  isValidTrackerPayload,
+  loadBundled2026,
+  fetchNetworkEvents,
+  isMatchDiscipline,
+  getEventDateSortKey,
+} from './competitions-data.js';
+
+const RKF_OFFICIAL_ARTICLE_URL = 'https://info.rkf.online/article/fb2b53ca-bdf2-5e35-bea2-2e973592e2d7';
 
 let activeYear = 2026;
 let currentDiscipline = 'Курсинг борзых';
@@ -81,6 +90,14 @@ function setupDomListeners() {
       applyAndRender();
     });
   }
+
+  const rkfSourceLink = document.getElementById('link-rkf-source');
+  if (rkfSourceLink) {
+    rkfSourceLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      chrome.tabs.create({ url: RKF_OFFICIAL_ARTICLE_URL });
+    });
+  }
 }
 
 export async function switchYear(year) {
@@ -92,19 +109,6 @@ export async function switchYear(year) {
 export async function refreshCompetitions() {
   await loadAndRenderYear(activeYear, true);
   if (showToastCallback) showToastCallback('Календарь соревнований обновлен');
-}
-
-async function fetchWithTimeout(url, timeoutMs = 2500) {
-  const ctrl = new AbortController();
-  const tid = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal });
-    clearTimeout(tid);
-    return res;
-  } catch (_) {
-    clearTimeout(tid);
-    return null;
-  }
 }
 
 async function loadAndRenderYear(year, forceNetwork = false) {
@@ -132,14 +136,14 @@ async function loadAndRenderYear(year, forceNetwork = false) {
     }
   }
 
-  // If still empty (e.g. past year first load without cache), show loading placeholder
+  // If still empty (e.g. first load), show loading placeholder
   if (allEvents.length === 0) {
     const container = document.getElementById('comp-list');
     if (container) container.innerHTML = '<div class="comp-loading">Загрузка календаря соревнований...</div>';
   }
 
   // 2. Network revalidation (with fast timeout)
-  const fresh = await fetchNetworkEvents(year);
+  const fresh = await fetchNetworkEvents(year, allEvents);
   if (Array.isArray(fresh) && fresh.length > 0) {
     allEvents = fresh;
     updateDisciplineCounters();
@@ -147,61 +151,6 @@ async function loadAndRenderYear(year, forceNetwork = false) {
     applyAndRender();
     await chrome.storage.local.set({ [cacheKey]: fresh, [timeKey]: Date.now() });
   }
-}
-
-function isValidTrackerPayload(events) {
-  if (!Array.isArray(events) || events.length === 0) return false;
-  const first = events[0];
-  return Boolean(first && (first.discipline || first.sheetName || first.competition_type));
-}
-
-async function loadBundled2026() {
-  try {
-    const url = chrome.runtime?.getURL ? chrome.runtime.getURL('rkf-competitions-2026.json') : './rkf-competitions-2026.json';
-    const res = await fetch(url);
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch (_) {}
-  return [];
-}
-
-function isCalendarYearPayload(events, expectedYear) {
-  let matching = 0;
-  let other = 0;
-  for (const ev of events) {
-    const m = String(ev?.dateRaw || ev?.date_start || '').match(/\b(20\d{2})\b/);
-    if (!m) continue;
-    if (Number(m[1]) === expectedYear) matching += 1;
-    else other += 1;
-  }
-  if (matching + other === 0) return false;
-  return matching > 0 && matching >= other;
-}
-
-async function fetchNetworkEvents(year) {
-  if (year === 2026) {
-    const workerRes = await fetchWithTimeout('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/competitions', 4000);
-    if (workerRes?.ok) {
-      try {
-        const payload = await workerRes.json();
-        if (payload?.ok && Array.isArray(payload.events) && payload.events.length > 0 && isCalendarYearPayload(payload.events, 2026)) {
-          return payload.events;
-        }
-      } catch (_) {}
-    }
-    return allEvents.length > 0 ? allEvents : await loadBundled2026();
-  }
-
-  const res = await fetchWithTimeout(`https://coursing-stats.ru/data/v1/calendar/${year}.json`, 3000);
-  if (res?.ok) {
-    try {
-      const data = await res.json();
-      return Array.isArray(data.events) ? data.events : [];
-    } catch (_) {}
-  }
-  return null;
 }
 
 function updateDisciplineCounters() {
@@ -222,7 +171,6 @@ function updateFilterCounters() {
   if (!statusSelect) return;
 
   const discEvents = allEvents.filter((ev) => isMatchDiscipline(ev, currentDiscipline));
-
   let approved = 0;
   let pending = 0;
   let delayed = 0;
@@ -259,22 +207,6 @@ function updateTrackedBadge() {
   }
 }
 
-function isMatchDiscipline(ev, disc) {
-  const target = (ev.discipline || ev.competition_type || ev.sheetName || '').toLowerCase();
-  return disc === 'БЗМП' ? (target.includes('бзмп') || target.includes('приманк')) : target.includes(disc.toLowerCase());
-}
-
-function getEventDateSortKey(ev) {
-  if (ev.date_start) return ev.date_start;
-  const raw = ev.dateRaw || '';
-  // Match "DD.MM.YYYY" or "DD-DD.MM.YYYY"
-  const m = raw.match(/(\d{2})\.(\d{2})\.(\d{4})/);
-  if (m) {
-    return `${m[3]}-${m[2]}-${m[1]}`;
-  }
-  return '1970-01-01';
-}
-
 function applyAndRender() {
   const container = document.getElementById('comp-list');
   if (!container) return;
@@ -309,7 +241,7 @@ function applyAndRender() {
     return true;
   });
 
-  // Sort descending: from latest to earliest (от самых поздних к ранним)
+  // Sort descending: from latest to earliest
   filtered.sort((a, b) => {
     const dateA = getEventDateSortKey(a);
     const dateB = getEventDateSortKey(b);

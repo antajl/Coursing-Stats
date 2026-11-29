@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { ExternalLink } from 'lucide-react';
 import type { TrackerCompetition, DisciplineKey, CompetitionStatusFilter } from './trackerTypes';
 import { TrackerCompetitionRow } from './TrackerCompetitionRow';
 import { TrackerCompetitionsToolbar } from './TrackerCompetitionsToolbar';
@@ -164,14 +165,26 @@ export function TrackerCompetitions({
           <span className="text-[11.5px] font-bold uppercase tracking-wider text-charcoal-700">
             График согласования РКФ {season}
           </span>
-          {season === '2026' && updatedAt && (
-            <span className="text-[11px] font-mono text-charcoal-500 shrink-0">
-              {new Date(updatedAt).toLocaleTimeString('ru-RU', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </span>
-          )}
+          <div className="flex items-center gap-3 shrink-0">
+            <a
+              href="https://info.rkf.online/article/fb2b53ca-bdf2-5e35-bea2-2e973592e2d7"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-camel-800 hover:text-camel-950 transition-colors"
+              title="Открыть официальный график и файл состязаний на info.rkf.online"
+            >
+              <span>Оригинал РКФ</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            {season === '2026' && updatedAt && (
+              <span className="text-[11px] font-mono text-charcoal-500 shrink-0">
+                {new Date(updatedAt).toLocaleTimeString('ru-RU', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </span>
+            )}
+          </div>
         </div>
 
         {filteredCompetitions.length === 0 ? (
