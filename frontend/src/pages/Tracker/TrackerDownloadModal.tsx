@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Download, Bot, Puzzle, Monitor, Smartphone, Globe, PlusSquare } from 'lucide-react';
+import { X, Download, Bot, Puzzle, Smartphone, Globe, PlusSquare } from 'lucide-react';
 
 interface TrackerDownloadModalProps {
   isOpen: boolean;
@@ -63,7 +63,6 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
 
   if (!isOpen) return null;
 
-  const downloadExeUrl = 'https://github.com/antajl/Coursing-Stats/releases/download/v1.0.0-tracker/CoursingStats-Tracker-Windows-x64.exe';
   const downloadZipUrl = 'https://github.com/antajl/Coursing-Stats/releases/download/v1.0.0-tracker/CoursingStats-Tracker-Chrome-Extension.zip';
   const botUrl = 'https://t.me/coursing_stats_bot';
 
@@ -132,32 +131,7 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
             </div>
           </div>
 
-          {/* 2. Windows Portable App */}
-          <a
-            href={downloadExeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-start gap-3.5 p-4 rounded-xl border border-old-money-200/90 hover:border-camel-400 hover:bg-cream-50/70 transition-all group no-underline"
-          >
-            <div className="w-10 h-10 rounded-xl bg-camel-100 flex items-center justify-center shrink-0 text-camel-800 group-hover:scale-105 transition-transform">
-              <Monitor className="w-5 h-5" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-charcoal-900">
-                  Программа для Windows (ПК)
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-cream-200 font-bold text-charcoal-700">
-                  Portable .exe
-                </span>
-              </div>
-              <p className="text-[11.5px] text-charcoal-600 mt-0.5 leading-relaxed">
-                Быстрое приложение для рабочего стола. Установка не требуется — скачал и запустил.
-              </p>
-            </div>
-          </a>
-
-          {/* 3. Chrome Extension */}
+          {/* 2. Chrome Extension */}
           <a
             href={downloadZipUrl}
             target="_blank"

@@ -7,7 +7,6 @@ const CANONICAL = path.join(ROOT, 'rkf-tracker/shared/rkf-competitions-2026.json
 const TARGETS = [
   'frontend/src/pages/Tracker/rkf-competitions-2026.json',
   'rkf-tracker/web/rkf-competitions-2026.json',
-  'rkf-tracker/desktop/web/rkf-competitions-2026.json',
   'rkf-tracker/extension/rkf-competitions-2026.json',
   'rkf-tracker/bot/src/data/competitions-2026.json',
   'bot/src/tracker/competitions-2026.json',

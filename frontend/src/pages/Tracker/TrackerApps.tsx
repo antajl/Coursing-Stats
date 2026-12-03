@@ -2,26 +2,23 @@ import { useState, useEffect } from 'react';
 import {
   Bot,
   Puzzle,
-  Monitor,
   Smartphone,
   Download,
   ShieldCheck,
   ArrowUpRight,
   Sparkles,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { getStoredToken, TRACKER_WORKER_URL } from './trackerData';
 import { TrackerAppCard } from './TrackerAppCard';
 import {
   TelegramBotVisual,
   ExtensionVisual,
-  WindowsToastVisual,
   PwaHomeVisual,
 } from './TrackerAppVisuals';
 
 const EXTENSION_ZIP_URL =
   'https://github.com/antajl/Coursing-Stats/releases/download/v1.0.0-tracker/CoursingStats-Tracker-Chrome-Extension.zip';
-const DESKTOP_EXE_URL =
-  'https://github.com/antajl/Coursing-Stats/releases/download/v1.0.0-tracker/CoursingStats-Tracker-Windows-x64.exe';
 const TELEGRAM_BOT_URL = 'https://t.me/coursing_stats_bot';
 
 let globalDeferredPrompt: any = null;
@@ -107,8 +104,8 @@ export function TrackerApps() {
 
   return (
     <div className="space-y-5 max-w-5xl mx-auto py-1">
-      {/* 4 Cards Grid - Straight to practical tools */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+      {/* 3 Cards Grid - Straight to practical tools */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
         {/* Card 1: Telegram Bot */}
         <TrackerAppCard
           icon={<Bot className="w-5 h-5" />}
@@ -178,36 +175,7 @@ export function TrackerApps() {
           }
         />
 
-        {/* Card 3: Windows Desktop App */}
-        <TrackerAppCard
-          icon={<Monitor className="w-5 h-5" />}
-          iconContainerClass="bg-camel-100 text-camel-900 border-camel-200/60"
-          badgeText="Автономно в трее"
-          badgeClass="bg-camel-50 text-camel-900 border-camel-200/80"
-          title="Программа для Windows"
-          subtitle="Windows 10 / Windows 11 (x64)"
-          description="Нативное приложение для ПК. Сворачивается в системный трей возле часов и присылает системные всплывающие уведомления Windows при изменении статусов документов."
-          features={[
-            'Работает в фоне без открытых вкладок браузера',
-            'Формат Portable: запускается сразу, не требует установки',
-            'Потребляет менее 30 МБ оперативной памяти',
-          ]}
-          visual={<WindowsToastVisual />}
-          action={
-            <a
-              href={DESKTOP_EXE_URL}
-              download
-              target="_blank"
-              rel="noreferrer"
-              className="w-full min-h-[44px] h-11 rounded-xl cs-glass-pill-active font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-            >
-              <Download className="w-4 h-4 text-camel-700" />
-              <span>Скачать для Windows (.exe)</span>
-            </a>
-          }
-        />
-
-        {/* Card 4: Mobile Web App (PWA) */}
+        {/* Card 3: Mobile Web App (PWA) */}
         <TrackerAppCard
           icon={<Smartphone className="w-5 h-5" />}
           iconContainerClass="bg-cream-200 text-charcoal-800 border-old-money-200"
@@ -254,7 +222,11 @@ export function TrackerApps() {
           <p className="text-xs text-charcoal-600 leading-relaxed">
             Все инструменты экосистемы обращаются к сервисам РКФ Онлайн напрямую через защищенный
             протокол HTTPS. Ваши пароли не сохраняются на серверах CoursingStats и не передаются
-            третьим лицам. Исходный код расширения и клиентов открыт для независимого аудита.
+            третьим лицам. Подробнее — в{' '}
+            <Link to="/tracker/privacy/" className="text-camel-800 underline hover:text-camel-950 font-medium">
+              Политике конфиденциальности
+            </Link>
+            .
           </p>
         </div>
       </div>
