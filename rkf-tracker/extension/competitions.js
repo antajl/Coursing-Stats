@@ -1,5 +1,6 @@
 // RKF Competitions & Trials Controller (ES Module)
 import { renderCompetitionsList, getCompetitionStatus } from './competitions-render.js';
+import { downloadCompetitionIcs } from './competitions-ics.js';
 import {
   isValidTrackerPayload,
   loadBundled2026,
@@ -248,7 +249,16 @@ function applyAndRender() {
     return dateB.localeCompare(dateA);
   });
 
-  renderCompetitionsList(container, filtered, trackedIds, handleToggleTrack);
+  renderCompetitionsList(container, filtered, trackedIds, handleToggleTrack, handleExportIcs);
+}
+
+function handleExportIcs(eventId) {
+  const ev = allEvents.find((item) => String(item.id) === String(eventId));
+  if (!ev) return;
+  const ok = downloadCompetitionIcs(ev);
+  if (showToastCallback) {
+    showToastCallback(ok ? 'Событие скачано для календаря (.ics)' : 'Не удалось распознать дату');
+  }
 }
 
 async function handleToggleTrack(eventId, btn) {

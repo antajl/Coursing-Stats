@@ -27,7 +27,19 @@ function createZip(files, outputPath) {
   let offset = 0;
 
   for (const file of files) {
-    const data = fs.readFileSync(file.src);
+    let data = fs.readFileSync(file.src);
+    if (file.name === 'manifest.json') {
+      const m = JSON.parse(data.toString('utf8'));
+      const isProdHost = (u) => !u.includes('localhost') && !u.includes('127.0.0.1');
+      if (Array.isArray(m.host_permissions)) m.host_permissions = m.host_permissions.filter(isProdHost);
+      if (Array.isArray(m.content_scripts)) {
+        m.content_scripts = m.content_scripts.map((cs) => ({
+          ...cs,
+          matches: Array.isArray(cs.matches) ? cs.matches.filter(isProdHost) : cs.matches
+        }));
+      }
+      data = Buffer.from(JSON.stringify(m, null, 2) + '\n', 'utf8');
+    }
     const deflated = zlib.deflateRawSync(data);
     const nameBuf = Buffer.from(file.name.replace(/\\/g, '/'), 'utf8');
 

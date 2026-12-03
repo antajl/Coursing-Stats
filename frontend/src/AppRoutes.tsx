@@ -23,6 +23,7 @@ const ProtocolBuilder = lazy(() => import('./pages/ProtocolBuilder'));
 const BreedsDirectory = lazy(() => import('./pages/Breeds'));
 const BreedHub = lazy(() => import('./pages/BreedHub'));
 const TrackerPage = lazy(() => import('./pages/Tracker/TrackerPage'));
+const TrackerPrivacy = lazy(() => import('./pages/Tracker/TrackerPrivacy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function LegacyProcoursingRedirect() {
@@ -276,6 +277,8 @@ export default function AppRoutes() {
         <Route path="/guide" element={<Guide />} />
         <Route path="/about" element={<About />} />
         <Route path="/tracker" element={<TrackerPage />} />
+        <Route path="/tracker/privacy" element={<TrackerPrivacy />} />
+        <Route path="/tracker/privacy/" element={<TrackerPrivacy />} />
         <Route path="/donino-dog/:name/:breed" element={<DoninoDogProfile />} />
         <Route path="/judges" element={<LegacyJudgesListRedirect />} />
         <Route path="/judges/:judgeId" element={<SportJudgeRoute />} />

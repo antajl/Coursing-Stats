@@ -1,5 +1,6 @@
 // DOM Renderer for Applications and Cards (ES Module)
 import { formatDogName, formatDocTitle, formatStatusName } from './formatters.js';
+import { printApplicationReceipt } from './print-receipt.js';
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -98,6 +99,13 @@ export function renderRowHtml(app, userUuid) {
       </div>
 
       <div class="timeline" id="hist-${safeBarcode}" style="display: none;">
+        <div class="timeline-head">
+          <span class="timeline-title">История статусов${app.history.length > 0 ? ` (${Math.max(0, Math.floor((Date.now() - new Date(app.history[0].date).getTime()) / 86400000))} дн. в работе)` : ''}</span>
+          <button type="button" class="btn-print-receipt" data-barcode="${safeBarcode}" title="Распечатать памятку для получения в РКФ">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Печать памятки</span>
+          </button>
+        </div>
         ${app.history.map(h => {
           const d = new Date(h.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
           return `
@@ -136,6 +144,15 @@ export function attachRowEvents(apps, onToggleCheck) {
 
   document.querySelectorAll('.barcode-link').forEach(link => {
     link.addEventListener('click', (e) => e.stopPropagation());
+  });
+
+  document.querySelectorAll('.btn-print-receipt').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const barcode = btn.getAttribute('data-barcode');
+      const app = apps.find((a) => a.barcode === barcode);
+      if (app) printApplicationReceipt(app);
+    });
   });
 }
 

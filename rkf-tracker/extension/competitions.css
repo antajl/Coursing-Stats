@@ -239,8 +239,9 @@
   color: #881337;
 }
 
-/* Bell Track Button (Identical to Web Tracker) */
-.btn-track {
+/* Bell Track & Calendar Export Buttons */
+.btn-track,
+.btn-ics {
   width: 25px;
   height: 25px;
   border-radius: 9999px;
@@ -256,7 +257,8 @@
   flex-shrink: 0;
 }
 
-.btn-track:hover {
+.btn-track:hover,
+.btn-ics:hover {
   color: #C89D66;
   background: rgba(247, 238, 219, 0.6);
   border-color: rgba(210, 192, 168, 0.6);

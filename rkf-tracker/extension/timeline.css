@@ -35,6 +35,42 @@
   color: var(--text-main);
 }
 
+.timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.timeline-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.btn-print-receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(210, 192, 168, 0.75);
+  background: rgba(255, 255, 255, 0.9);
+  color: #5c4629;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.btn-print-receipt:hover {
+  border-color: var(--camel);
+  color: #201202;
+  background: #fdf8ef;
+}
+
 /* Full Browser Tab Mode */
 body.is-tab-mode {
   width: 100% !important;
