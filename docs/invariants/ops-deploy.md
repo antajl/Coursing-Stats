@@ -51,8 +51,9 @@ description: Правила инфраструктуры: Yandex Object Storage 
 - RKF Tracker Security, Tickets & Cloud Sync Invariants (L220-L223)
 - Strict Frontend Build, CI Tests & Unified Bot Tracker Security (L224-L231)
 - Monthly S3 Push Cadence, Deploy Billing Guard & Bucket Hygiene (L232-L238)
-- Sitemap Redirect-Stub & Soft 404 Guard (L239-L244)
-- Domain Forbidden Rules (L245-L255)
+- Sitemap Redirect-Stub & Soft 404 Guard (L240-L243)
+- Hub Prerender Data Parity, Seasonal Isolation & Async Infinite Scroll (L245-L250)
+- Domain Forbidden Rules (L252-L263)
 
 ---
 
@@ -240,6 +241,12 @@ Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton
 ### Sitemap Redirect-Stub & Soft 404 Guard
 
 Запрещено включать в `STATIC_PAGES` (`backend/scripts/build-derived/sitemap.ts`) и файлы `sitemap*.xml` URL-адреса, которые пререндерятся функцией `prerenderStaticRedirects()` (`backend/scripts/seo/prerender-pages.ts`) как заглушки редиректов (например, `/competitions/2027/` -> `/competitions/archive/2027/`). Страницы из Sitemap, отдающие HTTP 200 OK с `<meta name="robots" content="noindex, follow" />` и мгновенным мета-редиректом, классифицируются Google Search Console как «Ложная ошибка 404» (Soft 404). В Sitemap попадают исключительно канонические конечные URL.
+
+### Hub Prerender Data Parity, Seasonal Isolation & Async Infinite Scroll
+
+1. **Реальные таблицы в пререндере хабов:** Ключевые хабы (`/`, `/breeds/`, `/competitions/ranking/*`, `/shows/ranking/*`, `/donino/analytics/`, `/donino/championship/`) обязаны отдавать реальные сводные данные (лидеров, скорости пород, этапы) в статическом HTML (`breeds-seo.ts`, `home-donino-seo.ts`, `hub-seo.ts`) и включать `/breeds/` в сквозную навигацию `HUB_NAV` и `llms*.txt`.
+2. **Сезонная изоляция пререндера и `/all/`-метаданных:** Каждый сезонный маршрут (`/competitions/ranking/{year}/`, `/shows/ranking/{year}/`, `/all/`) подгружает собственный индекс года (`top-placement-{year}.json`, `dog-ranking-{year}-page0.json`) без дублирования лидеров 2026 года; React-страницы `Competitions.tsx` и `Shows.tsx` обязаны отдавать «за все годы» для `routeYear === 'all'`.
+3. **Async-mount `IntersectionObserver`:** Хуки бесконечного скролла (`useInfiniteScroll.ts`, `useBreedsFilterAndSort.ts`) обязаны включать состояния готовности/пагинации (`hasMore`, `visibleCount`, `loading`) в зависимости эффекта наблюдателя, иначе при начальном скелетоне `loadMoreRef.current === null` подгрузка списка зависает навсегда.
 
 ---
 
