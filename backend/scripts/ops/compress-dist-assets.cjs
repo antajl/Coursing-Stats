@@ -9,16 +9,11 @@ if (!fs.existsSync(assetsDir)) {
   process.exit(0);
 }
 
-const files = fs.readdirSync(assetsDir);
 let totalOriginal = 0;
 let totalCompressed = 0;
 let count = 0;
 
-for (const file of files) {
-  const ext = path.extname(file).toLowerCase();
-  if (ext !== '.js' && ext !== '.css') continue;
-
-  const fullPath = path.join(assetsDir, file);
+function compressFile(fullPath) {
   const content = fs.readFileSync(fullPath);
   totalOriginal += content.length;
 
@@ -28,13 +23,35 @@ for (const file of files) {
   count++;
 }
 
+for (const file of fs.readdirSync(assetsDir)) {
+  const ext = path.extname(file).toLowerCase();
+  if (ext !== '.js' && ext !== '.css') continue;
+  const fullPath = path.join(assetsDir, file);
+  if (fs.statSync(fullPath).isFile()) compressFile(fullPath);
+}
+
+const silhouettesDir = path.join(assetsDir, 'silhouettes');
+if (fs.existsSync(silhouettesDir)) {
+  function walkJson(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walkJson(fullPath);
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.json')) {
+        compressFile(fullPath);
+      }
+    }
+  }
+  walkJson(silhouettesDir);
+}
+
 if (count > 0) {
   const savedPercent = Math.round((1 - totalCompressed / totalOriginal) * 100);
   console.log(
-    `[compress-dist-assets] Compressed ${count} assets with gzip (level 9): ` +
+    `[compress-dist-assets] Compressed ${count} assets (JS/CSS/silhouettes JSON) with gzip (level 9): ` +
     `${Math.round(totalOriginal / 1024)} KB -> ${Math.round(totalCompressed / 1024)} KB ` +
     `(-${savedPercent}%)`
   );
 } else {
-  console.log('[compress-dist-assets] No JS or CSS assets found to compress.');
+  console.log('[compress-dist-assets] No JS, CSS, or silhouette JSON assets found to compress.');
 }

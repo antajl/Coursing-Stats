@@ -1,6 +1,34 @@
-import React from 'react';
-import { BREED_SILHOUETTE_PATHS } from './dog-silhouettes-data';
+import React, { useEffect, useState } from 'react';
 import { canonicalBreed } from '../lib/breedMapping';
+
+const silhouetteCache = new Map<SilhouetteBreedKey, string>();
+const inFlightSilhouettes = new Map<SilhouetteBreedKey, Promise<string | null>>();
+
+export function loadSilhouettePath(key: SilhouetteBreedKey): Promise<string | null> {
+  const cached = silhouetteCache.get(key);
+  if (cached) return Promise.resolve(cached);
+
+  const pending = inFlightSilhouettes.get(key);
+  if (pending) return pending;
+
+  const task = fetch(`/assets/silhouettes/${key}.json`)
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const json = (await res.json()) as { d?: unknown };
+      if (typeof json?.d === 'string' && json.d.length > 0) {
+        silhouetteCache.set(key, json.d);
+        return json.d;
+      }
+      return null;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inFlightSilhouettes.delete(key);
+    });
+
+  inFlightSilhouettes.set(key, task);
+  return task;
+}
 
 export type SilhouetteBreedKey =
   | 'whippet'
@@ -639,9 +667,29 @@ export const DogBreedSilhouette: React.FC<DogBreedSilhouetteProps> = ({
   style,
 }) => {
   const key = resolveSilhouetteBreed(breed);
-  if (!key) return null;
-  const path = BREED_SILHOUETTE_PATHS[key];
-  if (!path) return null;
+  const [path, setPath] = useState<string | null>(() => (key ? silhouetteCache.get(key) ?? null : null));
+
+  useEffect(() => {
+    if (!key) {
+      setPath(null);
+      return;
+    }
+    const cached = silhouetteCache.get(key);
+    if (cached) {
+      setPath(cached);
+      return;
+    }
+    let cancelled = false;
+    setPath(null);
+    loadSilhouettePath(key).then((d) => {
+      if (!cancelled) setPath(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+
+  if (!key || !path) return null;
 
   return (
     <svg

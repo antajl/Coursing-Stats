@@ -1,5 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { resolveSilhouetteBreed } from './DogSilhouettes';
+import { resolveSilhouetteBreed, type SilhouetteBreedKey } from './DogSilhouettes';
 
 describe('resolveSilhouetteBreed', () => {
   it('returns exact breed silhouette key for all 30 available breeds', () => {
@@ -102,5 +104,21 @@ describe('resolveSilhouetteBreed', () => {
     expect(resolveSilhouetteBreed(null)).toBeNull();
     expect(resolveSilhouetteBreed(undefined)).toBeNull();
     expect(resolveSilhouetteBreed('')).toBeNull();
+  });
+
+  it('has a valid static JSON silhouette file for every SilhouetteBreedKey in public/assets/silhouettes', () => {
+    const src = fs.readFileSync(path.resolve(__dirname, 'DogSilhouettes.tsx'), 'utf8');
+    const typeBlock = src.match(/export type SilhouetteBreedKey =([\s\S]*?);/)?.[1] ?? '';
+    const keys = Array.from(typeBlock.matchAll(/'([a-z0-9]+)'/g)).map((m) => m[1] as SilhouetteBreedKey);
+    expect(keys.length).toBe(64);
+
+    const silDir = path.resolve(__dirname, '../../public/assets/silhouettes');
+    for (const key of keys) {
+      const filePath = path.join(silDir, `${key}.json`);
+      expect(fs.existsSync(filePath), `Missing silhouette JSON: ${key}.json`).toBe(true);
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')) as { d?: unknown };
+      expect(typeof parsed.d).toBe('string');
+      expect((parsed.d as string).length).toBeGreaterThan(50);
+    }
   });
 });
