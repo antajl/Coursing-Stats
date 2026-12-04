@@ -258,17 +258,22 @@ export function useBreedsFilterAndSort() {
 
   // Lazy loading IntersectionObserver
   useEffect(() => {
+    if (isInitialLoad && loading) return
+    const el = loadMoreRef.current
+    if (!el) return
+
     if (observerRef.current) observerRef.current.disconnect()
-    observerRef.current = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        setVisibleCount((prev) => Math.min(prev + 20, sortedBreeds.length))
-      }
-    })
-    if (loadMoreRef.current) {
-      observerRef.current.observe(loadMoreRef.current)
-    }
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setVisibleCount((prev) => Math.min(prev + 20, sortedBreeds.length))
+        }
+      },
+      { rootMargin: '200px' },
+    )
+    observerRef.current.observe(el)
     return () => observerRef.current?.disconnect()
-  }, [sortedBreeds.length])
+  }, [sortedBreeds.length, loading, isInitialLoad, visibleCount])
 
   // Автоматическая прокрутка к последней просмотренной породе при возврате назад
   const hasRestoredScrollRef = useRef(false)

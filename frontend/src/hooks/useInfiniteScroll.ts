@@ -20,7 +20,13 @@ export function useInfiniteScroll(
     setVisibleCount((prev) => Math.min(prev + pageSize, itemCount))
   }, [itemCount, pageSize])
 
+  const hasMore = visibleCount < itemCount
+
   useEffect(() => {
+    if (!hasMore) return
+    const el = loadMoreRef.current
+    if (!el) return
+
     observerRef.current = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) loadMore()
@@ -28,13 +34,10 @@ export function useInfiniteScroll(
       { threshold: 0.1, rootMargin: '300px' }
     )
 
-    const el = loadMoreRef.current
-    if (el) observerRef.current.observe(el)
+    observerRef.current.observe(el)
 
     return () => observerRef.current?.disconnect()
-  }, [loadMore])
-
-  const hasMore = visibleCount < itemCount
+  }, [loadMore, hasMore, visibleCount])
 
   return { visibleCount, loadMoreRef, hasMore }
 }
