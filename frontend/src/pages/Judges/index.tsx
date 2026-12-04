@@ -257,7 +257,7 @@ export default function Judges({ urlYear }: JudgesProps = {}) {
         <SEO
           title="Судьи"
           description="Статистика судей по курсингу и бегам борзых. Рейтинг судей по количеству оценок, фильтрация по дисциплине, породе и году. Экспертная оценка и судейство соревнований."
-          canonicalUrl="https://coursing-stats.ru/competitions/"
+          canonicalUrl="https://coursing-stats.ru/competitions/judges/"
         />
       )}
       <div className="mb-2 sm:mb-4">

@@ -5,6 +5,7 @@ import { SectionFooter } from '../../components/SectionFooter'
 import { useBreedsFilterAndSort } from './useBreedsFilterAndSort'
 import BreedsToolbar from './BreedsToolbar'
 import BreedsList from './BreedsList'
+import { BreedsFaqSection, BREEDS_FAQS } from './BreedsSpeedOverview'
 
 export default function BreedsDirectory() {
   const {
@@ -31,9 +32,9 @@ export default function BreedsDirectory() {
     handleSelectBreed,
   } = useBreedsFilterAndSort()
 
-  const seoTitle = 'Каталог пород собак: курсинг, бега борзых и БЗМП | Курсинг Статс'
+  const seoTitle = 'Рейтинг пород собак в бегах и курсинге: скорость (км/ч) и статистика | Курсинг Статс'
   const seoDesc =
-    'Сводный реестр 83 беговых пород собак в курсинге, рейсинге и БЗМП: карточки пород по группам FCI и РКФ, история забегов с 2015 года, рекорды скорости и залы славы чемпионов.'
+    'Рейтинг самых быстрых пород собак по реальным замерам скорости (км/ч) в бегах и курсинге: уиппет, грейхаунд, салюки, РПБ, басенджи, левретка. Статистика забегов с 2015 года.'
 
   if (isInitialLoad && loading) {
     return <LoadingCard count={8} variant="list" />
@@ -45,7 +46,7 @@ export default function BreedsDirectory() {
         title={seoTitle}
         description={seoDesc}
         canonicalUrl="https://coursing-stats.ru/breeds/"
-        keywords="породы собак, курсинг породы, бега борзых, уиппет, салюки, рпб, басенджи, бзмп, fci"
+        keywords="рейтинг собак в бегах, самые быстрые породы собак, породы собак, курсинг породы, бега борзых, уиппет, салюки, рпб, басенджи, бзмп, fci"
       />
       <JsonLd
         data={{
@@ -53,13 +54,24 @@ export default function BreedsDirectory() {
           '@graph': [
             breadcrumbListSchema([
               { name: 'Главная', url: '/' },
-              { name: 'Породы', url: '/breeds/' },
+              { name: 'Рейтинг пород', url: '/breeds/' },
             ]),
             itemPageSchema({
               url: 'https://coursing-stats.ru/breeds/',
               name: seoTitle,
               description: seoDesc,
             }),
+            {
+              '@type': 'FAQPage',
+              mainEntity: BREEDS_FAQS.map((f) => ({
+                '@type': 'Question',
+                name: f.question,
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: f.answer,
+                },
+              })),
+            },
           ],
         }}
       />
@@ -89,6 +101,8 @@ export default function BreedsDirectory() {
         loadMoreRef={loadMoreRef}
         loading={loading}
       />
+
+      <BreedsFaqSection />
 
       <SectionFooter
         source="multi"
