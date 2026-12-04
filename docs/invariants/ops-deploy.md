@@ -52,8 +52,8 @@ description: Правила инфраструктуры: Yandex Object Storage 
 - Strict Frontend Build, CI Tests & Unified Bot Tracker Security (L224-L231)
 - Monthly S3 Push Cadence, Deploy Billing Guard & Bucket Hygiene (L232-L238)
 - Sitemap Redirect-Stub & Soft 404 Guard (L240-L243)
-- Hub Prerender Data Parity, Seasonal Isolation & Async Infinite Scroll (L245-L250)
-- Domain Forbidden Rules (L252-L263)
+- Hub Prerender Data Parity, Seasonal Isolation & Async Infinite Scroll (L245-L251)
+- Domain Forbidden Rules (L253-L264)
 
 ---
 
@@ -247,6 +247,7 @@ Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton
 1. **Реальные таблицы в пререндере хабов:** Ключевые хабы (`/`, `/breeds/`, `/competitions/ranking/*`, `/shows/ranking/*`, `/donino/analytics/`, `/donino/championship/`) обязаны отдавать реальные сводные данные (лидеров, скорости пород, этапы) в статическом HTML (`breeds-seo.ts`, `home-donino-seo.ts`, `hub-seo.ts`) и включать `/breeds/` в сквозную навигацию `HUB_NAV` и `llms*.txt`.
 2. **Сезонная изоляция пререндера и `/all/`-метаданных:** Каждый сезонный маршрут (`/competitions/ranking/{year}/`, `/shows/ranking/{year}/`, `/all/`) подгружает собственный индекс года (`top-placement-{year}.json`, `dog-ranking-{year}-page0.json`) без дублирования лидеров 2026 года; React-страницы `Competitions.tsx` и `Shows.tsx` обязаны отдавать «за все годы» для `routeYear === 'all'`.
 3. **Async-mount `IntersectionObserver`:** Хуки бесконечного скролла (`useInfiniteScroll.ts`, `useBreedsFilterAndSort.ts`) обязаны включать состояния готовности/пагинации (`hasMore`, `visibleCount`, `loading`) в зависимости эффекта наблюдателя, иначе при начальном скелетоне `loadMoreRef.current === null` подгрузка списка зависает навсегда.
+4. **Защита Cost Guard, JSON-LD и S3 root sync:** Нормализация JSON-LD (`data-rh="true"`, чистка `@context` в `@graph`) в `html-shell.ts` применяется только при `isHub: true` (0 дельты на 77.6k entity HTML); `deploy.yml` заливает корневые SEO-файлы (`sitemap*.xml`, `robots.txt`, `llms*.txt`) через `s3_apply_delta.py` с учётом `git diff` и кэшем 1 ч, а `--error-document` указывает строго на `404.html`.
 
 ---
 
