@@ -118,10 +118,9 @@ function serveDataV1(): Plugin {
 //
 // Не использовать manualChunks для react-router/lucide: на Vite 8/rolldown
 // это давало битый граф (vendor-router импортировал vendor-icons) → белый экран.
-// build-stamp в имени чанков меняет URL на каждый CI → сброс отравленного
-// immutable/HTML-кэша под /assets/*.js (см. docs/16-TROUBLESHOOTING.md).
-// Banner alone is NOT enough: Rolldown content-hash ignores it.
-const buildStamp = process.env.GITHUB_SHA?.slice(0, 8) || String(Date.now())
+// Контентный [hash] сохраняет кэш неизменных чанков между деплоями; при аварийном
+// сбросе отравленного кэша можно передать VITE_FORCE_CACHE_BUST=v2.
+const cacheBust = process.env.VITE_FORCE_CACHE_BUST ? `-${process.env.VITE_FORCE_CACHE_BUST}` : ''
 
 export default defineConfig(({ mode }) => {
   const plugins: Plugin[] = [
@@ -155,8 +154,8 @@ export default defineConfig(({ mode }) => {
         output: {
           // Stamp in filename (not only banner): Rolldown content-hash ignores banner,
           // so poisoned /assets/* caches need a new URL every CI deploy.
-          entryFileNames: `assets/[name]-${buildStamp}-[hash].js`,
-          chunkFileNames: `assets/[name]-${buildStamp}-[hash].js`,
+          entryFileNames: `assets/[name]${cacheBust}-[hash].js`,
+          chunkFileNames: `assets/[name]${cacheBust}-[hash].js`,
           assetFileNames: 'assets/[name]-[hash][extname]',
         },
       },
