@@ -145,3 +145,72 @@ export function buildDoninoAnalyticsHubHtml(
     .filter(Boolean)
     .join('\n')
 }
+
+export interface DoninoChampionshipStageSummary {
+  id: number
+  stage_num: number
+  date_start: string
+  title: string
+  participants_count: number
+  status: string
+  winners: Array<{
+    dog_name: string
+    breed: string
+    league?: string
+    time?: number | null
+  }>
+}
+
+export function buildDoninoChampionshipHubHtml(
+  hub: Pick<HubMeta, 'path' | 'h1' | 'paragraph'>,
+  stages: DoninoChampionshipStageSummary[],
+): string {
+  const stageItems = stages
+    .map((s) => {
+      const titleLink = s.id
+        ? `<a href="/event/${s.id}/"><strong>${escapeHtml(s.title)}</strong></a>`
+        : `<strong>${escapeHtml(s.title)}</strong>`
+      const meta = [s.date_start, s.participants_count > 0 ? `участников: ${s.participants_count}` : '']
+        .filter(Boolean)
+        .join(', ')
+      const topWinners = (s.winners || [])
+        .slice(0, 3)
+        .map((w) => {
+          const name = toDogTitleCase(w.dog_name)
+          const breed = w.breed ? toDogTitleCase(w.breed) : ''
+          const timeStr = typeof w.time === 'number' && w.time > 0 ? `, ${w.time.toFixed(2)} с` : ''
+          return `${name}${breed ? ` (${breed})` : ''}${timeStr}`
+        })
+        .join('; ')
+      const winnersHtml = topWinners ? `<p>Победители: ${escapeHtml(topWinners)}</p>` : ''
+      return `<li>${titleLink}${meta ? ` — ${escapeHtml(meta)}` : ''}${winnersHtml}</li>`
+    })
+    .join('\n')
+
+  return [
+    `<main>`,
+    `<h1>${escapeHtml(hub.h1)}</h1>`,
+    `<p>${escapeHtml(hub.paragraph)}</p>`,
+    stages.length > 0
+      ? [
+          `<section id="championship-stages">`,
+          `<h2>Этапы клубного чемпионата Донино (350 м)</h2>`,
+          `<p>Серия турниров по рейсингу со стартом из боксов и электронным фотофинишем. Распределение по лигам: «Прогресс», «Чемпионов», «Абсолют».</p>`,
+          `<ul>`,
+          stageItems,
+          `</ul>`,
+          `</section>`,
+        ].join('\n')
+      : '',
+    `<nav aria-label="Разделы Донино" class="hub-toc">`,
+    `<ul>`,
+    `<li><a href="/speed-records/"><strong>Рекорды скорости Донино</strong> — радарные замеры (км/ч) и 350 м</a></li>`,
+    `<li><a href="/donino/analytics/"><strong>Аналитика полигона Донино</strong> — скоростной спектр пород</a></li>`,
+    `</ul>`,
+    `</nav>`,
+    hubNavHtml(hub.path),
+    `</main>`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}

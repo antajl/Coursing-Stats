@@ -10,11 +10,13 @@ import {
   buildCompetitionsHubHtml,
   buildDogBodyHtml,
   buildDoninoAnalyticsHubHtml,
+  buildDoninoChampionshipHubHtml,
   buildEntitySpaShell,
   buildGuideHubHtml,
   buildHomeHubHtml,
   buildHubBodyHtml,
   buildNeutralSpaShell,
+  buildShowsHubHtml,
   competitionsJsonLd,
   DEFAULT_COMPETITION_FAQS,
   DEFAULT_GUIDE_SPEED_FAQS,
@@ -750,5 +752,68 @@ describe('prerender-seo helpers', () => {
     expect(html).toContain('64 км/ч')
     expect(html).toContain('22.74 с')
     expect(html).toContain('/speed-records/')
+  })
+
+  it('buildCompetitionsHubHtml uses season-specific heading for historical and all-time ranking paths', () => {
+    const hub2025 = HUB_PAGES.find((h) => h.path === '/competitions/ranking/2025')!
+    const hubAll = HUB_PAGES.find((h) => h.path === '/competitions/ranking/all')!
+    const sampleDog = [
+      {
+        dog_id: 5645,
+        name_lat: 'STANGERS LAND KATALINA',
+        name_ru: 'СТАНГЕРС ЛАНД КАТАЛИНА',
+        breed: 'УИППЕТ',
+        gold: 4,
+        silver: 1,
+        bronze: 0,
+        total_starts: 9,
+      },
+    ]
+
+    expect(buildCompetitionsHubHtml(hub2025, sampleDog)).toContain('Лидеры сезона 2025 по курсингу')
+    expect(buildCompetitionsHubHtml(hubAll, sampleDog)).toContain('Лидеры рейтинга по курсингу за все годы')
+  })
+
+  it('buildShowsHubHtml renders show top dogs when provided and stays backward-compatible when omitted', () => {
+    const showsHub = HUB_PAGES.find((h) => h.path === '/shows')!
+    const baseHtml = buildShowsHubHtml(showsHub)
+    expect(baseHtml).toContain('Независимый рейтинг выставочных собак')
+    expect(baseHtml).not.toContain('выставок:')
+
+    const richHtml = buildShowsHubHtml(showsHub, [
+      {
+        profileId: 1394343317,
+        name_lat: 'PIRS BROSNAN IZ BELYKH GYAUROV',
+        name_ru: 'ПИРС БРОСНАН ИЗ БЕЛЫХ ГЯУРОВ',
+        breed: 'ИРЛАНДСКИЙ ВОЛЬФХАУНД',
+        total_shows: 42,
+        best_award: 'BIS',
+      },
+    ])
+    expect(richHtml).toContain('<a href="/dog/1394343317/">Пирс Броснан из Белых Гяуров</a>')
+    expect(richHtml).toContain('выставок: 42')
+    expect(richHtml).toContain('лучший титул: BIS')
+  })
+
+  it('buildDoninoChampionshipHubHtml renders stages, /event/ links, and winner times', () => {
+    const champHub = HUB_PAGES.find((h) => h.path === '/donino/championship')!
+    const html = buildDoninoChampionshipHubHtml(champHub, [
+      {
+        id: 2026004,
+        stage_num: 1,
+        date_start: '2026-08-09',
+        title: 'I Клубный чемпионат Донино',
+        participants_count: 45,
+        status: 'completed',
+        winners: [
+          { dog_name: 'ЯРЫЙ ВЕТЕР ИЗ ПОЛЕТА МЕЧТЫ', breed: 'УИППЕТ', league: 'Прогресс', time: 25.32 },
+        ],
+      },
+    ])
+
+    expect(html).toContain('id="championship-stages"')
+    expect(html).toContain('<a href="/event/2026004/"><strong>I Клубный чемпионат Донино</strong></a>')
+    expect(html).toContain('участников: 45')
+    expect(html).toContain('25.32 с')
   })
 });

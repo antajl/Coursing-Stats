@@ -498,7 +498,38 @@ export function doninoAnalyticsJsonLd(): Record<string, unknown> {
   }
 }
 
-export function buildShowsHubHtml(hub: Pick<HubMeta, 'path' | 'h1' | 'paragraph'>): string {
+export interface ShowTopDogItem {
+  profileId: number
+  name_ru?: string
+  name_lat?: string
+  breed?: string
+  total_shows?: number
+  rank_score?: number
+  best_award?: string
+}
+
+export function buildShowsHubHtml(
+  hub: Pick<HubMeta, 'path' | 'h1' | 'paragraph'>,
+  topShowDogs?: ShowTopDogItem[],
+): string {
+  let showLeadersHtml = ''
+  if (topShowDogs && topShowDogs.length > 0) {
+    const items = topShowDogs
+      .slice(0, 10)
+      .map((d) => {
+        const { primary } = resolveDogNames(d.name_lat, d.name_ru)
+        const name = primary || 'Собака'
+        const breed = d.breed ? toDogTitleCase(d.breed) : ''
+        const parts: string[] = []
+        if (typeof d.total_shows === 'number') parts.push(`выставок: ${d.total_shows}`)
+        if (d.best_award) parts.push(`лучший титул: ${d.best_award}`)
+        const meta = parts.length > 0 ? ` (${parts.join(', ')})` : ''
+        return `<li><a href="/dog/${d.profileId}/">${escapeHtml(name)}</a> — ${escapeHtml(breed)}${escapeHtml(meta)}</li>`
+      })
+      .join('\n')
+    showLeadersHtml = `<ol>\n${items}\n</ol>`
+  }
+
   return [
     `<main>`,
     `<h1>${escapeHtml(hub.h1)}</h1>`,
@@ -513,6 +544,7 @@ export function buildShowsHubHtml(hub: Pick<HubMeta, 'path' | 'h1' | 'paragraph'
     `<section id="ranking">`,
     `<h2>Независимый рейтинг выставочных собак</h2>`,
     `<p>Ежегодный сводный рейтинг выставочных собак по результатам сертификатных выставок РКФ с 2019 года. Баллы начисляются за высшие титулы дня (BIS, BIG, BOB, BOS, CAC) и квалификационные оценки «отлично». Не является официальным рейтингом РКФ.</p>`,
+    showLeadersHtml,
     `</section>`,
     `<section id="calendar">`,
     `<h2>Календарь и отчеты выставок</h2>`,
@@ -524,7 +556,9 @@ export function buildShowsHubHtml(hub: Pick<HubMeta, 'path' | 'h1' | 'paragraph'
     `</section>`,
     hubNavHtml(hub.path),
     `</main>`,
-  ].join('\n')
+  ]
+    .filter(Boolean)
+    .join('\n')
 }
 
 export function buildSpeedRecordsHubHtml(hub: Pick<HubMeta, 'path' | 'h1' | 'paragraph'>): string {
@@ -664,8 +698,15 @@ export function buildCompetitionsHubHtml(
       })
       .join('\n')
 
+    const yearMatch = hub.path.match(/\/(20\d\d)$/)
+    const leadersTitle = hub.path.endsWith('/all')
+      ? 'Лидеры рейтинга по курсингу за все годы'
+      : yearMatch
+      ? `Лидеры сезона ${yearMatch[1]} по курсингу`
+      : 'Лидеры текущего сезона по курсингу'
+
     topDogsSection = [
-      `<h2>Лидеры текущего сезона по курсингу</h2>`,
+      `<h2>${leadersTitle}</h2>`,
       `<ul>`,
       listItems,
       `</ul>`,

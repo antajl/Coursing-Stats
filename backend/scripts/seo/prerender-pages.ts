@@ -35,9 +35,12 @@ import {
   buildBreedsHubHtml,
   buildCompetitionsHubHtml,
   buildDoninoAnalyticsHubHtml,
+  buildDoninoChampionshipHubHtml,
   buildHomeHubHtml,
   breedsHubJsonLd,
   type DoninoBreedAnalyticsRow,
+  type DoninoChampionshipStageSummary,
+  type ShowTopDogItem,
   buildDogBodyHtml,
   buildEntitySpaShell,
   buildGuideHubHtml,
@@ -296,24 +299,84 @@ function loadDoninoAnalyticsRows(): DoninoBreedAnalyticsRow[] {
   })
 }
 
+function extractHubYearKey(hubPath: string): string {
+  if (hubPath.endsWith('/all')) return 'all'
+  const m = hubPath.match(/\/(20\d\d)$/)
+  return m ? m[1] : '2026'
+}
+
+function createTopPlacementLoader() {
+  const cache = new Map<string, any[]>()
+  return (yearKey: string): any[] => {
+    if (cache.has(yearKey)) return cache.get(yearKey)!
+    const filePath = path.join(ROOT, `data/v1/indexes/top-placement-${yearKey}.json`)
+    let items: any[] = []
+    if (fs.existsSync(filePath)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+        if (Array.isArray(parsed.items)) items = parsed.items
+      } catch {
+        // ignore
+      }
+    }
+    cache.set(yearKey, items)
+    return items
+  }
+}
+
+function createShowTopDogsLoader() {
+  const cache = new Map<string, ShowTopDogItem[]>()
+  return (yearKey: string): ShowTopDogItem[] => {
+    if (cache.has(yearKey)) return cache.get(yearKey)!
+    const fileKey = yearKey === 'all' ? 'all-time' : yearKey
+    const filePath = path.join(ROOT, `data/v1/shows/indexes/dog-ranking-${fileKey}-page0.json`)
+    const items: ShowTopDogItem[] = []
+    if (fs.existsSync(filePath)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+        for (const d of parsed.dogs || []) {
+          const compId = d.competition_dog_id ? Number(d.competition_dog_id) : 0
+          const rawId = Number(d.id)
+          const profileId = compId > 0 ? compId : rawId >= SHOW_ONLY_ID_MIN ? rawId : 0
+          if (profileId <= 0) continue
+          items.push({
+            profileId,
+            name_ru: d.name_ru,
+            name_lat: d.name_lat,
+            breed: d.breed,
+            total_shows: typeof d.total_shows === 'number' ? d.total_shows : undefined,
+            rank_score: typeof d.rank_score === 'number' ? d.rank_score : undefined,
+            best_award: typeof d.best_award === 'string' ? d.best_award : undefined,
+          })
+          if (items.length >= 10) break
+        }
+      } catch {
+        // ignore
+      }
+    }
+    cache.set(yearKey, items)
+    return items
+  }
+}
+
+function loadDoninoChampionshipStages(): DoninoChampionshipStageSummary[] {
+  const filePath = path.join(ROOT, 'data/v1/donino/championship.json')
+  if (!fs.existsSync(filePath)) return []
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+    return Array.isArray(parsed?.stages) ? parsed.stages : []
+  } catch {
+    return []
+  }
+}
+
 function prerenderHubs(
   homeSpaHtml: string,
   hubSpaHtml: string,
   tracker: EntityWriteTracker,
 ): number {
-  let topPlacementDogs: any[] = []
-  const topPlacementPath = path.join(ROOT, 'data/v1/indexes/top-placement-2026.json')
-  if (fs.existsSync(topPlacementPath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(topPlacementPath, 'utf8'))
-      if (Array.isArray(parsed.items)) {
-        topPlacementDogs = parsed.items
-      }
-    } catch {
-      // ignore
-    }
-  }
-
+  const loadTopPlacementForYear = createTopPlacementLoader()
+  const loadShowTopDogsForYear = createShowTopDogsLoader()
   const breedSpeedRows = loadBreedSpeedRows()
 
   for (const hub of HUB_PAGES) {
@@ -322,18 +385,29 @@ function prerenderHubs(
     let jsonLd: Record<string, unknown> | undefined
 
     if (hub.path === '/') {
-      bodyHtml = buildHomeHubHtml(hub, topPlacementDogs, breedSpeedRows)
+      bodyHtml = buildHomeHubHtml(hub, loadTopPlacementForYear('2026'), breedSpeedRows)
       jsonLd = homepageJsonLd()
     } else if (hub.path === '/competitions' || hub.path.startsWith('/competitions/')) {
-      bodyHtml = buildCompetitionsHubHtml(hub, topPlacementDogs)
+      const isRankingHub =
+        hub.path === '/competitions' ||
+        hub.path === '/competitions/ranking' ||
+        hub.path.startsWith('/competitions/ranking/')
+      const topDogs = isRankingHub ? loadTopPlacementForYear(extractHubYearKey(hub.path)) : []
+      bodyHtml = buildCompetitionsHubHtml(hub, topDogs)
       jsonLd = competitionsJsonLd(DEFAULT_COMPETITION_FAQS)
     } else if (hub.path === '/shows' || hub.path.startsWith('/shows/')) {
-      bodyHtml = buildShowsHubHtml(hub)
+      const isShowRankingHub =
+        hub.path === '/shows' ||
+        hub.path === '/shows/ranking' ||
+        hub.path.startsWith('/shows/ranking/')
+      const showTopDogs = isShowRankingHub ? loadShowTopDogsForYear(extractHubYearKey(hub.path)) : []
+      bodyHtml = buildShowsHubHtml(hub, showTopDogs)
       jsonLd = showsHubJsonLd()
     } else if (hub.path === '/speed-records' || hub.path.startsWith('/speed-records/')) {
       bodyHtml = buildSpeedRecordsHubHtml(hub)
       jsonLd = doninoDatasetJsonLd()
     } else if (hub.path === '/donino/championship') {
+      bodyHtml = buildDoninoChampionshipHubHtml(hub, loadDoninoChampionshipStages())
       jsonLd = doninoChampionshipJsonLd()
     } else if (hub.path === '/donino/analytics') {
       bodyHtml = buildDoninoAnalyticsHubHtml(hub, loadDoninoAnalyticsRows())
