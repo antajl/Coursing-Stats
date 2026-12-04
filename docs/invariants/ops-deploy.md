@@ -11,6 +11,51 @@ description: Правила инфраструктуры: Yandex Object Storage 
 
 ---
 
+## Index
+
+- Public site (L60-L63)
+- Hosting (L64-L67)
+- S3 Cache policy (L68-L71)
+- Truth (L72-L75)
+- CDN packs (L76-L79)
+- Pages slim (L80-L83)
+- Calendars (L84-L87)
+- Turso (L88-L91)
+- Legacy scripts & Drafts (L92-L95)
+- S3 Asset Compression (L96-L99)
+- Incremental SEO Prerender, Loader Decoupling & S3 Cost Guard (L100-L106)
+- Package manager (L107-L110)
+- Local secrets (L111-L114)
+- Bot (L115-L118)
+- Local Dev Data Compression Parity (L119-L122)
+- S3 Trailing Slash Canonical & Crawl Invariant (L123-L126)
+- Canonical URL Trailing Slash & Route Redirects Invariant (L127-L130)
+- Static S3 Prerender Hubs & Legacy Redirects Invariant (L131-L134)
+- Schema.org Dataset License & Distribution Invariant (L135-L138)
+- Unofficial Status & Author Attribution Invariant (L139-L142)
+- Modular Sitemap & 10K Chunking Invariant (L143-L146)
+- AI Search & GEO Discovery Invariant (L147-L150)
+- Canonical Old Money OG Image Invariant (L151-L154)
+- Apple Touch Icon & SEO Component Invariants (L155-L161)
+- SEO Sitelinks & Hash Anchors (L162-L165)
+- SEO & Social Preview Natural Phrasing Invariant (L166-L173)
+- Clean Canonical Links & Bot Parity Invariant (L174-L179)
+- Frontend Bundle Optimization & Dead Code Invariant (L180-L183)
+- UI-First Fast Diagnosis vs Database Dump Probing (L184-L187)
+- AI Documentation Tool Bounds & 40 KB File Cap Invariant (L188-L193)
+- Pre-Commit Secret Leak Scanner & Credential Guard (L194-L198)
+- RKF Tracker & Browser Extension Isolation Invariant (L199-L202)
+- Git Ignore & Exclusion Architecture (L203-L209)
+- Agent Skills Scoping & Customization Hygiene (L210-L215)
+- RKF Tracker Bot Single-Bubble Ergonomics & MenuButton Invariant (L216-L219)
+- RKF Tracker Security, Tickets & Cloud Sync Invariants (L220-L223)
+- Strict Frontend Build, CI Tests & Unified Bot Tracker Security (L224-L231)
+- Monthly S3 Push Cadence, Deploy Billing Guard & Bucket Hygiene (L232-L238)
+- Sitemap Redirect-Stub & Soft 404 Guard (L239-L244)
+- Domain Forbidden Rules (L245-L255)
+
+---
+
 ## Invariants & Architectural Rules
 
 ### Public site
@@ -55,8 +100,8 @@ ON in `data/v1/ui-flags.json` (competitions + shows)
 
 ### Incremental SEO Prerender, Loader Decoupling & S3 Cost Guard
 
-1) **Отвязка 25 000 entity-страниц от сборки (`/assets/loader.js`):** Вся SEO-разметка (`<title>`, `<meta description>`, `canonical`, Schema.org JSON-LD, кличка/результаты в `#root`) остается в статическом HTML (`buildEntitySpaShell` в `html-shell.ts`), а хэшированные чанки Vite вынесены в стабильный `/assets/loader.js` (`public, max-age=0, must-revalidate`). Правки дизайна/UI больше не меняют HTML-хэши 25k страниц.
-2) **Инкрементальная хеш-карта (`_seo-state.json.gz`):** `prerender-pages.ts` + `incremental-state.ts` сравнивают SHA-256 итогового HTML с `_seo-state.json.gz` из S3 и формируют точные списки `--hubs-out`, `--delta-out` (только новые/изменившиеся entity-страницы) и `--delete-out`. При сбое в `s3_apply_delta.py` состояние `_seo-state.json.gz` на S3 не обновляется.
+1) **Отвязка ~127 000 entity-страниц от сборки (`/assets/loader.js`) и заморозка оболочки:** Вся SEO-разметка (`<title>`, `<meta description>`, `canonical`, Schema.org JSON-LD, кличка/результаты в `#root`) остается в статическом HTML (`buildEntitySpaShell` в `html-shell.ts`), а хэшированные чанки Vite вынесены в стабильный `/assets/loader.js` (`public, max-age=0, must-revalidate`). Правки React/CSS в `frontend/src/` не меняют HTML-хэши, но любые изменения `frontend/index.html` или `html-shell.ts` инвалидируют все ~127k страниц сразу (запрещено без крайней необходимости и явного `[allow large seo]`).
+2) **Инкрементальная хеш-карта (`_seo-state.json.gz`) и fail-closed Cost Guard:** `prerender-pages.ts` + `incremental-state.ts` сравнивают SHA-256 итогового HTML с `_seo-state.json.gz` из S3 (проверяется через `aws s3api head-object`; сбой скачивания прерывает джобу без сброса в `{}`) и формируют точные списки `--hubs-out`, `--delta-out` и `--delete-out`. Перед записью в S3 `S3 Cost Guard` блокирует деплой при `entity_delta > 5000` (тест-контракт: `backend/tests/deploy-cost-guard.test.ts`). При сбое в `s3_apply_delta.py` состояние `_seo-state.json.gz` на S3 не обновляется.
 3) **Защита активных вкладок, конкурентности и live smoke check:** В `deploy.yml` включен `concurrency: group: deploy-yandex-s3`, старые корневые чанки `/assets/*.{js,css}` хранятся 7 дней по `LastModified` перед удалением, для ручного аудита есть `dry_run`, а в конце деплоя запускается `yarn run verify-live` (`backend/scripts/ops/verify-live-deploy.ts`) — проверка HTTP 200, `<main>`, `canonical`, `/assets/loader.js` и отсутствия пустого SPA fallback на реальных URL из всех 12 дочерних sitemap (включая Донино, судей, выставки, протоколы и редирект `/procoursing/`). Хаб `/shows/judges/2026/` и `/shows/judges/all/` выгружаются через `--hubs-out` и не классифицируются как entity-страницы.
 4) **Паритет числовых ID судей в пререндере:** `prerenderSportJudges` и `prerenderShowJudges` обязаны иметь fallback-резолв `numeric_id` через `resolveSportJudgeNumericId` / `resolveShowJudgeNumericId` (`judgeIdMap.generated.ts`), чтобы пересборка `judges-summary.json` не отрывала пререндер `/judges/:id/` от `sitemap-judges.xml`.
 
@@ -135,7 +180,7 @@ Workers + Grammy + KV; aggregates only
 
 ### Frontend Bundle Optimization & Dead Code Invariant
 
-1) Тяжелые SVG-контуры (`DogSilhouettes` ~676 КБ) запрещено монтировать в корневой `App.tsx` или входной бандл: силуэты загружаются исключительно внутри ленивого чанка профиля собаки (`DogProfileHeader`); 2) Маппинг пород на критическом пути (`breedMapping.ts`) обязан импортировать легковесный `breed-slugs.ts` вместо тяжелого реестра хабов (`breed-hubs-data.ts` ~147 КБ); 3) Тяжелые сгенерированные таблицы судей (`judgeIdMap.generated.ts` ~140 КБ) изолируются за динамическими маршрутами (`JudgeRoutes.tsx`); 4) Внешние аналитические скрипты (Яндекс Метрика `tag.js`) обязаны загружаться отложенно (по первому взаимодействию или `requestIdleCallback`) с сохранением синхронной очереди вызовов `window.ym`; 5) Аудит мертвого кода обязан учитывать инвариантные тесты (`ios-safari-modal-invariants.test.ts`), гарантируя сохранение компонентов (`HomeDogSearch.tsx`, `ToolbarSelectDropdown.tsx`), защищающих поведение мобильных шторок, даже если они не задействованы в основном кодовом потоке
+1) Силуэты 64 пород вынесены из JS-бандла в статические файлы `frontend/public/assets/silhouettes/{key}.json` (`compress-dist-assets.cjs` сжимает `dist/assets/silhouettes/*.json` gzip level 9) и лениво подгружаются с модульным кэшем в `DogSilhouettes.tsx` (чанк `DogProfileHeader` ~121 КБ / 33 КБ gzip вместо 4.6 МБ); 2) Имена чанков в `frontend/vite.config.ts` используют чистый контентный хэш (`assets/[name]-[hash].js`, аварийный сброс только через `VITE_FORCE_CACHE_BUST`) без per-build штампов, сохраняя годовой `immutable`-кэш неизменных чанков; 3) Маппинг пород (`breedMapping.ts`) импортирует лёгкий `breed-slugs.ts` вместо `breed-hubs-data.ts`, а `judgeIdMap.generated.ts` изолирован за `JudgeRoutes.tsx`; 4) Метрика (`tag.js`) грузится отложенно с сохранением очереди `window.ym`; 5) Аудит мёртвого кода учитывает `ios-safari-modal-invariants.test.ts`.
 
 ### UI-First Fast Diagnosis vs Database Dump Probing
 
@@ -154,24 +199,7 @@ Workers + Grammy + KV; aggregates only
 
 ### RKF Tracker & Browser Extension Isolation Invariant
 
-1) **Изоляция от S3 и прода:** Внутренние утилиты мониторинга личного кабинета РКФ (`rkf-tracker/`, включающая `extension/`, `desktop/`, `bot/`, `web/`) полностью изолированы от сборки и деплоя публичного сайта. В `.github/workflows/deploy.yml` настроен `paths-ignore: - 'rkf-tracker/**'`, а локальные конфигурации с токенами (`config.json`, `state.json`, `received.json`) занесены в `.gitignore`.
-2) **Zero Server & Zero Liability для Chrome Extension:** Расширение для браузера на Manifest V3 функционирует на 100% клиентской стороне браузера без сторонних бэкендов. Токены сессии извлекаются напрямую из активной вкладки `rkf.online` (`content_script` -> `chrome.storage.local`) и опрашивают API РКФ напрямую через разрешения `host_permissions` (`https://rkf.online/*`, `https://*.rkf.online/*`). Никакие учетные данные пользователей не передаются и не сохраняются на серверах проекта.
-3) **Защита от спама и рейт-лимиты РКФ:** Для предотвращения блокировки IP-адресов пользователей или аккаунтов со стороны шлюзов РКФ, в UI трекера (как в расширении, так и в десктопном дашборде) жестко зафиксирован кулдаун не менее 60 секунд на кнопку ручного обновления с сохранением таймера в `localStorage` / `chrome.storage.local`.
-4) **Юридическая чистота и бренд РКФ (Nominative Fair Use Invariant):** Обозначения «РКФ» и «RKF» являются зарегистрированными товарными знаками СОКО РКФ. Категорически запрещено использовать прямые конструкции вида `@rkf_*`, «Официальный бот РКФ» или «Личный кабинет РКФ в Телеграм» во избежание блокировки за недобросовестную конкуренцию и имперсонацию (ст. 1484, 1515 ГК РФ, Telegram Impersonation Policy). Все названия ботов и утилит строятся строго на бренде CoursingStats (`@coursing_stats_tracker_bot`) с обязательным дисклеймером: *«Неофициальный помощник собаковода от CoursingStats для отслеживания статусов на rkf.online»*.
-5) **Единый официальный Telegram-бот:** Все функции мониторинга заявок и состязаний РКФ объединены в основного официального бота проекта `@coursing_stats_bot` (отображаемое имя: *CoursingStats*). Отдельные боты исключены.
-6) **Фоновый мониторинг и безопасность запросов (Safe Polling & Service Worker):** В расширении для Chrome фоновая проверка статусов реализуется через `chrome.alarms` в `background.js` (Manifest V3 Service Worker). Настройки частоты: 15 минут (быстрый), 1 час (рекомендуемый), 4 часа (в течение дня), 24 часа (раз в сутки) и 0 (только вручную). В спящем режиме Service Worker полностью выгружается из памяти браузера, создавая нулевую нагрузку на процессор и память ПК пользователя, а 24 запроса в сутки полностью безопасны для инфраструктуры РКФ.
-7) **Уведомления, звук и визуальные инварианты попапа:** Расширение поддерживает нативные уведомления Windows через `chrome.notifications` с кнопкой «Тест» и двухтональный аудиосигнал на базе Web Audio API (`AudioContext`). В настройках частоты проверки текст опций лаконичен (сохранено только пояснение «(рекомендуется)» у интервала 1 час). Для забранных документов (`.is-collected`) применен эффект «матовой бледной пленки» (`opacity: 0.52; filter: saturate(0.65)`), сохраняющий фоновый оттенок статуса (зеленый, янтарный, розовый) вместо серой заливки. Режим Chrome Side Panel полностью исключен из манифеста, восстановлена фиксированная ширина окна 780px.
-8) **Модульная ES-архитектура расширения (File-Budget < 250-300 строк):** Во избежание разрастания монолитов код расширения декомпозирован на независимые ES-модули (`<script type="module">`): `formatters.js`, `audio.js`, `api.js`, `render.js`, `settings.js`, `popup.js` и модульные таблицы стилей: `theme.css`, `auth.css`, `filters.css`, `cards.css`, `timeline.css`, `settings.css`, `dialogs.css`. Ни один файл не превышает лимит бюджета в 250–280 строк.
-9) **Минималистичный UX заголовка:** В шапке попапа размещаются только кнопки немедленного действия: кнопка обновления, разворот во вкладку и шестерёнка настроек. Кнопка выхода из профиля (Logout) с деструктивным действием убрана из шапки внутрь модального окна настроек для предотвращения случайного сброса авторизации.
-10) **Раздел трекера coursing-stats.ru/tracker/ и бесшовная дизайн-система:** Веб-версия личного кабинета оформляется не как расширение на весь экран, а как полноценный раздел портала CoursingStats (`https://coursing-stats.ru/tracker/`): навбар с логотипом и сквозными ссылками на разделы спорта/выставок/Донино, хлебные крошки, сводная панель из 4 KPI-карточек (Всего, В обработке, Готовы, Забрали), футер, тёплый кремовый фон с радиальным градиентом и текстурой зерна (`grain-overlay`). Запускается локально на основном фронтенде.
-11) **In-Memory Streaming парсер соревнований РКФ (Track 4, info.rkf.online):** Парсинг официальных Excel-книг графиков испытаний и состязаний РКФ (`https://info.rkf.online/article/fb2b53ca-bdf2-5e35-bea2-2e973592e2d7`) реализуется изолированным ядром в `rkf-tracker/shared/` (`parser.js`, `differ.js`, `search.js`). Запрещено физическое скачивание файлов на диск пользователя; разбор выполняется исключительно в оперативной памяти (fetch в `ArrayBuffer` -> `xlsx.read`). Differ отслеживает статус `APPROVED` («Утверждено РКФ», «В графике», присвоение номера в календаре) с генерацией оповещений, а поиск и фильтрация поддерживают фасетные срезы по дисциплинам, городам и клубам. Юнит-тесты выполняются строго на изолированных фикстурах без живых HTTP-запросов.
-12) **Десктопный трекер Windows и монолитная архитектура Embedded WebView2 (Track 3/4 Desktop):** Десктопный клиент (`rkf-tracker/desktop/`) строится как монолитное приложение Windows (`RkfTracker.exe`) на базе `MainWindow` со встроенным контролом `Microsoft.Web.WebView2` (запрещен запуск внешнего процесса `msedge.exe`). В окне строго отключены контекстные меню Chromium (`AreDefaultContextMenusEnabled = false`), системные хоткеи отладки/перезагрузки (`AreBrowserAcceleratorKeysEnabled = false`) и строка состояния URL. Любая внешняя навигация перехватывается в `NavigationStarting` и выносится в системный браузер пользователя по умолчанию (`Process.Start`). При закрытии окно скрывается (`Hide()`), сохраняя мгновенный вызов из трея. Опрос ленты событий (`articles_feed` в `Poller.cs`) обязан учитывать обратный хронологический порядок и дедуплицироваться через `seenBarcodes` для исключения ложных алертов по архивным записям. Уведомление `StatusChanged` генерируется строго при реальном изменении статуса активной заявки. В веб-интерфейсе демо-режим исключен, файлы отдаются локально.
-13) **Сквозной мост расширения Chrome и веб-трекера (Track 3 Extension Site Bridge):** В расширении браузера Manifest V3 (`rkf-tracker/extension/`) для передачи авторизационного токена в веб-интерфейс трекера (`https://coursing-stats.ru/tracker`, `localhost`) используется выделенный контентный скрипт `site-bridge.js` с запуском `run_at: "document_start"`. Скрипт проактивно передает токен через `window.postMessage({ type: 'CS_EXTENSION_TOKEN_AVAILABLE', token: ... })` при загрузке страницы и по событию `chrome.storage.onChanged`, а также отвечает на запрос страницы `CS_GET_EXTENSION_TOKEN`. В попапе расширения обязательна кнопка «Скопировать токен» с копированием в буфер обмена для ручного резервного ввода, стили кнопок выдержаны в эстетике Physical Glass / Old Money, а при обновлении локального кода расширения требуется перезагрузка на `chrome://extensions` (кликом по круговой стрелке).
-14) **Приоритетный вход через сайт РКФ (WebView2) и мост в Telegram (Track 3/4 Desktop):** Десктопное приложение Windows (`RkfTracker.exe`) и веб-интерфейс трекера выстроены по иерархии:
-   - *Главный приоритетный вход (Официальный сайт РКФ):* по клику на кнопку «Войти через официальный сайт РКФ Онлайн» открывается изолированное окно `LoginWindow` с нативным контролом `Microsoft.Web.WebView2`, загружающее `https://rkf.online/login`. Навигация жестко изолирована доменами `rkf.online` и `my.rkf.online`. При успешном входе окно автоматически считывает `localStorage.getItem('apikey')`, сохраняет токен в `config.json` и закрывается, а дашборд мгновенно переходит в активное состояние через опрос `/api/desktop/auth/poll-web-login`.
-   - *Мост в Telegram (1-Click Binding):* после успешного входа на главном экране отображается карточка «Получать уведомления на телефон: [ Подключить Telegram-бота в 1 клик ]». По клику генерируется безопасный тикет и открывается ссылка `https://t.me/coursing_stats_bot?start=bind_tk_<ticket>` в системном браузере (`/api/desktop/telegram/bind-url`).
-   - *Запасные способы входа (Fallback):* ввод по E-mail/паролю и ручная вставка API-токена скрыты в аккуратный выпадающий аккордеон «Другие способы входа» для пользователей, у которых заблокирован WebView2.
-   - *Стабильность рантайма и единый экземпляр (Single Instance):* активация уже запущенного окна трекера выполняется через легкий локальный loopback HTTP-запрос `GET /api/desktop/show` на порту 4199. Широковещательные вызовы Win32 `HWND_BROADCAST` строго запрещены. Рантайм `WebView2Loader.dll` обязан присутствовать в корне `desktop/` и в портативном каталоге `dist/`.
+`rkf-tracker/` (extension, desktop, bot, web) изолирован от деплоя сайта в S3 (`paths-ignore`), без серверного хранения паролей и с соблюдением Nominative Fair Use РКФ. Подробнее: [references/ops-rkf-tracker.md](references/ops-rkf-tracker.md).
 
 ### Git Ignore & Exclusion Architecture
 
@@ -188,20 +216,11 @@ Workers + Grammy + KV; aggregates only
 
 ### RKF Tracker Bot Single-Bubble Ergonomics & MenuButton Invariant
 
-В Telegram-боте RKF Tracker (`rkf-tracker/bot/`, Cloudflare Workers + Grammy) вся навигация по разделам (`cmd_start`, `cmd_status`, `cmd_competitions`, `cmd_apps`, `cmd_help`, `cmd_auth_prompt`, `cmd_auth_how`) обязана выполняться строго по принципу Single-Bubble через `ctx.editMessageText()` без дублирования сообщений в чате. Нижняя громоздкая `ReplyKeyboardMarkup` исключена в пользу нативной кнопки Telegram MenuButton (`setChatMenuButton`, WebApp `https://coursing-stats.ru/tracker/`). Все хэндлеры и вспомогательные модули строго подчиняются ограничению file-budget (< 250 строк на файл). Допустимы только локальные коммиты (`git push` выполняется исключительно по прямому запросу пользователя).
+Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton` вместо `ReplyKeyboardMarkup` и file-budget `< 250` строк. Подробнее: [references/ops-rkf-tracker.md](references/ops-rkf-tracker.md).
 
 ### RKF Tracker Security, Tickets & Cloud Sync Invariants
 
-1. **Запрет хардкода токенов в коде:** `rkf-tracker/bot/src/local-dev.ts` обязан читать `BOT_TOKEN` / `TELEGRAM_BOT_TOKEN` исключительно из `process.env` или локального `.env` (в `.gitignore`).
-2. **Защита Worker-эндпоинтов:** В `rkf-tracker/bot/src/worker.ts` запрещены публичные `/debug`-маршруты, отдающие обновления/PII; административные маршруты (`/get-me`, `/webhook-info`, `/set-webhook`) требуют `ADMIN_SECRET`, а `/webhook` проверяет `X-Telegram-Bot-Api-Secret-Token` при наличии `WEBHOOK_SECRET`. CORS ограничен доверенными доменами (`coursing-stats.ru`, `localhost`, `chrome-extension://`).
-3. **Одноразовые тикеты привязки вместо токена в URL:** Все клиенты (сайт, расширение, букмарклет, Desktop) передают сессию в Telegram строго через `POST /api/auth/ticket` (`crypto.randomUUID()`, TTL 600 сек, формат `bind_tk_<ticket>`), а передача токена из расширения на сайт выполняется через `window.postMessage` (`site-bridge.js`) без `?token=` в URL.
-4. **Безопасность расширения и Desktop WebView2:** В `rkf-tracker/extension/` весь рендер полей API РКФ обязан проходить через `escapeHtml()`. В `rkf-tracker/desktop/LocalServer.cs` статические пути валидируются через `Path.GetFullPath()`, а `MainWindow.cs` не очищает общий `WebViewProfile` во избежание сброса веб-сессии `LoginWindow.cs`.
-5. **Хранение пользователей KV и облачный `/api/sync`:** Список пользователей бота перечисляется через `kv.list({ prefix: 'user:' })` без гонки записи в `users:index`; при `AUTH_EXPIRED` уведомление отправляется однократно (`authExpiredNotifiedAt`). Состояние отметок «Забрали» и подписок синхронизируется через `GET/PUT /api/sync` по SHA-256 хэшу токена.
-6. **Единый серверный мониторинг графика РКФ и политика обновлений:** Воркер (`rkf-tracker/bot/src/services/calendar-sync.ts`) по фиксированному часовому крону (`0 * * * *`) скачивает актуальный `.xlsx` со страницы `info.rkf.online` в `KV_STORAGE` (`calendar:2026:v1`) и отдает всем клиентам (сайту, боту, расширению, Desktop) через `GET /api/competitions` (5 мин кэш, откат на статический JSON). На сайте и сервере кнопки/эндпоинты ручного обновления исключены (заявки на `/tracker` обновляются автоматически при открытии страницы, а настраиваемый интервал опроса разрешен только в локальных клиентах пользователя — расширении и Desktop).
-7. **Нативная интеграция `/tracker` в основной сайт и безопасность логина:**
-   - В обычном браузере `/tracker` использует стандартную шапку сайта (`NavDesktop`/`NavMobile`), а `NavTracker` включается только внутри Telegram Mini App (`Telegram.WebApp.initData`); точки входа — в `Competitions2027` и `/about` (без отдельного пилла рядом с «Породы» в `NavDesktop`).
-   - Вкладки `/tracker` используют единый `MobileSubNavTabs` (`TrackerSubNav.tsx`), статус и кнопка «Аккаунт» (`TrackerSyncBar.tsx`) показываются только внутри вкладки «Заявки» при активной сессии, модалки рендерятся через `createPortal(..., document.body)` с `z-[100]`, а в `TrackerCompetitionRow` свернутая строка содержит только дату в 1 строку, название клуба (раскрывает спойлер), чип `Протокол`, статус, колокольчик и шеврон.
-   - Пароли при логине в `rkf.online` не обрезаются через `.trim()` (`worker-auth.ts`, `rkf-api.ts`, `TrackerAuthPasswordForm.tsx`), а `buildCorsHeaders` в `worker.ts` допускает `*.trycloudflare.com` для локальных Vite-туннелей.
+Одноразовые тикеты `bind_tk_<ticket>`, `escapeHtml()` в расширении, единый часовой крон `calendar:2026:v1` и запрет `.trim()` для паролей. Подробнее: [references/ops-rkf-tracker.md](references/ops-rkf-tracker.md).
 
 ### Strict Frontend Build, CI Tests & Unified Bot Tracker Security
 
@@ -214,7 +233,7 @@ Workers + Grammy + KV; aggregates only
 ### Monthly S3 Push Cadence, Deploy Billing Guard & Bucket Hygiene
 
 1. **Ежемесячное накопление крупных обновлений данных (`data/v1/`):** Новые соревнования, выставки РКФ и массовые пересборки индексов копятся локально и пушатся на прод **1 раз в ~28–30 дней**, а ежедневные обновления Донино и плана 2027 идут отдельно через `update-speed-records.yml` (0 ₽). Перед любым `git push origin main`, затрагивающим сайт/данные, агент обязан проверить дату последнего S3-деплоя командой `git log -1 origin/main -- . ':!bot' ':!rkf-tracker' --format="%ci %h %s"` и при интервале `< 28` дней предупредить пользователя, получив подтверждение (UI-правки или мелкие турниры после внедрения `loader.js` + `_seo-state.json.gz` тратят минимум операций S3).
-2. **Точечный S3 sync без полного `LIST` бакета и трекинг `_data-deploy-sha.txt`:** Статические папки (`.well-known`, `bimi`, `bot`, `favicons`, `images`, `protocols`) синхронизируются по префиксам, корневые немаскируемые файлы (`sitemap*.xml`, `og-image.png`, `robots.txt`) сверяются одним запросом `list-objects-v2 --delimiter "/"`. В `deploy.yml` обязателен `fetch-depth: 0`: дифф `data/v1/` считается от реального последнего задеплоенного SHA в S3 (`_data-deploy-sha.txt`, не от хрупкого `github.event.before`), обновляясь сразу перед заливкой фронтенда (при отсутствии маркера — автоматический полный синк, при `> 2000` файлов — тоже) с исключением внутренних директорий (`dogs/by-id/`, `shows/exhibitions/`, `shows/indexes/show-dog-lookup/`). Хабы (`/tmp/seo-hubs.txt`) льются до медленной дельты entity-страниц (`s3_apply_delta.py --workers 64`).
+2. **Нулевой `LIST` по данным, gzip HTML/JSON и S3 Cost Guard:** `deploy.yml` игнорирует непродовые пути (`docs/**`, `.agents/**`, `*.md`, `backend/tests/**`, `vitest.config.*`). И инкрементальная, и полная (`full_sync`) заливка `data/v1/` (и крон `update-speed-records.yml`) идут через `s3_apply_delta.py --gzip-json --archive-cache-control "public, max-age=604800"` (0 вызовов `LIST`, `shows/protocols/` исключены, fail-closed `_data-deploy-sha.txt` и `_frontend-deploy-sha.txt`). Для `/assets/` выполняется один `list-objects-v2 --prefix "assets/"` + `s3_apply_delta.py --precompressed-gzip`; `frontend/public/` и `/protocols/` синкаются только при диффе от `_frontend-deploy-sha.txt`. Некорневые хабы (~345) и ~77.6k entity-страниц (массовые 50k редиректов алиасов отключены через `PRERENDER_ALIASES_MAX=0` при сохранении 37 `id-migrations.json` и всех 56.8k выставок) используют `/assets/loader.js`, трекаются в `_seo-state.json.gz` (fail-closed `head-object`) и заливаются с `--gzip-html` (кроме `UNCOMPRESSED_HTML_KEYS`: `index.html`, `404.html`, `spa-shell/index.html` для защиты S3 `--error-document`) с `public, max-age=3600, stale-while-revalidate=86400` на entity HTML. `S3 Cost Guard` блокирует деплой при `entity_delta > 5000` без `full_prerender=true` / `[allow large seo]`. `frontend/public/robots.txt` блокирует скрейперов (`Bytespider`, `AhrefsBot`, `SemrushBot`, `CCBot`, `GPTBot`, `ClaudeBot`), сохраняя доступ `Google-Extended`, `OAI-SearchBot`, `PerplexityBot`.
 3. **Защита 87 классических выставок и окна сборок в `assets/`:** В `data/v1/shows/exhibitions/` на S3 хранятся 87 файлов из `data/v1/shows/index.json`, которых нет в `shows/protocols/` — при зачистке дублей их удалять запрещено. В `assets/` на S3 удаляются только корневые `assets/*.{js,css}` старше 7 дней, отсутствующие в текущей сборке, не затрагивая `loader.js` и медиапапки (`badges`, `brand`, `errors`, `hero`, `home`, `icons`).
 4. **Бесплатный DNS-хостинг (Selectel) вместо Yandex Cloud DNS:** Публичный DNS для `coursing-stats.ru` вынесен в Selectel (`a..d.ns.selectel.ru`, зона в reg.ru), чтобы не платить ~44 ₽/мес за Yandex Cloud DNS (остается только Object Storage ~12–20 ₽/мес и бесплатный Certificate Manager). Корневой `ALIAS` -> `coursing-stats.ru.website.yandexcloud.net.` (TTL 600) скрыт в UI Selectel, но создается нативно через DNS API v2 (`POST /zones/{zone_id}/rrset`, единственное число, с Project IAM-токеном `X-Auth-Token`); статические API-ключи (`X-Token`) работают только в legacy v1. Для автопродления SSL и Search Console обязательны оба `_acme-challenge` / `_acme-challenge.www` `CNAME` (`*.cm.yandexcloud.net.`) и корневой `TXT` (`google-site-verification=...`).
 
