@@ -19,4 +19,12 @@ describe('robots.txt', () => {
     expect(text).toMatch(/Disallow:\s*\/login/i)
     expect(text).toMatch(/Disallow:\s*\/account/i)
   })
+
+  it('allows Google AI and blocks high-volume scrapers to protect S3 GET quota', () => {
+    const text = fs.readFileSync(robotsPath, 'utf8')
+    expect(text).toMatch(/User-agent:\s*Google-Extended\s+Allow:\s*\//i)
+    for (const bot of ['Bytespider', 'AhrefsBot', 'SemrushBot', 'CCBot']) {
+      expect(text).toMatch(new RegExp(`User-agent:\\s*${bot}\\s+Disallow:\\s*\\/`, 'i'))
+    }
+  })
 })
