@@ -7,6 +7,13 @@ on:
     paths-ignore:
       - 'bot/**'
       - 'rkf-tracker/**'
+      - 'docs/**'
+      - '.agents/**'
+      - 'AGENTS.md'
+      - 'README.md'
+      - '**/*.md'
+      - 'backend/tests/**'
+      - 'vitest.config.*'
   workflow_dispatch:
     inputs:
       full_sync:
@@ -58,31 +65,96 @@ jobs:
 
       - name: Run full test suite
         run: yarn test -- --maxWorkers=2
-      
-      - name: Export HTML protocols
-        run: yarn run export-all-protocols
-      
-      - name: Build frontend
-        working-directory: ./frontend
-        run: yarn build
 
       - name: Install AWS CLI & Configure Performance
         run: |
           pip install awscli boto3
           aws configure set default.s3.max_concurrent_requests 50
 
+      - name: Detect static & protocol changes
+        id: static-diff
+        run: |
+          git config core.quotepath false
+          LAST_FE_SHA=""
+          if aws s3api head-object --bucket "${S3_BUCKET}" --key "_frontend-deploy-sha.txt" --endpoint-url https://storage.yandexcloud.net >/dev/null 2>/tmp/head-fe-sha-err.txt; then
+            OK=false
+            for attempt in 1 2 3; do
+              if aws s3 cp "s3://${S3_BUCKET}/_frontend-deploy-sha.txt" /tmp/last-fe-sha.txt --endpoint-url https://storage.yandexcloud.net --only-show-errors; then
+                LAST_FE_SHA=$(tr -d '[:space:]' < /tmp/last-fe-sha.txt || true)
+                OK=true
+                break
+              fi
+              sleep 2
+            done
+            if [ "$OK" != "true" ]; then
+              echo "::error::_frontend-deploy-sha.txt exists on S3 but download failed after 3 attempts. Aborting."
+              exit 1
+            fi
+          elif grep -qiE '404|Not Found|NoSuchKey' /tmp/head-fe-sha-err.txt; then
+            LAST_FE_SHA=""
+          else
+            cat /tmp/head-fe-sha-err.txt >&2 || true
+            echo "::error::Failed to verify _frontend-deploy-sha.txt on S3. Aborting."
+            exit 1
+          fi
+
+          PROTOCOLS_CHANGED=false
+          PUBLIC_CHANGED=false
+
+          if [ "${{ inputs.full_sync }}" = "true" ] || [ -z "$LAST_FE_SHA" ] || ! git cat-file -e "${LAST_FE_SHA}^{commit}" 2>/dev/null; then
+            PROTOCOLS_CHANGED=true
+            PUBLIC_CHANGED=true
+          else
+            if ! git diff --quiet "$LAST_FE_SHA" HEAD -- data/v1/competitions/ data/v1/calendar/ backend/scripts/export/; then
+              PROTOCOLS_CHANGED=true
+            fi
+            if ! git diff --quiet "$LAST_FE_SHA" HEAD -- frontend/public/; then
+              PUBLIC_CHANGED=true
+            fi
+          fi
+
+          echo "last_fe_sha=${LAST_FE_SHA}" >> $GITHUB_OUTPUT
+          echo "protocols_changed=${PROTOCOLS_CHANGED}" >> $GITHUB_OUTPUT
+          echo "public_changed=${PUBLIC_CHANGED}" >> $GITHUB_OUTPUT
+          echo "Static diff (base=${LAST_FE_SHA:-none}): protocols_changed=${PROTOCOLS_CHANGED}, public_changed=${PUBLIC_CHANGED}"
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+
+      - name: Export HTML protocols
+        if: steps.static-diff.outputs.protocols_changed == 'true'
+        run: yarn run export-all-protocols
+
+      - name: Build frontend
+        working-directory: ./frontend
+        run: yarn build
+
       - name: Prerender SEO HTML (Incremental)
         id: prerender-step
         run: |
           STATE_EXISTED=false
-          if aws s3 cp "s3://${S3_BUCKET}/_seo-state.json.gz" /tmp/seo-state-in.json.gz --endpoint-url https://storage.yandexcloud.net --only-show-errors 2>/dev/null; then
-            if gzip -dc /tmp/seo-state-in.json.gz > /tmp/seo-state-in.json 2>/dev/null && [ -s /tmp/seo-state-in.json ]; then
-              STATE_EXISTED=true
-            else
-              echo '{}' > /tmp/seo-state-in.json
+          if aws s3api head-object --bucket "${S3_BUCKET}" --key "_seo-state.json.gz" --endpoint-url https://storage.yandexcloud.net >/dev/null 2>/tmp/head-seo-err.txt; then
+            OK=false
+            for attempt in 1 2 3; do
+              if aws s3 cp "s3://${S3_BUCKET}/_seo-state.json.gz" /tmp/seo-state-in.json.gz --endpoint-url https://storage.yandexcloud.net --only-show-errors && \
+                 gzip -dc /tmp/seo-state-in.json.gz > /tmp/seo-state-in.json && [ -s /tmp/seo-state-in.json ]; then
+                OK=true
+                break
+              fi
+              sleep 2
+            done
+            if [ "$OK" != "true" ]; then
+              echo "::error::_seo-state.json.gz exists on S3 but download/decompress failed after 3 attempts. Aborting to prevent full entity re-upload."
+              exit 1
             fi
-          else
+            STATE_EXISTED=true
+          elif grep -qiE '404|Not Found|NoSuchKey' /tmp/head-seo-err.txt; then
             echo '{}' > /tmp/seo-state-in.json
+          else
+            cat /tmp/head-seo-err.txt >&2 || true
+            echo "::error::Failed to verify _seo-state.json.gz on S3. Aborting to prevent accidental full entity re-upload."
+            exit 1
           fi
 
           EXTRA_FLAGS=""
@@ -106,6 +178,7 @@ jobs:
           echo "state_existed=${STATE_EXISTED}" >> $GITHUB_OUTPUT
           echo "delta_count=${DELTA_COUNT}" >> $GITHUB_OUTPUT
           echo "delete_count=${DELETE_COUNT}" >> $GITHUB_OUTPUT
+          echo "hub_count=${HUB_COUNT}" >> $GITHUB_OUTPUT
           echo "SEO plan: hubs=${HUB_COUNT}, entity_delta=${DELTA_COUNT}, entity_delete=${DELETE_COUNT}, state_existed=${STATE_EXISTED}"
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -118,25 +191,43 @@ jobs:
           git config core.quotepath false
 
           LAST_DATA_SHA=""
-          if aws s3 cp "s3://${S3_BUCKET}/_data-deploy-sha.txt" /tmp/last-data-sha.txt --endpoint-url https://storage.yandexcloud.net --only-show-errors 2>/dev/null; then
-            LAST_DATA_SHA=$(tr -d '[:space:]' < /tmp/last-data-sha.txt || true)
+          if aws s3api head-object --bucket "${S3_BUCKET}" --key "_data-deploy-sha.txt" --endpoint-url https://storage.yandexcloud.net >/dev/null 2>/tmp/head-sha-err.txt; then
+            OK=false
+            for attempt in 1 2 3; do
+              if aws s3 cp "s3://${S3_BUCKET}/_data-deploy-sha.txt" /tmp/last-data-sha.txt --endpoint-url https://storage.yandexcloud.net --only-show-errors; then
+                LAST_DATA_SHA=$(tr -d '[:space:]' < /tmp/last-data-sha.txt || true)
+                OK=true
+                break
+              fi
+              sleep 2
+            done
+            if [ "$OK" != "true" ]; then
+              echo "::error::_data-deploy-sha.txt exists on S3 but download failed after 3 attempts. Aborting to prevent unnecessary full data upload."
+              exit 1
+            fi
+          elif grep -qiE '404|Not Found|NoSuchKey' /tmp/head-sha-err.txt; then
+            LAST_DATA_SHA=""
+          else
+            cat /tmp/head-sha-err.txt >&2 || true
+            echo "::error::Failed to verify _data-deploy-sha.txt on S3. Aborting to prevent accidental full data upload."
+            exit 1
           fi
+
+          CHANGED_COUNT=0
+          DELETED_COUNT=0
 
           if [ "${{ inputs.full_sync }}" = "true" ] || git log -1 --pretty=%B | grep -q '\[full sync\]'; then
             echo "mode=full" >> $GITHUB_OUTPUT
             echo "Full sync requested"
-          elif ! aws s3 ls "s3://${S3_BUCKET}/data/v1/ui-flags.json" --endpoint-url https://storage.yandexcloud.net > /dev/null 2>&1; then
-            echo "mode=full" >> $GITHUB_OUTPUT
-            echo "data/v1/ui-flags.json not found on S3 — triggering automatic full sync recovery"
           elif [ -z "$LAST_DATA_SHA" ] || ! git cat-file -e "${LAST_DATA_SHA}^{commit}" 2>/dev/null; then
             echo "mode=full" >> $GITHUB_OUTPUT
-            echo "No valid _data-deploy-sha.txt on S3 (${LAST_DATA_SHA:-empty}) — running full data sync to guarantee parity"
+            echo "No valid _data-deploy-sha.txt on S3 (${LAST_DATA_SHA:-empty}) — running full data upload"
           elif git diff --quiet "$LAST_DATA_SHA" HEAD -- data/v1/; then
             echo "mode=none" >> $GITHUB_OUTPUT
             echo "No data files changed since ${LAST_DATA_SHA}. Skipping data deploy step."
           else
-            git -c core.quotepath=false diff --name-only --diff-filter=d "$LAST_DATA_SHA" HEAD -- data/v1/ | grep -Ev '^data/v1/(dogs/by-id/|dogs/registry\.json|judges/registry\.json|shows/exhibitions/|shows/exhibitions-rkf/|shows/indexes/year-data/|shows/indexes/show-dog-lookup/|shows/indexes/show-dog-lookup\.json|shows/indexes/dog-ranking(-[0-9]+|-unknown)?\.json|pc-db\.sqlite|audit/|README\.md|publish-manifest\.json)' > /tmp/changed_files.txt || true
-            git -c core.quotepath=false diff --name-only --diff-filter=D "$LAST_DATA_SHA" HEAD -- data/v1/ | grep -Ev '^data/v1/(dogs/by-id/|dogs/registry\.json|judges/registry\.json|shows/exhibitions/|shows/exhibitions-rkf/|shows/indexes/year-data/|shows/indexes/show-dog-lookup/|shows/indexes/show-dog-lookup\.json|shows/indexes/dog-ranking(-[0-9]+|-unknown)?\.json|pc-db\.sqlite|audit/|README\.md|publish-manifest\.json)' > /tmp/deleted_files.txt || true
+            git -c core.quotepath=false diff --name-only --diff-filter=d "$LAST_DATA_SHA" HEAD -- data/v1/ | grep -Ev '^data/v1/(dogs/by-id/|dogs/registry\.json|judges/registry\.json|shows/exhibitions/|shows/exhibitions-rkf/|shows/indexes/year-data/|shows/indexes/show-dog-lookup/|shows/indexes/show-dog-lookup\.json|shows/indexes/dog-ranking(-[0-9]+|-unknown)?\.json|shows/protocols/|pc-db\.sqlite|audit/|README\.md|publish-manifest\.json)' > /tmp/changed_files.txt || true
+            git -c core.quotepath=false diff --name-only --diff-filter=D "$LAST_DATA_SHA" HEAD -- data/v1/ | grep -Ev '^data/v1/(dogs/by-id/|dogs/registry\.json|judges/registry\.json|shows/exhibitions/|shows/exhibitions-rkf/|shows/indexes/year-data/|shows/indexes/show-dog-lookup/|shows/indexes/show-dog-lookup\.json|shows/indexes/dog-ranking(-[0-9]+|-unknown)?\.json|shows/protocols/|pc-db\.sqlite|audit/|README\.md|publish-manifest\.json)' > /tmp/deleted_files.txt || true
 
             CHANGED_COUNT=$(grep -c -v '^$' /tmp/changed_files.txt || true)
             DELETED_COUNT=$(grep -c -v '^$' /tmp/deleted_files.txt || true)
@@ -148,28 +239,53 @@ jobs:
             if [ "$CHANGED_COUNT" -eq 0 ] && [ "$DELETED_COUNT" -eq 0 ]; then
               echo "mode=none" >> $GITHUB_OUTPUT
               echo "Only internal/excluded data files changed since ${LAST_DATA_SHA}. Skipping S3 data deploy."
-            elif [ "$CHANGED_COUNT" -gt 2000 ]; then
-              echo "mode=full" >> $GITHUB_OUTPUT
-              echo "More than 2000 publishable files changed ($CHANGED_COUNT), falling back to full s3 sync"
             else
               echo "mode=incremental" >> $GITHUB_OUTPUT
             fi
           fi
+
+          echo "changed_count=${CHANGED_COUNT}" >> $GITHUB_OUTPUT
+          echo "deleted_count=${DELETED_COUNT}" >> $GITHUB_OUTPUT
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
 
+      - name: S3 Cost Guard (Verify Blast Radius)
+        if: inputs.dry_run != true
+        run: |
+          DELTA_COUNT="${{ steps.prerender-step.outputs.delta_count }}"
+          STATE_EXISTED="${{ steps.prerender-step.outputs.state_existed }}"
+          MAX_SAFE_SEO_DELTA=5000
+
+          ALLOW_LARGE=false
+          if [ "${{ inputs.full_prerender }}" = "true" ] || git log -1 --pretty=%B | grep -qE '\[(seo full|allow large seo)\]'; then
+            ALLOW_LARGE=true
+          fi
+
+          if [ "$DELTA_COUNT" -gt "$MAX_SAFE_SEO_DELTA" ] && [ "$ALLOW_LARGE" != "true" ]; then
+            EST_RUB=$(awk "BEGIN { printf \"%.2f\", $DELTA_COUNT * 0.000435 }")
+            echo "::error::S3 Cost Guard blocked deploy: entity HTML delta is ${DELTA_COUNT} (> ${MAX_SAFE_SEO_DELTA}, est. ~${EST_RUB} RUB in PUTs, state_existed=${STATE_EXISTED})."
+            echo "This usually happens when frontend/index.html or html-shell.ts changed, or _seo-state.json.gz was reset."
+            echo "To authorize intentionally, include [allow large seo] in the commit message or run workflow_dispatch with full_prerender=true."
+            exit 1
+          fi
+
+          echo "Cost Guard OK: entity_delta=${DELTA_COUNT}, data_mode=${{ steps.data-diff.outputs.mode }}, data_changed=${{ steps.data-diff.outputs.changed_count }}"
+
       - name: Deploy changed data files (Incremental)
         if: inputs.dry_run != true && steps.data-diff.outputs.mode == 'incremental'
         run: |
-          echo "Uploading changed publishable files in parallel..."
-          tr '\n' '\0' < /tmp/changed_files.txt | \
-            xargs -0 -r -P 16 -I {} sh -c '[ -n "$1" ] && [ -f "$1" ] && aws s3 cp "$1" "s3://${S3_BUCKET}/$1" --endpoint-url https://storage.yandexcloud.net --acl public-read --cache-control "public, max-age=3600, must-revalidate" --only-show-errors' _ {}
-
-          echo "Removing deleted files from S3..."
-          tr '\n' '\0' < /tmp/deleted_files.txt | \
-            xargs -0 -r -P 16 -I {} sh -c '[ -n "$1" ] && aws s3 rm "s3://${S3_BUCKET}/$1" --endpoint-url https://storage.yandexcloud.net --only-show-errors' _ {}
+          echo "Uploading changed publishable data files via boto3 delta sync (gzip JSON)..."
+          python3 backend/scripts/ops/s3_apply_delta.py \
+            --bucket "${S3_BUCKET}" \
+            --root-dir "." \
+            --upload-list /tmp/changed_files.txt \
+            --delete-list /tmp/deleted_files.txt \
+            --workers 64 \
+            --gzip-json \
+            --cache-control "public, max-age=3600, must-revalidate" \
+            --archive-cache-control "public, max-age=604800"
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -178,28 +294,35 @@ jobs:
       - name: Deploy all data (Full Sync)
         if: inputs.dry_run != true && steps.data-diff.outputs.mode == 'full'
         run: |
-          echo "Running full S3 sync for public data/v1/ (respecting publish-exclude rules)..."
-          aws s3 sync data/v1/ s3://${{ secrets.S3_BUCKET }}/data/v1/ \
-            --endpoint-url https://storage.yandexcloud.net \
-            --acl public-read \
-            --exclude "shows/protocols/*" \
-            --exclude "shows/exhibitions/*" \
-            --exclude "shows/exhibitions-rkf/*" \
-            --exclude "shows/indexes/year-data/*" \
-            --exclude "shows/indexes/show-dog-lookup/*" \
-            --exclude "shows/indexes/show-dog-lookup.json" \
-            --exclude "shows/indexes/dog-ranking.json" \
-            --exclude "shows/indexes/dog-ranking-unknown.json" \
-            --exclude "dogs/by-id/*" \
-            --exclude "dogs/registry.json" \
-            --exclude "judges/registry.json" \
-            --exclude "pc-db.sqlite*" \
-            --exclude "audit/*" \
-            --exclude "README.md" \
-            --exclude "publish-manifest.json" \
+          echo "Collecting publishable data/v1/ files locally (0 S3 LIST calls, excluding shows/protocols/*)..."
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const excludeRe = /^data\/v1\/(dogs\/by-id\/|dogs\/registry\.json|judges\/registry\.json|shows\/exhibitions\/|shows\/exhibitions-rkf\/|shows\/indexes\/year-data\/|shows\/indexes\/show-dog-lookup\/|shows\/indexes\/show-dog-lookup\.json|shows\/indexes\/dog-ranking(-[0-9]+|-unknown)?\.json|shows\/protocols\/|pc-db\.sqlite|audit\/|README\.md|publish-manifest\.json)/;
+            const out = [];
+            function walk(dir) {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                const rel = full.replace(/\\/g, "/");
+                if (entry.isDirectory()) {
+                  if (!excludeRe.test(rel + "/")) walk(full);
+                } else if (entry.isFile() && !excludeRe.test(rel)) {
+                  out.push(rel);
+                }
+              }
+            }
+            walk("data/v1");
+            fs.writeFileSync("/tmp/full_data_files.txt", out.join("\n") + "\n");
+            console.log("Publishable data files to upload (gzip JSON):", out.length);
+          '
+          python3 backend/scripts/ops/s3_apply_delta.py \
+            --bucket "${S3_BUCKET}" \
+            --root-dir "." \
+            --upload-list /tmp/full_data_files.txt \
+            --workers 64 \
+            --gzip-json \
             --cache-control "public, max-age=3600, must-revalidate" \
-            --delete \
-            --only-show-errors
+            --archive-cache-control "public, max-age=604800"
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -225,43 +348,87 @@ jobs:
           # 1. Compress JS and CSS chunks in frontend/dist/assets with gzip level 9 (including loader.js)
           yarn run compress-assets
 
-          # 2. Upload gzipped CSS chunks (immutable 1y)
-          aws s3 sync frontend/dist/assets/ s3://${S3_BUCKET}/assets/ \
+          # 2. Fetch existing /assets/ once and compute exact diff + stale chunk pruning (>7d)
+          aws s3api list-objects-v2 \
+            --bucket "${S3_BUCKET}" \
+            --prefix "assets/" \
             --endpoint-url https://storage.yandexcloud.net \
-            --acl public-read \
-            --exclude "*" \
-            --include "*.css" \
-            --content-encoding gzip \
-            --content-type "text/css; charset=utf-8" \
-            --size-only \
-            --cache-control "public, max-age=31536000, immutable" \
-            --only-show-errors
+            --query "Contents[].[Key,LastModified,Size]" \
+            --output json > /tmp/s3-assets-objects.json || echo '[]' > /tmp/s3-assets-objects.json
 
-          # 3. Upload gzipped JS chunks (immutable 1y, excluding loader.js which uses no-cache)
-          aws s3 sync frontend/dist/assets/ s3://${S3_BUCKET}/assets/ \
-            --endpoint-url https://storage.yandexcloud.net \
-            --acl public-read \
-            --exclude "*" \
-            --include "*.js" \
-            --exclude "loader.js" \
-            --content-encoding gzip \
-            --content-type "application/javascript; charset=utf-8" \
-            --size-only \
-            --cache-control "public, max-age=31536000, immutable" \
-            --only-show-errors
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const raw = JSON.parse(fs.readFileSync("/tmp/s3-assets-objects.json", "utf8")) || [];
+            const rows = Array.isArray(raw) ? raw : [];
+            const remoteMap = new Map();
+            for (const row of rows) {
+              if (!Array.isArray(row) || typeof row[0] !== "string") continue;
+              remoteMap.set(row[0], { lastMod: row[1], size: Number(row[2]) });
+            }
 
-          # 4. Upload remaining static assets in /assets/ (badges, brand, errors, hero, home, icons)
-          aws s3 sync frontend/dist/assets/ s3://${S3_BUCKET}/assets/ \
-            --endpoint-url https://storage.yandexcloud.net \
-            --acl public-read \
-            --exclude "*.css" \
-            --exclude "*.js" \
-            --size-only \
-            --cache-control "public, max-age=31536000, immutable" \
-            --only-show-errors
+            const distDir = "frontend/dist";
+            const gzUploads = [];
+            const rawUploads = [];
+            const localRootChunks = new Set();
 
-          # 5. Upload stable /assets/loader.js with must-revalidate so entity pages pick up new JS/CSS immediately
-          aws s3 cp frontend/dist/assets/loader.js s3://${S3_BUCKET}/assets/loader.js \
+            function walk(dir) {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  walk(full);
+                } else if (entry.isFile()) {
+                  const relKey = path.relative(distDir, full).replace(/\\/g, "/");
+                  if (relKey === "assets/loader.js") continue;
+                  if (/^assets\/[^/]+\.(js|css)$/.test(relKey)) localRootChunks.add(relKey);
+                  const localSize = fs.statSync(full).size;
+                  const remote = remoteMap.get(relKey);
+                  if (!remote || remote.size !== localSize) {
+                    if (relKey.endsWith(".js") || relKey.endsWith(".css") || relKey.endsWith(".json")) {
+                      gzUploads.push(relKey);
+                    } else {
+                      rawUploads.push(relKey);
+                    }
+                  }
+                }
+              }
+            }
+            walk(path.join(distDir, "assets"));
+
+            const cutoffMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            const stale = [];
+            for (const [k, info] of remoteMap.entries()) {
+              if (!/^assets\/[^/]+\.(js|css)$/.test(k) || k === "assets/loader.js") continue;
+              if (localRootChunks.has(k)) continue;
+              const mtimeMs = Date.parse(info.lastMod);
+              if (Number.isFinite(mtimeMs) && mtimeMs < cutoffMs) stale.push(k);
+            }
+
+            fs.writeFileSync("/tmp/assets_upload_gz.txt", gzUploads.length ? gzUploads.join("\n") + "\n" : "");
+            fs.writeFileSync("/tmp/assets_upload_raw.txt", rawUploads.length ? rawUploads.join("\n") + "\n" : "");
+            fs.writeFileSync("/tmp/assets_delete.txt", stale.length ? stale.join("\n") + "\n" : "");
+            console.log(`Assets diff: gz=${gzUploads.length}, raw=${rawUploads.length}, prune=${stale.length}`);
+          '
+
+          # 3. Upload changed gzipped JS/CSS chunks (immutable 1y)
+          python3 backend/scripts/ops/s3_apply_delta.py \
+            --bucket "${S3_BUCKET}" \
+            --root-dir "frontend/dist" \
+            --upload-list /tmp/assets_upload_gz.txt \
+            --workers 32 \
+            --precompressed-gzip \
+            --cache-control "public, max-age=31536000, immutable"
+
+          # 4. Upload changed static assets in /assets/ (badges, brand, errors, hero, home, icons)
+          python3 backend/scripts/ops/s3_apply_delta.py \
+            --bucket "${S3_BUCKET}" \
+            --root-dir "frontend/dist" \
+            --upload-list /tmp/assets_upload_raw.txt \
+            --workers 32 \
+            --cache-control "public, max-age=31536000, immutable"
+
+          # 5. Upload stable /assets/loader.js with must-revalidate so entity & hub pages pick up new JS/CSS immediately
+          aws s3 cp frontend/dist/assets/loader.js s3://${{ secrets.S3_BUCKET }}/assets/loader.js \
             --endpoint-url https://storage.yandexcloud.net \
             --acl public-read \
             --content-encoding gzip \
@@ -269,72 +436,80 @@ jobs:
             --cache-control "public, max-age=0, must-revalidate" \
             --only-show-errors
 
-          # 6. Sync small static subdirectories directly (avoids bucket-wide LIST over 56k protocols / 25k dogs)
-          for dir in .well-known bimi bot favicons images; do
-            if [ -d "frontend/dist/$dir" ]; then
-              aws s3 sync "frontend/dist/$dir/" "s3://${S3_BUCKET}/$dir/" \
-                --endpoint-url https://storage.yandexcloud.net \
-                --acl public-read \
-                --delete \
-                --size-only \
-                --cache-control "public, max-age=604800" \
-                --only-show-errors
-            fi
-          done
+          # 6. Sync static public subdirectories & root files only when frontend/public/ changed
+          if [ "${{ steps.static-diff.outputs.public_changed }}" = "true" ]; then
+            for dir in .well-known bimi bot favicons images; do
+              if [ -d "frontend/dist/$dir" ]; then
+                aws s3 sync "frontend/dist/$dir/" "s3://${S3_BUCKET}/$dir/" \
+                  --endpoint-url https://storage.yandexcloud.net \
+                  --acl public-read \
+                  --delete \
+                  --size-only \
+                  --cache-control "public, max-age=604800" \
+                  --only-show-errors
+              fi
+            done
 
-          # 7. Upload only added/resized root non-HTML files (sitemaps, og-image, robots.txt, manifest, llms) using single delimiter='/' LIST
-          aws s3api list-objects-v2 \
-            --bucket "${S3_BUCKET}" \
-            --delimiter "/" \
-            --endpoint-url https://storage.yandexcloud.net \
-            --query "Contents[].[Key,Size]" \
-            --output json > /tmp/s3-root-objects.json || echo '[]' > /tmp/s3-root-objects.json
+            aws s3api list-objects-v2 \
+              --bucket "${S3_BUCKET}" \
+              --delimiter "/" \
+              --endpoint-url https://storage.yandexcloud.net \
+              --query "Contents[].[Key,Size]" \
+              --output json > /tmp/s3-root-objects.json || echo '[]' > /tmp/s3-root-objects.json
 
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const raw = JSON.parse(fs.readFileSync("/tmp/s3-root-objects.json", "utf8")) || [];
-            const remoteSizes = new Map(Array.isArray(raw) ? raw.filter(Boolean).map(([k, s]) => [k, Number(s)]) : []);
-            const distDir = "frontend/dist";
-            const changed = [];
-            for (const entry of fs.readdirSync(distDir, { withFileTypes: true })) {
-              if (!entry.isFile() || entry.name.endsWith(".html")) continue;
-              const localSize = fs.statSync(path.join(distDir, entry.name)).size;
-              if (remoteSizes.get(entry.name) !== localSize) changed.push(entry.name);
-            }
-            fs.writeFileSync("/tmp/root_upload.txt", changed.length ? changed.join("\n") + "\n" : "");
-            console.log("Root static files to upload:", changed.length);
-          '
+            node -e '
+              const fs = require("fs");
+              const path = require("path");
+              const raw = JSON.parse(fs.readFileSync("/tmp/s3-root-objects.json", "utf8")) || [];
+              const remoteSizes = new Map(Array.isArray(raw) ? raw.filter(Boolean).map(([k, s]) => [k, Number(s)]) : []);
+              const distDir = "frontend/dist";
+              const changed = [];
+              for (const entry of fs.readdirSync(distDir, { withFileTypes: true })) {
+                if (!entry.isFile() || entry.name.endsWith(".html")) continue;
+                const localSize = fs.statSync(path.join(distDir, entry.name)).size;
+                if (remoteSizes.get(entry.name) !== localSize) changed.push(entry.name);
+              }
+              fs.writeFileSync("/tmp/root_upload.txt", changed.length ? changed.join("\n") + "\n" : "");
+              console.log("Root static files to upload:", changed.length);
+            '
 
-          tr '\n' '\0' < /tmp/root_upload.txt | \
-            xargs -0 -r -P 8 -I {} sh -c '[ -n "$1" ] && aws s3 cp "frontend/dist/$1" "s3://${S3_BUCKET}/$1" --endpoint-url https://storage.yandexcloud.net --acl public-read --cache-control "public, max-age=604800" --only-show-errors' _ {}
+            tr '\n' '\0' < /tmp/root_upload.txt | \
+              xargs -0 -r -P 8 -I {} sh -c '[ -n "$1" ] && aws s3 cp "frontend/dist/$1" "s3://${S3_BUCKET}/$1" --endpoint-url https://storage.yandexcloud.net --acl public-read --cache-control "public, max-age=604800" --only-show-errors' _ {}
+          else
+            echo "frontend/public/ unchanged — skipping static subdirs & root files sync."
+          fi
 
-          # 8. Sync exported vector HTML protocols directly under /protocols/
-          if [ -d "frontend/dist/protocols" ]; then
-            aws s3 sync frontend/dist/protocols/ s3://${S3_BUCKET}/protocols/ \
+          # 7. Sync exported vector HTML protocols only when competitions/calendar/exporter changed
+          if [ "${{ steps.static-diff.outputs.protocols_changed }}" = "true" ] && [ -d "frontend/dist/protocols" ]; then
+            aws s3 sync frontend/dist/protocols/ s3://${{ secrets.S3_BUCKET }}/protocols/ \
               --endpoint-url https://storage.yandexcloud.net \
               --acl public-read \
               --delete \
               --size-only \
               --cache-control "public, max-age=0, must-revalidate" \
               --only-show-errors
+          else
+            echo "Protocols unchanged — skipping /protocols/ sync."
           fi
 
-          # 9a. Upload hub HTML pages (~180 files, including index.html) immediately before entity delta
+          # 8a. Upload changed hub HTML pages (tracked via _seo-state.json.gz; gzipped except root index/404/spa-shell)
+          HUB_COUNT="${{ steps.prerender-step.outputs.hub_count }}"
+          echo "Hub HTML delta: ${HUB_COUNT} files to upload."
           python3 backend/scripts/ops/s3_apply_delta.py \
             --bucket "${S3_BUCKET}" \
             --root-dir "frontend/dist" \
             --upload-list /tmp/seo-hubs.txt \
             --workers 32 \
+            --gzip-html \
             --cache-control "public, max-age=0, must-revalidate"
 
-          # 9b. Upload changed/new entity HTML files and prune deleted ones
+          # 8b. Upload changed/new entity HTML files (gzipped, 1h cache + 24h SWR) and prune deleted ones
           DELTA_COUNT="${{ steps.prerender-step.outputs.delta_count }}"
           DELETE_COUNT="${{ steps.prerender-step.outputs.delete_count }}"
           STATE_EXISTED="${{ steps.prerender-step.outputs.state_existed }}"
 
           if [ "$DELTA_COUNT" -eq 0 ]; then
-            echo "Entity HTML delta is 0 — skipping all ~25,000 entity pages."
+            echo "Entity HTML delta is 0 — skipping all entity pages."
           else
             echo "Entity HTML delta: ${DELTA_COUNT} files to upload."
           fi
@@ -345,9 +520,10 @@ jobs:
             --upload-list /tmp/seo-delta.txt \
             --delete-list /tmp/seo-delete.txt \
             --workers 64 \
-            --cache-control "public, max-age=0, must-revalidate"
+            --gzip-html \
+            --cache-control "public, max-age=3600, stale-while-revalidate=86400"
 
-          if [ "$DELTA_COUNT" -gt 0 ] || [ "$DELETE_COUNT" -gt 0 ] || [ "$STATE_EXISTED" != "true" ]; then
+          if [ "$HUB_COUNT" -gt 0 ] || [ "$DELTA_COUNT" -gt 0 ] || [ "$DELETE_COUNT" -gt 0 ] || [ "$STATE_EXISTED" != "true" ]; then
             gzip -9 -c /tmp/seo-state-out.json > /tmp/seo-state-out.json.gz
             aws s3 cp /tmp/seo-state-out.json.gz s3://${S3_BUCKET}/_seo-state.json.gz \
               --endpoint-url https://storage.yandexcloud.net \
@@ -355,41 +531,23 @@ jobs:
             echo "Updated _seo-state.json.gz on S3."
           fi
 
-          # 10. Prune stale root hashed JS/CSS chunks older than 7 days from /assets/ (protects active user tabs)
-          aws s3api list-objects-v2 \
-            --bucket "${S3_BUCKET}" \
-            --prefix "assets/" \
-            --endpoint-url https://storage.yandexcloud.net \
-            --query "Contents[].[Key,LastModified]" \
-            --output json > /tmp/s3-assets-objects.json || echo '[]' > /tmp/s3-assets-objects.json
-
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const raw = JSON.parse(fs.readFileSync("/tmp/s3-assets-objects.json", "utf8")) || [];
-            const rows = Array.isArray(raw) ? raw : [];
-            const cutoffMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
-            const stale = [];
-            for (const row of rows) {
-              if (!Array.isArray(row)) continue;
-              const [k, lastMod] = row;
-              if (typeof k !== "string" || !/^assets\/[^/]+\.(js|css)$/.test(k)) continue;
-              if (fs.existsSync(path.join("frontend/dist", k))) continue;
-              const mtimeMs = Date.parse(lastMod);
-              if (Number.isFinite(mtimeMs) && mtimeMs < cutoffMs) stale.push(k);
-            }
-            fs.writeFileSync("/tmp/assets_delete.txt", stale.length ? stale.join("\n") + "\n" : "");
-            console.log("Stale /assets/*.{js,css} chunks (>7d) to prune:", stale.length);
-          '
-
+          # 9. Prune stale root hashed JS/CSS chunks older than 7 days from /assets/ (protects active user tabs)
           python3 backend/scripts/ops/s3_apply_delta.py \
             --bucket "${S3_BUCKET}" \
             --delete-list /tmp/assets_delete.txt
 
-          aws s3 website s3://${{ secrets.S3_BUCKET }}/ \
-            --index-document index.html \
-            --error-document index.html \
-            --endpoint-url https://storage.yandexcloud.net || true
+          if [ -z "${{ steps.static-diff.outputs.last_fe_sha }}" ] || [ "${{ inputs.full_sync }}" = "true" ]; then
+            aws s3 website s3://${{ secrets.S3_BUCKET }}/ \
+              --index-document index.html \
+              --error-document index.html \
+              --endpoint-url https://storage.yandexcloud.net || true
+          fi
+
+          git rev-parse HEAD > /tmp/fe-deploy-sha.txt
+          aws s3 cp /tmp/fe-deploy-sha.txt "s3://${S3_BUCKET}/_frontend-deploy-sha.txt" \
+            --endpoint-url https://storage.yandexcloud.net \
+            --cache-control "no-cache" \
+            --only-show-errors
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -398,11 +556,19 @@ jobs:
       - name: Dry-run plan summary
         if: inputs.dry_run == true
         run: |
+          HUBS="${{ steps.prerender-step.outputs.hub_count }}"
+          DELTA="${{ steps.prerender-step.outputs.delta_count }}"
+          DATA_CHANGED="${{ steps.data-diff.outputs.changed_count }}"
+          EST_PUTS=$((HUBS + DELTA + DATA_CHANGED))
+          EST_RUB=$(awk "BEGIN { printf \"%.2f\", $EST_PUTS * 0.000435 }")
           echo "=== DRY RUN SUMMARY (no files written to S3) ==="
-          echo "SEO entity delta to upload: ${{ steps.prerender-step.outputs.delta_count }}"
+          echo "Static diff: public_changed=${{ steps.static-diff.outputs.public_changed }}, protocols_changed=${{ steps.static-diff.outputs.protocols_changed }}"
+          echo "SEO hubs delta to upload: ${HUBS}"
+          echo "SEO entity delta to upload: ${DELTA}"
           echo "SEO entity obsolete to delete: ${{ steps.prerender-step.outputs.delete_count }}"
           echo "SEO remote state existed: ${{ steps.prerender-step.outputs.state_existed }}"
-          echo "Data diff mode: ${{ steps.data-diff.outputs.mode }}"
+          echo "Data diff mode: ${{ steps.data-diff.outputs.mode }} (changed=${DATA_CHANGED}, deleted=${{ steps.data-diff.outputs.deleted_count }})"
+          echo "Estimated min PUTs: ~${EST_PUTS} (~${EST_RUB} RUB at ~0.435 RUB / 1000 PUTs)"
           if [ -f /tmp/seo-delta.txt ] && [ -s /tmp/seo-delta.txt ]; then
             echo "Sample entity deltas (first 20):"
             head -n 20 /tmp/seo-delta.txt

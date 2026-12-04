@@ -2,10 +2,42 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import gzip
+import mimetypes
 import os
+import re
 import sys
 import boto3
 from botocore.config import Config
+
+CONTENT_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".xml": "application/xml; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".ico": "image/x-icon",
+    ".webmanifest": "application/manifest+json; charset=utf-8",
+}
+
+
+UNCOMPRESSED_HTML_KEYS = {"index.html", "404.html", "spa-shell/index.html"}
+
+ARCHIVE_DATA_RE = re.compile(
+    r"^data/v1/(competitions/202[0-5]/|calendar/202[0-5]\.json$|shows/indexes/(dog-ranking-202[0-5]-|exhibitions-202[0-5]\.json$|top-dogs-202[0-5]\.json$)|indexes/(top-placement-202[0-5]\.json$|top-speed-202[0-5]\.json$))"
+)
+
+
+def guess_content_type(rel_key: str) -> str:
+    _, ext = os.path.splitext(rel_key.lower())
+    if ext in CONTENT_TYPES:
+        return CONTENT_TYPES[ext]
+    guessed, _ = mimetypes.guess_type(rel_key)
+    return guessed or "application/octet-stream"
 
 
 def read_lines(path: str | None) -> list[str]:
@@ -26,21 +58,46 @@ def make_client():
     )
 
 
-def upload_one(client, bucket: str, root_dir: str, rel_key: str, cache_control: str) -> None:
+def upload_one(
+    client,
+    bucket: str,
+    root_dir: str,
+    rel_key: str,
+    cache_control: str,
+    gzip_json: bool = False,
+    gzip_html: bool = False,
+    precompressed_gzip: bool = False,
+    archive_cache_control: str = "",
+) -> None:
     local_path = os.path.join(root_dir, *rel_key.split("/"))
     if not os.path.isfile(local_path):
         return
     with open(local_path, "rb") as f:
         body = f.read()
-    content_type = "text/html; charset=utf-8" if rel_key.endswith(".html") else "application/octet-stream"
-    client.put_object(
-        Bucket=bucket,
-        Key=rel_key,
-        Body=body,
-        ACL="public-read",
-        ContentType=content_type,
-        CacheControl=cache_control,
+    content_type = guess_content_type(rel_key)
+    effective_cache = (
+        archive_cache_control
+        if archive_cache_control and ARCHIVE_DATA_RE.match(rel_key)
+        else cache_control
     )
+    put_kwargs = {
+        "Bucket": bucket,
+        "Key": rel_key,
+        "Body": body,
+        "ACL": "public-read",
+        "ContentType": content_type,
+        "CacheControl": effective_cache,
+    }
+    lower_key = rel_key.lower()
+    if precompressed_gzip:
+        put_kwargs["ContentEncoding"] = "gzip"
+    elif gzip_json and lower_key.endswith(".json"):
+        put_kwargs["Body"] = gzip.compress(body, compresslevel=9)
+        put_kwargs["ContentEncoding"] = "gzip"
+    elif gzip_html and lower_key.endswith(".html") and rel_key not in UNCOMPRESSED_HTML_KEYS:
+        put_kwargs["Body"] = gzip.compress(body, compresslevel=9)
+        put_kwargs["ContentEncoding"] = "gzip"
+    client.put_object(**put_kwargs)
 
 
 def delete_batch(client, bucket: str, keys: list[str]) -> int:
@@ -62,7 +119,11 @@ def main() -> int:
     parser.add_argument("--upload-list", action="append", default=[])
     parser.add_argument("--delete-list", action="append", default=[])
     parser.add_argument("--cache-control", default="public, max-age=0, must-revalidate")
+    parser.add_argument("--archive-cache-control", default="")
     parser.add_argument("--workers", type=int, default=64)
+    parser.add_argument("--gzip-json", action="store_true")
+    parser.add_argument("--gzip-html", action="store_true")
+    parser.add_argument("--precompressed-gzip", action="store_true")
     args = parser.parse_args()
 
     uploads: list[str] = []
@@ -83,7 +144,18 @@ def main() -> int:
         done = 0
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             futs = [
-                pool.submit(upload_one, client, args.bucket, args.root_dir, key, args.cache_control)
+                pool.submit(
+                    upload_one,
+                    client,
+                    args.bucket,
+                    args.root_dir,
+                    key,
+                    args.cache_control,
+                    args.gzip_json,
+                    args.gzip_html,
+                    args.precompressed_gzip,
+                    args.archive_cache_control,
+                )
                 for key in uploads
             ]
             for fut in as_completed(futs):
