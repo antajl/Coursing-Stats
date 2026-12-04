@@ -431,6 +431,7 @@ function prerenderHubs(
       canonicalUrl,
       bodyHtml,
       jsonLd,
+      isHub: true,
     })
     writeHubHtml(tracker, hubRelPath(hub.path), html)
   }
@@ -834,6 +835,7 @@ function prerenderSportJudges(spaHtml: string, tracker: EntityWriteTracker): num
       canonicalUrl,
       bodyHtml: buildSimpleEntityBodyHtml(meta),
       jsonLd: meta.jsonLd || breadcrumbJsonLd(meta.breadcrumbs),
+      isHub: true,
     })
     writeEntityHtml(tracker, `judges/${judgeSlug}/index.html`, html)
     written++
@@ -1165,6 +1167,7 @@ function prerenderShowJudges(spaHtml: string, tracker: EntityWriteTracker): numb
       canonicalUrl,
       bodyHtml: buildSimpleEntityBodyHtml(meta),
       jsonLd: meta.jsonLd || breadcrumbJsonLd(meta.breadcrumbs),
+      isHub: true,
     })
 
     // Write canonical page under numeric slug (e.g. /shows/judges/1001/)
@@ -1266,11 +1269,13 @@ function prerenderBreedHubs(spaHtml: string, tracker: EntityWriteTracker): numbe
       canonicalUrl,
       bodyHtml: buildSimpleEntityBodyHtml(meta),
       jsonLd: meta.jsonLd || breadcrumbJsonLd(meta.breadcrumbs),
+      isHub: true,
     })
 
     writeHubHtml(tracker, `breeds/${b.slug}/index.html`, html)
-    writeHubHtml(tracker, `breed/${b.slug}/index.html`, html)
-    writeHubHtml(tracker, `rating/${b.slug}/index.html`, html)
+    const redirectHtml = buildRedirectHtml(canonicalUrl)
+    writeHubHtml(tracker, `breed/${b.slug}/index.html`, redirectHtml)
+    writeHubHtml(tracker, `rating/${b.slug}/index.html`, redirectHtml)
     written++
   }
   return written

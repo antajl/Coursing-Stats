@@ -473,12 +473,12 @@ describe('prerender-seo helpers', () => {
     expect(website).toBeDefined()
     expect(website.name).toBe('Курсинг Статс')
     expect(website.alternateName).toContain('Coursing Stats')
-    expect(website.alternateName).toContain('ProCoursing')
+    expect(website.alternateName).not.toContain('ProCoursing')
     expect(website.alternateName).toContain('КурсингСтатс')
 
     const org = graph.find((item) => item['@type'] === 'Organization')
     expect(org).toBeDefined()
-    expect(org.logo).toContain('og-image.png')
+    expect(org.logo).toContain('apple-touch-icon.png')
     expect(org.knowsAbout).toContain('Курсинг')
   })
 
@@ -815,5 +815,39 @@ describe('prerender-seo helpers', () => {
     expect(html).toContain('<a href="/event/2026004/"><strong>I Клубный чемпионат Донино</strong></a>')
     expect(html).toContain('участников: 45')
     expect(html).toContain('25.32 с')
+  })
+
+  it('applyMetaToSpaShell adds data-rh to JSON-LD and strips nested @context inside @graph', () => {
+    const html = applyMetaToSpaShell(SPA_SHELL, {
+      title: 'Главная | Курсинг Статс',
+      description: 'Описание',
+      canonicalUrl: 'https://coursing-stats.ru/',
+      bodyHtml: '<main><h1>Главная</h1></main>',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [breadcrumbJsonLd([{ name: 'Главная', url: '/' }])],
+      },
+      isHub: true,
+    })
+
+    expect(html).toContain('<script type="application/ld+json" data-rh="true">')
+    const match = html.match(/<script type="application\/ld\+json" data-rh="true">([\s\S]*?)<\/script>/)
+    expect(match).not.toBeNull()
+    const parsed = JSON.parse(match![1])
+    expect(parsed['@context']).toBe('https://schema.org')
+    expect(parsed['@graph'][0]['@context']).toBeUndefined()
+  })
+
+  it('homepageJsonLd omits ProCoursing, links /breeds/, and uses square logo; /about has non-empty h1', () => {
+    const homeLd = homepageJsonLd() as any
+    const graph = homeLd['@graph'] as any[]
+    const website = graph.find((n) => n['@type'] === 'WebSite')
+    const org = graph.find((n) => n['@type'] === 'Organization')
+    expect(website.alternateName).not.toContain('ProCoursing')
+    expect(website.hasPart.some((p: any) => String(p.url).endsWith('/breeds/'))).toBe(true)
+    expect(org.logo).toContain('/apple-touch-icon.png')
+
+    const aboutHub = HUB_PAGES.find((h) => h.path === '/about')!
+    expect(aboutHub.h1.length).toBeGreaterThan(0)
   })
 });

@@ -306,7 +306,7 @@ export const HUB_PAGES: HubMeta[] = [
     title: 'О проекте — электронный архив и статистика собак | Курсинг Статс',
     description:
       'Информация о проекте Курсинг Статс: независимый электронный архив, стек технологий, архитектура и исходный код.',
-    h1: '',
+    h1: 'О проекте Курсинг Статс',
     paragraph:
       'Электронный архив спортивной статистики: результаты соревнований, выставки РКФ и рекорды полигона Донино.',
   },
@@ -385,27 +385,38 @@ export function homepageJsonLd(): Record<string, unknown> {
         '@id': `${SITE_ORIGIN}/#website`,
         url: `${SITE_ORIGIN}/`,
         name: 'Курсинг Статс',
-        alternateName: ['Coursing Stats', 'КурсингСтатс', 'CoursingStats', 'coursing-stats.ru', 'ProCoursing'],
+        alternateName: ['Coursing Stats', 'КурсингСтатс', 'CoursingStats', 'coursing-stats.ru'],
         description:
           'Независимый электронный архив и статистика курсинга, бегов борзых и выставок собак РКФ с 2015 года.',
         inLanguage: 'ru-RU',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE_ORIGIN}/competitions/ranking/2026/?search={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
         hasPart: [
           {
             '@type': 'WebPage',
             name: 'Соревнования и рейтинг курсинга',
-            url: `${SITE_ORIGIN}/competitions/`,
+            url: `${SITE_ORIGIN}/competitions/ranking/2026/`,
             description: 'Календарь турниров, результаты забегов и единый рейтинг собак в России.',
           },
           {
             '@type': 'WebPage',
+            name: 'Рейтинг пород собак в бегах и курсинге',
+            url: `${SITE_ORIGIN}/breeds/`,
+            description: 'Сводный рейтинг пород собак по реальным замерам скорости (км/ч) и числу забегов.',
+          },
+          {
+            '@type': 'WebPage',
             name: 'Выставки собак РКФ',
-            url: `${SITE_ORIGIN}/shows/`,
+            url: `${SITE_ORIGIN}/shows/ranking/2026/`,
             description: 'Рейтинг выставочных собак, результаты рингов и статистика судей.',
           },
           {
             '@type': 'WebPage',
             name: 'Замеры скорости и рекорды Донино',
-            url: `${SITE_ORIGIN}/speed-records/`,
+            url: `${SITE_ORIGIN}/speed-records/2026/`,
             description: 'Радарные замеры пиковой скорости (км/ч) и спринт борзых на 350 м.',
           },
           {
@@ -422,7 +433,7 @@ export function homepageJsonLd(): Record<string, unknown> {
         name: 'Курсинг Статс',
         alternateName: ['Coursing Stats', 'КурсингСтатс', 'CoursingStats', 'coursing-stats.ru'],
         url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/og-image.png`,
+        logo: `${SITE_ORIGIN}/apple-touch-icon.png`,
         sameAs: ['https://t.me/coursing_stats_bot'],
         knowsAbout: [
           'Курсинг',

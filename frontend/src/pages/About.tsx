@@ -130,7 +130,7 @@ export default function AboutPage() {
           '@type': 'AboutPage',
           name: 'О проекте Курсинг Статс',
           description: 'Некоммерческий электронный архив соревнований по курсингу, бегов борзых и выставок собак в России',
-          url: 'https://coursing-stats.ru/about',
+          url: 'https://coursing-stats.ru/about/',
           mainEntity: {
             '@type': 'Organization',
             name: 'Курсинг Статс',

@@ -104,10 +104,30 @@ export function replaceTitle(html: string, title: string): string {
   return html.replace(/<\/head>/i, `  ${tag}\n</head>`)
 }
 
-export function injectJsonLd(html: string, data: Record<string, unknown> | null | undefined): string {
+function stripNestedGraphContext(data: Record<string, unknown>): Record<string, unknown> {
+  if (!Array.isArray(data['@graph'])) return data
+  return {
+    ...data,
+    '@graph': data['@graph'].map((item) => {
+      if (item && typeof item === 'object' && '@context' in item) {
+        const { '@context': _ctx, ...rest } = item as Record<string, unknown>
+        return rest
+      }
+      return item
+    }),
+  }
+}
+
+export function injectJsonLd(
+  html: string,
+  data: Record<string, unknown> | null | undefined,
+  options?: { isHub?: boolean },
+): string {
   if (!data) return html
-  const json = JSON.stringify(data).replace(/</g, '\\u003c')
-  const script = `<script type="application/ld+json">${json}</script>`
+  const payload = options?.isHub ? stripNestedGraphContext(data) : data
+  const json = JSON.stringify(payload).replace(/</g, '\\u003c')
+  const attr = options?.isHub ? ' data-rh="true"' : ''
+  const script = `<script type="application/ld+json"${attr}>${json}</script>`
   return html.replace(/<\/head>/i, `  ${script}\n</head>`)
 }
 
@@ -164,6 +184,7 @@ export type ApplyMetaOptions = {
   ogImage?: string
   ogTitle?: string
   ogDescription?: string
+  isHub?: boolean
 }
 
 /** Cleans redundant brand suffix and prefixes for Open Graph cards where og:site_name already displays the brand. */
@@ -370,8 +391,8 @@ export function build404Html(spaHtml: string): string {
     `        <a href="/competitions/ranking/2026/" class="hover:text-camel-800 transition-colors">Соревнования</a>`,
     `        <a href="/shows/ranking/2026/" class="hover:text-camel-800 transition-colors">Выставки</a>`,
     `        <a href="/speed-records/2026/" class="hover:text-camel-800 transition-colors">Донино</a>`,
-    `        <a href="/guide" class="hover:text-camel-800 transition-colors">Справочник</a>`,
-    `        <a href="/about" class="hover:text-camel-800 transition-colors">О проекте</a>`,
+    `        <a href="/guide/" class="hover:text-camel-800 transition-colors">Справочник</a>`,
+    `        <a href="/about/" class="hover:text-camel-800 transition-colors">О проекте</a>`,
     `      </div>`,
     `      <a href="/" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-cream-300/60 bg-cream-100/70 text-xs font-semibold text-camel-900 hover:text-camel-950 hover:bg-cream-200/80 transition-colors min-h-[44px]">`,
     `        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
@@ -419,7 +440,7 @@ export function applyMetaToSpaShell(spaHtml: string, options: ApplyMetaOptions):
   if (!html.includes('rel="manifest"')) {
     html = html.replace(/<\/head>/i, '  <link rel="manifest" href="/manifest.webmanifest" />\n</head>')
   }
-  html = injectJsonLd(html, options.jsonLd)
+  html = injectJsonLd(html, options.jsonLd, { isHub: options.isHub })
   html = setRootBody(html, options.bodyHtml)
   return html
 }

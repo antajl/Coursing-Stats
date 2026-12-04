@@ -24,6 +24,9 @@ Allow: /
 User-agent: Applebot
 Allow: /
 
+User-agent: ChatGPT-User
+Allow: /
+
 # Block high-volume SEO scrapers & training-only crawlers (protects S3 GET quota)
 User-agent: Bytespider
 Disallow: /
@@ -50,9 +53,6 @@ User-agent: CCBot
 Disallow: /
 
 User-agent: GPTBot
-Disallow: /
-
-User-agent: ChatGPT-User
 Disallow: /
 
 User-agent: ClaudeBot

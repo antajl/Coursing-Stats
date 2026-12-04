@@ -23,7 +23,8 @@ describe('robots.txt', () => {
   it('allows Google AI and blocks high-volume scrapers to protect S3 GET quota', () => {
     const text = fs.readFileSync(robotsPath, 'utf8')
     expect(text).toMatch(/User-agent:\s*Google-Extended\s+Allow:\s*\//i)
-    for (const bot of ['Bytespider', 'AhrefsBot', 'SemrushBot', 'CCBot']) {
+    expect(text).toMatch(/User-agent:\s*ChatGPT-User\s+Allow:\s*\//i)
+    for (const bot of ['Bytespider', 'AhrefsBot', 'SemrushBot', 'CCBot', 'GPTBot']) {
       expect(text).toMatch(new RegExp(`User-agent:\\s*${bot}\\s+Disallow:\\s*\\/`, 'i'))
     }
   })

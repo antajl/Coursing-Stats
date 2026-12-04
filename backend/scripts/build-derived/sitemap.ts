@@ -30,71 +30,79 @@ const COMPETITION_SEASONS = [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 201
 const SHOW_SEASONS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]
 const SPEED_SEASONS = [2026, 2025]
 
+const SITEMAP_TODAY = new Date().toISOString().slice(0, 10)
+
 function buildYearStaticPages(): SitemapUrl[] {
   const pages: SitemapUrl[] = []
 
   // Competitions Archive & Ranking
-  pages.push({ loc: '/competitions/archive/', priority: '0.85', changefreq: 'daily' })
+  pages.push({ loc: '/competitions/archive/', priority: '0.85', changefreq: 'daily', lastmod: SITEMAP_TODAY })
   for (const year of COMPETITION_SEASONS) {
     const isCurrent = year === 2027 || year === 2026
     pages.push({
       loc: `/competitions/archive/${year}/`,
       priority: isCurrent ? '0.85' : '0.7',
       changefreq: isCurrent ? 'weekly' : 'monthly',
+      ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
   pages.push({ loc: '/competitions/archive/all/', priority: '0.75', changefreq: 'weekly' })
 
-  pages.push({ loc: '/competitions/ranking/', priority: '0.85', changefreq: 'daily' })
+  pages.push({ loc: '/competitions/ranking/', priority: '0.85', changefreq: 'daily', lastmod: SITEMAP_TODAY })
   for (const year of COMPETITION_SEASONS.filter((y) => y !== 2027)) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/competitions/ranking/${year}/`,
       priority: isCurrent ? '0.85' : '0.7',
       changefreq: isCurrent ? 'weekly' : 'monthly',
+      ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
   pages.push({ loc: '/competitions/ranking/all/', priority: '0.75', changefreq: 'weekly' })
-  pages.push({ loc: '/competitions/judges/', priority: '0.75', changefreq: 'weekly' })
+  pages.push({ loc: '/competitions/judges/', priority: '0.75', changefreq: 'weekly', lastmod: SITEMAP_TODAY })
   for (const year of COMPETITION_SEASONS.filter((y) => y !== 2027)) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/competitions/judges/${year}/`,
       priority: isCurrent ? '0.8' : '0.7',
       changefreq: isCurrent ? 'weekly' : 'monthly',
+      ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
   pages.push({ loc: '/competitions/judges/all/', priority: '0.75', changefreq: 'weekly' })
 
   // Shows Archive & Ranking
-  pages.push({ loc: '/shows/archive/', priority: '0.85', changefreq: 'daily' })
+  pages.push({ loc: '/shows/archive/', priority: '0.85', changefreq: 'daily', lastmod: SITEMAP_TODAY })
   for (const year of SHOW_SEASONS) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/shows/archive/${year}/`,
       priority: isCurrent ? '0.85' : '0.7',
       changefreq: isCurrent ? 'weekly' : 'monthly',
+      ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
   pages.push({ loc: '/shows/archive/all/', priority: '0.75', changefreq: 'weekly' })
 
-  pages.push({ loc: '/shows/ranking/', priority: '0.85', changefreq: 'daily' })
+  pages.push({ loc: '/shows/ranking/', priority: '0.85', changefreq: 'daily', lastmod: SITEMAP_TODAY })
   for (const year of SHOW_SEASONS) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/shows/ranking/${year}/`,
       priority: isCurrent ? '0.85' : '0.7',
       changefreq: isCurrent ? 'weekly' : 'monthly',
+      ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
   pages.push({ loc: '/shows/ranking/all/', priority: '0.75', changefreq: 'weekly' })
-  pages.push({ loc: '/shows/judges/', priority: '0.75', changefreq: 'weekly' })
+  pages.push({ loc: '/shows/judges/', priority: '0.75', changefreq: 'weekly', lastmod: SITEMAP_TODAY })
   for (const year of SHOW_SEASONS) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/shows/judges/${year}/`,
       priority: isCurrent ? '0.8' : '0.7',
       changefreq: isCurrent ? 'weekly' : 'monthly',
+      ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
   pages.push({ loc: '/shows/judges/all/', priority: '0.75', changefreq: 'weekly' })
@@ -105,6 +113,7 @@ function buildYearStaticPages(): SitemapUrl[] {
       loc: `/speed-records/${year}/`,
       priority: year === 2026 ? '0.8' : '0.7',
       changefreq: year === 2026 ? 'weekly' : 'monthly',
+      ...(year === 2026 ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
   pages.push({ loc: '/speed-records/all/', priority: '0.75', changefreq: 'weekly' })
@@ -113,14 +122,12 @@ function buildYearStaticPages(): SitemapUrl[] {
 }
 
 const STATIC_PAGES: SitemapUrl[] = [
-  { loc: '/', priority: '1.0', changefreq: 'daily' },
-  { loc: '/competitions/', priority: '0.9', changefreq: 'daily' },
-  { loc: '/shows/', priority: '0.9', changefreq: 'daily' },
-  { loc: '/speed-records/', priority: '0.8', changefreq: 'daily' },
-  { loc: '/donino/championship/', priority: '0.8', changefreq: 'weekly' },
-  { loc: '/donino/analytics/', priority: '0.7', changefreq: 'weekly' },
+  { loc: '/', priority: '1.0', changefreq: 'daily', lastmod: SITEMAP_TODAY },
+  { loc: '/speed-records/', priority: '0.8', changefreq: 'daily', lastmod: SITEMAP_TODAY },
+  { loc: '/donino/championship/', priority: '0.8', changefreq: 'weekly', lastmod: SITEMAP_TODAY },
+  { loc: '/donino/analytics/', priority: '0.7', changefreq: 'weekly', lastmod: SITEMAP_TODAY },
   { loc: '/guide/', priority: '0.6', changefreq: 'monthly' },
-  { loc: '/breeds/', priority: '0.85', changefreq: 'weekly' },
+  { loc: '/breeds/', priority: '0.85', changefreq: 'weekly', lastmod: SITEMAP_TODAY },
   { loc: '/about/', priority: '0.5', changefreq: 'monthly' },
   ...buildYearStaticPages(),
 ]
@@ -152,8 +159,7 @@ export function collectSitemapUrls(sources: SitemapUrlSources): SitemapUrl[] {
   const sportJudgeMap = loadSportJudgeMap()
 
   for (const b of CORE_BREED_HUBS) {
-    out.push({ loc: `/breeds/${b.slug}/`, changefreq: 'weekly', priority: '0.85' })
-    out.push({ loc: `/rating/${b.slug}/`, changefreq: 'weekly', priority: '0.85' })
+    out.push({ loc: `/breeds/${b.slug}/`, changefreq: 'weekly', priority: '0.85', lastmod: SITEMAP_TODAY })
   }
 
   for (const id of sources.eventIds) {
@@ -482,11 +488,7 @@ export function buildSitemap(db: Database.Database) {
       loc: `/breeds/${b.slug}/`,
       changefreq: 'weekly',
       priority: '0.85',
-    })),
-    ...CORE_BREED_HUBS.map((b) => ({
-      loc: `/rating/${b.slug}/`,
-      changefreq: 'weekly',
-      priority: '0.85',
+      lastmod: SITEMAP_TODAY,
     })),
   ]
   const eventUrls: SitemapUrl[] = eventIds.map((id) => ({

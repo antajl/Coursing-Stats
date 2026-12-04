@@ -20,6 +20,7 @@ import { TrackerAuthModal } from './TrackerAuthModal';
 import { TrackerDownloadModal } from './TrackerDownloadModal';
 import { TrackerSubNav } from './TrackerSubNav';
 import { SectionFooter } from '../../components/SectionFooter';
+import { SEO } from '../../components/SEO';
 import rawCompetitions from './rkf-competitions-2026.json';
 
 const initialCompetitions = rawCompetitions as TrackerCompetition[];
@@ -244,6 +245,11 @@ export default function TrackerPage() {
 
   return (
     <div className="space-y-4">
+      <SEO
+        title="Трекер соревнований РКФ — Заявки и календарь | Курсинг Статс"
+        description="Отслеживание приёма заявок на соревнования РКФ по курсингу и бегам борзых, уведомления о статусах и календарь турниров 2026 года."
+        canonicalUrl="https://coursing-stats.ru/tracker/"
+      />
       <div className={isTelegramMiniApp ? 'md:hidden' : ''}>
         <TrackerSubNav
           activeTab={currentTab}

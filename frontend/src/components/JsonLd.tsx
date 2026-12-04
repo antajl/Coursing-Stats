@@ -1,13 +1,33 @@
+import { useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
 
 interface JsonLdProps {
   data: Record<string, unknown>
 }
 
+function normalizeJsonLdGraph(data: Record<string, unknown>): Record<string, unknown> {
+  if (!Array.isArray(data['@graph'])) return data
+  return {
+    ...data,
+    '@graph': data['@graph'].map((item) => {
+      if (item && typeof item === 'object' && '@context' in item) {
+        const { '@context': _ctx, ...rest } = item as Record<string, unknown>
+        return rest
+      }
+      return item
+    }),
+  }
+}
+
 export function JsonLd({ data }: JsonLdProps) {
+  useEffect(() => {
+    const stale = document.head.querySelectorAll('script[type="application/ld+json"]:not([data-rh])')
+    stale.forEach((node) => node.remove())
+  }, [])
+
   return (
     <Helmet>
-      <script type="application/ld+json">{JSON.stringify(data)}</script>
+      <script type="application/ld+json">{JSON.stringify(normalizeJsonLdGraph(data))}</script>
     </Helmet>
   )
 }
@@ -192,17 +212,18 @@ export const organizationSchema = {
   '@type': 'Organization',
   name: 'Курсинг Статс',
   alternateName: ['Coursing Stats', 'coursing-stats.ru'],
-  url: 'https://coursing-stats.ru',
-  logo: 'https://coursing-stats.ru/favicons/favicon.svg',
+  url: 'https://coursing-stats.ru/',
+  logo: 'https://coursing-stats.ru/apple-touch-icon.png',
   description:
     'Рейтинги и статистика собак в России: курсинг и бега борзых, рекорды Донино, выставки РКФ, профили и судьи.',
   sameAs: [
+    'https://t.me/coursing_stats_bot',
     'https://github.com/antajl/Coursing-Stats'
   ],
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'customer service',
-    url: 'https://coursing-stats.ru'
+    url: 'https://coursing-stats.ru/'
   }
 }
 
@@ -212,7 +233,7 @@ export const webSiteSchema = {
   '@type': 'WebSite',
   name: 'Курсинг Статс',
   alternateName: ['Coursing Stats', 'КурсингСтатс', 'coursing-stats.ru'],
-  url: 'https://coursing-stats.ru',
+  url: 'https://coursing-stats.ru/',
   description:
     'Рейтинги собак по курсингу и бегам борзых, рекорды Донино, выставки РКФ, профили и статистика судей.',
   potentialAction: {

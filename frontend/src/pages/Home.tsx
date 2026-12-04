@@ -103,8 +103,12 @@ export default function Home() {
         canonicalUrl="https://coursing-stats.ru/"
         keywords="курсинг статс, coursing stats, курсинг, бега борзых, статистика курсинга, рейтинг собак 2026, выставки РКФ, донино"
       />
-      <JsonLd data={organizationSchema} />
-      <JsonLd data={webSiteSchema} />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [webSiteSchema, organizationSchema],
+        }}
+      />
 
       {/* =========================================================================
           DESKTOP (>= 1024px): Single-Screen Static Executive Dashboard
