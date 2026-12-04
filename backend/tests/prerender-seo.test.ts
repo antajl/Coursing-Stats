@@ -3,12 +3,16 @@ import {
   applyMetaToSpaShell,
   breadcrumbJsonLd,
   breedHubMeta,
+  breedsHubJsonLd,
   build404Html,
   buildAssetLoaderScript,
+  buildBreedsHubHtml,
   buildCompetitionsHubHtml,
   buildDogBodyHtml,
+  buildDoninoAnalyticsHubHtml,
   buildEntitySpaShell,
   buildGuideHubHtml,
+  buildHomeHubHtml,
   buildHubBodyHtml,
   buildNeutralSpaShell,
   competitionsJsonLd,
@@ -21,6 +25,7 @@ import {
   extractBundleAssets,
   guideJsonLd,
   homepageJsonLd,
+  HUB_NAV,
   HUB_PAGES,
   showJudgeMeta,
   sportJudgeMeta,
@@ -654,8 +659,96 @@ describe('prerender-seo helpers', () => {
       expect(tracker2.unchangedCount).toBe(1)
       expect(fs.existsSync(file42)).toBe(false)
       expect(tracker2.getDeletedPaths()).toEqual(['dog/99/index.html'])
+
+      // Hub bucket tracks hubDeltaPaths separately from entity deltaPaths and skips unchanged hubs
+      const hubFile = path.join(tmpDir, 'breeds/whippet/index.html')
+      tracker1.recordAndMaybeWrite('breeds/whippet/index.html', pageA, hubFile, true, 'hub')
+      expect(tracker1.hubDeltaPaths).toEqual(['breeds/whippet/index.html'])
+      expect(tracker1.deltaPaths).not.toContain('breeds/whippet/index.html')
+
+      const tracker3 = new EntityWriteTracker({
+        prevState: tracker1.nextState,
+        skipUnchangedDiskWrites: true,
+      })
+      tracker3.recordAndMaybeWrite('breeds/whippet/index.html', pageB, hubFile, true, 'hub')
+      expect(tracker3.hubDeltaPaths).toEqual([])
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
+  })
+
+  it('HUB_NAV includes /breeds/ for cross-hub internal linking', () => {
+    expect(HUB_NAV.some((item) => item.href === '/breeds/')).toBe(true)
+  })
+
+  it('buildBreedsHubHtml and breedsHubJsonLd render speed table, all-breed links, and FAQPage', () => {
+    const breedsHub = HUB_PAGES.find((h) => h.path === '/breeds')!
+    const html = buildBreedsHubHtml(
+      breedsHub,
+      [
+        { slug: 'whippet', nameRu: 'Уиппет', maxSpeed: 65.2, dogs: 486, starts: 2981 },
+        { slug: 'saluki', nameRu: 'Салюки', maxSpeed: 58.7, dogs: 96, starts: 416 },
+      ],
+      [
+        { slug: 'whippet', nameRu: 'Уиппет' },
+        { slug: 'saluki', nameRu: 'Салюки' },
+      ],
+    )
+
+    expect(html).toContain('<h1>')
+    expect(html).toContain('id="speed-ranking"')
+    expect(html).toContain('<a href="/breeds/whippet/">Уиппет</a>')
+    expect(html).toContain('65.2 км/ч')
+    expect(html).toContain('id="all-breeds"')
+    expect(html).toContain('id="faq"')
+
+    const jsonLd = breedsHubJsonLd()
+    const graph = (jsonLd as any)['@graph'] as any[]
+    expect(graph.some((n) => n['@type'] === 'ItemPage')).toBe(true)
+    const faqPage = graph.find((n) => n['@type'] === 'FAQPage')
+    expect(faqPage).toBeDefined()
+    expect(faqPage.mainEntity.length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('buildHomeHubHtml renders top dogs with забегов count, fastest breeds table, and navigation', () => {
+    const homeHub = HUB_PAGES.find((h) => h.path === '/')!
+    const html = buildHomeHubHtml(
+      homeHub,
+      [
+        {
+          dog_id: 462,
+          name_lat: 'ALPHAS LEGACY ALTAIR',
+          name_ru: 'ALPHAS LEGACY ALTAIR',
+          breed: 'УИППЕТ',
+          gold: 3,
+          silver: 1,
+          bronze: 0,
+          total_starts: 8,
+        },
+      ],
+      [{ slug: 'whippet', nameRu: 'Уиппет', maxSpeed: 65.2, dogs: 486, starts: 2981 }],
+    )
+
+    expect(html).toContain('<h1>')
+    expect(html).toContain('<a href="/dog/462/">')
+    expect(html).toContain('забегов: 8')
+    expect(html).not.toContain('стартов:')
+    expect(html).toContain('<a href="/breeds/whippet/">Уиппет</a>')
+    expect(html).toContain('<a href="/breeds/">Весь рейтинг пород</a>')
+    expect(html).toContain('class="site-navigation"')
+  })
+
+  it('buildDoninoAnalyticsHubHtml renders Donino radar speed and 350m time table', () => {
+    const analyticsHub = HUB_PAGES.find((h) => h.path === '/donino/analytics')!
+    const html = buildDoninoAnalyticsHubHtml(analyticsHub, [
+      { breed: 'Уиппет', maxSpeedKmh: 64, speedCount: 52, bestTime350: 22.74, timeCount: 80 },
+      { breed: 'Салюки', maxSpeedKmh: 55, speedCount: 14, bestTime350: 24.1, timeCount: 19 },
+    ])
+
+    expect(html).toContain('<h1>')
+    expect(html).toContain('id="donino-breed-speeds"')
+    expect(html).toContain('64 км/ч')
+    expect(html).toContain('22.74 с')
+    expect(html).toContain('/speed-records/')
   })
 });

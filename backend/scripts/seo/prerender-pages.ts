@@ -32,7 +32,12 @@ import {
   breadcrumbJsonLd,
   build404Html,
   buildAssetLoaderScript,
+  buildBreedsHubHtml,
   buildCompetitionsHubHtml,
+  buildDoninoAnalyticsHubHtml,
+  buildHomeHubHtml,
+  breedsHubJsonLd,
+  type DoninoBreedAnalyticsRow,
   buildDogBodyHtml,
   buildEntitySpaShell,
   buildGuideHubHtml,
@@ -99,25 +104,14 @@ function isSafePathForPlatform(filePath: string): boolean {
   return !/[<>:"|?*]/.test(pathWithoutDrive)
 }
 
-const hubPathsWritten: string[] = []
-
-function writeHtml(filePath: string, html: string): void {
-  if (!isSafePathForPlatform(filePath)) {
-    // Skip writing files with characters forbidden on Windows NTFS (e.g. '|', '*').
-    // These are fully prerendered in Linux CI during deployment to S3.
-    return
-  }
-  ensureDir(path.dirname(filePath))
-  fs.writeFileSync(filePath, html, 'utf8')
-  const rel = path.relative(DIST, filePath).replace(/\\/g, '/')
-  if (rel && !rel.startsWith('..')) {
-    hubPathsWritten.push(rel)
-  }
+function writeHubHtml(tracker: EntityWriteTracker, relPath: string, html: string): void {
+  const outFile = path.join(DIST, ...relPath.split('/'))
+  tracker.recordAndMaybeWrite(relPath, html, outFile, isSafePathForPlatform(outFile), 'hub')
 }
 
 function writeEntityHtml(tracker: EntityWriteTracker, relPath: string, html: string): void {
   const outFile = path.join(DIST, ...relPath.split('/'))
-  tracker.recordAndMaybeWrite(relPath, html, outFile, isSafePathForPlatform(outFile))
+  tracker.recordAndMaybeWrite(relPath, html, outFile, isSafePathForPlatform(outFile), 'entity')
 }
 
 function resolveProfilesDir(): string {
@@ -188,13 +182,125 @@ function prerenderCompetitionDogs(
   return written
 }
 
-function hubOutPath(hubPath: string): string {
-  if (hubPath === '/') return DIST_INDEX
-  const slug = hubPath.replace(/^\//, '')
-  return path.join(DIST, slug, 'index.html')
+function hubRelPath(hubPath: string): string {
+  if (hubPath === '/') return 'index.html'
+  const slug = hubPath.replace(/^\/|\/$/g, '')
+  return `${slug}/index.html`
 }
 
-function prerenderHubs(spaHtml: string): number {
+function loadBreedSpeedRows() {
+  const map = new Map<string, { slug: string; nameRu: string; maxSpeed: number; dogs: number; starts: number }>()
+  for (const b of CORE_BREED_HUBS) {
+    map.set(b.slug, { slug: b.slug, nameRu: b.nameRu, maxSpeed: 0, dogs: 0, starts: 0 })
+  }
+  const placementPath = path.join(ROOT, 'data/v1/indexes/top-placement-all.json')
+  if (fs.existsSync(placementPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(placementPath, 'utf8'))
+      for (const item of parsed.items || []) {
+        const bKey = String(item.breed || '').toUpperCase().trim()
+        for (const b of CORE_BREED_HUBS) {
+          if (bKey.includes(b.canonicalKey) || b.canonicalKey.includes(bKey)) {
+            const row = map.get(b.slug)!
+            row.dogs += 1
+            row.starts += Number(item.total_starts || 0)
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+  const speedPath = path.join(ROOT, 'data/v1/indexes/top-speed-all.json')
+  if (fs.existsSync(speedPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(speedPath, 'utf8'))
+      for (const item of parsed.items || []) {
+        const bKey = String(item.breed || '').toUpperCase().trim()
+        for (const b of CORE_BREED_HUBS) {
+          if (bKey.includes(b.canonicalKey) || b.canonicalKey.includes(bKey)) {
+            const row = map.get(b.slug)!
+            const spd = Number(item.best_speed || 0)
+            if (spd > row.maxSpeed) row.maxSpeed = spd
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => b.maxSpeed - a.maxSpeed || b.dogs - a.dogs)
+}
+
+function loadDoninoAnalyticsRows(): DoninoBreedAnalyticsRow[] {
+  const map = new Map<string, DoninoBreedAnalyticsRow>()
+
+  const getOrCreate = (rawBreed: unknown): DoninoBreedAnalyticsRow | null => {
+    const clean = String(rawBreed || '').trim()
+    if (!clean) return null
+    const key = clean.toUpperCase()
+    let entry = map.get(key)
+    if (!entry) {
+      entry = { breed: clean, maxSpeedKmh: 0, speedCount: 0, bestTime350: null, timeCount: 0 }
+      map.set(key, entry)
+    }
+    return entry
+  }
+
+  const speedPath = path.join(ROOT, 'data/v1/donino/speed_records.json')
+  if (fs.existsSync(speedPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(speedPath, 'utf8'))
+      const records = Array.isArray(parsed) ? parsed : parsed?.records || []
+      for (const r of records) {
+        const entry = getOrCreate(r.breed)
+        if (!entry) continue
+        const spd = Number(r.speed_km_h || 0)
+        if (spd > 0) {
+          entry.speedCount += 1
+          if (spd > entry.maxSpeedKmh) entry.maxSpeedKmh = spd
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const coursingPath = path.join(ROOT, 'data/v1/donino/coursing_records.json')
+  if (fs.existsSync(coursingPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(coursingPath, 'utf8'))
+      const records = Array.isArray(parsed) ? parsed : parsed?.records || []
+      for (const r of records) {
+        const entry = getOrCreate(r.breed)
+        if (!entry) continue
+        const t = Number(r.time_seconds || 0)
+        if (t > 0) {
+          entry.timeCount += 1
+          if (entry.bestTime350 === null || t < entry.bestTime350) {
+            entry.bestTime350 = t
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    if (b.maxSpeedKmh !== a.maxSpeedKmh) return b.maxSpeedKmh - a.maxSpeedKmh
+    if (a.bestTime350 !== null && b.bestTime350 !== null) return a.bestTime350 - b.bestTime350
+    if (a.bestTime350 !== null) return -1
+    if (b.bestTime350 !== null) return 1
+    return b.speedCount + b.timeCount - (a.speedCount + a.timeCount)
+  })
+}
+
+function prerenderHubs(
+  homeSpaHtml: string,
+  hubSpaHtml: string,
+  tracker: EntityWriteTracker,
+): number {
   let topPlacementDogs: any[] = []
   const topPlacementPath = path.join(ROOT, 'data/v1/indexes/top-placement-2026.json')
   if (fs.existsSync(topPlacementPath)) {
@@ -208,12 +314,15 @@ function prerenderHubs(spaHtml: string): number {
     }
   }
 
+  const breedSpeedRows = loadBreedSpeedRows()
+
   for (const hub of HUB_PAGES) {
     const canonicalUrl = hub.path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${hub.path.replace(/\/?$/, '/')}`
     let bodyHtml = buildHubBodyHtml(hub)
     let jsonLd: Record<string, unknown> | undefined
 
     if (hub.path === '/') {
+      bodyHtml = buildHomeHubHtml(hub, topPlacementDogs, breedSpeedRows)
       jsonLd = homepageJsonLd()
     } else if (hub.path === '/competitions' || hub.path.startsWith('/competitions/')) {
       bodyHtml = buildCompetitionsHubHtml(hub, topPlacementDogs)
@@ -227,20 +336,29 @@ function prerenderHubs(spaHtml: string): number {
     } else if (hub.path === '/donino/championship') {
       jsonLd = doninoChampionshipJsonLd()
     } else if (hub.path === '/donino/analytics') {
+      bodyHtml = buildDoninoAnalyticsHubHtml(hub, loadDoninoAnalyticsRows())
       jsonLd = doninoAnalyticsJsonLd()
     } else if (hub.path === '/guide') {
       bodyHtml = buildGuideHubHtml(hub)
       jsonLd = guideJsonLd()
+    } else if (hub.path === '/breeds') {
+      bodyHtml = buildBreedsHubHtml(
+        hub,
+        breedSpeedRows,
+        CORE_BREED_HUBS.map((b) => ({ slug: b.slug, nameRu: b.nameRu })),
+      )
+      jsonLd = breedsHubJsonLd()
     }
 
-    const html = applyMetaToSpaShell(spaHtml, {
+    const targetShell = hub.path === '/' ? homeSpaHtml : hubSpaHtml
+    const html = applyMetaToSpaShell(targetShell, {
       title: hub.title,
       description: hub.description,
       canonicalUrl,
       bodyHtml,
       jsonLd,
     })
-    writeHtml(hubOutPath(hub.path), html)
+    writeHubHtml(tracker, hubRelPath(hub.path), html)
   }
   return HUB_PAGES.length
 }
@@ -370,8 +488,11 @@ function prerenderShowOnlyDogs(spaHtml: string, tracker: EntityWriteTracker): nu
   }
 
   // Generate lightweight HTML redirects for aliases pointing to canonical dogs
-  const aliasMap = loadDetailsAliasMap()
-  const maxAliases = Math.max(0, Number(process.env.PRERENDER_ALIASES_MAX || 50000) || 50000)
+  const rawMaxAliases = process.env.PRERENDER_ALIASES_MAX
+  const maxAliases =
+    rawMaxAliases !== undefined && rawMaxAliases !== ''
+      ? Math.max(0, Number(rawMaxAliases) || 0)
+      : 0
   let aliasWritten = 0
 
   // 1. Process known ID migrations first
@@ -392,24 +513,29 @@ function prerenderShowOnlyDogs(spaHtml: string, tracker: EntityWriteTracker): nu
     } catch {}
   }
 
-  // 2. Process show-dog deduplication aliases pointing to active ranked dogs
-  for (const [aliasId, rawTarget] of aliasMap.entries()) {
-    if (aliasWritten >= maxAliases) break
-    let targetId = rawTarget
-    let depth = 0
-    while (aliasMap.has(targetId) && depth < 5) {
-      targetId = aliasMap.get(targetId)!
-      depth++
-    }
-    if (writtenIds.has(targetId) || dogs.has(targetId)) {
-      const canonicalTarget = dogs.get(targetId)?.competition_dog_id != null
-        ? String(dogs.get(targetId)!.competition_dog_id)
-        : targetId
-      const aliasRel = `dog/${aliasId}/index.html`
-      if (!tracker.has(aliasRel)) {
-        const canonicalUrl = `${SITE_ORIGIN}/dog/${canonicalTarget}/`
-        writeEntityHtml(tracker, aliasRel, buildRedirectHtml(canonicalUrl))
-        aliasWritten++
+  // 2. Process show-dog deduplication aliases only when PRERENDER_ALIASES_MAX > 0 (SPA fallback handles the rest)
+  if (maxAliases > 0) {
+    const aliasMap = loadDetailsAliasMap()
+    let bulkAliasWritten = 0
+    for (const [aliasId, rawTarget] of aliasMap.entries()) {
+      if (bulkAliasWritten >= maxAliases) break
+      let targetId = rawTarget
+      let depth = 0
+      while (aliasMap.has(targetId) && depth < 5) {
+        targetId = aliasMap.get(targetId)!
+        depth++
+      }
+      if (writtenIds.has(targetId) || dogs.has(targetId)) {
+        const canonicalTarget = dogs.get(targetId)?.competition_dog_id != null
+          ? String(dogs.get(targetId)!.competition_dog_id)
+          : targetId
+        const aliasRel = `dog/${aliasId}/index.html`
+        if (!tracker.has(aliasRel)) {
+          const canonicalUrl = `${SITE_ORIGIN}/dog/${canonicalTarget}/`
+          writeEntityHtml(tracker, aliasRel, buildRedirectHtml(canonicalUrl))
+          aliasWritten++
+          bulkAliasWritten++
+        }
       }
     }
   }
@@ -1001,7 +1127,7 @@ function matchesPrerenderDoninoBreed(recordBreed: unknown, targetBreed: string):
   return r.includes(t) || t.includes(r)
 }
 
-function prerenderBreedHubs(spaHtml: string): number {
+function prerenderBreedHubs(spaHtml: string, tracker: EntityWriteTracker): number {
   const topPlacementPath = path.join(ROOT, 'data/v1/indexes/top-placement-2026.json')
   let topDogs: Array<{
     dog_id: number
@@ -1068,15 +1194,15 @@ function prerenderBreedHubs(spaHtml: string): number {
       jsonLd: meta.jsonLd || breadcrumbJsonLd(meta.breadcrumbs),
     })
 
-    writeHtml(path.join(DIST, 'breeds', b.slug, 'index.html'), html)
-    writeHtml(path.join(DIST, 'breed', b.slug, 'index.html'), html)
-    writeHtml(path.join(DIST, 'rating', b.slug, 'index.html'), html)
+    writeHubHtml(tracker, `breeds/${b.slug}/index.html`, html)
+    writeHubHtml(tracker, `breed/${b.slug}/index.html`, html)
+    writeHubHtml(tracker, `rating/${b.slug}/index.html`, html)
     written++
   }
   return written
 }
 
-function prerenderStaticRedirects(): number {
+function prerenderStaticRedirects(tracker: EntityWriteTracker): number {
   const redirects: Array<{ path: string; target: string }> = [
     { path: '/procoursing', target: '/competitions/ranking/2026/' },
     { path: '/top', target: '/competitions/ranking/2026/' },
@@ -1098,8 +1224,8 @@ function prerenderStaticRedirects(): number {
   for (const r of redirects) {
     const canonicalUrl = `${SITE_ORIGIN}${r.target}`
     const html = buildRedirectHtml(canonicalUrl)
-    const outPath = path.join(DIST, r.path.replace(/^\//, ''), 'index.html')
-    writeHtml(outPath, html)
+    const relPath = `${r.path.replace(/^\/|\/$/g, '')}/index.html`
+    writeHubHtml(tracker, relPath, html)
   }
   return redirects.length
 }
@@ -1120,11 +1246,6 @@ function main(): void {
     process.exit(1)
   }
 
-  // Neutral shell kept for optional tooling; do NOT add root 404.html (disables SPA mode)
-  // and do NOT use `/* /….html 200` (CF pretty-URLs rewrite → visible 308 to /name).
-  const shellForPages = buildNeutralSpaShell(spaHtml)
-  writeHtml(path.join(DIST, 'spa-shell', 'index.html'), shellForPages)
-
   // Stable asset loader script decoupled from Vite chunk hashes for ~25k long-tail entity pages.
   const bundleAssets = extractBundleAssets(spaHtml)
   const loaderScript = buildAssetLoaderScript(bundleAssets)
@@ -1134,13 +1255,6 @@ function main(): void {
   console.log(
     `[prerender-seo] Generated assets/loader.js (${Buffer.byteLength(loaderScript, 'utf8')} bytes, scripts=${bundleAssets.scripts.length}, css=${bundleAssets.css.length})`,
   )
-
-  // Standalone 404 for Yandex Object Storage (error_document: 404.html)
-  const html404 = build404Html(spaHtml)
-  writeHtml(path.join(DIST, '404.html'), html404)
-  const public404 = path.join(ROOT, 'frontend/public/404.html')
-  fs.writeFileSync(public404, html404, 'utf8')
-  console.log(`[prerender-seo] Generated 404.html (${Buffer.byteLength(html404, 'utf8')} bytes)`)
 
   const argv = process.argv.slice(2)
   const hubsOnly = argv.includes('--hubs-only')
@@ -1155,16 +1269,28 @@ function main(): void {
     console.log('[prerender-seo] Running in --hubs-only mode (saving S3 storage & request billing)...')
   }
 
-  const hubs = prerenderHubs(shellForPages)
-  const breedHubs = prerenderBreedHubs(shellForPages)
-  const redirects = prerenderStaticRedirects()
-
   const { map: prevState } = loadSeoState(stateInPath)
   const tracker = new EntityWriteTracker({
     prevState,
     forceAll: forceEntities,
-    skipUnchangedDiskWrites: Boolean(deltaOutPath || stateOutPath),
+    skipUnchangedDiskWrites: Boolean((deltaOutPath || stateOutPath) && !hubsOnly),
   })
+
+  // Neutral shell kept for homepage, 404, and SPA fallback; other hubs & entities use /assets/loader.js.
+  const shellForPages = buildNeutralSpaShell(spaHtml)
+  const shellForEntities = buildEntitySpaShell(spaHtml)
+  writeHubHtml(tracker, 'spa-shell/index.html', shellForPages)
+
+  // Standalone 404 for Yandex Object Storage (error_document: 404.html)
+  const html404 = build404Html(spaHtml)
+  writeHubHtml(tracker, '404.html', html404)
+  const public404 = path.join(ROOT, 'frontend/public/404.html')
+  fs.writeFileSync(public404, html404, 'utf8')
+  console.log(`[prerender-seo] Generated 404.html (${Buffer.byteLength(html404, 'utf8')} bytes)`)
+
+  const hubs = prerenderHubs(shellForPages, shellForEntities, tracker)
+  const breedHubs = prerenderBreedHubs(shellForEntities, tracker)
+  const redirects = prerenderStaticRedirects(tracker)
 
   let competitionDogs = 0
   let showOnlyDogs = 0
@@ -1175,7 +1301,6 @@ function main(): void {
   let showJudges = 0
 
   if (!hubsOnly) {
-    const shellForEntities = buildEntitySpaShell(spaHtml)
     const profilesDir = resolveProfilesDir()
     competitionDogs = prerenderCompetitionDogs(shellForEntities, profilesDir, tracker)
     showOnlyDogs = prerenderShowOnlyDogs(shellForEntities, tracker)
@@ -1198,7 +1323,7 @@ function main(): void {
     writeLineList(deleteOutPath, deletedPaths)
   }
   if (hubsOutPath) {
-    writeLineList(hubsOutPath, Array.from(new Set(hubPathsWritten)))
+    writeLineList(hubsOutPath, Array.from(new Set(tracker.hubDeltaPaths)))
   }
 
   // Ensure available-exhibitions.json is generated and placed into dist
@@ -1231,7 +1356,7 @@ function main(): void {
   const elapsed = Date.now() - started
 
   console.log(
-    `[prerender-seo] hubs=${hubs} breedHubs=${breedHubs} redirects=${redirects} dogs=${dogs} (competition=${competitionDogs}, show-only=${showOnlyDogs}) events=${events} judges=${judges} donino=${donino} exhibitions=${exhibitions} showJudges=${showJudges} delta=${tracker.deltaPaths.length} unchanged=${tracker.unchangedCount} deleted=${deletedPaths.length} elapsed=${elapsed}ms`,
+    `[prerender-seo] hubs=${hubs} breedHubs=${breedHubs} redirects=${redirects} hubsDelta=${tracker.hubDeltaPaths.length} dogs=${dogs} (competition=${competitionDogs}, show-only=${showOnlyDogs}) events=${events} judges=${judges} donino=${donino} exhibitions=${exhibitions} showJudges=${showJudges} delta=${tracker.deltaPaths.length} unchanged=${tracker.unchangedCount} deleted=${deletedPaths.length} elapsed=${elapsed}ms`,
   )
 }
 

@@ -57,6 +57,7 @@ export class EntityWriteTracker {
   readonly seen = new Set<string>()
   readonly nextState: SeoStateMap = {}
   readonly deltaPaths: string[] = []
+  readonly hubDeltaPaths: string[] = []
   private readonly prevState: SeoStateMap
   private readonly forceAll: boolean
   private readonly skipUnchangedDiskWrites: boolean
@@ -77,6 +78,7 @@ export class EntityWriteTracker {
     html: string,
     outFile: string,
     isSafePath: boolean,
+    bucket: 'entity' | 'hub' = 'entity',
   ): boolean {
     if (!isSafePath) return false
     const normalized = relPath.replace(/\\/g, '/')
@@ -86,7 +88,11 @@ export class EntityWriteTracker {
 
     const isChanged = this.forceAll || this.prevState[normalized] !== hash
     if (isChanged) {
-      this.deltaPaths.push(normalized)
+      if (bucket === 'hub') {
+        this.hubDeltaPaths.push(normalized)
+      } else {
+        this.deltaPaths.push(normalized)
+      }
     } else {
       this.unchangedCount++
     }

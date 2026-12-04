@@ -12,6 +12,8 @@
 
 export * from './html-shell.js'
 export * from './entities/hub-seo.js'
+export * from './entities/breeds-seo.js'
+export * from './entities/home-donino-seo.js'
 export * from './entities/dog-seo.js'
 export * from './entities/event-seo.js'
 export * from './entities/judge-seo.js'
