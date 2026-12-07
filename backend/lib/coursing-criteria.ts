@@ -9,14 +9,12 @@ export interface DogCoursingCriteriaSummary {
   events_count: number
   heats_count: number
   dog_avg: CriteriaTuple
-  breed_avg: CriteriaTuple
+  breed_avg: CriteriaTuple | null
   breed_heats_count: number
-  is_global_baseline?: boolean
   run1_avg: CriteriaTuple | null
   run2_avg: CriteriaTuple | null
   breed_last_avg: CriteriaTuple | null
   breed_last_heats_count?: number
-  is_last_global_baseline?: boolean
 }
 
 export interface CoursingCriteriaRowInput {
@@ -115,34 +113,30 @@ export function extractHeatCriteriaTuples(rawScoresJson: string | Record<string,
   return results
 }
 
-function resolveBreedBaseline(
+function resolveBreedPeerBaseline(
   breedKey: string,
   dogCount: number,
   dogSums: CriteriaTuple,
   perBreed: Map<string, { sums: CriteriaTuple; count: number }>,
-  globalAvg: CriteriaTuple,
-  globalCount: number,
-  minPeerHeats: number,
-  minBreedHeatsFallback: number,
-): { avg: CriteriaTuple; count: number; isGlobal: boolean } {
+): { avg: CriteriaTuple | null; count: number } {
   if (breedKey) {
     const bStats = perBreed.get(breedKey)
-    if (bStats && bStats.count - dogCount >= minPeerHeats) {
-      const peerSums = [...bStats.sums] as CriteriaTuple
-      subTuple(peerSums, dogSums)
-      const count = bStats.count - dogCount
-      return { avg: averageTuple(peerSums, count), count, isGlobal: false }
-    }
-    if (bStats && bStats.count >= minBreedHeatsFallback) {
-      return { avg: averageTuple(bStats.sums, bStats.count), count: bStats.count, isGlobal: false }
+    if (bStats) {
+      const peerCount = bStats.count - dogCount
+      if (peerCount >= 1) {
+        const peerSums = [...bStats.sums] as CriteriaTuple
+        subTuple(peerSums, dogSums)
+        return { avg: averageTuple(peerSums, peerCount), count: peerCount }
+      }
     }
   }
-  return { avg: globalAvg, count: globalCount, isGlobal: true }
+  return { avg: null, count: 0 }
 }
 
 /**
- * Builds 5-criteria profiles for all coursing dogs with breed (or global fallback) baselines
- * both across all rounds and specifically for last rounds (>= 2 heats per event).
+ * Builds 5-criteria profiles for all coursing dogs with strict same-breed peer baselines
+ * (leave-one-dog-out, >= 1 peer heat) both across all rounds and for last rounds (>= 2 heats per event).
+ * Dogs that are the sole representative of their breed receive null baselines (solo mode).
  */
 export function buildDogCoursingCriteriaMap(
   rows: CoursingCriteriaRowInput[],
@@ -164,10 +158,6 @@ export function buildDogCoursingCriteriaMap(
   const perDog = new Map<number, DogAcc>()
   const perBreed = new Map<string, { sums: CriteriaTuple; count: number }>()
   const perBreedLast = new Map<string, { sums: CriteriaTuple; count: number }>()
-  const globalSums = emptySums()
-  let globalCount = 0
-  const globalLastSums = emptySums()
-  let globalLastCount = 0
 
   for (const row of rows) {
     const heats = extractHeatCriteriaTuples(row.raw_scores_json)
@@ -214,9 +204,6 @@ export function buildDogCoursingCriteriaMap(
         addTuple(bAcc.sums, h.scores)
         bAcc.count += 1
       }
-
-      addTuple(globalSums, h.scores)
-      globalCount += 1
     }
 
     if (heats.length >= 2) {
@@ -233,49 +220,33 @@ export function buildDogCoursingCriteriaMap(
         addTuple(bLastAcc.sums, lastHeat.scores)
         bLastAcc.count += 1
       }
-
-      addTuple(globalLastSums, lastHeat.scores)
-      globalLastCount += 1
     }
   }
 
   const out = new Map<number, DogCoursingCriteriaSummary>()
-  if (globalCount === 0) return out
-
-  const globalAvg = averageTuple(globalSums, globalCount)
-  const globalLastAvg = globalLastCount > 0 ? averageTuple(globalLastSums, globalLastCount) : null
+  if (perDog.size === 0) return out
 
   for (const [dogId, acc] of perDog.entries()) {
     if (acc.heatsCount === 0) continue
 
-    const overall = resolveBreedBaseline(
+    const overall = resolveBreedPeerBaseline(
       acc.breedKey,
       acc.heatsCount,
       acc.totalSums,
       perBreed,
-      globalAvg,
-      globalCount,
-      5,
-      15,
     )
 
     let breedLastAvg: CriteriaTuple | null = null
     let breedLastCount = 0
-    let isLastGlobal = false
-    if (acc.lastCount > 0 && globalLastAvg) {
-      const lastRes = resolveBreedBaseline(
+    if (acc.lastCount > 0) {
+      const lastRes = resolveBreedPeerBaseline(
         acc.breedKey,
         acc.lastCount,
         acc.lastSums,
         perBreedLast,
-        globalLastAvg,
-        globalLastCount,
-        3,
-        8,
       )
       breedLastAvg = lastRes.avg
       breedLastCount = lastRes.count
-      isLastGlobal = lastRes.isGlobal
     }
 
     out.set(dogId, {
@@ -284,12 +255,10 @@ export function buildDogCoursingCriteriaMap(
       dog_avg: averageTuple(acc.totalSums, acc.heatsCount),
       breed_avg: overall.avg,
       breed_heats_count: overall.count,
-      ...(overall.isGlobal ? { is_global_baseline: true } : {}),
       run1_avg: acc.run1Count > 0 ? averageTuple(acc.run1Sums, acc.run1Count) : null,
       run2_avg: acc.run2Count > 0 ? averageTuple(acc.run2Sums, acc.run2Count) : null,
       breed_last_avg: breedLastAvg,
       ...(breedLastAvg ? { breed_last_heats_count: breedLastCount } : {}),
-      ...(isLastGlobal ? { is_last_global_baseline: true } : {}),
     })
   }
 
