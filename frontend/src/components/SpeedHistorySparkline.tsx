@@ -125,23 +125,26 @@ export default function SpeedHistorySparkline({ current, history, className = ''
       {coords.map((point, index) => {
         const isFirst = index === 0
         const isLast = index === coords.length - 1
+        const showLabel = coords.length <= 3 || isFirst || isLast || point.isCurrent
         const anchor = isLast ? 'end' : isFirst ? 'start' : 'middle'
         const textX = isLast ? point.x + 2 : isFirst ? point.x - 2 : point.x
 
         return (
           <g key={`${point.date}-${point.speed}-${index}`}>
-            <text
-              x={textX}
-              y={Math.max(point.y - 6, 9)}
-              textAnchor={anchor}
-              className={
-                point.isCurrent
-                  ? 'fill-camel-800 text-[9.5px] font-bold'
-                  : 'fill-old-money-600 text-[8.5px] font-semibold'
-              }
-            >
-              {point.speed}
-            </text>
+            {showLabel && (
+              <text
+                x={textX}
+                y={Math.max(point.y - 6, 9)}
+                textAnchor={anchor}
+                className={
+                  point.isCurrent
+                    ? 'fill-camel-800 text-[9.5px] font-bold'
+                    : 'fill-old-money-600 text-[8.5px] font-semibold'
+                }
+              >
+                {point.speed}
+              </text>
+            )}
             <circle
               cx={point.x}
               cy={point.y}
