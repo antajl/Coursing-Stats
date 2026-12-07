@@ -37,7 +37,9 @@ export function PassportCriteriaBlock({
 }: PassportCriteriaBlockProps) {
   const insight = buildCriteriaInsights(criteria)
   const isStory = format === 'story'
-  const secondaryLabel = criteria.is_global_baseline ? 'Все породы' : 'Порода'
+  const secondaryTuple = criteria.is_global_baseline ? null : criteria.breed_avg
+  const secondaryLabel = secondaryTuple ? 'Порода' : undefined
+  const showDeltaCol = Boolean(secondaryTuple || speedComparison)
 
   return (
     <div className="mt-2.5 overflow-hidden rounded-xl border border-[#C2D6C6] bg-white shadow-2xs">
@@ -61,7 +63,7 @@ export function PassportCriteriaBlock({
         <div className="flex items-center justify-center">
           <CoursingRadarSvg
             primary={criteria.dog_avg}
-            secondary={criteria.breed_avg}
+            secondary={secondaryTuple}
             primaryLabel="Собака"
             secondaryLabel={secondaryLabel}
             embedded
@@ -72,10 +74,11 @@ export function PassportCriteriaBlock({
           <div className={isStory ? 'space-y-1' : 'space-y-1.5'}>
             {COURSING_CRITERIA_ITEMS.map((item, idx) => {
               const val = criteria.dog_avg[idx]
-              const refVal = criteria.breed_avg[idx]
-              const delta = val - refVal
+              const refVal = secondaryTuple ? secondaryTuple[idx] : null
+              const delta = refVal !== null ? val - refVal : null
               const fillPct = Math.max(0, Math.min(100, (val / 20) * 100))
-              const refPct = Math.max(0, Math.min(100, (refVal / 20) * 100))
+              const refPct =
+                refVal !== null ? Math.max(0, Math.min(100, (refVal / 20) * 100)) : null
 
               return (
                 <div key={item.key} className="space-y-0.5">
@@ -91,12 +94,16 @@ export function PassportCriteriaBlock({
 
                     <div className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
                       <span className="font-bold text-[#1C1917]">{val.toFixed(1)}</span>
-                      <span
-                        className="w-8 text-right text-[10px] font-semibold"
-                        style={{ color: deltaToneHex(delta) }}
-                      >
-                        {formatSignedDelta(delta)}
-                      </span>
+                      {delta !== null ? (
+                        <span
+                          className="w-8 text-right text-[10px] font-semibold"
+                          style={{ color: deltaToneHex(delta) }}
+                        >
+                          {formatSignedDelta(delta)}
+                        </span>
+                      ) : (
+                        showDeltaCol && <span className="w-8" />
+                      )}
                     </div>
                   </div>
 
@@ -105,10 +112,12 @@ export function PassportCriteriaBlock({
                       className="h-full rounded-full bg-[#38704E]"
                       style={{ width: `${fillPct.toFixed(1)}%` }}
                     />
-                    <div
-                      className="absolute -top-0.5 h-2.5 w-[2.5px] -translate-x-1/2 rounded-full bg-[#7D5B28]"
-                      style={{ left: `${refPct.toFixed(1)}%` }}
-                    />
+                    {refPct !== null && (
+                      <div
+                        className="absolute -top-0.5 h-2.5 w-[2.5px] -translate-x-1/2 rounded-full bg-[#7D5B28]"
+                        style={{ left: `${refPct.toFixed(1)}%` }}
+                      />
+                    )}
                   </div>
                 </div>
               )
@@ -159,8 +168,8 @@ export function PassportCriteriaBlock({
               Сильная сторона:{' '}
               <strong className="font-semibold text-[#1C1917]">
                 {insight.strongestLabel} ({insight.strongestScore.toFixed(1)}
-                {insight.strongestDelta >= 0.1
-                  ? `, +${insight.strongestDelta.toFixed(1)} ${criteria.is_global_baseline ? 'к среднему' : 'к породе'}`
+                {insight.strongestDelta !== null && insight.strongestDelta >= 0.1
+                  ? `, +${insight.strongestDelta.toFixed(1)} к породе`
                   : ''}
                 )
               </strong>

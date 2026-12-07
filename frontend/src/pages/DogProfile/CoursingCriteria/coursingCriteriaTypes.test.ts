@@ -37,6 +37,44 @@ describe('buildCriteriaInsights', () => {
     expect(insight.strongestScore).toBe(18.7)
     expect(insight.strongestDelta).toBe(1.4)
   })
+
+  it('returns null strongestDelta for a solo dog of its breed (breed_avg = null)', () => {
+    const solo: DogCoursingCriteriaSummary = {
+      events_count: 2,
+      heats_count: 4,
+      dog_avg: [14.5, 15.5, 14.4, 14.6, 14.5],
+      breed_avg: null,
+      breed_heats_count: 0,
+      run1_avg: [14.6, 15.6, 14.5, 14.7, 14.6],
+      run2_avg: [14.4, 15.4, 14.3, 14.5, 14.4],
+      breed_last_avg: null,
+    }
+    const overall = buildCriteriaInsights(solo)
+    expect(overall.strongestLabel).toBe('Резвость')
+    expect(overall.strongestScore).toBe(15.5)
+    expect(overall.strongestDelta).toBeNull()
+
+    const rounds = buildCriteriaInsights(solo, 'rounds')
+    expect(rounds.strongestLabel).toBe('Резвость')
+    expect(rounds.strongestScore).toBe(15.4)
+    expect(rounds.strongestDelta).toBeNull()
+  })
+
+  it('ignores legacy is_global_baseline data and returns null strongestDelta', () => {
+    const legacy: DogCoursingCriteriaSummary = {
+      events_count: 2,
+      heats_count: 4,
+      dog_avg: [14.5, 15.5, 14.4, 14.6, 14.5],
+      breed_avg: [16.6, 17.2, 16.9, 16.7, 17.1],
+      breed_heats_count: 14233,
+      is_global_baseline: true,
+      run1_avg: null,
+      run2_avg: null,
+      breed_last_avg: [16.6, 17.3, 17.0, 16.7, 17.2],
+      is_last_global_baseline: true,
+    }
+    expect(buildCriteriaInsights(legacy).strongestDelta).toBeNull()
+  })
 })
 
 describe('computeDogSpeedBreedComparison', () => {

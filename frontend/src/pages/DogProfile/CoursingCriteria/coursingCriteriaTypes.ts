@@ -4,7 +4,7 @@ export interface DogCoursingCriteriaSummary {
   events_count: number
   heats_count: number
   dog_avg: CriteriaTuple
-  breed_avg: CriteriaTuple
+  breed_avg: CriteriaTuple | null
   breed_heats_count: number
   is_global_baseline?: boolean
   run1_avg: CriteriaTuple | null
@@ -59,24 +59,34 @@ export const COURSING_CRITERIA_ITEMS: readonly CriterionMeta[] = [
 export interface CriteriaInsight {
   strongestLabel: string
   strongestScore: number
-  strongestDelta: number
+  strongestDelta: number | null
 }
 
 export function buildCriteriaInsights(
   criteria: DogCoursingCriteriaSummary,
   mode: CriteriaCompareMode = 'breed',
 ): CriteriaInsight {
-  const isLastRound = mode === 'rounds' && criteria.run2_avg && criteria.breed_last_avg
+  const isLastRound = mode === 'rounds' && Boolean(criteria.run2_avg)
   const values = isLastRound ? criteria.run2_avg! : criteria.dog_avg
-  const baseline = isLastRound ? criteria.breed_last_avg! : criteria.breed_avg
+  const isLegacyGlobal = isLastRound
+    ? Boolean(criteria.is_last_global_baseline)
+    : Boolean(criteria.is_global_baseline)
+  const baseline = isLegacyGlobal
+    ? null
+    : isLastRound
+      ? (criteria.breed_last_avg ?? null)
+      : criteria.breed_avg
   let bestIdx = 0
   let bestScore = -1
-  let bestDelta = -99
+  let bestDelta: number | null = null
 
   for (let i = 0; i < 5; i++) {
     const score = values[i]
-    const delta = score - baseline[i]
-    if (score > bestScore || (score === bestScore && delta > bestDelta)) {
+    const delta = baseline ? score - baseline[i] : null
+    if (
+      score > bestScore ||
+      (score === bestScore && delta !== null && (bestDelta === null || delta > bestDelta))
+    ) {
       bestScore = score
       bestDelta = delta
       bestIdx = i
@@ -86,6 +96,6 @@ export function buildCriteriaInsights(
   return {
     strongestLabel: COURSING_CRITERIA_ITEMS[bestIdx].label,
     strongestScore: bestScore,
-    strongestDelta: Math.round(bestDelta * 10) / 10,
+    strongestDelta: baseline && bestDelta !== null ? Math.round(bestDelta * 10) / 10 : null,
   }
 }

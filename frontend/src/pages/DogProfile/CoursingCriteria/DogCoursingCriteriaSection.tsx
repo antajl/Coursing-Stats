@@ -44,7 +44,7 @@ export function DogCoursingCriteriaSection({
   dogId,
   racingStats,
 }: DogCoursingCriteriaSectionProps) {
-  const hasRoundsComparison = Boolean(criteria.run2_avg && criteria.breed_last_avg)
+  const hasRoundsComparison = Boolean(criteria.run2_avg)
   const [mode, setMode] = useState<CriteriaCompareMode>('breed')
   const effectiveMode: CriteriaCompareMode =
     mode === 'rounds' && hasRoundsComparison ? 'rounds' : 'breed'
@@ -65,22 +65,20 @@ export function DogCoursingCriteriaSection({
     [racingStats, breed, dogId, topSpeedRes?.data?.items],
   )
 
-  const isRoundsMode = effectiveMode === 'rounds' && Boolean(criteria.run2_avg && criteria.breed_last_avg)
+  const isRoundsMode = effectiveMode === 'rounds' && Boolean(criteria.run2_avg)
   const primaryTuple = isRoundsMode ? criteria.run2_avg! : criteria.dog_avg
-  const secondaryTuple = isRoundsMode ? criteria.breed_last_avg! : criteria.breed_avg
-  const isGlobalBaseline = isRoundsMode
+  const isLegacyGlobal = isRoundsMode
     ? Boolean(criteria.is_last_global_baseline)
     : Boolean(criteria.is_global_baseline)
+  const rawSecondaryTuple = isRoundsMode
+    ? (criteria.breed_last_avg ?? null)
+    : criteria.breed_avg
+  const secondaryTuple = isLegacyGlobal ? null : rawSecondaryTuple
 
-  const secondaryLabel = isRoundsMode
-    ? isGlobalBaseline
-      ? 'Посл. раунд (все породы)'
-      : 'Посл. раунд породы'
-    : isGlobalBaseline
-      ? 'Среднее по всем породам'
-      : 'Среднее по породе'
+  const secondaryLabel = isRoundsMode ? 'Посл. раунд породы' : 'Среднее по породе'
   const radarPrimaryLabel = 'Собака'
-  const radarSecondaryLabel = isGlobalBaseline ? 'Все породы' : 'Порода'
+  const radarSecondaryLabel = secondaryTuple ? 'Порода' : undefined
+  const radarSoloNote = !secondaryTuple ? 'Единственная в породе' : undefined
 
   const insight = useMemo(() => buildCriteriaInsights(criteria, effectiveMode), [criteria, effectiveMode])
 
@@ -90,6 +88,7 @@ export function DogCoursingCriteriaSection({
   const showSpeedInsight =
     speedComparison !== null &&
     (!isRoundsMode || hasLastRoundSpeedBenchmark(speedComparison))
+  const showDeltaColumn = Boolean(secondaryTuple || showSpeedInsight)
 
   return (
     <section
@@ -152,16 +151,18 @@ export function DogCoursingCriteriaSection({
           secondary={secondaryTuple}
           primaryLabel={radarPrimaryLabel}
           secondaryLabel={radarSecondaryLabel}
+          soloNote={radarSoloNote}
         />
 
         <div className="flex flex-col justify-between min-w-0 gap-3">
           <div className="space-y-2.5 sm:space-y-3 my-auto min-w-0">
             {COURSING_CRITERIA_ITEMS.map((item, idx) => {
               const val = primaryTuple[idx]
-              const refVal = secondaryTuple[idx]
-              const delta = val - refVal
+              const refVal = secondaryTuple ? secondaryTuple[idx] : null
+              const delta = refVal !== null ? val - refVal : null
               const fillPct = Math.max(0, Math.min(100, (val / 20) * 100))
-              const refPct = Math.max(0, Math.min(100, (refVal / 20) * 100))
+              const refPct =
+                refVal !== null ? Math.max(0, Math.min(100, (refVal / 20) * 100)) : null
 
               return (
                 <CriteriaMetricRow
@@ -171,11 +172,14 @@ export function DogCoursingCriteriaSection({
                   title={item.summary}
                   fillPct={fillPct}
                   tickPct={refPct}
-                  tickTooltip={`${secondaryLabel}: ${refVal.toFixed(1)} / 20`}
+                  tickTooltip={
+                    refVal !== null ? `${secondaryLabel}: ${refVal.toFixed(1)} / 20` : undefined
+                  }
                   valueText={val.toFixed(1)}
                   unitText="/ 20"
-                  deltaText={formatDelta(delta)}
-                  deltaToneClass={deltaToneClass(delta)}
+                  deltaText={delta !== null ? formatDelta(delta) : null}
+                  deltaToneClass={delta !== null ? deltaToneClass(delta) : undefined}
+                  showDeltaColumn={showDeltaColumn}
                 />
               )
             })}
@@ -191,8 +195,8 @@ export function DogCoursingCriteriaSection({
               Сильная сторона:{' '}
               <strong className="font-semibold text-charcoal-900">
                 {insight.strongestLabel} ({insight.strongestScore.toFixed(1)}
-                {insight.strongestDelta >= 0.1
-                  ? `, +${insight.strongestDelta.toFixed(1)} ${isGlobalBaseline ? 'к среднему' : 'к породе'}`
+                {insight.strongestDelta !== null && insight.strongestDelta >= 0.1
+                  ? `, +${insight.strongestDelta.toFixed(1)} к породе`
                   : ''}
                 )
               </strong>

@@ -3,9 +3,10 @@ import { COURSING_CRITERIA_ITEMS } from './coursingCriteriaTypes'
 
 interface CoursingRadarSvgProps {
   primary: CriteriaTuple
-  secondary: CriteriaTuple
+  secondary?: CriteriaTuple | null
   primaryLabel: string
-  secondaryLabel: string
+  secondaryLabel?: string
+  soloNote?: string
   /** Убирает внешнюю рамку при встраивании в карточку паспорта собаки */
   embedded?: boolean
 }
@@ -46,13 +47,15 @@ function formatTick(val: number): string {
 
 export function CoursingRadarSvg({
   primary,
-  secondary,
+  secondary = null,
   primaryLabel,
   secondaryLabel,
+  soloNote,
   embedded = false,
 }: CoursingRadarSvgProps) {
-  const minVal = Math.min(...primary, ...secondary)
-  const maxVal = Math.max(...primary, ...secondary)
+  const allValues = secondary ? [...primary, ...secondary] : primary
+  const minVal = Math.min(...allValues)
+  const maxVal = Math.max(...allValues)
   // Auto-zoom corridor around observed scores so 0.2–0.5 pt deltas remain clearly legible on the radar
   const maxCeil = Math.min(20, Math.max(12, Math.ceil((maxVal + 0.4) * 2) / 2))
   const minFloor = Math.max(0, Math.min(Math.floor((minVal - 0.6) * 2) / 2, maxCeil - 3))
@@ -64,11 +67,15 @@ export function CoursingRadarSvg({
   ].map((v) => Math.round(v * 10) / 10)
 
   const primaryPoly = polygonPoints(primary, minFloor, maxCeil)
-  const secondaryPoly = polygonPoints(secondary, minFloor, maxCeil)
+  const secondaryPoly = secondary ? polygonPoints(secondary, minFloor, maxCeil) : null
 
   const containerClass = embedded
     ? 'flex w-full flex-col items-center'
     : 'flex h-full w-full flex-col items-center justify-between rounded-xl border border-old-money-100/90 bg-cream-50/45 px-2 py-2'
+
+  const ariaLabel = secondary && secondaryLabel
+    ? `Диаграмма 5 критериев курсинга: ${primaryLabel} и ${secondaryLabel}`
+    : `Диаграмма 5 критериев курсинга: ${primaryLabel}`
 
   return (
     <div className={containerClass}>
@@ -76,7 +83,7 @@ export function CoursingRadarSvg({
         viewBox="0 0 296 238"
         className={`w-full ${embedded ? 'max-w-[205px]' : 'max-w-[310px]'} h-auto select-none my-auto`}
         role="img"
-        aria-label={`Диаграмма 5 критериев курсинга: ${primaryLabel} и ${secondaryLabel}`}
+        aria-label={ariaLabel}
       >
         {/* Concentric reference pentagons (tick labels sit in the top-right sector so top vertex label stays clear) */}
         {rings.map((tick, ringIdx) => {
@@ -143,14 +150,16 @@ export function CoursingRadarSvg({
         })}
 
         {/* Comparison baseline polygon (dashed camel) */}
-        <polygon
-          points={secondaryPoly}
-          fill="rgba(178, 130, 71, 0.12)"
-          stroke="#9a6b32"
-          strokeWidth={1.6}
-          strokeDasharray="4 3"
-          strokeLinejoin="round"
-        />
+        {secondaryPoly && (
+          <polygon
+            points={secondaryPoly}
+            fill="rgba(178, 130, 71, 0.12)"
+            stroke="#9a6b32"
+            strokeWidth={1.6}
+            strokeDasharray="4 3"
+            strokeLinejoin="round"
+          />
+        )}
 
         {/* Primary polygon (solid forest) */}
         <polygon
@@ -162,7 +171,7 @@ export function CoursingRadarSvg({
         />
 
         {/* Vertex dots on baseline polygon */}
-        {secondary.map((val, idx) => {
+        {secondary && secondary.map((val, idx) => {
           const clamped = Math.max(minFloor, Math.min(maxCeil, val))
           const ratio = span > 0 ? (clamped - minFloor) / span : 0
           const [vx, vy] = pointAt(idx, ratio)
@@ -204,10 +213,16 @@ export function CoursingRadarSvg({
           <span className="inline-block h-2 w-3 rounded-xs border border-forest-700 bg-forest-700/20" />
           <span className="font-medium text-charcoal-800">{primaryLabel}</span>
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-0 w-3 border-t-2 border-dashed border-camel-700" />
-          <span>{secondaryLabel}</span>
-        </span>
+        {secondary && secondaryLabel ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-0 w-3 border-t-2 border-dashed border-camel-700" />
+            <span>{secondaryLabel}</span>
+          </span>
+        ) : (
+          soloNote && !embedded && (
+            <span className="text-charcoal-400">{soloNote}</span>
+          )
+        )}
         <span className="text-[10px] text-charcoal-400 font-mono">
           {formatTick(minFloor)}–{formatTick(maxCeil)}
         </span>

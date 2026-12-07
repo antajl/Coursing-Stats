@@ -6,12 +6,13 @@ interface CriteriaMetricRowProps {
   label: string
   title?: string
   fillPct: number
-  tickPct: number
-  tickTooltip: ReactNode
+  tickPct?: number | null
+  tickTooltip?: ReactNode
   valueText: string
   unitText: string
-  deltaText: string
-  deltaToneClass: string
+  deltaText?: string | null
+  deltaToneClass?: string
+  showDeltaColumn?: boolean
 }
 
 /**
@@ -30,8 +31,12 @@ export function CriteriaMetricRow({
   valueText,
   unitText,
   deltaText,
-  deltaToneClass,
+  deltaToneClass = 'text-charcoal-500',
+  showDeltaColumn,
 }: CriteriaMetricRowProps) {
+  const hasDeltaCol = showDeltaColumn ?? deltaText != null
+  const showTick = tickPct != null && tickTooltip != null
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 sm:grid-cols-[11.25rem_minmax(0,1fr)_auto] sm:gap-x-3">
       <div className="flex min-w-0 items-center gap-2 text-xs sm:text-sm" title={title}>
@@ -46,17 +51,25 @@ export function CriteriaMetricRow({
           className="h-full rounded-full bg-forest-600/80 transition-[width] duration-300"
           style={{ width: `${fillPct.toFixed(1)}%` }}
         />
-        <CriteriaBenchmarkTick percent={tickPct} label={tickTooltip} />
+        {showTick && <CriteriaBenchmarkTick percent={tickPct} label={tickTooltip} />}
       </div>
 
-      <div className="order-2 grid grid-cols-[2.75rem_2.35rem_2.75rem] items-baseline gap-x-1.5 font-mono tabular-nums sm:order-3">
+      <div
+        className={`order-2 grid ${
+          hasDeltaCol
+            ? 'grid-cols-[2.75rem_2.35rem_2.75rem]'
+            : 'grid-cols-[2.75rem_2.35rem]'
+        } items-baseline gap-x-1.5 font-mono tabular-nums sm:order-3`}
+      >
         <span className="text-right text-sm font-bold text-charcoal-900">{valueText}</span>
         <span className="text-left text-[11px] font-normal text-charcoal-500 whitespace-nowrap">
           {unitText}
         </span>
-        <span className={`text-right text-xs font-semibold ${deltaToneClass}`}>
-          {deltaText}
-        </span>
+        {hasDeltaCol && (
+          <span className={`text-right text-xs font-semibold ${deltaToneClass}`}>
+            {deltaText ?? ''}
+          </span>
+        )}
       </div>
     </div>
   )
