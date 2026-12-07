@@ -11,6 +11,22 @@ description: Правила тренировочного комплекса До
 
 ---
 
+## Index
+
+- Donino Championship Carousel & Desktop Invariant (L31-L34)
+- Donino Championship Carousel Header Invariant (L35-L38)
+- Donino Sheets Pipeline & S3 Sync Invariant (L39-L42)
+- Donino Multi-Stage Scoring Integrity (L43-L46)
+- Championship Dynamic Counts Contract (L47-L50)
+- Donino Cross-Stage Dog Translit Dedupe (L51-L54)
+- Electronic timing official roles (L55-L58)
+- Club League Columns (L59-L62)
+- Breed Hub 3-Discipline Unified Layout & Annual Donino Alignment Invariant (L63-L66)
+- Donino Yandex Forms Autofill Extension Invariant (L67-L72)
+- Domain Forbidden Rules (L73-L79)
+
+---
+
 ## Invariants & Architectural Rules
 
 ### Donino Championship Carousel & Desktop Invariant
@@ -48,6 +64,10 @@ description: Правила тренировочного комплекса До
 ### Breed Hub 3-Discipline Unified Layout & Annual Donino Alignment Invariant
 
 В хабах пород (страница `/breed/:slug`, компонент `BreedHubColumns.tsx`) Зал славы структурируется строго в единый монолитный блок из трёх синхронных колонок («Курсинг по годам», «Рейсинг по годам», «Донино по годам») с общей рамкой и сквозными горизонтальными разделительными линиями через все три колонки. 1) В Донино результаты агрегируются по годам (`computeDoninoAnnualLeaders`): совмещаются радарные замеры скорости на прямой и забеги 350 м (пересчёт в км/ч: $350 / t \times 3.6$), выявляя пикового лидера породы каждого сезона (2026, 2025). Для сезонов без зафиксированных стартов (2024..2015 в Донино, 2021, 2016, 2015 в рейсинге) выводится приглушённый прочерк «—» с годом, обеспечивая идеальное построчное выравнивание год-к-году; 2) Все три колонки имеют идентичные размеры ячеек (`px-3 py-2`, `min-h-[52px]`), типографику, ховер строки и ссылки: год ведёт в соответствующий сезон рейтинга состязаний или полигона (`/speed-records/2026/?breed=...`), а кличка — в профиль собаки; 3) На мобильных устройствах ($<1024$px) дисциплины переключаются компактным переключателем табов со свайп-жестами
+
+### Donino Yandex Forms Autofill Extension Invariant
+
+Локальное браузерное расширение `apps/donino-autofill/` (Manifest V3, дизайн Old Money без системных `<select>` и эмодзи) отделено от `apps/rkf-tracker/extension/` и предназначено для однократного автозаполнения форм записи на тренировки в Донино (`forms.yandex.ru` / `forms.yandex.com`). 1) Поиск полей выполняется по текстовым заголовкам вопросов (`form-filler.js`), что делает скрипт независимым от меняющихся еженедельно URL и ID форм; 2) Поле даты рождения (`g-date-date-picker__field`, `input[id^="answer_date_"]`) в Яндекс Формах управляется React-обработчиками Gravity UI и игнорирует ввод из изолированного мира content script — его заполнение выполняется через `date-bridge.js` (`"world": "MAIN"` в `manifest.json`), вызывающий `__reactProps$` (`onFocus`, `onMouseDown`, `onPaste` / `onKeyDown` + `onBeforeInput`); 3) Переключение профиля собаки не сбрасывает текущие выбранные категорию забега и опцию замера скорости (по умолчанию «Нет»).
 
 ---
 

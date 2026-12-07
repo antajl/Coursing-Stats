@@ -186,7 +186,7 @@ yarn run test-parser-fixtures
 <summary><strong>Разработка и деплой Telegram-бота</strong></summary>
 
 ```bash
-cd bot
+cd apps/bot
 yarn install
 yarn test
 yarn run dev     # локальный запуск через Miniflare

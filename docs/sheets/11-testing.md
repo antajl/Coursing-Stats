@@ -15,7 +15,7 @@ verified: 2026-11-08
 |--------|----------|
 | Site / data | `yarn run build-all-data` OK + `yarn test` |
 | Parsers | `yarn run test-parser-fixtures` (+ `test-parser`) |
-| Bot | `cd bot; yarn run build` + `cd bot; yarn test` |
+| Bot | `cd apps/bot; yarn run build` + `cd apps/bot; yarn test:run` |
 | Security | `yarn run security:scan` без critical |
 | Data integrity | `yarn run data:quick` |
 | Performance | `yarn run perf:measure` |

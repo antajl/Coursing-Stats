@@ -11,6 +11,38 @@ description: Правила выставок РКФ: 56k статических 
 
 ---
 
+## Index
+
+- RKF Exhibition Ingestion & Single-Date Freshness Invariant (L47-L50)
+- RKF 2027 Calendar Sync & Telegram Invariant (L51-L54)
+- All-Time Top 100 Ranking & Slicing Invariant (L55-L58)
+- Show Dog Protocol Linking & Alias Completeness Invariant (L59-L62)
+- Show Dog Ranking Single Name & Profile Dual Name Invariant (L63-L66)
+- Show Ranking Year Filter & All-Time Invariant (L67-L70)
+- Show History Chronological Sorting Invariant (L71-L74)
+- Exhibition Protocol S3 CDN & CI Protection Invariant (L75-L78)
+- RKF Breed Varieties & Dual-Name Display Invariant (L79-L82)
+- Show Main Ring Titles & Slashing Invariant (L83-L86)
+- Show Exhibition Header Metrics & Tooltips (L87-L90)
+- Show Calendar Default Active Month Invariant (L91-L94)
+- Show Calendar Month Navigation & Available Months Invariant (L95-L98)
+- Show Calendar Clean URL Invariant (L99-L102)
+- RKF Breed Catalog & Sanitization Invariant (L103-L106)
+- Show Breed Dropdown Integrity & Official Aliases Filter (L107-L110)
+- Exhibition Title SERP Bound Invariant (L111-L114)
+- Exhibition & Dog Alias 404 Prevention Invariant (L115-L118)
+- Show Mono vs All-Breed Separation & Scoring Invariant (L119-L122)
+- Breed Hub Shows & Monobreed Parity Invariant (L123-L132)
+- PDF Split Rules & Catalog (L133-L136)
+- Show Award Ranking Hierarchy, Weight Calibration & BIS Superiority Invariant (L137-L145)
+- Show Nomenclature Standardization & Card Cleanliness Invariant (L146-L156)
+- Breed Hub Show Columns & Monobreed Championship Invariant (L157-L166)
+- Show Title Calculation, JCAC/VCAC Isolation & Tooltip Completeness Invariant (L167-L170)
+- Show Title Deduplication & Per-Year Merging (`show-detail-merge`) (L171-L176)
+- Domain Forbidden Rules (L177-L183)
+
+---
+
 ## Invariants & Architectural Rules
 
 ### RKF Exhibition Ingestion & Single-Date Freshness Invariant
@@ -71,7 +103,7 @@ description: Правила выставок РКФ: 56k статических 
 
 ### RKF Breed Catalog & Sanitization Invariant
 
-1) Единый эталонный двуязычный реестр официальных пород РКФ/FCI (`data/v1/shows/indexes/rkf-breeds.json`, `backend/src/data/rkf-breeds.json`, `frontend/src/data/rkf-breeds.json`, 525 признанных пород РКФ/FCI с полями `baseBreed`, `variety`, `canonicalRu`, `nameRu`, `nameEn`, `aliases`) структурирован по строгой двухуровневой схеме: базовая порода `baseBreed` (напр. `ПУДЕЛЬ`, `ТАКСА`, `ШНАУЦЕР`, `НЕМЕЦКИЙ ШПИЦ`) и разновидность `variety` (напр. `стандартный`, `миниатюрный`, `средний`, `той`, `г-ш`, `д-ш`, `ж-ш`). В карточках собак и интерфейсе базовое слово выводится в Sentence Case с акцентом, а разновидность — строчными буквами меньшего кегля. В реестре и маппингах зафиксированы кинологические аббревиатуры (`РПБ` ↔ `РУССКАЯ ПСОВАЯ БОРЗАЯ`, `ВЕО`, `САО`, `КО`, `НО`, `АСТ`, `АБТ`, `ДРТ`, `ПРТ`, `ККЧС`, `РЧТ`) и английские наименования FCI (`BORZOI`, `DEUTSCHER BOXER`, `DOGUE DE BORDEAUX`, `SUSSEX SPANIEL`, `FOX TERRIER`, `AMERICAN BULLY`); 2) Запрет склейки несовместимых пород при переносе строк в PDF (`breed-carry.ts`): в протоколах РКФ длинные названия («КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ (ПАПИЙОН - ФАЛЕН)») переносятся на новые строки. Парсер обязан проверять границы пород: фрагменты с «ПАПИЙОН», «ФАЛЕН», «КСОЛОИТЦКУИНТЛИ», «СКОТЧ ТЕРЬЕР» строго запрещено склеивать с базовыми словами предыдущих собак («КАВАЛЕР», «СОБАКА», «ХОХЛАТАЯ», «БАСЕНДЖИ», «НОРВИЧ»), порождая мусорные гибриды («Кавалер фален) папийон»). Папийон и Фален нормализуются строго в `КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ПАПИЙОН` или `КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ФАЛЕН`; 3) Выпадающие списки и UI: в `BreedSearchDropdown.tsx` и во всех разделах выставок (`ShowRanking.tsx`, `ShowJudges.tsx`, `ShowCalendar.tsx`) список пород строго фильтруется через белый список `OFFICIAL_BREEDS_SET`, гарантируя строго **0 латиницы, 0 обрывков на «Ь/Ы» и 0 мусорных вариантов в UI**. Все отображаемые названия выводятся на русском языке в Sentence Case (`displayBreed(breed).primary`). Поиск в `BreedSearchDropdown.tsx` поддерживает умный двуязычный ввод (`matchesBreedSearch`: английские названия FCI, кинологические аббревиатуры, кириллические основы) с мгновенным переходом к канонической русской породе; 4) В протоколах выставок (`ShowExhibitionDetail`: `CatalogResultsSection.tsx`, `LegacyResultsSection.tsx`) отображение заголовков пород и группировка результатов нормализуются через `displayBreed(canonicalBreed(b)).primary
+Единый двуязычный реестр `rkf-breeds.json` (525 пород, `baseBreed` + `variety`), защита от склейки строк в PDF (`breed-carry.ts`) и 0 латиницы в UI-фильтрах. Подробнее: [references/shows-rkf-details.md](references/shows-rkf-details.md).
 
 ### Show Breed Dropdown Integrity & Official Aliases Filter
 
@@ -135,11 +167,7 @@ description: Правила выставок РКФ: 56k статических 
 
 ### Show Title Calculation, JCAC/VCAC Isolation & Tooltip Completeness Invariant
 
-1) **Запрет подстрочного поиска сертификатов (`CAC` vs `JCAC`/`VCAC`):** При разборе выставочной истории в `frontend/src/lib/cumulativeTitles/showHelpers.ts` строго запрещено проверять наличие `CAC` через `.includes('CAC')` (подстрока ловила `JCAC`, `VCAC`, `R.JCAC`, `CACIB` и искажала счётчик взрослых `CAC`). Токены обязаны разбираться строго через `parseShowTitles` и `splitShowTitleTokens` из `backend/lib/show-award-ranking.ts` с раздельным выводом `CAC`, `JCAC` и `VCAC` в `CertificatesSection.tsx`.
-2) **Актуальные схемы РКФ (ред. 18.06.2025, с 01.07.2025):** В расчёте (`showEvaluator.ts`, `showClubEvaluator.ts`) учитываются `ЮЧР` (3 `JCAC`), `ЮЧРКФ` (1 `ЮЧРКФ` или 2 `ЮЧФ`), `ЮГЧР`, `ВЧР` (3 `VCAC`), `ВЧРКФ`, `ВГЧР`, льготы для `ЧР` (4 `CAC` при наличии `ЮЧР` или на `CACIB` / `ЧРКФ ОС`, 1 `CAC` при победе на «России»/«Евразии»), удвоение сертификатов на главных шоу, зачёт `2 R.CAC = 1 CAC` / `2 R.JCAC = 1 JCAC` / `2 R.VCAC = 1 VCAC` и `2 СС = 1 КЧК` (не 3). В «В шаге от титула» попадают только титулы с `progressPercent > 0`.
-3) **Гарантия раскрытия пояснений (`titleExplanations`):** Модуль `explanations.ts` обязан заполнять `titleExplanations[title]` и `titleExplanations['show:' + title]` для каждого официального титула (включая пришедшие напрямую из `showTitles`, например `ЮЧРКФ`), а `CompletedTitlesRegistry.tsx` обязан иметь резервный текст, чтобы клик по строке титула никогда не раскрывал пустой блок.
-4) **Возрастное отсечение незавершённых юниорских титулов (`hasOutgrownJuniorClass`):** Если собака вышла из юниорского класса (> 18 мес. — по ветеранским сертификатам `VCAC`/`ВЧР`/`ВКЧК`, интервалу ≥ 285 дн. от юниорских шоу, ≥ 110 дн. от взрослых `CAC`, ≥ 210 дн. в спорте, общему стажу ≥ 550 дн. или давности юниорских/взрослых событий), незавершённые юниорские титулы (`ЮЧР`, `ЮЧРКФ`, `ЮЧНКП`, `ЮГЧР`) **не попадают** в «В шаге от титула». Уже полностью закрытые юниорские титулы (`jchrCompleted`, `jchrkfCompleted`, `jchnkpCompleted`, `jgchrShowCompleted`) отображаются всегда. Ветеранские классы (`8+` лет) не имеют верхнего возрастного предела.
-5) **Минимально достаточный зачёт мероприятий (`showEvidenceHelpers.ts`, `showEvaluator.ts`, `showClubEvaluator.ts`, `supremeEvaluator.ts`):** В список «Мероприятия в зачёте» попадает строго нужное количество хронологически отсортированных мероприятий без лишних сертификатов сверх нормы (`6`/`4` CAC для ЧР, `3` JCAC/VCAC для ЮЧР/ВЧР, до `4` КЧК и не более `2` СС для ЧНКП, до `3` ЮКЧК/ВКЧК). Для составных титулов (`ГЧР`, `ЮГЧР`, `ВГЧР`, `АЧР`) уже закрытый базовый титул (`ЧР`, `ЮЧР`, `ВЧР`, `ГЧР`) представляется ровно **1 самым последним** закрывшим его мероприятием; монопородные сертификаты маркируются точным токеном (`КЧК`, `КЧП`, `СС`) вместо общего `КЧК / СС`.
+Строгий разбор токенов через `parseShowTitles` (без `.includes('CAC')`), схемы РКФ 2025, возрастное отсечение юниоров и минимально достаточный зачёт мероприятий. Подробнее: [references/shows-rkf-details.md](references/shows-rkf-details.md).
 
 ### Show Title Deduplication & Per-Year Merging (`show-detail-merge`)
 

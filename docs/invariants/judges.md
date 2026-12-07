@@ -11,6 +11,31 @@ description: Правила для судей (спорт и выставки): 
 
 ---
 
+## Index
+
+- Judge Breed Spoiler Lazy Chunking & SQLite Dev Index (L40-L43)
+- Judge SEO & Surname-First SERP Invariant (L44-L47)
+- Show Judges Adult/Puppy Separation & Strictness (L48-L51)
+- Judge Profile Two-Card Architecture & Metadata Invariant (L52-L55)
+- Sport Judges Registry & Verification Invariant (L56-L59)
+- Show Judges RKF Accreditation Invariant (L60-L63)
+- Show Judges & Dogs Photo Modal Invariant (L64-L67)
+- Show Judge Profile Redesign & Breed Panel Invariant (L68-L71)
+- Numeric Judge IDs & SEO Redirect Invariant (L72-L75)
+- Show Judge Profile Date Sorting Invariant (L76-L79)
+- Show Judge Strictness Badge Grammar & Calibration Gauge Invariant (L80-L83)
+- Show Judge Class Scope & Breed List Invariant (L84-L87)
+- Show judge strictness (L88-L91)
+- Sport judge dog verdict (L92-L95)
+- Series Director vs Judges (L96-L99)
+- Show Judge Card Mobile Ergonomics & Clean Subtitle Invariant (L100-L105)
+- Judges Unified 3-Column Architecture & Strictness Calibration Invariant (L106-L109)
+- Per-Breed Judge Strictness & Main Ring Counters (L110-L113)
+- Calendar-Only Brigade Sport Judges (No Artificial Summary Entries) (L114-L120)
+- Domain Forbidden Rules (L121-L127)
+
+---
+
 ## Invariants & Architectural Rules
 
 ### Judge Breed Spoiler Lazy Chunking & SQLite Dev Index

@@ -11,6 +11,36 @@ description: Правила идентичности собак: связыва�
 
 ---
 
+## Index
+
+- Dog bilingual identity (L45-L48)
+- Dog Slash Deduplication & Name Integrity (L49-L52)
+- Sport-Show Dog Identity Alias Resolution & Zero 404 Fallback Invariant (L53-L56)
+- Dog Profile Progressive Loading & Lightweight Competition-Show Linkage Invariant (L57-L60)
+- Safe Breed Archive Matching & Pedigree Extraction (L61-L64)
+- Breed Archive Photo & Sex Enrichment Invariant (L65-L68)
+- Breed Archive Checkpointing & Multi-Tier Ingestion Invariant (L69-L72)
+- Breed Archive Full Database Sweep & Checkpoint Scalability Invariant (L73-L76)
+- Breed Archive Show Dog & Hydration Invariant (L77-L80)
+- Dog Profile CDN Pack Integrity & Field Propagation Invariant (L81-L84)
+- Dog Profile Top Navigation & Analytics Lists Invariant (L85-L88)
+- Sport Dog Profile Zero-Competition Invariant (L89-L92)
+- Breed Canonicalization Integrity (L93-L96)
+- Breed Canonicalization O(1) Cache (L97-L100)
+- Russian Cynological Search Morphology & Declensions (L101-L104)
+- Unified Bilingual & Layout-Agnostic Smart Search Invariant (L105-L108)
+- Search Registry Single Source of Truth (L109-L112)
+- Show translit dedupe (L113-L116)
+- Cross-domain dogs (L117-L120)
+- Dog integrity (L121-L124)
+- Dog Profile Zero-Pedigree SEO Invariant (L125-L128)
+- Dog Profile Official Titles Isolation & Anti-Devaluation Invariant (L129-L132)
+- Global 256-Shard Prefix Search & Owner PII Removal (L133-L137)
+- RU/LAT Slash-Name Normalization & Bot Show-Dog Routing (L138-L144)
+- Domain Forbidden Rules (L145-L152)
+
+---
+
 ## Invariants & Architectural Rules
 
 ### Dog bilingual identity
@@ -109,7 +139,7 @@ All `dog_id` in `competitions` **must** have `data/v1/dogs/by-id/{id}.json` (no 
 ### RU/LAT Slash-Name Normalization & Bot Show-Dog Routing
 
 1. **Разделение склеенных кличек со слэшем (`normalize-slash-dog-names.ts`):** В карточках `dogs/by-id/*.json` и протоколах `competitions/*.json` не допускаются неразделённые двуязычные строки вида `"LAT / RU"` в одном поле `name_lat` или `name_ru` — они автоматически разносятся в `name_lat` и `name_ru`. Сплит по `/` выполняется строго вне скобок (сохраняя пометки вроде `(Г/Ш)`), нормализует случайные кириллические омоглифы в латинице (`OSСAR` -> `OSCAR`) и склеивает пунктуационные варианты дефисов/апострофов (`ZHAR-PTITSA` vs `ZHAR PTITSA`, `SALGREY’S` vs `SALGREYS`).
-2. **Прямая маршрутизация выставочных собак в Telegram-боте (`bot/src/api.ts`, `bot/src/api/shows.ts`):** Для `dogId >= 1_000_000` бот не делает лишних запросов в спортивные паки, а обращается напрямую к `shows/indexes/dog-details/{shard}.json`, разрешает цепочки `alias_to` до глубины 3, извлекает `show_summary` за один проход и при наличии `competition_dog_id` подгружает спортивный профиль.
+2. **Прямая маршрутизация выставочных собак в Telegram-боте (`apps/bot/src/api.ts`, `apps/bot/src/api/shows.ts`):** Для `dogId >= 1_000_000` бот не делает лишних запросов в спортивные паки, а обращается напрямую к `shows/indexes/dog-details/{shard}.json`, разрешает цепочки `alias_to` до глубины 3, извлекает `show_summary` за один проход и при наличии `competition_dog_id` подгружает спортивный профиль.
 
 ---
 

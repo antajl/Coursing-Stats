@@ -16,15 +16,15 @@ verified: 2026-11-08
 | Runtime | Cloudflare Workers |
 | Framework | Grammy |
 | Data | `https://coursing-stats.ru/data/v1/...` (или `SITE_URL`) |
-| Secrets | `BOT_TOKEN`, `WEBHOOK_SECRET` (Workers secrets; `bot/.dev.vars` local) |
+| Secrets | `BOT_TOKEN`, `WEBHOOK_SECRET` (Workers secrets; `apps/bot/.dev.vars` local) |
 | Webhook | POST `/webhook` проверяет `X-Telegram-Bot-Api-Secret-Token` |
 | Dog card | **aggregates only** — не дампить полную историю |
 | Search | CDN + compact index; KV cache; competition dogs first, then Donino |
-| Deploy | **manual only** — `cd bot; yarn run deploy` (не в site CI) |
+| Deploy | **manual only** — `cd apps/bot; yarn run deploy` (не в site CI) |
 | Menu photos | webp на `https://coursing-stats.ru/bot/*.webp` (source `public/bot`, sync → `frontend/public` при Vite build) |
 | Notifications / cron | **не реализованы** |
 
-### KV TTL (ориентир `bot/src/api.ts`)
+### KV TTL (ориентир `apps/bot/src/api.ts`)
 
 | Key type | TTL |
 |----------|-----|
@@ -51,24 +51,24 @@ Telegram → POST /webhook (+ secret header)
 ## Key files
 
 ```
-bot/src/worker.ts              # entry, webhook secret, rate limit
-bot/src/api.ts                 # CDN client + KV TTL
-bot/src/keyboards.ts           # inline keyboards
-bot/src/handlers/index.ts      # wires modules
-bot/src/handlers/commands.ts   # /start, menus
-bot/src/handlers/search.ts     # text search + compare mode
-bot/src/handlers/{ratings,calendar,judges,donino,favorites,dogs,comparison,guide}/
-bot/wrangler.toml
+apps/bot/src/worker.ts              # entry, webhook secret, rate limit
+apps/bot/src/api.ts                 # CDN client + KV TTL
+apps/bot/src/keyboards.ts           # inline keyboards
+apps/bot/src/handlers/index.ts      # wires modules
+apps/bot/src/handlers/commands.ts   # /start, menus
+apps/bot/src/handlers/search.ts     # text search + compare mode
+apps/bot/src/handlers/{ratings,calendar,judges,donino,favorites,dogs,comparison,guide}/
+apps/bot/wrangler.toml
 .agents/skills/bot-add-handler/
 ```
 
 ## Workflows
 
 ```bash
-cd bot; yarn install
-cd bot; yarn run build    # tsc — обязательно перед deploy
-cd bot; yarn test
-cd bot; yarn run deploy   # manual
+cd apps/bot; yarn install
+cd apps/bot; yarn run build    # tsc — обязательно перед deploy
+cd apps/bot; yarn test:run
+cd apps/bot; yarn run deploy   # manual
 ```
 
 Webhook after deploy:

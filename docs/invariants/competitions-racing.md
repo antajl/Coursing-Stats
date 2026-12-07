@@ -11,6 +11,42 @@ description: Правила спортивных соревнований: пр�
 
 ---
 
+## Index
+
+- Competition Heat Bib Normalization Invariant (L51-L54)
+- Rating Olympic Cascade Stepper (L55-L58)
+- Dog Profile Competition Headline Invariant (L59-L62)
+- External documents (L63-L66)
+- Competition folders (L67-L70)
+- Calendar index rebuild contract (L71-L74)
+- Calendar Events Chronological Order Invariant (L75-L78)
+- Strict Prohibition on External File Links (L79-L82)
+- Terminology (L83-L86)
+- Combined season ranking (L87-L90)
+- Competition UI sort order (L91-L94)
+- Mixed Quorum Integrity (L95-L98)
+- Racing Vector Protocol Heats Mapping (L99-L102)
+- Racing Vector Protocol Bibs & Sizing (L103-L106)
+- Racing Parser Header Resilience (L107-L110)
+- Physical Diploma Priority (L111-L114)
+- Multi-discipline vs DNS Integrity (L115-L118)
+- Synchronous Tab Lockstep (L119-L122)
+- Two sport ratings (L123-L126)
+- Elo removed (L127-L130)
+- Sport Title 3-Tier Hierarchy (L131-L134)
+- Future Competitions Calendar Invariant (L135-L141)
+- Mobile Competition Protocol & Seamless Group Density (L142-L145)
+- Mobile Protocol Awards & Certificate Visibility (L146-L149)
+- Protocol toolbar & documents (L150-L153)
+- Competition integrity (L154-L157)
+- Competition Table Monolith & Density (L158-L161)
+- Public Competition Schedule & Zero-Auth Invariant (L162-L173)
+- Sport Cumulative Titles, Exact Certificate Tokenization & File Budget (L174-L179)
+- 5-Criteria Coursing Analytics & Protocol Builder Standard (L180-L187)
+- Domain Forbidden Rules (L188-L196)
+
+---
+
 ## Invariants & Architectural Rules
 
 ### Competition Heat Bib Normalization Invariant

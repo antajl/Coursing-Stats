@@ -39,10 +39,13 @@ verified: 2026-11-08
 | `bot-deploy` | деплой Telegram-бота в Cloudflare Workers через wrangler |
 | `workers-best-practices` | правила разработки и проверки Cloudflare Workers |
 | `old-money-design` | дизайн-система Old Money, цвета, типографика, адаптивность, запрет эмодзи |
+| `unslop` | очистка AI-мусора в UI, авторская доводка интервалов, типографики и деталей |
 | `smart-commit-and-learn` | автономное обучение инвариантам проекта и умные Conventional Commits (без эмодзи) |
 | `code-review` | параллельный аудит стандартов и спецификаций изменений |
 | `accessibility` | аудит и исправление доступности интерфейса по WCAG 2.2 |
+| `react-composition-patterns` | композиция React-компонентов без раздувания boolean-пропов |
 | `react-performance` | 70+ правил оптимизации React 19, ререндеров и бандла (Vercel Labs) |
+| `responsive-design` | адаптивные сетки, container queries и mobile-first брейкпоинты |
 | `systematic-debugging` | научный поиск первопричин багов вместо метода тыка |
 | `secret-leak-scanner` | проверка кода и диффов на утечки токенов Telegram, S3 и ключей |
 | `hyrum-law-guard` | защита контрактов данных /data/v1/ от поломки фронтенда и бота |
@@ -59,9 +62,10 @@ verified: 2026-11-08
 
 ## Key files
 
-- `.agents/skills/*/SKILL.md` — 13 доменных скиллов проекта
+- `.agents/skills/*/SKILL.md` — 25 проектных скиллов
 - `AGENTS.md` — главная точка входа для любого ИИ-агента
-- `docs/ROADMAP.md` — 4 ветки развития и правила работы
+- `docs/ROADMAP.md` — дорожная карта развития и актуальный фокус
+- `docs/specs/_template.md` — компактный шаблон спеки и pre-implementation чеклист для крупных фич
 - `.mcp.json` — конфигурация MCP-серверов (GitHub Copilot, Cloudflare)
 
 ## Docs entry

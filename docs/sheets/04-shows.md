@@ -15,7 +15,7 @@ verified: 2026-11-08
 |-----|--------|
 | Ranking / calendar / judges / home-top | **CDN** `data/v1/shows/indexes/*`, calendar JSON |
 | Протокол `/shows/exhibition/:id` | Прямой fetch с S3 CDN `shows/protocols/${id}.json` (gzip); fallback: `shows/index.json` (LC allowlist) |
-| Bulk протоколы выставок | Все 51 429 протоколов (2019–2026) на S3 CDN (`shows/protocols/*.json`) в gzip |
+| Bulk протоколы выставок | Все 56 225 протоколов (2019–2026) на S3 CDN (`shows/protocols/*.json`) в gzip |
 | ShowRanking / ShowCalendar | React Query → **CDN**, не Turso |
 | ShowCalendar URL & Prefetch | Дефолтный год не пишется в URL (?tab=archive); активный месяц по умолчанию — последний с протоколами (findLatestMonthWithProtocols); навигация вперед/назад и доступные месяцы в тулбаре ограничены месяцами с протоколами (getMonthsWithProtocols); при открытии пустого месяца сохраняется шапка с кнопкой возврата назад; префетч отложен на 2.5с / по наведению onHoverTab |
 | ShowCalendar Freshness & Hint | Кнопка в тулбаре оформляется единым шрифтом `Об архиве · 16 нояб.` (`text-xs font-semibold`); статус внутри карточки выводится строго в две сбалансированные строки без двойных дат: «В базу внесены все данные РКФ, / опубликованные к {date}», устраняя путаницу между датой сверки и задержкой РКФ; заголовок «Архив выставок РКФ» упразднен |

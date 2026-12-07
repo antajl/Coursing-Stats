@@ -14,7 +14,7 @@ verified: 2026-11-08
 | Область | Практика |
 |---------|----------|
 | Bot tokens | Cloudflare Workers secrets; never git |
-| Local | `.env.ai`, `bot/.dev.vars` — gitignored; **не** коммитить |
+| Local | `.env.ai`, `apps/bot/.dev.vars` — gitignored; **не** коммитить |
 | Webhook | secret token validation on **POST** (`X-Telegram-Bot-Api-Secret-Token`) |
 | Bot input | sanitize, length limits, format checks |
 | Rate limit | ~100 req/min/user (KV) |
@@ -28,11 +28,11 @@ verified: 2026-11-08
 ```bash
 yarn run security:scan
 yarn audit
-cd bot; yarn audit
+cd apps/bot; yarn audit
 cd frontend; yarn audit
 ```
 
-- Bot: `bot/src/worker.ts`, handlers validation
+- Bot: `apps/bot/src/worker.ts`, handlers validation
 
 ## Pitfalls
 

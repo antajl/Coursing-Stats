@@ -18,7 +18,7 @@ verified: 2026-10-01
 | Формат CDN | **JSON** (+ gzip/Brotli на edge); канон редактируемый |
 | Паки | sport `dog-profiles/pack-*`, show `judge-details/pack-*` (ADR-014) |
 | Календари | `ui-flags.json`: competitions **ON**, shows **ON** |
-| Turso | Полностью удалён из проекта. Все 51 429 протоколов выставок отдаются напрямую с Яндекс S3 (gzip) |
+| Turso | Полностью удалён из проекта. Все 56 225 протоколов выставок отдаются напрямую с Яндекс S3 (gzip) |
 | CDN limits | ≤~20k файлов; exclude: `dogs/by-id`, bulk `shows/exhibitions` (`publish-exclude.js`) |
 | Dev | Vite `:5173` (`yarn run dev`) — чистый статический фронтенд |
 | Рейтинги спорта | зачёт сезона (медали/КПД) → CS tie-break (Elo полностью удалён из UI/пайплайна) — никогда не мерджить в одно число |
@@ -27,7 +27,8 @@ verified: 2026-10-01
 
 | Задача | Читать |
 |--------|--------|
-| Стратегия и 4 ветки рефакторинга | [ROADMAP.md](ROADMAP.md) |
+| Дорожная карта и актуальный фокус | [ROADMAP.md](ROADMAP.md) |
+| Шаблон спеки крупной фичи | [specs/_template.md](specs/_template.md) |
 | Старт, запреты, стек | [sheets/00-overview.md](sheets/00-overview.md) |
 | Три домена / identity | [sheets/01-three-domains.md](sheets/01-three-domains.md) |
 | data/v1, build-all-data, CDN packs, empty ranking | [sheets/02-data-pipeline.md](sheets/02-data-pipeline.md) |

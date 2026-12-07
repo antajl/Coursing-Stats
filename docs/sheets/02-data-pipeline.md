@@ -61,7 +61,7 @@ data/v1/
 |------|---------|--------|
 | `calendar/`, `indexes/` (tops, events-by-id, dog-profiles, …), `donino/`, `competitions/` | да | горячее CDN |
 | `shows/calendar-*`, `shows/indexes/*` (кроме oversized) | да | списки/календари |
-| `shows/protocols/*` (51 429 файлов) | да (S3) | выгружаются скриптом `export-protocols-to-s3.ts` в gzip напрямую в бакет |
+| `shows/protocols/*` (56 225 файлов) | да (S3) | выгружаются скриптом `export-protocols-to-s3.ts` в gzip напрямую в бакет |
 | `shows/exhibitions/*` bulk (~5k) | **нет** | Turso удалён; протоколы отдаются статически из `shows/protocols/{id}.json` |
 | `dogs/by-id/` | **нет** | сайт читает `indexes/dog-profiles/pack-*.json` |
 | `indexes/dog-profiles/` | **паки** `pack-000…255.json` | не per-id |

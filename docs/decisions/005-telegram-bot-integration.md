@@ -21,7 +21,7 @@ Push notifications for new results were considered but are **not implemented**.
 1. **Bot Platform:** Telegram Bot API (webhook + secret token header)
 2. **Infrastructure:** Cloudflare Workers + KV
 3. **Data Access:** Same CDN JSON as the public site (`/data/v1/...`) — no Worker/D1 runtime for data
-4. **Handlers:** Modular Grammy Composers under `bot/src/handlers/`
+4. **Handlers:** Modular Grammy Composers under `apps/bot/src/handlers/`
 5. **State:** KV for favorites, compare mode, rate limits, CDN cache
 
 ### Features Implemented
@@ -57,7 +57,7 @@ Push notifications for new results were considered but are **not implemented**.
 - Handler/keyboard callback contracts need tests
 
 ### Implementation
-- Deploy: `cd bot; yarn run build && yarn test && yarn run deploy` (manual)
+- Deploy: `cd apps/bot; yarn run build && yarn test && yarn run deploy` (manual)
 - Docs: `docs/sheets/08-bot.md`
 - Skill: `.agents/skills/bot-add-handler/SKILL.md`
 

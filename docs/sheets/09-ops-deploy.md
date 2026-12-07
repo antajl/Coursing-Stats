@@ -18,7 +18,7 @@ verified: 2026-11-08
 | CDN корень | `https://coursing-stats.ru/data/v1/` |
 | Публичный runtime | **Отсутствует** (чистый статический хостинг + CDN JSON, без D1/Workers на проде сайта) |
 | Пайплайн деплоя сайта | **GitHub Actions** (`.github/workflows/deploy.yml`) по пушу в `main` |
-| Деплой бота | **Manual only**: `cd bot; yarn run build; yarn run deploy` (Cloudflare Workers) |
+| Деплой бота | **Manual only**: `cd apps/bot; yarn run build; yarn run deploy` (Cloudflare Workers) |
 | Cron обновления Донино | `.github/workflows/update-speed-records.yml` (2 раза в день: 05:00 и 17:00 UTC) |
 | Локальная разработка | `yarn run dev` → Vite SPA на `http://localhost:5173` |
 | Секреты сайта | GitHub Repository Secrets (`AWS_*`, `S3_BUCKET`) |
@@ -44,11 +44,12 @@ GitHub Actions (deploy.yml)
 
 ---
 
-### Защита от лишних списаний биллинга (Two-Tier Prerender & --size-only)
-В CI-скрипте `deploy.yml` реализована двухуровневая модель пререндера:
-1. **Повседневный деплой (git push в main):** запускается легкий пререндер `yarn run prerender-seo --hubs-only` (~180 ключевых хабов, каталог пород, 404.html, sitemaps). Это занимает 300 мс и расходует менее 200 операций PUT в месяц (полностью внутри бесплатного лимита Free Tier 10 000 операций). Живые пользователи мгновенно обслуживаются через React SPA и S3 fallback (`--error-document index.html`).
-2. **Плановый полный SEO пререндер:** запускается 1-го числа каждого месяца по крону (`0 3 1 * *`) либо вручную через `workflow_dispatch` (с флагом `full_prerender: true` или маркером коммита `[seo full]`). Пересобирает все 25 000+ HTML-страниц и выполняет синк с `--size-only --delete`. Обходится всего в ~7–10 ₽ за один месячный прогон вместо сотен рублей при каждом коммите.
-3. **Защита протоколов:** для шага полного синка данных (`aws s3 sync data/v1/ ... --delete`) **обязателен флаг `--exclude "shows/protocols/*"`**, чтобы CI не удалял с S3 56 225 выгруженных протоколов выставок, не хранящихся в Git.
+### Защита от лишних списаний биллинга (Incremental Delta, `/assets/loader.js` & S3 Cost Guard)
+В CI-скрипте `deploy.yml` реализован инкрементальный деплой с защитой от массовых PUT-операций:
+1. **Отвязка ~127 000 entity-страниц через `/assets/loader.js`:** Хэшированные чанки Vite вынесены в стабильный `/assets/loader.js` (`max-age=0, must-revalidate`). Обычные правки React/CSS меняют только ~180 хабов и новые чанки (~200 PUT, < 0,25 ₽ за деплой); **запрещено** менять `frontend/index.html` или `html-shell.ts` без необходимости (это инвалидирует SHA-256 всех 127k страниц).
+2. **Fail-closed `_seo-state.json.gz` и `S3 Cost Guard` (`MAX_SAFE_SEO_DELTA=5000`):** Перед скачиванием `_seo-state.json.gz` проверяется через `aws s3api head-object`, чтобы сбой сети не сбросил кэш хэшей в `{}`. Перед любыми S3 PUT-операциями шаг `S3 Cost Guard` блокирует деплой при `entity_delta > 5000`, если не указан явный флаг `full_prerender: true` (`[allow large seo]` / `[seo full]`). Для аудита без записи в S3 используется `dry_run: true`.
+3. **Инкрементальная дельта данных (`_data-deploy-sha.txt` + `--size-only`):** `data/v1/` до 4 000 файлов заливается через `s3_apply_delta.py` строго по `git diff`, при fallback в `mode=full` обязателен `--size-only` и `--exclude "shows/protocols/*"`, чтобы не удалять с S3 56 225 выгруженных протоколов выставок, не хранящихся в Git.
+4. **Точечный синк Донино (`update-speed-records.yml`):** Заливаются только файлы, фактически изменённые в коммите (`git diff-tree`), без `--recursive`.
 
 ---
 
@@ -111,7 +112,7 @@ Yandex Object Storage (как и любой S3-бакет) **не сжимает
 - Деплой выполняется исключительно вручную разработчиком после проверки тестов:
 
 ```bash
-cd bot
+cd apps/bot
 yarn run build       # Проверка типов tsc (обязательно!)
 yarn test            # Vitest тесты логики бота
 yarn run deploy      # Wrangler deploy в Cloudflare Workers
@@ -149,7 +150,7 @@ yarn run build-all-data
 | `TELEGRAM_SECRET_TOKEN` | Cloudflare Workers Secrets | Секрет валидации вебхука Telegram |
 
 > [!WARNING]
-> Никакие секреты никогда не должны попадать в Git-коммиты, документацию или скиллы. Все локальные файлы с ключами (`.env.ai`, `bot/.dev.vars`) находятся в `.gitignore`.
+> Никакие секреты никогда не должны попадать в Git-коммиты, документацию или скиллы. Все локальные файлы с ключами (`.env.ai`, `apps/bot/.dev.vars`) находятся в `.gitignore`.
 
 ---
 
