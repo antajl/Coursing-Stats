@@ -16,12 +16,12 @@ node_modules/
 *.log
 
 # Exclude backend from bot deployment
-../backend/
-../frontend/
-../data/
-../docs/
-../.github/
-../.windsurf/
-../.agents/
-../.claude/
-../.devin/
+../../backend/
+../../frontend/
+../../data/
+../../docs/
+../../.github/
+../../.windsurf/
+../../.agents/
+../../.claude/
+../../.devin/

@@ -4,10 +4,10 @@ const path = require('path');
 const zlib = require('zlib');
 
 const ROOT_DIR = path.resolve(__dirname, '../../..');
-const EXT_DIR = path.join(ROOT_DIR, 'rkf-tracker/extension');
+const EXT_DIR = path.join(ROOT_DIR, 'apps/rkf-tracker/extension');
 const OUT_DIRS = [
   path.join(ROOT_DIR, 'dist'),
-  path.join(ROOT_DIR, 'rkf-tracker/extension/dist')
+  path.join(ROOT_DIR, 'apps/rkf-tracker/extension/dist')
 ];
 
 function crc32(buf) {

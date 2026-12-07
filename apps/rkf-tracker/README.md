@@ -19,6 +19,6 @@
 
 ## Изоляция от продакшена
 
-Все файлы в папке `rkf-tracker/` изолированы от сборки и деплоя публичного сайта `coursing-stats.ru`:
-1. В `.github/workflows/deploy.yml` настроен фильтр `paths-ignore: - 'rkf-tracker/**'`.
+Все файлы в папке `apps/rkf-tracker/` изолированы от сборки и деплоя публичного сайта `coursing-stats.ru`:
+1. В `.github/workflows/deploy.yml` настроен фильтр `paths-ignore: - 'apps/**'`.
 2. Локальные токены и файлы состояний (`config.json`, `state.json`, `received.json`) занесены в `.gitignore`.

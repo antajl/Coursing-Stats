@@ -5,8 +5,7 @@ on:
     branches:
       - main
     paths-ignore:
-      - 'bot/**'
-      - 'rkf-tracker/**'
+      - 'apps/**'
       - 'docs/**'
       - '.agents/**'
       - 'AGENTS.md'
@@ -57,8 +56,8 @@ jobs:
         run: |
           yarn install
           (cd frontend && yarn install)
-          (cd bot && yarn install)
-          (cd rkf-tracker/bot && yarn install)
+          (cd apps/bot && yarn install)
+          (cd apps/rkf-tracker/bot && yarn install)
 
       - name: Verify Publish Gates
         run: yarn run publish-gates

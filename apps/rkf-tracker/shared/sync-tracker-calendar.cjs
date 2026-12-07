@@ -1,15 +1,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '../..');
-const CANONICAL = path.join(ROOT, 'rkf-tracker/shared/rkf-competitions-2026.json');
+const ROOT = path.resolve(__dirname, '../../..');
+const CANONICAL = path.join(ROOT, 'apps/rkf-tracker/shared/rkf-competitions-2026.json');
 
 const TARGETS = [
   'frontend/src/pages/Tracker/rkf-competitions-2026.json',
-  'rkf-tracker/web/rkf-competitions-2026.json',
-  'rkf-tracker/extension/rkf-competitions-2026.json',
-  'rkf-tracker/bot/src/data/competitions-2026.json',
-  'bot/src/tracker/competitions-2026.json',
+  'apps/rkf-tracker/web/rkf-competitions-2026.json',
+  'apps/rkf-tracker/extension/rkf-competitions-2026.json',
+  'apps/rkf-tracker/bot/src/data/competitions-2026.json',
+  'apps/bot/src/tracker/competitions-2026.json',
 ];
 
 const content = fs.readFileSync(CANONICAL, 'utf8').replace(/\r\n/g, '\n');
@@ -24,4 +24,4 @@ for (const rel of TARGETS) {
     }
   }
 }
-console.log(`[sync-tracker-calendar] canonical=rkf-tracker/shared/rkf-competitions-2026.json updated=${synced}/${TARGETS.length}`);
+console.log(`[sync-tracker-calendar] canonical=apps/rkf-tracker/shared/rkf-competitions-2026.json updated=${synced}/${TARGETS.length}`);

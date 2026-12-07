@@ -11,7 +11,7 @@ if (!fs.existsSync(OUTPUT_DIR)) {
 
 // 1. HTML Template for Telegram Bot Screenshot
 function getTelegramHtml() {
-  const logoBase64 = fs.readFileSync('rkf-tracker/web/icons/icon-192.png').toString('base64');
+  const logoBase64 = fs.readFileSync('apps/rkf-tracker/web/icons/icon-192.png').toString('base64');
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -264,7 +264,7 @@ function getTelegramHtml() {
 
 // 2. HTML Template for Chrome Extension (with Chrome browser frame)
 function getExtensionFrameHtml() {
-  const logoBase64 = fs.readFileSync('rkf-tracker/web/icons/icon-192.png').toString('base64');
+  const logoBase64 = fs.readFileSync('apps/rkf-tracker/web/icons/icon-192.png').toString('base64');
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -614,7 +614,7 @@ function getExtensionFrameHtml() {
 
 // 3. HTML Template for Windows Desktop App (Windows 11 Frame + Toast Notification)
 function getWindowsDesktopHtml() {
-  const logoBase64 = fs.readFileSync('rkf-tracker/web/icons/icon-192.png').toString('base64');
+  const logoBase64 = fs.readFileSync('apps/rkf-tracker/web/icons/icon-192.png').toString('base64');
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -958,7 +958,7 @@ function getWindowsDesktopHtml() {
 
 // 4. HTML Template for Mobile PWA (Smartphone Device View)
 function getMobilePwaHtml() {
-  const logoBase64 = fs.readFileSync('rkf-tracker/web/icons/icon-192.png').toString('base64');
+  const logoBase64 = fs.readFileSync('apps/rkf-tracker/web/icons/icon-192.png').toString('base64');
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>

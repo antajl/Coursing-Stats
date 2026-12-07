@@ -65,7 +65,7 @@ CoursingStats • Заявки РКФ — удобный неофициальн�
 
 ## 3. Графика для загрузки
 
-Все файлы готовы в папке `rkf-tracker/store-assets/`:
+Все файлы готовы в папке `apps/rkf-tracker/store-assets/`:
 1. `01-applications-hero.png` (`1280×800`)
 2. `02-competitions-calendar.png` (`1280×800`)
 3. `03-notifications-telegram.png` (`1280×800`)

@@ -23,7 +23,7 @@ Telegram-бот `@coursing_stats_bot`: те же CDN-данные, что сай
 ## Setup
 
 ```bash
-cd bot
+cd apps/bot
 yarn install
 ```
 
@@ -34,7 +34,7 @@ wrangler secret put BOT_TOKEN
 wrangler secret put WEBHOOK_SECRET
 ```
 
-Локально: `bot/.dev.vars` (gitignored).
+Локально: `apps/bot/.dev.vars` (gitignored).
 
 `wrangler.toml` — KV binding `CACHE`, `SITE_URL`.
 
@@ -56,7 +56,7 @@ Health: `GET /health`
 ## Структура
 
 ```
-bot/
+apps/bot/
 ├── src/
 │   ├── worker.ts           # entry: health, set-webhook, webhook+secret, rate limit
 │   ├── api.ts              # CDN client + KV cache
@@ -99,7 +99,7 @@ bot/
 - Input validation (search / dog id / year)
 - Токены только в Workers secrets / `.dev.vars`
 
-Docs: [docs/sheets/08-bot.md](../docs/sheets/08-bot.md), [10-security.md](../docs/sheets/10-security.md).
+Docs: [docs/sheets/08-bot.md](../../docs/sheets/08-bot.md), [10-security.md](../../docs/sheets/10-security.md).
 
 ## License
 

@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'bot/**'
+      - 'apps/bot/**'
   workflow_dispatch:
 
 jobs:
@@ -21,18 +21,18 @@ jobs:
         with:
           node-version: '22'
           cache: 'yarn'
-          cache-dependency-path: 'bot/yarn.lock'
+          cache-dependency-path: 'apps/bot/yarn.lock'
 
       - name: Install bot dependencies
-        working-directory: ./bot
+        working-directory: ./apps/bot
         run: yarn install --frozen-lockfile
 
       - name: Type check (TypeScript)
-        working-directory: ./bot
+        working-directory: ./apps/bot
         run: yarn run build
 
       - name: Run unit tests
-        working-directory: ./bot
+        working-directory: ./apps/bot
         run: yarn run test:run
 
       - name: Deploy to Cloudflare Workers
@@ -40,5 +40,5 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: 'bot'
+          workingDirectory: 'apps/bot'
           command: deploy

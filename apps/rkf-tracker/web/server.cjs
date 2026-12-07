@@ -1,4 +1,4 @@
-// Local Dev Server for my.coursing-stats.ru (rkf-tracker/web)
+// Local Dev Server for my.coursing-stats.ru (apps/rkf-tracker/web)
 // Zero external dependencies — runs on standard Node.js
 
 const http = require('http');

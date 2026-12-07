@@ -19,21 +19,24 @@ node_modules/
 !**/.env*.example
 
 # Bot & Cloudflare secrets
-bot/.dev.vars
-!bot/.dev.vars.example
-rkf-tracker/bot/test-bundle/
+apps/bot/.dev.vars
+!apps/bot/.dev.vars.example
+apps/rkf-tracker/bot/test-bundle/
 
 # Google Search Console OAuth tokens
 .gsc-tokens.json
 
 # RKF Tracker local credentials and state
-rkf-tracker/**/config.json
-rkf-tracker/**/state.json
-rkf-tracker/**/received.json
-rkf-tracker/desktop/lib/
-rkf-tracker/desktop/bin/
-rkf-tracker/desktop/obj/
-!rkf-tracker/**/config.example.json
+apps/rkf-tracker/**/config.json
+apps/rkf-tracker/**/state.json
+apps/rkf-tracker/**/received.json
+apps/rkf-tracker/desktop/lib/
+apps/rkf-tracker/desktop/bin/
+apps/rkf-tracker/desktop/obj/
+!apps/rkf-tracker/**/config.example.json
+
+# Local personal Donino autofill extension (contains personal contact details)
+apps/donino-autofill/
 
 # ==========================================
 # Build Output & Compilers

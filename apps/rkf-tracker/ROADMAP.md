@@ -16,7 +16,7 @@
 ## 2. Архитектурная карта подпроекта
 
 ```
-d:\Site\CoursingStats\rkf-tracker\
+d:\Site\CoursingStats\apps\rkf-tracker\
 ├── web/            # Раздел coursing-stats.ru/tracker/ + PWA (установка на ПК в 1 клик)
 ├── bot/            # Telegram-бот @coursing_stats_tracker_bot (push-уведомления)
 ├── extension/      # Chrome-расширение Manifest V3 (автоподхват сессии из вкладки)
@@ -26,9 +26,9 @@ d:\Site\CoursingStats\rkf-tracker\
 ```
 
 ### Незыблемые правила разработки (Invariants)
-- **Строго ZERO эмодзи** во всех интерфейсах, коде, коммитах и документации.
+- **Строго ZERO эмодзи** во всех интерфейсах, ботах, коде и коммитах (в документации и GitHub PR/Issues допускаются редкие функциональные маркеры без декоративного спама).
 - **File-Budget (< 250–300 строк):** при приближении файла к 250 строкам — немедленная модульная декомпозиция.
-- **Изоляция от основного продакшена:** папка `rkf-tracker/` не влияет на сборку `coursing-stats.ru` (в `.github/workflows/deploy.yml` настроен `paths-ignore: - 'rkf-tracker/**'`).
+- **Изоляция от основного продакшена:** папка `apps/rkf-tracker/` не влияет на сборку `coursing-stats.ru` (в `.github/workflows/deploy.yml` настроен `paths-ignore: - 'apps/**'`).
 - **Безопасность учетных данных:** токены и файлы окружения (`.env`, `config.json`) строго в `.gitignore`.
 
 ---
@@ -58,7 +58,7 @@ d:\Site\CoursingStats\rkf-tracker\
   - Строгое соблюдение Old Money эстетики и ZERO эмодзи во всех сообщениях и клавиатурах.
 
 ### Track 3: Расширение для Chrome (CoursingStats Tracker)
-- **Статус:** Версия 1.1 собрана и оттестирована в `rkf-tracker/extension/`.
+- **Статус:** Версия 1.1 собрана и оттестирована в `apps/rkf-tracker/extension/`.
 - **Особенности:**
   - 100% Client-side на Manifest V3 (zero backend, нулевые риски для приватности).
   - Две ключевые вкладки: «Заявки на титулы» (автозахват Bearer-сессии из `rkf.online`) и «Соревнования РКФ» (быстрый поиск, мониторинг статусов утверждения, добавление в отслеживаемые).
@@ -88,5 +88,5 @@ d:\Site\CoursingStats\rkf-tracker\
 
 Если вы открываете новый диалог для работы над функционалом РКФ-трекера:
 1. **Назовите целевой трек:** например, *«Работаем над Track 1 (PWA)»* или *«Делаем Track 4 (парсер info.rkf.online)»*.
-2. **Агент мгновенно обращается к:** `d:\Site\CoursingStats\rkf-tracker\ROADMAP.md` и `docs/invariants/ops-deploy.md`.
+2. **Агент мгновенно обращается к:** `d:\Site\CoursingStats\apps\rkf-tracker\ROADMAP.md` и `docs/invariants/ops-deploy.md`.
 3. **Все изменения коммитятся локально** по стандарту Conventional Commits без автоматического `git push`.
