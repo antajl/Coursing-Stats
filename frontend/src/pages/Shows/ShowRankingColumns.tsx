@@ -7,7 +7,6 @@ import DoninoColumnPlaque, { DoninoColumnShell } from '../SpeedRecords/DoninoCol
 import { ColumnSwipeEdgeTab } from '../../components/ui/ColumnSwipeEdgeTab'
 import ShowDogCard, { type ShowDogCardData } from './ShowDogCard'
 import { displayBreed } from '../../lib/breedMapping'
-import type { FavoriteDogMeta } from '../../hooks/useFavorites'
 import type { ShowMonoAgeCategory } from '../../../../backend/lib/show-award-ranking'
 
 export type RankedShowDog = ShowDogCardData & { rank: number }
@@ -19,8 +18,6 @@ interface ShowRankingColumnsProps {
   filterBreed?: string
   monoAgeCategory?: ShowMonoAgeCategory
   onMonoAgeCategoryChange?: (category: ShowMonoAgeCategory) => void
-  favorites?: Set<string>
-  onToggleFavorite?: (dogId: string, meta: FavoriteDogMeta) => void
   activeMobileColumn?: 'general' | 'mono'
   onMobileColumnChange?: (col: 'general' | 'mono') => void
 }
@@ -37,8 +34,6 @@ export default function ShowRankingColumns({
   filterBreed,
   monoAgeCategory = 'all',
   onMonoAgeCategoryChange: _onMonoAgeCategoryChange,
-  favorites,
-  onToggleFavorite,
   activeMobileColumn: activeMobileColumnProp,
   onMobileColumnChange: onMobileColumnChangeProp,
 }: ShowRankingColumnsProps) {
@@ -110,8 +105,6 @@ export default function ShowRankingColumns({
           rank={dog.rank}
           filterYear={filterYear}
           filterScope="all"
-          favorites={favorites}
-          onToggleFavorite={onToggleFavorite}
         />
       ))
     ) : (
@@ -128,8 +121,6 @@ export default function ShowRankingColumns({
           filterYear={filterYear}
           filterScope="mono"
           monoAgeCategory={monoAgeCategory}
-          favorites={favorites}
-          onToggleFavorite={onToggleFavorite}
         />
       ))
     ) : (

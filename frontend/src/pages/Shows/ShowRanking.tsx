@@ -17,7 +17,6 @@ import { useDebounce } from '../../hooks/useDebounce'
 import { dogNameSearchText, dogQuerySearchTokens } from '../../lib/dogName'
 import { canonicalBreed, breedAliasKey, breedToSlug, resolveBreedParam, OFFICIAL_BREEDS_SET } from '../../lib/breedMapping'
 import { initialSeasonYearFilter, resolveActiveSeason } from '../../lib/season'
-import { useFavorites } from '../../hooks/useFavorites'
 import { matchesSexFilter } from '../TopDogs/filterUtils'
 
 const SHOW_RANKING_YEARS = [
@@ -92,7 +91,6 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
   const location = useLocation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { favorites, toggleFavorite } = useFavorites()
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') || '')
   const [filterYear, setFilterYear] = useState(() => {
     if (routeYear !== undefined) {
@@ -492,12 +490,6 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
           filterBreed={filterBreed}
           monoAgeCategory={monoAgeCategory}
           onMonoAgeCategoryChange={setMonoAgeCategory}
-          favorites={favorites}
-          onToggleFavorite={(dogId, meta) => {
-            void toggleFavorite(dogId, meta).catch((error) => {
-              console.error('Failed to toggle favorite:', error)
-            })
-          }}
           activeMobileColumn={activeMobileColumn}
           onMobileColumnChange={setSelectedMobileColumn}
         />

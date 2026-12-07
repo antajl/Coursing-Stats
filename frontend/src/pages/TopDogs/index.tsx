@@ -20,7 +20,6 @@ import {
   resolveActiveSeason,
 } from '../../lib/season'
 import { buildCombinedRanking } from './mergeCombinedRanking'
-import { useFavorites } from '../../hooks/useFavorites'
 import { breedToSlug, resolveBreedParam } from '../../lib/breedMapping'
 
 export type TopDogsProps = {
@@ -35,7 +34,6 @@ export default function TopDogs({ urlYear }: TopDogsProps = {}) {
   const [searchParams, setSearchParams] = useSearchParams()
   const isEmbedded = location.pathname.startsWith('/competitions')
   const { reachGoal } = useYandexGoal()
-  const { favorites, toggleFavorite } = useFavorites()
 
   const [filterYear, setFilterYear] = useState(() => {
     if (routeYear !== undefined) {
@@ -370,12 +368,6 @@ export default function TopDogs({ urlYear }: TopDogsProps = {}) {
           filteredCombined={displayedCombined}
           filteredSpeed={displayedSpeed}
           filterYear={filterYear}
-          favorites={favorites}
-          onToggleFavorite={(dogId, meta) => {
-            void toggleFavorite(dogId, meta).catch((error) => {
-              console.error('Failed to toggle favorite:', error)
-            })
-          }}
           disclaimerMode="column"
           activeMobileColumn={activeMobileColumn}
           onMobileColumnChange={setSelectedMobileColumn}

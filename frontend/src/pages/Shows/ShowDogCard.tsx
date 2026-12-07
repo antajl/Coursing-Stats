@@ -1,14 +1,13 @@
 import { memo, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import DogSexIcon from '../../components/DogSexIcon'
-import { FavoriteCardStar } from '../../components/ui/FavoriteCardStar'
 import OwnerCrownName from '../../components/OwnerCrownName'
 import { Top3AccentBar } from '../../components/DogCard'
 import RankBadge, { DeltaBadge } from '../../components/RankBadge'
 import { parseDogName } from '../../lib/dogName'
 import { displayBreed } from '../../lib/breedMapping'
 import { showYearBadge } from '../../lib/season'
-import { showDogProfilePath, isShowOnlyProfileId, stableShowProfileId, SHOW_PROFILE_ID_BASE } from '../../lib/showDogProfilePath'
+import { showDogProfilePath } from '../../lib/showDogProfilePath'
 import { renderShowAwardChips } from '../../lib/awardChipRender'
 import {
   SHOW_GENERAL_AWARD_ORDER,
@@ -20,7 +19,6 @@ import {
   type ShowTitleCounts,
 } from '../../../../backend/lib/show-award-ranking'
 import type { ShowScopeFilter } from './ShowCalendar/ShowScopeDropdown'
-import type { FavoriteDogMeta } from '../../hooks/useFavorites'
 
 export interface ShowDogCardData {
   id: string
@@ -61,18 +59,6 @@ export interface ShowDogCardData {
   }>
 }
 
-export function getShowDogFavId(dog: Pick<ShowDogCardData, 'id' | 'name_lat' | 'breed' | 'competition_dog_id'>): string {
-  if (dog.competition_dog_id != null && Number.isFinite(Number(dog.competition_dog_id))) {
-    return String(dog.competition_dog_id)
-  }
-  if (isShowOnlyProfileId(dog.id)) {
-    return String(dog.id)
-  }
-  const stable = stableShowProfileId(dog.name_lat || '', dog.breed || '')
-  if (stable >= SHOW_PROFILE_ID_BASE) return String(stable)
-  return String(dog.id)
-}
-
 interface ShowDogCardProps {
   dog: ShowDogCardData
   /** Место в полном рейтинге среза. */
@@ -84,8 +70,6 @@ interface ShowDogCardProps {
   filterYear?: string
   filterScope?: ShowScopeFilter
   monoAgeCategory?: ShowMonoAgeCategory
-  favorites?: Set<string>
-  onToggleFavorite?: (dogId: string, meta: FavoriteDogMeta) => void
 }
 
 const TOP3_WASH: Record<1 | 2 | 3, string> = {
@@ -100,8 +84,6 @@ function ShowDogCardInner({
   filterYear = '',
   filterScope = 'all',
   monoAgeCategory = 'all',
-  favorites,
-  onToggleFavorite,
 }: ShowDogCardProps) {
   const { primary, secondary } = parseDogName(dog.name_lat, dog.name_ru)
   const breedDisplay = displayBreed(dog.breed)
@@ -169,9 +151,6 @@ function ShowDogCardInner({
   const isTop3 = rank != null && rank > 0 && rank <= 3
   const top3Wash = isTop3 ? TOP3_WASH[rank as 1 | 2 | 3] : ''
 
-  const favId = getShowDogFavId(dog)
-  const isFav = Boolean(favorites?.has(favId))
-
   const shellBase =
     'group relative flex min-h-[4rem] sm:min-h-[4.25rem] flex-row items-stretch border-0 bg-transparent px-3 sm:px-4 py-1 sm:py-1.5 shadow-none transition-colors duration-150 hover:bg-camel-100/60'
   const shellClass = isTop3
@@ -179,17 +158,7 @@ function ShowDogCardInner({
     : `${shellBase} overflow-hidden`.trim()
 
   return (
-    <div data-list-item className="relative group">
-      {onToggleFavorite && (
-        <FavoriteCardStar
-          dogId={favId}
-          nameLat={dog.name_lat}
-          nameRu={dog.name_ru}
-          breed={dog.breed}
-          isFav={isFav}
-          onToggle={onToggleFavorite}
-        />
-      )}
+    <div data-list-item>
       <Link to={href} className={shellClass}>
         {isTop3 && rank != null ? <Top3AccentBar rank={rank} /> : null}
 
@@ -281,7 +250,7 @@ function ShowDogCardInner({
                   <span className="text-[10px] text-charcoal-400">Участник рингов</span>
                 ) : null}
               </div>
-              <div className={`flex items-center justify-end gap-1 text-[11px] font-semibold text-charcoal-700 tabular-nums shrink-0 min-w-[2.25rem] ${onToggleFavorite ? 'mr-8' : ''}`}>
+              <div className="flex items-center justify-end gap-1 text-[11px] font-semibold text-charcoal-700 tabular-nums shrink-0 min-w-[2.25rem]">
                 {isMonoScope ? (
                   <>
                     <span className="tabular-nums text-right font-bold text-camel-700">{monoAwardsCount}</span>
@@ -371,7 +340,7 @@ function ShowDogCardInner({
           </div>
 
           {/* Правая колонка статистики выставок */}
-          <div className="mr-6 sm:mr-7 flex min-h-0 min-w-[5.5rem] sm:min-w-[6.5rem] shrink-0 flex-col justify-center items-end border-l border-old-money-200/60 pl-2.5 sm:pl-3">
+          <div className="flex min-h-0 min-w-[5.5rem] sm:min-w-[6.5rem] shrink-0 flex-col justify-center items-end border-l border-old-money-200/60 pl-2.5 sm:pl-3">
             <span className="text-base sm:text-lg font-bold tabular-nums text-camel-700 leading-none">
               {isMonoScope ? monoAwardsCount : dog.total_shows || 0}
             </span>
@@ -396,9 +365,7 @@ const ShowDogCardMemo = memo(ShowDogCardInner, (prevProps, nextProps) => {
     prevProps.filterScope === nextProps.filterScope &&
     prevProps.monoAgeCategory === nextProps.monoAgeCategory &&
     prevProps.dog.name_ru === nextProps.dog.name_ru &&
-    prevProps.dog.name_lat === nextProps.dog.name_lat &&
-    Boolean(prevProps.favorites?.has(getShowDogFavId(prevProps.dog))) ===
-      Boolean(nextProps.favorites?.has(getShowDogFavId(nextProps.dog)))
+    prevProps.dog.name_lat === nextProps.dog.name_lat
   )
 })
 

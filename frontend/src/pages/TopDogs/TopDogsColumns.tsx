@@ -3,11 +3,9 @@ import DogCard, { DOG_CARD_HEIGHT_CLASS } from '../../components/DogCard'
 import EmptyState from '../../components/EmptyState'
 import DoninoColumnPlaque, { DoninoColumnShell } from '../SpeedRecords/DoninoColumnPlaque'
 import { ColumnSwipeEdgeTab } from '../../components/ui/ColumnSwipeEdgeTab'
-import { FavoriteCardStar } from '../../components/ui/FavoriteCardStar'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
 import { useListReveal } from '../../hooks/useListReveal'
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe'
-import type { FavoriteDogMeta } from '../../hooks/useFavorites'
 import type { CombinedRankingDog } from './mergeCombinedRanking'
 
 function DogCardPlaceholder({ slotKey }: { slotKey: string }) {
@@ -18,8 +16,6 @@ interface TopDogsColumnsProps {
   filteredCombined: CombinedRankingDog[]
   filteredSpeed: unknown[]
   filterYear: string
-  favorites: Set<string>
-  onToggleFavorite: (dogId: string, meta?: FavoriteDogMeta) => void
   disclaimerMode?: string
   activeMobileColumn?: 'coursing' | 'racing'
   onMobileColumnChange?: (col: 'coursing' | 'racing') => void
@@ -29,8 +25,6 @@ export default function TopDogsColumns({
   filteredCombined,
   filteredSpeed,
   filterYear,
-  favorites,
-  onToggleFavorite,
   activeMobileColumn: activeMobileColumnProp,
   onMobileColumnChange: onMobileColumnChangeProp,
 }: TopDogsColumnsProps) {
@@ -88,15 +82,7 @@ export default function TopDogsColumns({
 
   const renderCoursingCard = (dog: CombinedRankingDog, slotKey: string) =>
     dog ? (
-      <div key={dog.dog_id} data-list-item className="relative group">
-        <FavoriteCardStar
-          dogId={String(dog.dog_id)}
-          nameLat={dog.name_lat}
-          nameRu={dog.name_ru}
-          breed={dog.breed}
-          isFav={favorites.has(String(dog.dog_id))}
-          onToggle={onToggleFavorite}
-        />
+      <div key={dog.dog_id} data-list-item>
         <DogCard
           dog={dog}
           type="combined"
@@ -111,15 +97,7 @@ export default function TopDogsColumns({
 
   const renderSpeedCard = (dog: any, slotKey: string) =>
     dog ? (
-      <div key={dog.dog_id} data-list-item className="relative group">
-        <FavoriteCardStar
-          dogId={String(dog.dog_id)}
-          nameLat={dog.name_lat}
-          nameRu={dog.name_ru}
-          breed={dog.breed}
-          isFav={favorites.has(String(dog.dog_id))}
-          onToggle={onToggleFavorite}
-        />
+      <div key={dog.dog_id} data-list-item>
         <DogCard dog={dog} type="speed" filterYear={filterYear} rank={dog.rank} variant="embedded" />
       </div>
     ) : (
