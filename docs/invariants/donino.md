@@ -13,17 +13,18 @@ description: Правила тренировочного комплекса До
 
 ## Index
 
-- Donino Championship Carousel & Desktop Invariant (L31-L34)
-- Donino Championship Carousel Header Invariant (L35-L38)
-- Donino Sheets Pipeline & S3 Sync Invariant (L39-L42)
-- Donino Multi-Stage Scoring Integrity (L43-L46)
-- Championship Dynamic Counts Contract (L47-L50)
-- Donino Cross-Stage Dog Translit Dedupe (L51-L54)
-- Electronic timing official roles (L55-L58)
-- Club League Columns (L59-L62)
-- Breed Hub 3-Discipline Unified Layout & Annual Donino Alignment Invariant (L63-L66)
-- Donino Yandex Forms Autofill Extension Invariant (L67-L72)
-- Domain Forbidden Rules (L73-L79)
+- Donino Championship Carousel & Desktop Invariant (L33-L36)
+- Donino Championship Carousel Header Invariant (L37-L40)
+- Donino Sheets Pipeline & S3 Sync Invariant (L41-L44)
+- Donino Multi-Stage Scoring Integrity (L45-L48)
+- Championship Dynamic Counts Contract (L49-L52)
+- Donino Cross-Stage Dog Translit Dedupe (L53-L56)
+- Electronic timing official roles (L57-L60)
+- Club League Columns (L61-L64)
+- Breed Hub 3-Discipline Unified Layout & Annual Donino Alignment Invariant (L65-L68)
+- Donino Yandex Forms Autofill Extension Invariant (L69-L72)
+- Donino Records Row Layout & Sparkline Density Invariant (L73-L76)
+- Domain Forbidden Rules (L78-L84)
 
 ---
 
@@ -68,6 +69,10 @@ description: Правила тренировочного комплекса До
 ### Donino Yandex Forms Autofill Extension Invariant
 
 Локальное браузерное расширение `apps/donino-autofill/` (Manifest V3, дизайн Old Money без системных `<select>` и эмодзи) отделено от `apps/rkf-tracker/extension/` и предназначено для однократного автозаполнения форм записи на тренировки в Донино (`forms.yandex.ru` / `forms.yandex.com`). 1) Поиск полей выполняется по текстовым заголовкам вопросов (`form-filler.js`), что делает скрипт независимым от меняющихся еженедельно URL и ID форм; 2) Поле даты рождения (`g-date-date-picker__field`, `input[id^="answer_date_"]`) в Яндекс Формах управляется React-обработчиками Gravity UI и игнорирует ввод из изолированного мира content script — его заполнение выполняется через `date-bridge.js` (`"world": "MAIN"` в `manifest.json`), вызывающий `__reactProps$` (`onFocus`, `onMouseDown`, `onPaste` / `onKeyDown` + `onBeforeInput`); 3) Переключение профиля собаки не сбрасывает текущие выбранные категорию забега и опцию замера скорости (по умолчанию «Нет»).
+
+### Donino Records Row Layout & Sparkline Density Invariant
+
+В строках рекордов Донино (`/speed-records/`, `DoninoListRecordRow.tsx`, `donino.css`): 1) Тип трассы (`круг` / `прямая`) перенесён в правый блок метрики рядом со счётчиком замеров (`N зам. · ○ круг`), чтобы кличка и порода слева не конкурировали с ним за ширину; 2) Подзаголовок слева строится строго в формате `ДД.ММ.ГГ · короткая порода` (сокращения через `CANDIDATE_BREEDS` / `displayBreed`, например `РПБ`, `Риджбек`, `Ирл. волкодав`); 3) При наличии спарклайна (`!compact`) левый блок фиксируется по компактной ширине (`sm:w-[172px] md:w-[182px]`), а спарклайн растягивается на всю оставшуюся ширину (`sm:flex-1 sm:min-w-0`, высота `h-6 sm:h-8`, вертикальные отступы строки `py-1`); 4) В `SpeedHistorySparkline.tsx` и `CoursingHistorySparkline.tsx` при 4 и более точках подписываются только первая, текущая и последняя точки, исключая наложение цифр.
 
 ---
 
