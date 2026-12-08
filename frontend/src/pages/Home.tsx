@@ -187,8 +187,8 @@ export default function Home() {
               decoding="async"
             />
           </picture>
-          {/* Bottom soft gradient overlay into om-50 */}
-          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#faf8f4] via-[#faf8f4]/70 to-transparent pointer-events-none" />
+          {/* Bottom soft gradient overlay into page-bg */}
+          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#f5f1e8] via-[#f5f1e8]/70 to-transparent pointer-events-none" />
         </div>
 
         {/* Content Container */}
