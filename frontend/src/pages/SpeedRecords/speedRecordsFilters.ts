@@ -1,8 +1,15 @@
-import { formatRecordDate, getRecordYear, parseRecordDate } from '../../lib/recordDates'
-import { matchesBreedFilter, canonicalBreed, matchesBreedSearch } from '../../lib/breedMapping'
+import { formatRecordDate, getRecordYear } from '../../lib/recordDates'
+import { matchesBreedFilter, matchesBreedSearch } from '../../lib/breedMapping'
 import { matchesDog } from '../../lib/searchEngine'
 import { computeDoninoDeltas } from './doninoRankDelta'
-import type { DogsIndexEntry } from '../../lib/competingBreeds'
+import {
+  buildDoninoDogIndex,
+  compareRecordsByField,
+  extractUniqueBreeds,
+  matchesSexSearch,
+} from './speedRecordsFilterHelpers'
+
+export { buildDoninoDogIndex, extractUniqueBreeds }
 
 export interface SpeedFilterOptions {
   filterYears: string[]
@@ -11,8 +18,8 @@ export interface SpeedFilterOptions {
   searchQuery: string
   sortField: string
   sortDirection: string
-  filterMinSpeed: string
-  filterMaxSpeed: string
+  filterMinSpeed?: string
+  filterMaxSpeed?: string
 }
 
 export interface CoursingFilterOptions {
@@ -21,8 +28,8 @@ export interface CoursingFilterOptions {
   searchQuery: string
   sortField: string
   sortDirection: string
-  filterMinTime: string
-  filterMaxTime: string
+  filterMinTime?: string
+  filterMaxTime?: string
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -96,14 +103,20 @@ export function filterSpeedRecords(baseRecords: any[], options: SpeedFilterOptio
           return y != null && filterYears.includes(String(y))
         })
         if (matchingRuns.length === 0) return null
-        matchingRuns.sort((a, b) => b.speed_km_h - a.speed_km_h)
+        matchingRuns.sort(
+          (a, b) => b.speed_km_h - a.speed_km_h || String(b.date || '').localeCompare(String(a.date || ''))
+        )
         const best = matchingRuns[0]
+        const history = matchingRuns
+          .slice(1)
+          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
         return {
           ...record,
           speed_km_h: best.speed_km_h,
           date: best.date,
           track_type: best.track_type,
           screenshot_url: best.screenshot_url,
+          history,
         }
       })
       .filter((r): r is (typeof baseRecords)[number] => r !== null)
@@ -130,26 +143,7 @@ export function filterSpeedRecords(baseRecords: any[], options: SpeedFilterOptio
         searchQuery
       )
       const breedMatch = matchesBreedSearch(record.breed, searchQuery)
-
-      let sexMatch = record.sex.toLowerCase().includes(searchLower)
-      if (!sexMatch) {
-        if (
-          searchLower.includes('сука') ||
-          searchLower.includes('сук') ||
-          searchLower.includes('самка') ||
-          searchLower.includes('самки')
-        ) {
-          sexMatch = record.sex === 'С'
-        } else if (
-          searchLower.includes('кабель') ||
-          searchLower.includes('кобель') ||
-          searchLower.includes('каб') ||
-          searchLower.includes('самец') ||
-          searchLower.includes('самцы')
-        ) {
-          sexMatch = record.sex === 'К'
-        }
-      }
+      const sexMatch = matchesSexSearch(record.sex, searchLower)
 
       const speedMatch = record.speed_km_h.toString().includes(searchQuery)
       const formattedDate = formatRecordDate(record.date)
@@ -168,28 +162,9 @@ export function filterSpeedRecords(baseRecords: any[], options: SpeedFilterOptio
     if (!Number.isNaN(max)) filtered = filtered.filter((r) => r.speed_km_h <= max)
   }
 
-  const sorted = [...filtered].sort((a, b) => {
-    if (sortField === 'result') {
-      const aVal = a.speed_km_h
-      const bVal = b.speed_km_h
-      return sortDirection === 'desc' ? bVal - aVal : aVal - bVal
-    }
-
-    if (sortField === 'date') {
-      const aVal = parseRecordDate(String(a.date))?.getTime() ?? 0
-      const bVal = parseRecordDate(String(b.date))?.getTime() ?? 0
-      return sortDirection === 'desc' ? bVal - aVal : aVal - bVal
-    }
-
-    if (sortField === 'name') {
-      const aName = a.name.toLowerCase()
-      const bName = b.name.toLowerCase()
-      const cmp = aName.localeCompare(bName, 'ru')
-      return sortDirection === 'desc' ? -cmp : cmp
-    }
-
-    return 0
-  })
+  const sorted = [...filtered].sort((a, b) =>
+    compareRecordsByField(a, b, sortField, sortDirection, (r) => r.speed_km_h, 'higher-is-better')
+  )
 
   const isResultLeaderboard = sortField === 'result' && sortDirection === 'desc'
   const deltas = isResultLeaderboard ? computeDoninoDeltas(sorted, 'speed') : null
@@ -217,25 +192,6 @@ export function filterCoursingRecords(baseRecords: any[], options: CoursingFilte
 
   let filtered = baseRecords
 
-  if (searchQuery) {
-    filtered = filtered.filter(
-      (record) =>
-        matchesDog(
-          {
-            name: record.name,
-            aliases: (record as { aliases?: string[] }).aliases,
-          },
-          searchQuery
-        ) || matchesBreedSearch(record.breed, searchQuery)
-    )
-  }
-
-  if (filterBreeds.length > 0) {
-    filtered = filtered.filter((record) =>
-      filterBreeds.some((fb) => matchesBreedFilter(record.breed, fb))
-    )
-  }
-
   if (filterYears.length > 0) {
     filtered = filtered
       .map((record) => {
@@ -251,15 +207,51 @@ export function filterCoursingRecords(baseRecords: any[], options: CoursingFilte
           return y != null && filterYears.includes(String(y))
         })
         if (matchingRuns.length === 0) return null
-        matchingRuns.sort((a, b) => a.time_seconds - b.time_seconds)
+        matchingRuns.sort(
+          (a, b) => a.time_seconds - b.time_seconds || String(b.date || '').localeCompare(String(a.date || ''))
+        )
         const best = matchingRuns[0]
+        const history = matchingRuns
+          .slice(1)
+          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
         return {
           ...record,
           time_seconds: best.time_seconds,
           date: best.date,
+          history,
         }
       })
       .filter((r): r is (typeof baseRecords)[number] => r !== null)
+  }
+
+  if (filterBreeds.length > 0) {
+    filtered = filtered.filter((record) =>
+      filterBreeds.some((fb) => matchesBreedFilter(record.breed, fb))
+    )
+  }
+
+  if (searchQuery) {
+    const searchLower = searchQuery.toLowerCase()
+    const normalizedTimeNeedle = searchQuery.replace(',', '.')
+    filtered = filtered.filter((record) => {
+      const nameMatch = matchesDog(
+        {
+          name: record.name,
+          aliases: (record as { aliases?: string[] }).aliases,
+        },
+        searchQuery
+      )
+      const breedMatch = matchesBreedSearch(record.breed, searchQuery)
+      const sexMatch = matchesSexSearch(record.sex, searchLower)
+      const timeDot = Number(record.time_seconds).toFixed(2)
+      const timeMatch =
+        String(record.time_seconds).includes(normalizedTimeNeedle) ||
+        timeDot.includes(normalizedTimeNeedle)
+      const formattedDate = formatRecordDate(record.date)
+      const dateMatch = formattedDate.includes(searchQuery) || String(record.date).includes(searchQuery)
+
+      return nameMatch || breedMatch || sexMatch || timeMatch || dateMatch
+    })
   }
 
   if (filterMinTime) {
@@ -271,28 +263,9 @@ export function filterCoursingRecords(baseRecords: any[], options: CoursingFilte
     if (!Number.isNaN(max)) filtered = filtered.filter((r) => r.time_seconds <= max)
   }
 
-  const sorted = [...filtered].sort((a, b) => {
-    if (sortField === 'result') {
-      const aVal = a.time_seconds
-      const bVal = b.time_seconds
-      return sortDirection === 'desc' ? aVal - bVal : bVal - aVal
-    }
-
-    if (sortField === 'date') {
-      const aVal = parseRecordDate(String(a.date))?.getTime() ?? 0
-      const bVal = parseRecordDate(String(b.date))?.getTime() ?? 0
-      return sortDirection === 'desc' ? bVal - aVal : aVal - bVal
-    }
-
-    if (sortField === 'name') {
-      const aName = a.name.toLowerCase()
-      const bName = b.name.toLowerCase()
-      const cmp = aName.localeCompare(bName, 'ru')
-      return sortDirection === 'desc' ? -cmp : cmp
-    }
-
-    return 0
-  })
+  const sorted = [...filtered].sort((a, b) =>
+    compareRecordsByField(a, b, sortField, sortDirection, (r) => r.time_seconds, 'lower-is-better')
+  )
 
   const isResultLeaderboard = sortField === 'result' && sortDirection === 'desc'
   const deltas = isResultLeaderboard ? computeDoninoDeltas(sorted, 'coursing') : null
@@ -304,37 +277,4 @@ export function filterCoursingRecords(baseRecords: any[], options: CoursingFilte
       delta: deltas ? deltas.get(key) : undefined,
     }
   })
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function extractUniqueBreeds(speedRecords: any[], coursingRecords: any[]): string[] {
-  const counts = new Map<string, number>()
-  for (const r of speedRecords) if (r.breed) counts.set(r.breed, (counts.get(r.breed) || 0) + 1)
-  for (const r of coursingRecords) if (r.breed) counts.set(r.breed, (counts.get(r.breed) || 0) + 1)
-  return Array.from(counts.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'))
-    .map(([b]) => b)
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function buildDoninoDogIndex(speedRecords: any[], coursingRecords: any[]): DogsIndexEntry[] {
-  const dogMap = new Map<string, string>()
-  for (const r of speedRecords) {
-    if (r.name && r.breed) {
-      const canon = canonicalBreed(r.breed)
-      const key = `${r.name.trim()}_${canon}`.toLowerCase()
-      dogMap.set(key, canon)
-    }
-  }
-  for (const r of coursingRecords) {
-    if (r.name && r.breed) {
-      const canon = canonicalBreed(r.breed)
-      const key = `${r.name.trim()}_${canon}`.toLowerCase()
-      dogMap.set(key, canon)
-    }
-  }
-  return Array.from(dogMap.values()).map((breed) => ({
-    breed,
-    competition_count: 1,
-  }))
 }
