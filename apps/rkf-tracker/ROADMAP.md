@@ -20,7 +20,6 @@ d:\Site\CoursingStats\apps\rkf-tracker\
 ├── web/            # Раздел coursing-stats.ru/tracker/ + PWA (установка на ПК в 1 клик)
 ├── bot/            # Telegram-бот @coursing_stats_tracker_bot (push-уведомления)
 ├── extension/      # Chrome-расширение Manifest V3 (автоподхват сессии из вкладки)
-├── desktop/        # Локальный трей-клиент / CLI прототип
 ├── ROADMAP.md      # Этот стратегический роадмап (Single Source of Truth)
 └── README.md       # Краткое введение и правила изоляции
 ```

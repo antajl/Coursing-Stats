@@ -195,12 +195,12 @@ Workers + Grammy + KV; aggregates only
 
 ### Pre-Commit Secret Leak Scanner & Credential Guard
 
-1) **Защита токенов и ключей:** Перед выполнением `git commit` агент обязан проверять `git diff --cached` и `git status` на утечки секретов: Telegram bot token (`bot[0-9]{9}:...`), токены Cloudflare, S3 AWS Access Key/Secret Key, файлы `.env` и локальные дампы авторизации (`apps/rkf-tracker/desktop/config.json`).
+1) **Защита токенов и ключей:** Перед выполнением `git commit` агент обязан проверять `git diff --cached` и `git status` на утечки секретов: Telegram bot token (`bot[0-9]{9}:...`), токены Cloudflare, S3 AWS Access Key/Secret Key, файлы `.env` и локальные дампы авторизации (`apps/rkf-tracker/**/config.json`).
 2) **Откат при обнаружении:** При обнаружении учетных данных коммит немедленно блокируется, файл добавляется в `.gitignore` или секреты выносятся в переменные окружения. Запрещено использовать `git add .` без избирательной проверки staged-файлов.
 
 ### RKF Tracker & Browser Extension Isolation Invariant
 
-`apps/rkf-tracker/` (extension, desktop, bot, web) изолирован от деплоя сайта в S3 (`paths-ignore`), без серверного хранения паролей и с соблюдением Nominative Fair Use РКФ. Подробнее: [references/ops-rkf-tracker.md](references/ops-rkf-tracker.md).
+`apps/rkf-tracker/` (extension, bot, web) изолирован от деплоя сайта в S3 (`paths-ignore`), без серверного хранения паролей и с соблюдением Nominative Fair Use РКФ. Подробнее: [references/ops-rkf-tracker.md](references/ops-rkf-tracker.md).
 
 ### Git Ignore & Exclusion Architecture
 
@@ -226,7 +226,7 @@ Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton
 ### Strict Frontend Build, CI Tests & Unified Bot Tracker Security
 
 1. **Строгий `tsc --noEmit` и CI test gate:** Команда `build` в `frontend/package.json` строго выполняет `tsc --noEmit && vite build`, а `.github/workflows/deploy.yml` устанавливает зависимости `frontend/`, `apps/bot/` и `apps/rkf-tracker/bot/` перед `yarn test -- --maxWorkers=2`. Тесты обязаны читать канонические данные из `data/v1/` (не из gitignored `frontend/public/data/v1/`), а `loadExhibitionsByYear` (`sitemap.ts`) при отсутствии локальной SQLite `data/local/exhibitions-rkf-archive.sqlite` опирается на закоммиченные `frontend/public/sitemap-shows-*.xml`.
-2. **Единый календарь РКФ (`yarn sync-tracker`):** Файл `rkf-competitions-2026.json` синхронизируется во все клиенты (`apps/bot/src/tracker/`, `apps/rkf-tracker/{web,extension,desktop,bot}/`) строго через `apps/rkf-tracker/shared/sync-tracker-calendar.cjs`, без унификации визуального дизайна разных платформ (сайт vs расширение vs Windows Desktop).
+2. **Единый календарь РКФ (`yarn sync-tracker`):** Файл `rkf-competitions-2026.json` синхронизируется во все клиенты (`apps/bot/src/tracker/`, `apps/rkf-tracker/{web,extension,bot}/`) строго через `apps/rkf-tracker/shared/sync-tracker-calendar.cjs`, без унификации визуального дизайна разных платформ (сайт vs расширение).
 3. **Безопасность и лимиты объединённого Telegram-бота (`apps/bot/src/tracker/`):** Токены `rkfToken` шифруются в KV алгоритмом AES-GCM (`enc:v1:`), WebApp-авторизация проверяется по HMAC-SHA256, а крон-опрос (`*/15 * * * *`) ограничен round-robin квотой `MAX_RKF_POLLS_PER_CRON = 8` (пакеты по 4).
 4. **Стиль маркеров в Telegram-боте:** Допустимы только сдержанные функциональные маркеры (`🥇🥈🥉🏆📅📋🔍🏅⭐`), запрещены избыточные декоративные эмодзи (`🎪`, `❌`, `🏠`, `⏳`, `💡`) и неработающие пункты меню (кнопка `rating_elo` удалена). Запрещено смешивать UI-эмодзи сайта (в веб-фронтенде по-прежнему строго 0 эмодзи).
 5. **Очистка наследия Turso и одноразовых скриптов:** Зависимости `@libsql/client`, `@tursodatabase/api`, `turso:*` команды и устаревшие одноразовые скрипты (`backend/scripts/repair/`, `tmp-*`, `check-*`, `test-*.js`) удалены из репозитория.
