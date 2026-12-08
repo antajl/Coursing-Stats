@@ -585,18 +585,6 @@
   padding: 0 !important;
 }
 
-.home-v2-season-top--compact .home-breed-pager-dot-btn {
-  min-height: 32px !important;
-  min-width: 22px !important;
-  padding: 2px 2px !important;
-}
-.home-v2-season-top--compact .home-breed-pager-dot-btn span {
-  height: 4px !important;
-}
-.home-v2-season-top--compact .home-breed-pager-dot-btn span.w-4 {
-  width: 16px !important;
-}
-
 @media (min-width: 1920px) {
   .home-v2-season-top--compact .home-breed-pager-wrapper {
     height: 38px !important;

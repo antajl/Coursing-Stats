@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react'
 import { Trophy } from 'lucide-react'
 import { SeasonTopSectionSkeleton } from './SeasonTopSectionSkeleton'
 import { useHomeBreedCarousel } from '../hooks/useHomeBreedCarousel'
+import { HomeBreedCarouselPager } from './HomeBreedCarouselPager'
 import {
   HomeSubSectionTab,
   HomeSubSectionCapsule,
@@ -27,6 +28,7 @@ interface SeasonTopSectionProps {
   competitionSlides: BreedSlide<CombinedRankingDog>[]
   racingSlides: BreedSlide<any>[]
   showSlides: BreedSlide<ShowHomeTopDog>[]
+  showMonoSlides: BreedSlide<ShowHomeTopDog>[]
   topShowDogs: ShowHomeTopDog[]
   doninoSpeedRecords: SpeedRecord[]
   doninoCoursingRecords: CoursingRecord[]
@@ -41,7 +43,7 @@ function SeasonTopSectionInner({
   competitionSlides,
   racingSlides,
   showSlides,
-  topShowDogs,
+  showMonoSlides,
   doninoSpeedRecords,
   doninoCoursingRecords,
   doninoSpeedSlides,
@@ -51,35 +53,33 @@ function SeasonTopSectionInner({
 }: SeasonTopSectionProps) {
   const [activeTab, setActiveTab] = useState<HubCategoryTab>('sport')
 
-  const speedSlideCount = doninoSpeedSlides?.length || 0
-  const coursingSlideCount = doninoCoursingSlides?.length || 0
-  const syncCount = Math.max(
-    competitionSlides.length,
-    racingSlides.length,
-    showSlides.length,
-    speedSlideCount,
-    coursingSlideCount,
-    0,
-  )
-  const carousel = useHomeBreedCarousel(syncCount)
+  const activeSlidesForTab = useMemo(() => {
+    if (activeTab === 'sport') {
+      return competitionSlides.length >= racingSlides.length ? competitionSlides : racingSlides
+    }
+    if (activeTab === 'shows') {
+      return showSlides.length >= showMonoSlides.length ? showSlides : showMonoSlides
+    }
+    const sp = doninoSpeedSlides ?? []
+    const co = doninoCoursingSlides ?? []
+    return sp.length >= co.length ? sp : co
+  }, [activeTab, competitionSlides, racingSlides, showSlides, showMonoSlides, doninoSpeedSlides, doninoCoursingSlides])
+
+  const carousel = useHomeBreedCarousel(activeSlidesForTab.length)
+
+  const handleTabChange = (nextTab: HubCategoryTab) => {
+    if (nextTab === activeTab) return
+    carousel.reset()
+    setActiveTab(nextTab)
+  }
 
   const syncDots = useMemo(
     () =>
-      Array.from({ length: syncCount }, (_, i) => {
-        const comp = competitionSlides[i]
-        const rac = racingSlides[i]
-        const show = showSlides[i]
-        const donSp = doninoSpeedSlides?.[i]
-        const donCo = doninoCoursingSlides?.[i]
-        const label =
-          [comp?.breedLabel, rac?.breedLabel, show?.breedLabel, donSp?.breedLabel, donCo?.breedLabel].filter(Boolean)[0] ||
-          `Слайд ${i + 1}`
-        return {
-          key: `sync-${i}-${comp?.breedKey ?? donSp?.breedKey ?? ''}`,
-          label,
-        }
-      }),
-    [syncCount, competitionSlides, racingSlides, showSlides, doninoSpeedSlides, doninoCoursingSlides],
+      activeSlidesForTab.map((slide, i) => ({
+        key: `${activeTab}-${i}-${slide.breedKey}`,
+        label: slide.breedLabel || `Слайд ${i + 1}`,
+      })),
+    [activeTab, activeSlidesForTab],
   )
 
   const mainTabs = useMemo(
@@ -99,6 +99,7 @@ function SeasonTopSectionInner({
       className={`home-v2-block scroll-mt-20 w-full min-w-0 max-w-full overflow-x-clip md:overflow-visible ${
         compact ? 'home-v2-season-top--compact md:overflow-visible' : 'home-v2-season-top--mobile overflow-hidden'
       }`}
+      {...carousel.pauseHandlers}
       {...(!compact ? { 'data-home-reveal': true } : {})}
     >
       <h2 className="sr-only">Лидеры сезона и рейтинги</h2>
@@ -125,7 +126,7 @@ function SeasonTopSectionInner({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleTabChange(tab.id)}
                 className={`h-[25px] px-3 rounded-full text-xs transition-all flex items-center justify-center cursor-pointer whitespace-nowrap select-none ${
                   isActive
                     ? 'cs-glass-pill-active !text-camel-950 font-semibold shadow-2xs'
@@ -156,7 +157,7 @@ function SeasonTopSectionInner({
       {activeTab === 'shows' && (
         <ShowsTopTab
           showSlides={showSlides}
-          topShowDogs={topShowDogs}
+          showMonoSlides={showMonoSlides}
           carousel={carousel}
           syncDots={syncDots}
         />
@@ -172,6 +173,14 @@ function SeasonTopSectionInner({
           syncDots={syncDots}
         />
       )}
+
+      <HomeBreedCarouselPager
+        carousel={carousel}
+        activeDot={carousel.visualIndex}
+        ariaLabel="Породы в ротации"
+        driveAutoplay
+        dots={syncDots}
+      />
     </section>
   )
 }

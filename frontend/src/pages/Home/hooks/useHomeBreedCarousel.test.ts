@@ -35,7 +35,7 @@ describe('carouselSlideIndex', () => {
 
 describe('useHomeBreedCarousel timing constants', () => {
   it('has consistent timing for slide duration and transition speed', () => {
-    expect(HOME_BREED_SLIDE_MS).toBe(5000)
+    expect(HOME_BREED_SLIDE_MS).toBe(6000)
     expect(HOME_BREED_TRANSITION_MS).toBe(320)
     expect(HOME_BREED_FADE_MS).toBe(HOME_BREED_TRANSITION_MS)
   })

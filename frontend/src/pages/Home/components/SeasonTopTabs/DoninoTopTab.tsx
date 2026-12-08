@@ -37,7 +37,6 @@ export const DoninoTopTab = memo(function DoninoTopTab({
       className="w-full min-w-0 max-w-full overflow-hidden md:overflow-visible touch-pan-y"
       style={{ width: '100%', maxWidth: '100%' }}
       {...touchHandlers}
-      {...carousel.pauseHandlers}
     >
       <div
         ref={trackRef}

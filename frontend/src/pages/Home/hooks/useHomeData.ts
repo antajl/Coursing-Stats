@@ -9,11 +9,8 @@ import type { CalendarEvent } from '../../Events/eventListUtils'
 import type { TopDog, SpeedRecord, CoursingRecord } from '../types'
 import { validateHeroStats, validateHeroShowStats, validateArray } from '../utils/validators'
 import { buildCombinedRanking } from '../../TopDogs/mergeCombinedRanking'
-import { buildTopBreedSlides, type BreedSlide } from '../utils/breedSeasonSlides'
-import {
-  buildDoninoSpeedSlides,
-  buildDoninoCoursingSlides,
-} from '../utils/doninoSeasonSlides'
+import { buildPairedBreedSlides, type BreedSlide } from '../utils/breedSeasonSlides'
+import { buildPairedDoninoSlides } from '../utils/doninoSeasonSlides'
 import type { CombinedRankingDog } from '../../TopDogs/mergeCombinedRanking'
 
 interface HeroStats {
@@ -47,6 +44,7 @@ export function useHomeData() {
   const [competitionSlides, setCompetitionSlides] = useState<BreedSlide<CombinedRankingDog>[]>([])
   const [racingSlides, setRacingSlides] = useState<BreedSlide<any>[]>([])
   const [showSlides, setShowSlides] = useState<BreedSlide<ShowHomeTopDog>[]>([])
+  const [showMonoSlides, setShowMonoSlides] = useState<BreedSlide<ShowHomeTopDog>[]>([])
   const [topShowDogs, setTopShowDogs] = useState<ShowHomeTopDog[]>([])
   const [doninoSpeedRecords, setDoninoSpeedRecords] = useState<SpeedRecord[]>([])
   const [doninoCoursingRecords, setDoninoCoursingRecords] = useState<CoursingRecord[]>([])
@@ -90,30 +88,70 @@ export function useHomeData() {
           if (validatedShowStats) setShowStats(validatedShowStats)
         }
 
-        // 2. Process Season Top Rankings
+        // 2. Process Season Top Rankings (paired by breed, ordered by popularity >= 3 unique dogs)
         const placement = extractTopDogs(placementData.success ? placementData.data : null)
         const score = extractTopDogs(scoreData.success ? scoreData.data : null)
-        if (placement.length > 0 || score.length > 0) {
-          const combined = buildCombinedRanking(
-            placement as unknown as Record<string, unknown>[],
-            score as unknown as Record<string, unknown>[],
-          )
-          setCompetitionSlides(buildTopBreedSlides(combined, 5, 3))
-        }
-
+        const combined =
+          placement.length > 0 || score.length > 0
+            ? buildCombinedRanking(
+                placement as unknown as Record<string, unknown>[],
+                score as unknown as Record<string, unknown>[],
+              )
+            : []
         const speedDogs = extractTopDogs(speedData.success ? speedData.data : null)
-        if (speedDogs.length > 0) {
-          setRacingSlides(buildTopBreedSlides(speedDogs as unknown as Record<string, unknown>[], 5, 3))
+
+        if (combined.length > 0 || speedDogs.length > 0) {
+          const pairedSport = buildPairedBreedSlides(
+            combined,
+            speedDogs as unknown as Record<string, unknown>[],
+            { minUniqueDogs: 3, dogsPerSlide: 3, assignRank: true },
+          )
+          setCompetitionSlides(pairedSport.leftSlides)
+          setRacingSlides(pairedSport.rightSlides)
         }
 
         // Unblock critical view immediately for minimal LCP
         setHeroLoading(false)
         setSeasonLoading(false)
 
-        // Phase 2 (Background): Secondary tabs (Shows & Donino) deferred to avoid competing with LCP
+        // Phase 2 (Background): Secondary tabs (Shows & Donino) + early-season popularity blend
         const loadSecondary = async () => {
           if (!isMounted) return
           try {
+            // Early-season stability: if current season has < 100 unique sport dogs, blend previous season counts
+            const currentSportIds = new Set<string>()
+            for (const d of combined) currentSportIds.add(String(d.dog_id))
+            for (const d of speedDogs) currentSportIds.add(String(d.dog_id))
+            if (currentSportIds.size < 100 && CURRENT_SEASON > 2015) {
+              const prevSeason = String(CURRENT_SEASON - 1)
+              const [prevPlace, prevSpeed] = await Promise.all([
+                api.getTopPlacement(prevSeason, '', 0, 'gold', null, 0),
+                api.getTopSpeed(prevSeason, '', 0, 'best_speed', null, 0),
+              ])
+              if (isMounted) {
+                const prevCombined = extractTopDogs(prevPlace.success ? prevPlace.data : null)
+                const prevSpeedDogs = extractTopDogs(prevSpeed.success ? prevSpeed.data : null)
+                const bonus = new Map<string, number>()
+                const seenPrev = new Set<string>()
+                for (const d of [...prevCombined, ...prevSpeedDogs]) {
+                  const b = (d.breed || '').trim().toUpperCase()
+                  const id = String(d.dog_id)
+                  if (!b || seenPrev.has(`${b}:${id}`)) continue
+                  seenPrev.add(`${b}:${id}`)
+                  bonus.set(b, (bonus.get(b) ?? 0) + 1)
+                }
+                if (bonus.size > 0) {
+                  const blended = buildPairedBreedSlides(
+                    combined,
+                    speedDogs as unknown as Record<string, unknown>[],
+                    { minUniqueDogs: 3, dogsPerSlide: 3, assignRank: true, popularityBonusCounts: bonus },
+                  )
+                  setCompetitionSlides(blended.leftSlides)
+                  setRacingSlides(blended.rightSlides)
+                }
+              }
+            }
+
             const [showHomeTopData, doninoSpeedData, doninoCoursingData] = await Promise.all([
               getShowHomeTop(String(CURRENT_SEASON)),
               api.getSpeedRecords('', '', 1000),
@@ -134,6 +172,10 @@ export function useHomeData() {
               const rawSlides = !Array.isArray(payload) && Array.isArray(payload.breed_slides)
                 ? payload.breed_slides
                 : []
+              const rawMonoSlides = !Array.isArray(payload) && Array.isArray(payload.mono_breed_slides)
+                ? payload.mono_breed_slides
+                : []
+
               if (rawSlides.length > 0) {
                 setShowSlides(
                   rawSlides.map((s) => ({
@@ -153,22 +195,39 @@ export function useHomeData() {
                   },
                 ])
               }
+
+              if (rawMonoSlides.length > 0) {
+                setShowMonoSlides(
+                  rawMonoSlides.map((s) => ({
+                    breedKey: s.breed,
+                    breedLabel: displayBreed(s.breed).primary || s.breed,
+                    dogCount: s.dog_count,
+                    dogs: (s.dogs || []).map((d, i) => ({ ...d, rank: d.rank ?? i + 1 })),
+                  })),
+                )
+              }
             }
 
-            // 3. Process Donino Records
-            if (doninoSpeedData.success) {
-              const validatedSpeedRecords = validateArray<SpeedRecord>(doninoSpeedData.data)
-              if (validatedSpeedRecords) {
-                setDoninoSpeedRecords(validatedSpeedRecords)
-                setDoninoSpeedSlides(buildDoninoSpeedSlides(validatedSpeedRecords))
-              }
-            }
-            if (doninoCoursingData.success) {
-              const validatedCoursingRecords = validateArray<CoursingRecord>(doninoCoursingData.data)
-              if (validatedCoursingRecords) {
-                setDoninoCoursingRecords(validatedCoursingRecords)
-                setDoninoCoursingSlides(buildDoninoCoursingSlides(validatedCoursingRecords))
-              }
+            // 3. Process Donino Records (paired by breed, ordered by unique dogs >= 3)
+            const validatedSpeedRecords = doninoSpeedData.success
+              ? validateArray<SpeedRecord>(doninoSpeedData.data)
+              : null
+            const validatedCoursingRecords = doninoCoursingData.success
+              ? validateArray<CoursingRecord>(doninoCoursingData.data)
+              : null
+
+            if (validatedSpeedRecords) setDoninoSpeedRecords(validatedSpeedRecords)
+            if (validatedCoursingRecords) setDoninoCoursingRecords(validatedCoursingRecords)
+
+            if (validatedSpeedRecords || validatedCoursingRecords) {
+              const pairedDonino = buildPairedDoninoSlides(
+                validatedSpeedRecords ?? [],
+                validatedCoursingRecords ?? [],
+                3,
+                3,
+              )
+              setDoninoSpeedSlides(pairedDonino.speedSlides)
+              setDoninoCoursingSlides(pairedDonino.coursingSlides)
             }
           } catch (e) {
             console.warn('Phase 2 background load error:', e)
@@ -209,6 +268,7 @@ export function useHomeData() {
     competitionSlides,
     racingSlides,
     showSlides,
+    showMonoSlides,
     topShowDogs,
     doninoSpeedRecords,
     doninoCoursingRecords,

@@ -12,7 +12,7 @@ import {
 import { prefersReducedMotion } from '../../../lib/motion'
 
 /** How long each breed stays fully visible (ms), after slide-in. */
-export const HOME_BREED_SLIDE_MS = 5000
+export const HOME_BREED_SLIDE_MS = 6000
 /** Duration of continuous track slide animation (ms). */
 export const HOME_BREED_TRANSITION_MS = 320
 /** Compatibility alias. */
@@ -22,6 +22,9 @@ export type AnimState = 'idle' | 'dragging' | 'snapping' | 'animating-next' | 'a
 
 export type HomeBreedCarouselApi = {
   index: number
+  visualIndex: number
+  step: number
+  skipDotTransition: boolean
   contentIndex: number
   opaque: boolean
   paused: boolean
@@ -30,6 +33,7 @@ export type HomeBreedCarouselApi = {
   go: (next: number, direction?: 1 | -1) => void
   prev: () => void
   next: () => void
+  reset: () => void
   slideDirection: 1 | -1
   animState: AnimState
   isNudging: boolean
@@ -42,7 +46,7 @@ export type HomeBreedCarouselApi = {
     onMouseEnter: () => void
     onMouseLeave: () => void
     onFocusCapture: () => void
-    onBlurCapture: (e: FocusEvent<HTMLDivElement>) => void
+    onBlurCapture: (e: FocusEvent<HTMLElement>) => void
   }
   touchHandlers: {
     onTouchStart?: (e: TouchEvent<HTMLDivElement>) => void
@@ -67,6 +71,9 @@ export function carouselSlideIndex(sharedIndex: number, slideCount: number): num
  */
 export function useHomeBreedCarousel(slideCount: number): HomeBreedCarouselApi {
   const [index, setIndex] = useState(0)
+  const [visualIndex, setVisualIndex] = useState(0)
+  const [step, setStep] = useState(0)
+  const [skipDotTransition, setSkipDotTransition] = useState(false)
   const [slideDirection, setSlideDirection] = useState<1 | -1>(1)
   const [animState, setAnimState] = useState<AnimState>('idle')
   const [dragOffset, setDragOffset] = useState(0)
@@ -123,6 +130,7 @@ export function useHomeBreedCarousel(slideCount: number): HomeBreedCarouselApi {
   useEffect(() => {
     if (slideCount <= 0) return
     setIndex((i) => i % slideCount)
+    setVisualIndex((i) => i % slideCount)
   }, [slideCount])
 
   const go = useCallback(
@@ -133,14 +141,21 @@ export function useHomeBreedCarousel(slideCount: number): HomeBreedCarouselApi {
       const normalizedTarget = ((nextIdx % slideCount) + slideCount) % slideCount
       if (normalizedTarget === index) return
 
-      let dir: 1 | -1 = 1
-      if (explicitDir !== undefined) {
-        dir = explicitDir
-      } else {
-        dir = normalizedTarget >= index ? 1 : -1
+      let stepDelta = normalizedTarget - index
+      if (explicitDir === 1 && (index + 1) % slideCount === normalizedTarget) {
+        stepDelta = 1
+      } else if (explicitDir === -1 && (index - 1 + slideCount) % slideCount === normalizedTarget) {
+        stepDelta = -1
+      } else if (slideCount > 5) {
+        if (stepDelta > slideCount / 2) stepDelta -= slideCount
+        else if (stepDelta < -slideCount / 2) stepDelta += slideCount
       }
 
+      const dir: 1 | -1 = explicitDir !== undefined ? explicitDir : stepDelta >= 0 ? 1 : -1
+
       setSlideDirection(dir)
+      setStep((s) => s + stepDelta)
+      setVisualIndex(normalizedTarget)
 
       if (reduceMotion) {
         setIndex(normalizedTarget)
@@ -162,7 +177,7 @@ export function useHomeBreedCarousel(slideCount: number): HomeBreedCarouselApi {
         setAnimState('idle')
       }, HOME_BREED_TRANSITION_MS)
     },
-    [slideCount, index, animState, reduceMotion],
+    [slideCount, index, animState, reduceMotion, cancelNudge],
   )
 
   const prev = useCallback(() => {
@@ -173,14 +188,34 @@ export function useHomeBreedCarousel(slideCount: number): HomeBreedCarouselApi {
     go(index + 1, 1)
   }, [go, index])
 
+  const reset = useCallback(() => {
+    if (animTimerRef.current) {
+      window.clearTimeout(animTimerRef.current)
+      animTimerRef.current = null
+    }
+    setOverrideSlot(null)
+    setAnimState('idle')
+    setDragOffset(0)
+    dragOffsetRef.current = 0
+    setSkipDotTransition(true)
+    setIndex(0)
+    setVisualIndex(0)
+    setStep(0)
+    if (typeof window !== 'undefined' && 'requestAnimationFrame' in window) {
+      window.requestAnimationFrame(() => setSkipDotTransition(false))
+    } else {
+      setSkipDotTransition(false)
+    }
+  }, [])
+
   const trackStyle: CSSProperties = useMemo(() => {
     if (reduceMotion) {
-      return { transform: 'translateX(-100%)' }
+      return { transform: 'translate3d(-100%, 0, 0)' }
     }
 
     if (animState === 'dragging') {
       return {
-        transform: `translateX(calc(-100% + ${dragOffset}px))`,
+        transform: `translate3d(calc(-100% + ${dragOffset}px), 0, 0)`,
         transition: 'none',
         willChange: 'transform',
       }
@@ -188,33 +223,33 @@ export function useHomeBreedCarousel(slideCount: number): HomeBreedCarouselApi {
 
     if (animState === 'animating-next') {
       return {
-        transform: 'translateX(-200%)',
-        transition: `transform ${HOME_BREED_TRANSITION_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`,
+        transform: 'translate3d(-200%, 0, 0)',
+        transition: `transform ${HOME_BREED_TRANSITION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
         willChange: 'transform',
       }
     }
 
     if (animState === 'animating-prev') {
       return {
-        transform: 'translateX(0%)',
-        transition: `transform ${HOME_BREED_TRANSITION_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`,
+        transform: 'translate3d(0%, 0, 0)',
+        transition: `transform ${HOME_BREED_TRANSITION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
         willChange: 'transform',
       }
     }
 
     if (animState === 'snapping') {
       return {
-        transform: 'translateX(-100%)',
-        transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1)',
+        transform: 'translate3d(-100%, 0, 0)',
+        transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
         willChange: 'transform',
       }
     }
 
     return {
-      transform: 'translateX(-100%)',
+      transform: 'translate3d(-100%, 0, 0)',
       transition: 'none',
     }
-  }, [animState, dragOffset, isNudging, reduceMotion])
+  }, [animState, dragOffset, reduceMotion])
 
   const onTouchStart = useCallback(
     (e: TouchEvent<HTMLDivElement>) => {
@@ -377,7 +412,7 @@ export function useHomeBreedCarousel(slideCount: number): HomeBreedCarouselApi {
     onMouseEnter: () => setPaused(true),
     onMouseLeave: () => setPaused(false),
     onFocusCapture: () => setPaused(true),
-    onBlurCapture: (e: FocusEvent<HTMLDivElement>) => {
+    onBlurCapture: (e: FocusEvent<HTMLElement>) => {
       if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false)
     },
     onTouchStartCapture: () => setPaused(true),
@@ -399,6 +434,9 @@ export function useHomeBreedCarousel(slideCount: number): HomeBreedCarouselApi {
 
   return {
     index,
+    visualIndex,
+    step,
+    skipDotTransition,
     contentIndex: index,
     opaque,
     paused,
@@ -407,6 +445,7 @@ export function useHomeBreedCarousel(slideCount: number): HomeBreedCarouselApi {
     go,
     prev,
     next,
+    reset,
     slideDirection,
     animState,
     isNudging,

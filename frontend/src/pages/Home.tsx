@@ -38,6 +38,7 @@ export default function Home() {
     competitionSlides,
     racingSlides,
     showSlides,
+    showMonoSlides,
     topShowDogs,
     doninoSpeedRecords,
     doninoCoursingRecords,
@@ -136,6 +137,7 @@ export default function Home() {
               competitionSlides={competitionSlides}
               racingSlides={racingSlides}
               showSlides={showSlides}
+              showMonoSlides={showMonoSlides}
               topShowDogs={topShowDogs}
               doninoSpeedRecords={doninoSpeedRecords}
               doninoCoursingRecords={doninoCoursingRecords}
@@ -202,6 +204,7 @@ export default function Home() {
             competitionSlides={competitionSlides}
             racingSlides={racingSlides}
             showSlides={showSlides}
+            showMonoSlides={showMonoSlides}
             topShowDogs={topShowDogs}
             doninoSpeedRecords={doninoSpeedRecords}
             doninoCoursingRecords={doninoCoursingRecords}

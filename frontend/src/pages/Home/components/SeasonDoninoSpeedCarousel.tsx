@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import DoninoHomeRecordRow from '../../../components/DoninoHomeRecordRow'
 import type { HomeBreedCarouselApi } from '../hooks/useHomeBreedCarousel'
-import { HomeBreedCarouselPager } from './HomeBreedCarouselPager'
 import { HomeSubSectionTab } from './SeasonTopSection'
+import { HomeBreedSlideTrack, type SlideSlot } from './HomeBreedSlideTrack'
 import type { BreedSlide } from '../utils/breedSeasonSlides'
 import type { SpeedRecord } from '../types'
 import { breedToSlug } from '../../../lib/breedMapping'
@@ -10,7 +10,7 @@ import { breedToSlug } from '../../../lib/breedMapping'
 interface SeasonDoninoSpeedCarouselProps {
   slides: BreedSlide<SpeedRecord>[]
   carousel: HomeBreedCarouselApi
-  syncDots: { key: string; label: string }[]
+  syncDots?: { key: string; label: string }[]
   driveAutoplay?: boolean
   isNudging?: boolean
   onToggleSubTab?: () => void
@@ -19,12 +19,10 @@ interface SeasonDoninoSpeedCarouselProps {
 export default function SeasonDoninoSpeedCarousel({
   slides,
   carousel,
-  syncDots,
-  driveAutoplay = false,
   isNudging = false,
   onToggleSubTab,
 }: SeasonDoninoSpeedCarouselProps) {
-  const { index, getAdjacent } = carousel
+  const { getAdjacent } = carousel
   const { current: slide } = getAdjacent(slides)
 
   if (!slide) {
@@ -44,51 +42,66 @@ export default function SeasonDoninoSpeedCarousel({
       <div className="min-w-0 max-w-full flex items-center justify-start md:justify-center gap-1.5 px-1">
         <Link
           to={rankingHref}
-          className="truncate min-w-0 text-[12px] font-semibold text-camel-800 hover:underline"
+          className="truncate min-w-0 text-[12.5px] font-bold text-camel-800 hover:underline"
           title={`Рекорды скорости: ${s.breedLabel}`}
         >
           {s.breedLabel}
         </Link>
-        <span className="shrink-0 text-[10px] text-charcoal-400">
+        <span className="shrink-0 text-[11px] font-semibold text-charcoal-600">
           · {s.dogCount} соб.
         </span>
       </div>
     )
   }
 
-  const renderSlideDogs = (s: BreedSlide<SpeedRecord>) => (
-    <div
-      className="w-full min-w-0 donino-home-list"
-      role="list"
-      aria-label={`Рекорды скорости Донино: ${s.breedLabel}`}
-      aria-live="polite"
-    >
-      {s.dogs.map((record) => (
-        <div key={`donino-speed-${s.breedKey}-${record.name}`} role="listitem">
-          <DoninoHomeRecordRow
-            mode="speed"
-            name={record.name}
-            breed={record.breed}
-            sex={record.sex || undefined}
-            date={record.date}
-            status={record.status}
-            history={record.history}
-            speedKmh={record.speed_km_h}
-            trackType={record.track_type}
-            latestDateInDataset={null}
-            rank={record.rank}
-          />
-        </div>
-      ))}
-    </div>
-  )
+  const renderSlideDogs = (s: BreedSlide<SpeedRecord>, slot: SlideSlot) =>
+    s.dogs.length > 0 ? (
+      <div
+        className="w-full min-w-0 donino-home-list"
+        role="list"
+        aria-label={`Рекорды скорости Донино: ${s.breedLabel}`}
+        aria-live={slot === 'current' ? 'polite' : undefined}
+      >
+        {s.dogs.map((record) => (
+          <div key={`${slot}-donino-speed-${s.breedKey}-${record.name}`} role="listitem">
+            <DoninoHomeRecordRow
+              mode="speed"
+              name={record.name}
+              breed={record.breed}
+              sex={record.sex || undefined}
+              date={record.date}
+              status={record.status}
+              history={record.history}
+              speedKmh={record.speed_km_h}
+              trackType={record.track_type}
+              latestDateInDataset={null}
+              rank={record.rank}
+              hideBreed
+            />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div
+        className="w-full min-w-0 donino-home-list flex items-center justify-center min-h-[168px] md:min-h-[210px] px-4 text-center"
+        role="status"
+      >
+        <p className="text-xs text-charcoal-500">
+          В замере скорости рекордов пока нет
+        </p>
+      </div>
+    )
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="home-v2-col-head home-v2-col-head--tabs !flex-nowrap gap-1.5 sm:gap-2 relative">
         <span className="hidden md:inline shrink-0">Замер скорости</span>
-        <div className="flex min-w-0 flex-1 items-center justify-start pl-2.5 sm:pl-3 pr-20 sm:pr-24 md:px-0 md:justify-center">
-          {renderHeaderItem(slide)}
+        <div className="flex min-w-0 flex-1 items-center justify-start pl-2.5 sm:pl-3 pr-20 sm:pr-24 md:px-0 md:justify-center overflow-hidden">
+          <HomeBreedSlideTrack
+            slides={slides}
+            carousel={carousel}
+            renderSlide={(s) => renderHeaderItem(s)}
+          />
         </div>
         <div className="shrink-0 flex items-center gap-1.5 ml-auto hidden md:flex">
           <span className="shrink-0 text-[11px] font-normal text-old-money-600">
@@ -107,17 +120,13 @@ export default function SeasonDoninoSpeedCarousel({
 
       <div className="overflow-hidden flex-1 flex flex-col min-w-0 w-full">
         <div className="w-full flex-1">
-          {renderSlideDogs(slide)}
+          <HomeBreedSlideTrack
+            slides={slides}
+            carousel={carousel}
+            renderSlide={(s, slot) => renderSlideDogs(s, slot)}
+          />
         </div>
       </div>
-
-      <HomeBreedCarouselPager
-        carousel={carousel}
-        activeDot={index}
-        ariaLabel="Породы в ротации"
-        driveAutoplay={driveAutoplay}
-        dots={syncDots}
-      />
     </div>
   )
 }

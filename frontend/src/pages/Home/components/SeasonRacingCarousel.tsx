@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import DogCard from '../../../components/DogCard'
 import type { HomeBreedCarouselApi } from '../hooks/useHomeBreedCarousel'
-import { HomeBreedCarouselPager } from './HomeBreedCarouselPager'
 import { HomeSubSectionTab } from './SeasonTopSection'
+import { HomeBreedSlideTrack, type SlideSlot } from './HomeBreedSlideTrack'
 import type { BreedSlide } from '../utils/breedSeasonSlides'
 
 const CURRENT_SEASON = new Date().getFullYear()
@@ -10,7 +10,7 @@ const CURRENT_SEASON = new Date().getFullYear()
 interface SeasonRacingCarouselProps {
   slides: BreedSlide<any>[]
   carousel: HomeBreedCarouselApi
-  syncDots: { key: string; label: string }[]
+  syncDots?: { key: string; label: string }[]
   driveAutoplay?: boolean
   isNudging?: boolean
   onToggleDiscipline?: () => void
@@ -19,12 +19,10 @@ interface SeasonRacingCarouselProps {
 export default function SeasonRacingCarousel({
   slides,
   carousel,
-  syncDots,
-  driveAutoplay = false,
   isNudging = false,
   onToggleDiscipline,
 }: SeasonRacingCarouselProps) {
-  const { index, getAdjacent } = carousel
+  const { getAdjacent } = carousel
   const { current: slide } = getAdjacent(slides)
 
   if (!slide) {
@@ -56,33 +54,48 @@ export default function SeasonRacingCarousel({
     )
   }
 
-  const renderSlideDogs = (s: BreedSlide<any>) => (
-    <div
-      className="w-full min-w-0 donino-home-list"
-      role="list"
-      aria-label={`Топ ${s.breedLabel} в рейсинге, сезон ${CURRENT_SEASON}`}
-      aria-live="polite"
-    >
-      {s.dogs.map((dog) => (
-        <div key={`${s.breedKey}-${dog.dog_id}`} className="relative group" role="listitem">
-          <DogCard
-            dog={dog}
-            type="speed"
-            filterYear={String(CURRENT_SEASON)}
-            rank={dog.rank}
-            variant="embedded"
-          />
-        </div>
-      ))}
-    </div>
-  )
+  const renderSlideDogs = (s: BreedSlide<any>, slot: SlideSlot) =>
+    s.dogs.length > 0 ? (
+      <div
+        className="w-full min-w-0 donino-home-list"
+        role="list"
+        aria-label={`Топ ${s.breedLabel} в рейсинге, сезон ${CURRENT_SEASON}`}
+        aria-live={slot === 'current' ? 'polite' : undefined}
+      >
+        {s.dogs.map((dog) => (
+          <div key={`${slot}-${s.breedKey}-${dog.dog_id}`} className="relative group" role="listitem">
+            <DogCard
+              dog={dog}
+              type="speed"
+              filterYear={String(CURRENT_SEASON)}
+              rank={dog.rank}
+              variant="embedded"
+              hideBreed
+            />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div
+        className="w-full min-w-0 donino-home-list flex items-center justify-center min-h-[168px] md:min-h-[210px] px-4 text-center"
+        role="status"
+      >
+        <p className="text-xs text-charcoal-500">
+          В рейсинге {CURRENT_SEASON} стартов пока нет
+        </p>
+      </div>
+    )
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="home-v2-col-head home-v2-col-head--tabs !flex-nowrap gap-1.5 sm:gap-2 relative">
         <span className="hidden md:inline shrink-0">Рейсинг</span>
-        <div className="flex min-w-0 flex-1 items-center justify-end pr-2.5 sm:pr-3 pl-20 sm:pl-24 md:px-0 md:justify-center">
-          {renderHeaderItem(slide)}
+        <div className="flex min-w-0 flex-1 items-center justify-end pr-2.5 sm:pr-3 pl-20 sm:pl-24 md:px-0 md:justify-center overflow-hidden">
+          <HomeBreedSlideTrack
+            slides={slides}
+            carousel={carousel}
+            renderSlide={(s) => renderHeaderItem(s)}
+          />
         </div>
         <div className="shrink-0 flex items-center gap-1.5 ml-auto hidden md:flex">
           <span className="shrink-0 text-[11px] font-normal text-old-money-600">
@@ -101,17 +114,13 @@ export default function SeasonRacingCarousel({
 
       <div className="overflow-hidden flex-1 flex flex-col min-w-0 w-full">
         <div className="w-full flex-1">
-          {renderSlideDogs(slide)}
+          <HomeBreedSlideTrack
+            slides={slides}
+            carousel={carousel}
+            renderSlide={(s, slot) => renderSlideDogs(s, slot)}
+          />
         </div>
       </div>
-
-      <HomeBreedCarouselPager
-        carousel={carousel}
-        activeDot={index}
-        ariaLabel="Породы в ротации"
-        driveAutoplay={driveAutoplay}
-        dots={syncDots}
-      />
     </div>
   )
 }

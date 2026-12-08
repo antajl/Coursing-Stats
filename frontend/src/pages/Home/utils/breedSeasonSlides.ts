@@ -102,3 +102,122 @@ export function buildTopBreedSlides<
 ): BreedSlide<T>[] {
   return buildTopBreedSlidesFromRows(combined, topBreeds, dogsPerSlide, true)
 }
+
+export type PairedBreedSlides<L, R> = {
+  breedKeys: string[]
+  leftSlides: BreedSlide<L>[]
+  rightSlides: BreedSlide<R>[]
+}
+
+type PairedRowBase = {
+  breed?: string
+  rank?: number
+  rank_delta?: number | 'NEW' | null
+  rank_delta_breed?: number | 'NEW' | null
+  dog_id?: number
+  id?: number
+}
+
+/**
+ * Builds synchronized left/right breed slides ordered by total unique dogs across both columns.
+ * Breeds with fewer than `minUniqueDogs` are omitted; if one column has 0 dogs for a breed,
+ * an empty slide (`dogs: []`, `dogCount: 0`) is emitted so the UI can render a clean placeholder.
+ */
+export function buildPairedBreedSlides<L extends PairedRowBase, R extends PairedRowBase>(
+  leftRows: L[],
+  rightRows: R[],
+  options: {
+    minUniqueDogs?: number
+    dogsPerSlide?: number
+    maxBreeds?: number
+    assignRank?: boolean
+    popularityBonusCounts?: Map<string, number>
+  } = {},
+): PairedBreedSlides<L, R> {
+  const {
+    minUniqueDogs = 3,
+    dogsPerSlide = 3,
+    maxBreeds,
+    assignRank = true,
+    popularityBonusCounts,
+  } = options
+
+  const breedStats = new Map<
+    string,
+    { uniqueIds: Set<string>; leftCount: number; rightCount: number }
+  >()
+
+  const addRows = (rows: PairedRowBase[], side: 'left' | 'right') => {
+    rows.forEach((row, idx) => {
+      const key = breedKeyOf(row.breed)
+      if (!key || SKIP_BREEDS.has(key)) return
+      let entry = breedStats.get(key)
+      if (!entry) {
+        entry = { uniqueIds: new Set(), leftCount: 0, rightCount: 0 }
+        breedStats.set(key, entry)
+      }
+      const id = row.dog_id ?? row.id ?? `${side}-${idx}`
+      entry.uniqueIds.add(String(id))
+      if (side === 'left') entry.leftCount += 1
+      else entry.rightCount += 1
+    })
+  }
+
+  addRows(leftRows, 'left')
+  addRows(rightRows, 'right')
+
+  let rankedBreeds = [...breedStats.entries()]
+    .filter(([, stat]) => stat.uniqueIds.size >= minUniqueDogs)
+    .sort((a, b) => {
+      const scoreA = a[1].uniqueIds.size + (popularityBonusCounts?.get(a[0]) ?? 0)
+      const scoreB = b[1].uniqueIds.size + (popularityBonusCounts?.get(b[0]) ?? 0)
+      return scoreB - scoreA || a[0].localeCompare(b[0], 'ru')
+    })
+
+  if (maxBreeds != null && maxBreeds > 0) {
+    rankedBreeds = rankedBreeds.slice(0, maxBreeds)
+  }
+
+  const buildSideSlide = <T extends PairedRowBase>(
+    rows: T[],
+    breedKey: string,
+    dogCount: number,
+  ): BreedSlide<T> => {
+    const breedDeltas = assignRank ? computeBreedDeltas(rows, breedKey) : null
+    const dogs = rows
+      .filter((row) => breedKeyOf(row.breed) === breedKey)
+      .slice(0, dogsPerSlide)
+      .map((row, i) => {
+        if (!assignRank) return row
+        const id = row.dog_id ?? row.id
+        const breedDelta =
+          id != null && breedDeltas?.has(id)
+            ? breedDeltas.get(id)
+            : (row.rank_delta_breed ?? null)
+        return {
+          ...row,
+          rank: i + 1,
+          rank_delta: breedDelta,
+        }
+      })
+
+    return {
+      breedKey,
+      breedLabel: displayBreed(breedKey).primary || breedKey,
+      dogCount,
+      dogs,
+    }
+  }
+
+  const breedKeys: string[] = []
+  const leftSlides: BreedSlide<L>[] = []
+  const rightSlides: BreedSlide<R>[] = []
+
+  for (const [breedKey, stat] of rankedBreeds) {
+    breedKeys.push(breedKey)
+    leftSlides.push(buildSideSlide(leftRows, breedKey, stat.leftCount))
+    rightSlides.push(buildSideSlide(rightRows, breedKey, stat.rightCount))
+  }
+
+  return { breedKeys, leftSlides, rightSlides }
+}

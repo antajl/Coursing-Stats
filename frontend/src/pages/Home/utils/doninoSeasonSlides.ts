@@ -103,3 +103,113 @@ export function buildDoninoCoursingSlides(
     })
     .filter((slide) => slide.dogs.length > 0)
 }
+
+const SKIP_DONINO_BREEDS = new Set([
+  'БЕЗ ПОРОДЫ',
+  'МЕТИС',
+  'НЕИЗВЕСТНО',
+  'UNKNOWN',
+  '',
+])
+
+export type PairedDoninoSlides = {
+  speedSlides: BreedSlide<SpeedRecord>[]
+  coursingSlides: BreedSlide<CoursingRecord>[]
+}
+
+/**
+ * Группирует рекорды Донино (скорость + спринт 350 м) в синхронизированные пары по породе,
+ * отсортированные по числу уникальных собак (порог minUniqueDogs, по умолчанию 3).
+ */
+export function buildPairedDoninoSlides(
+  speedRecords: SpeedRecord[],
+  coursingRecords: CoursingRecord[],
+  minUniqueDogs = 3,
+  limitPerSlide = 3,
+): PairedDoninoSlides {
+  const speedByBreed = new Map<string, Map<string, SpeedRecord>>()
+  const coursingByBreed = new Map<string, Map<string, CoursingRecord>>()
+  const totalUniqueByBreed = new Map<string, Set<string>>()
+
+  for (const r of speedRecords) {
+    const breedKey = canonicalBreed(r.breed)
+    if (!breedKey || SKIP_DONINO_BREEDS.has(breedKey)) continue
+    const nameKey = (r.name || '').trim().toLowerCase()
+    if (!nameKey) continue
+
+    let uniq = totalUniqueByBreed.get(breedKey)
+    if (!uniq) {
+      uniq = new Set()
+      totalUniqueByBreed.set(breedKey, uniq)
+    }
+    uniq.add(nameKey)
+
+    let byName = speedByBreed.get(breedKey)
+    if (!byName) {
+      byName = new Map()
+      speedByBreed.set(breedKey, byName)
+    }
+    const existing = byName.get(nameKey)
+    if (!existing || Number(r.speed_km_h || 0) > Number(existing.speed_km_h || 0)) {
+      byName.set(nameKey, r)
+    }
+  }
+
+  for (const r of coursingRecords) {
+    const breedKey = canonicalBreed(r.breed)
+    if (!breedKey || SKIP_DONINO_BREEDS.has(breedKey)) continue
+    const nameKey = (r.name || '').trim().toLowerCase()
+    const time = Number(r.time_seconds || 0)
+    if (!nameKey || time <= 0) continue
+
+    let uniq = totalUniqueByBreed.get(breedKey)
+    if (!uniq) {
+      uniq = new Set()
+      totalUniqueByBreed.set(breedKey, uniq)
+    }
+    uniq.add(nameKey)
+
+    let byName = coursingByBreed.get(breedKey)
+    if (!byName) {
+      byName = new Map()
+      coursingByBreed.set(breedKey, byName)
+    }
+    const existing = byName.get(nameKey)
+    if (!existing || time < Number(existing.time_seconds || 999)) {
+      byName.set(nameKey, r)
+    }
+  }
+
+  const orderedBreeds = [...totalUniqueByBreed.entries()]
+    .filter(([, names]) => names.size >= minUniqueDogs)
+    .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0], 'ru'))
+
+  const speedSlides: BreedSlide<SpeedRecord>[] = []
+  const coursingSlides: BreedSlide<CoursingRecord>[] = []
+
+  for (const [breedKey] of orderedBreeds) {
+    const label = displayBreed(breedKey).primary || breedKey
+
+    const spUnique = Array.from(speedByBreed.get(breedKey)?.values() ?? []).sort(
+      (a, b) => Number(b.speed_km_h || 0) - Number(a.speed_km_h || 0),
+    )
+    speedSlides.push({
+      breedKey,
+      breedLabel: label,
+      dogCount: spUnique.length,
+      dogs: spUnique.slice(0, limitPerSlide).map((d, i) => ({ ...d, rank: i + 1 })),
+    })
+
+    const coUnique = Array.from(coursingByBreed.get(breedKey)?.values() ?? []).sort(
+      (a, b) => Number(a.time_seconds || 0) - Number(b.time_seconds || 0),
+    )
+    coursingSlides.push({
+      breedKey,
+      breedLabel: label,
+      dogCount: coUnique.length,
+      dogs: coUnique.slice(0, limitPerSlide).map((d, i) => ({ ...d, rank: i + 1 })),
+    })
+  }
+
+  return { speedSlides, coursingSlides }
+}

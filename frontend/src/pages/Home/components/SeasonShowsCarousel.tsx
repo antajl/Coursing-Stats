@@ -4,8 +4,8 @@ import { showDogProfilePath } from '../../../lib/showDogProfilePath'
 import HomeSeasonTopRow from '../../../components/HomeSeasonTopRow'
 import { showHomeMetric } from '../utils/formatters'
 import type { HomeBreedCarouselApi } from '../hooks/useHomeBreedCarousel'
-import { HomeBreedCarouselPager } from './HomeBreedCarouselPager'
 import { HomeSubSectionTab } from './SeasonTopSection'
+import { HomeBreedSlideTrack, type SlideSlot } from './HomeBreedSlideTrack'
 import type { BreedSlide } from '../utils/breedSeasonSlides'
 import type { ShowHomeTopDog } from '../../../lib/staticData'
 import { breedToSlug } from '../../../lib/breedMapping'
@@ -15,27 +15,28 @@ const CURRENT_SEASON = new Date().getFullYear()
 interface SeasonShowsCarouselProps {
   slides: BreedSlide<ShowHomeTopDog>[]
   carousel: HomeBreedCarouselApi
-  syncDots: { key: string; label: string }[]
+  syncDots?: { key: string; label: string }[]
   driveAutoplay?: boolean
   isNudging?: boolean
+  mode?: 'general' | 'mono'
   onToggleSubTab?: () => void
 }
 
 export default function SeasonShowsCarousel({
   slides,
   carousel,
-  syncDots,
-  driveAutoplay = false,
   isNudging = false,
+  mode = 'general',
   onToggleSubTab,
 }: SeasonShowsCarouselProps) {
-  const { index, getAdjacent } = carousel
+  const { getAdjacent } = carousel
   const { current: slide } = getAdjacent(slides)
+  const isMono = mode === 'mono'
 
   if (!slide) {
     return (
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="home-v2-col-head">Выставки</div>
+        <div className="home-v2-col-head">{isMono ? 'НКП (Моно)' : 'Общий зачёт'}</div>
         <p className="donino-home-empty" role="status">
           Нет данных
         </p>
@@ -44,68 +45,98 @@ export default function SeasonShowsCarousel({
   }
 
   const renderHeaderItem = (s: BreedSlide<ShowHomeTopDog>) => {
-    const rankingHref = `/shows/ranking/${CURRENT_SEASON}/?breed=${encodeURIComponent(breedToSlug(s.breedKey))}`
+    const scopeSuffix = isMono ? '&scope=mono' : ''
+    const rankingHref = `/shows/ranking/${CURRENT_SEASON}/?breed=${encodeURIComponent(breedToSlug(s.breedKey))}${scopeSuffix}`
     return (
-      <div className="min-w-0 max-w-full flex items-center justify-start md:justify-center gap-1.5 px-1">
+      <div
+        className={`min-w-0 max-w-full flex items-center ${
+          isMono ? 'justify-end' : 'justify-start'
+        } md:justify-center gap-1.5 px-1`}
+      >
         <Link
           to={rankingHref}
-          className="truncate min-w-0 text-[12px] font-semibold text-camel-800 hover:underline"
-          title={`Рейтинг выставок: ${s.breedLabel}`}
+          className="truncate min-w-0 text-[12.5px] font-bold text-camel-800 hover:underline"
+          title={
+            isMono
+              ? `Монопородный рейтинг (НКП): ${s.breedLabel}`
+              : `Общий рейтинг выставок: ${s.breedLabel}`
+          }
         >
           {s.breedLabel}
         </Link>
-        <span className="shrink-0 text-[10px] text-charcoal-400">
+        <span className="shrink-0 text-[11px] font-semibold text-charcoal-600">
           · {s.dogCount} соб.
         </span>
       </div>
     )
   }
 
-  const renderSlideDogs = (s: BreedSlide<ShowHomeTopDog>) => (
-    <div
-      className="w-full min-w-0 donino-home-list"
-      role="list"
-      aria-label={`Топ ${s.breedLabel} на выставках, сезон ${CURRENT_SEASON}`}
-      aria-live="polite"
-    >
-      {s.dogs.map((dog, i) => {
-        const { primary } = parseDogName(dog.name_lat, dog.name_ru)
-        return (
-          <div key={`${s.breedKey}-${dog.id}`} className="relative group" role="listitem">
-            <HomeSeasonTopRow
-              to={showDogProfilePath(dog)}
-              name={primary}
-              breed={dog.breed}
-              sex={dog.sex}
-              dogId={dog.competition_dog_id}
-              metric={showHomeMetric(dog)}
-              showTitles={showHomeMetric(dog)}
-              rank={dog.rank ?? i + 1}
-              totalStarts={dog.total_shows}
-              bestAward={dog.best_award}
-            />
-          </div>
-        )
-      })}
-    </div>
-  )
+  const renderSlideDogs = (s: BreedSlide<ShowHomeTopDog>, slot: SlideSlot) =>
+    s.dogs.length > 0 ? (
+      <div
+        className="w-full min-w-0 donino-home-list"
+        role="list"
+        aria-label={`Топ ${s.breedLabel} (${isMono ? 'НКП' : 'Общий зачёт'}), сезон ${CURRENT_SEASON}`}
+        aria-live={slot === 'current' ? 'polite' : undefined}
+      >
+        {s.dogs.map((dog, i) => {
+          const { primary } = parseDogName(dog.name_lat, dog.name_ru)
+          return (
+            <div key={`${slot}-${mode}-${s.breedKey}-${dog.id}`} className="relative group" role="listitem">
+              <HomeSeasonTopRow
+                to={showDogProfilePath(dog)}
+                name={primary}
+                breed={dog.breed}
+                sex={dog.sex}
+                dogId={dog.competition_dog_id}
+                metric={showHomeMetric(dog)}
+                showTitles={showHomeMetric(dog)}
+                rank={dog.rank ?? i + 1}
+                totalStarts={dog.total_shows}
+                bestAward={dog.best_award}
+                hideBreed
+              />
+            </div>
+          )
+        })}
+      </div>
+    ) : (
+      <div
+        className="w-full min-w-0 donino-home-list flex items-center justify-center min-h-[168px] md:min-h-[210px] px-4 text-center"
+        role="status"
+      >
+        <p className="text-xs text-charcoal-500">
+          {isMono
+            ? `В монопородном зачёте (НКП) ${CURRENT_SEASON} собак пока нет`
+            : `В общем зачёте ${CURRENT_SEASON} собак пока нет`}
+        </p>
+      </div>
+    )
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="home-v2-col-head home-v2-col-head--tabs !flex-nowrap gap-1.5 sm:gap-2 relative">
-        <span className="hidden md:inline shrink-0">Выставки</span>
-        <div className="flex min-w-0 flex-1 items-center justify-start pl-2.5 sm:pl-3 pr-20 sm:pr-24 md:px-0 md:justify-center">
-          {renderHeaderItem(slide)}
+        <span className="hidden md:inline shrink-0">{isMono ? 'Моно (НКП)' : 'Общий зачёт'}</span>
+        <div
+          className={`flex min-w-0 flex-1 items-center overflow-hidden ${
+            isMono ? 'justify-end pr-2.5 sm:pr-3 pl-20 sm:pl-24' : 'justify-start pl-2.5 sm:pl-3 pr-20 sm:pr-24'
+          } md:px-0 md:justify-center`}
+        >
+          <HomeBreedSlideTrack
+            slides={slides}
+            carousel={carousel}
+            renderSlide={(s) => renderHeaderItem(s)}
+          />
         </div>
         <div className="shrink-0 flex items-center gap-1.5 ml-auto hidden md:flex">
           <span className="shrink-0 text-[11px] font-normal text-old-money-600">
-            по титулам
+            {isMono ? 'титулы НКП' : 'все ринги РКФ'}
           </span>
         </div>
         {onToggleSubTab && (
           <HomeSubSectionTab
-            targetLabel="Все породы"
-            direction="right"
+            targetLabel={isMono ? 'Общий' : 'НКП'}
+            direction={isMono ? 'left' : 'right'}
             isNudging={isNudging}
             onToggle={onToggleSubTab}
           />
@@ -114,17 +145,13 @@ export default function SeasonShowsCarousel({
 
       <div className="overflow-hidden flex-1 flex flex-col min-w-0 w-full">
         <div className="w-full flex-1">
-          {renderSlideDogs(slide)}
+          <HomeBreedSlideTrack
+            slides={slides}
+            carousel={carousel}
+            renderSlide={(s, slot) => renderSlideDogs(s, slot)}
+          />
         </div>
       </div>
-
-      <HomeBreedCarouselPager
-        carousel={carousel}
-        activeDot={index}
-        ariaLabel="Породы в ротации"
-        driveAutoplay={driveAutoplay}
-        dots={syncDots}
-      />
     </div>
   )
 }
