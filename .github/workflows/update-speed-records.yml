@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-speed-records
+  cancel-in-progress: false
+
 jobs:
   update-speed-records:
     runs-on: ubuntu-latest
@@ -26,7 +30,7 @@ jobs:
           cache: yarn
 
       - name: Install Node dependencies
-        run: yarn install
+        run: yarn install --frozen-lockfile
 
       - name: Export speed records from Google Sheets to JSON
         run: npx tsx backend/scripts/speed/export-speed-from-sheets.ts
@@ -38,17 +42,25 @@ jobs:
         continue-on-error: true
         run: npx tsx backend/scripts/competitions/check-rkf-2027.ts --apply
 
+      - name: Validate Donino data integrity
+        run: npx vitest run backend/tests/donino-records.test.ts
+
       - name: Commit updated data files
         id: commit_data
         run: |
           git config --local user.email "antajl@yandex.ru"
           git config --local user.name "antajl"
-          git add data/v1/donino/speed_records.json data/v1/donino/coursing_records.json data/v1/calendar/2027.json data/v1/calendar/2027-changelog.json
+          for f in data/v1/donino/speed_records.json data/v1/donino/coursing_records.json data/v1/calendar/2027.json data/v1/calendar/2027-changelog.json; do
+            if [ -f "$f" ]; then
+              git add "$f"
+            fi
+          done
           if git diff --staged --quiet; then
             echo "No data changes to commit"
             echo "has_changes=false" >> $GITHUB_OUTPUT
           else
             git commit -m "Update speed records and RKF 2027 calendar plan"
+            git pull --rebase origin main
             git push
             echo "has_changes=true" >> $GITHUB_OUTPUT
           fi
@@ -61,13 +73,25 @@ jobs:
             if [ -f "$file" ]; then
               echo "Uploading changed record file (gzip): $file"
               gzip -9 -c "$file" > /tmp/speed-record.json.gz
-              aws s3 cp /tmp/speed-record.json.gz "s3://${{ secrets.S3_BUCKET }}/$file" \
-                --endpoint-url https://storage.yandexcloud.net \
-                --acl public-read \
-                --content-encoding gzip \
-                --content-type "application/json; charset=utf-8" \
-                --cache-control "public, max-age=3600" \
-                --only-show-errors
+              UPLOADED=false
+              for attempt in 1 2 3; do
+                if aws s3 cp /tmp/speed-record.json.gz "s3://${{ secrets.S3_BUCKET }}/$file" \
+                  --endpoint-url https://storage.yandexcloud.net \
+                  --acl public-read \
+                  --content-encoding gzip \
+                  --content-type "application/json; charset=utf-8" \
+                  --cache-control "public, max-age=3600" \
+                  --only-show-errors; then
+                  UPLOADED=true
+                  break
+                fi
+                echo "Upload attempt $attempt failed for $file, retrying..."
+                sleep $((attempt * 2))
+              done
+              if [ "$UPLOADED" != "true" ]; then
+                echo "Failed to upload $file to S3 after 3 attempts"
+                exit 1
+              fi
             fi
           done
         env:
