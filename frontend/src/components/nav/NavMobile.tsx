@@ -113,22 +113,22 @@ export function NavMobile({
         </div>
       </div>
 
-      {/* Невидимая полоса перехвата жеста у правого края (под шапкой) для надежного свайпа на открытие */}
-      {!mobileMenuOpen && (
-        <div
-          className="fixed top-12 bottom-0 right-0 w-6 z-30 md:hidden pointer-events-auto touch-none"
-          aria-hidden="true"
-        />
-      )}
-
       {/* Портал на document.body — монтируется независимо от шапки */}
       {mounted &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div
-            ref={containerRef}
-            className="fixed inset-0 z-[999] md:hidden invisible pointer-events-none"
-          >
+          <>
+            {/* Невидимая полоса перехвата жеста у правого края (под шапкой) для надежного свайпа на открытие */}
+            {!mobileMenuOpen && (
+              <div
+                className="fixed top-12 bottom-0 right-0 w-6 z-30 md:hidden pointer-events-auto touch-none"
+                aria-hidden="true"
+              />
+            )}
+            <div
+              ref={containerRef}
+              className="fixed inset-0 z-[999] md:hidden invisible pointer-events-none"
+            >
             {/* Затемняющий оверлей с поддержкой тапов на iOS Safari */}
             <button
               type="button"
@@ -282,7 +282,8 @@ export function NavMobile({
                 <span>Coursing Stats · 2026</span>
               </div>
             </aside>
-          </div>,
+          </div>
+          </>,
           document.body
         )}
     </>

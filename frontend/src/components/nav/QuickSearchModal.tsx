@@ -225,13 +225,13 @@ export default function QuickSearchModal({ isOpen, onClose }: QuickSearchModalPr
       <button
         type="button"
         aria-label="Закрыть поиск"
-        className="absolute inset-0 h-full w-full cursor-pointer bg-transparent border-none p-0 -z-10 focus:outline-hidden"
+        className="absolute inset-0 h-full w-full cursor-pointer bg-transparent border-none p-0 -z-10 focus:outline-none"
         onClick={onClose}
         tabIndex={-1}
       />
 
       <div
-        className="w-full max-w-xl bg-cream-50 rounded-2xl shadow-[0_20px_50px_-10px_rgba(43,37,32,0.35)] border border-old-money-200 overflow-hidden flex flex-col will-change-transform animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-xl bg-cream-50 rounded-2xl shadow-[0_20px_50px_-10px_rgba(43,37,32,0.35)] border border-old-money-200 overflow-hidden flex flex-col will-change-transform animate-fade-in-scale"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}

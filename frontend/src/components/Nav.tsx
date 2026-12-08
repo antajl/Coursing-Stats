@@ -103,7 +103,7 @@ export default function Nav() {
     const currentTab = (searchParams.get('tab') as TrackerTab) || 'applications';
     const isLive = typeof window !== 'undefined' && Boolean(localStorage.getItem('cs_rkf_token'));
     return (
-      <nav className="nav-glass sticky top-0 z-50 relative print:hidden">
+      <nav className="nav-glass sticky top-0 z-50 print:hidden">
         <NavTracker
           activeTab={currentTab}
           onSelectTab={(tab) => setSearchParams({ tab })}
@@ -118,7 +118,7 @@ export default function Nav() {
   }
 
   return (
-    <nav className="nav-glass sticky top-0 z-50 relative print:hidden">
+    <nav className="nav-glass sticky top-0 z-50 print:hidden">
       <NavDesktop
         isActive={isActive}
         isCompetitionsActive={isCompetitionsActive}
