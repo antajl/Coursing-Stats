@@ -4,8 +4,10 @@ import { fileURLToPath } from 'url'
 import {
   bestShowAward,
   compareShowDogs,
+  compareShowDogsMonoTieBreak,
   compactShowTitles,
   mergeShowTitles,
+  showMonoRankScoreForCategory,
   type ShowTitleCounts,
 } from '../../lib/show-award-ranking'
 import { canonicalBreed } from '../../src/lib/breed-mapping'
@@ -160,6 +162,34 @@ export function buildAllTimeTopRanking(): { allTimeCount: number; page0Count: nu
   const allTimeLean = finalDogs.map((dog, i) => toLean(dog, i + 1))
   const page0Lean = top100Overall.map((dog, i) => toLean(dog, i + 1))
 
+  const monoScored: Array<{ dog: AggregatedDog; titles: ShowTitleCounts; total_shows: number; monoScore: number }> = []
+  const breedCounts = new Map<string, number>()
+  for (const dog of finalDogs) {
+    if (dog.breed) {
+      breedCounts.set(dog.breed, (breedCounts.get(dog.breed) || 0) + 1)
+    }
+    const monoScore = showMonoRankScoreForCategory(dog.titles, 'all')
+    if (monoScore > 0) {
+      monoScored.push({
+        dog,
+        titles: dog.titles,
+        total_shows: dog.total_shows,
+        monoScore,
+      })
+    }
+  }
+  monoScored.sort((a, b) => {
+    if (b.monoScore !== a.monoScore) return b.monoScore - a.monoScore
+    return compareShowDogsMonoTieBreak(a, b, 'all')
+  })
+  const monoPage0Lean = monoScored.slice(0, 100).map((entry, i) => ({
+    ...toLean(entry.dog, i + 1),
+    rank_score: entry.monoScore,
+  }))
+  const breeds = Array.from(breedCounts.entries()).sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'),
+  )
+
   // Write dog-ranking-all-time.json
   const allTimePath = path.join(INDEXES_DIR, 'dog-ranking-all-time.json')
   fs.writeFileSync(allTimePath, JSON.stringify(allTimeLean))
@@ -169,8 +199,12 @@ export function buildAllTimeTopRanking(): { allTimeCount: number; page0Count: nu
   const page0Path = path.join(INDEXES_DIR, 'dog-ranking-all-time-page0.json')
   const page0Payload = {
     schema: 'coursing-stats/show-dog-ranking-page0-v1',
+    total_count: page0Lean.length,
+    mono_total_count: monoPage0Lean.length,
     count: page0Lean.length,
     dogs: page0Lean,
+    mono_dogs: monoPage0Lean,
+    breeds,
   }
   fs.writeFileSync(page0Path, JSON.stringify(page0Payload))
   const page0Kb = (Buffer.byteLength(JSON.stringify(page0Payload)) / 1024).toFixed(1)

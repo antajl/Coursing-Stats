@@ -148,15 +148,11 @@ export function showCacRankScore(titles: ShowTitleCounts): number {
   )
 }
 
-export function compareShowDogsMono(
-  a: { rank_score?: number; titles: ShowTitleCounts; total_shows: number },
-  b: { rank_score?: number; titles: ShowTitleCounts; total_shows: number },
+export function compareShowDogsMonoTieBreak(
+  a: { titles: ShowTitleCounts; total_shows: number },
+  b: { titles: ShowTitleCounts; total_shows: number },
   category: ShowMonoAgeCategory = 'all',
 ): number {
-  const scoreA = showMonoRankScoreForCategory(a.titles, category)
-  const scoreB = showMonoRankScoreForCategory(b.titles, category)
-  if (scoreB !== scoreA) return scoreB - scoreA
-
   const tieBreakKeys =
     category === 'junior'
       ? SHOW_MONO_JUNIOR_KEYS
@@ -172,6 +168,17 @@ export function compareShowDogsMono(
   }
 
   return b.total_shows - a.total_shows
+}
+
+export function compareShowDogsMono(
+  a: { rank_score?: number; titles: ShowTitleCounts; total_shows: number },
+  b: { rank_score?: number; titles: ShowTitleCounts; total_shows: number },
+  category: ShowMonoAgeCategory = 'all',
+): number {
+  const scoreA = showMonoRankScoreForCategory(a.titles, category)
+  const scoreB = showMonoRankScoreForCategory(b.titles, category)
+  if (scoreB !== scoreA) return scoreB - scoreA
+  return compareShowDogsMonoTieBreak(a, b, category)
 }
 
 export function compareShowDogsCac(

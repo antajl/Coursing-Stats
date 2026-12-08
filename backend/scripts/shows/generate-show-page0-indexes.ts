@@ -11,6 +11,11 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import {
+  compareShowDogsMonoTieBreak,
+  showMonoRankScoreForCategory,
+  type ShowTitleCounts,
+} from '../../lib/show-award-ranking'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../..')
@@ -48,7 +53,13 @@ function safeWriteFileSync(filePath: string, content: string | Buffer, retries =
 export const SHOW_RANKING_PAGE0_SIZE = 400
 export const SHOW_JUDGES_PAGE0_SIZE = 300
 
-type RankingDog = Record<string, unknown> & { rank?: number; rank_score?: number }
+type RankingDog = Record<string, unknown> & {
+  id?: string
+  rank?: number
+  rank_score?: number
+  total_shows?: number
+  titles?: ShowTitleCounts
+}
 
 function loadYearRankingDogs(year: string): RankingDog[] | null {
   const filePath = path.join(INDEXES_DIR, `dog-ranking-${year}.json`)
@@ -76,18 +87,57 @@ export function writeRankingPage0(year: string, dogs: RankingDog[], pageSize = S
     if (ra !== rb) return ra - rb
     return (Number(b.rank_score) || 0) - (Number(a.rank_score) || 0)
   })
-  const page0 = sorted.slice(0, pageSize)
+  const topGeneral = sorted.slice(0, pageSize)
+
+  const monoScored: Array<{ dog: RankingDog; titles: ShowTitleCounts; total_shows: number; monoScore: number }> = []
+  for (const dog of dogs) {
+    const titles = (dog.titles || {}) as ShowTitleCounts
+    const monoScore = showMonoRankScoreForCategory(titles, 'all')
+    if (monoScore > 0) {
+      monoScored.push({
+        dog,
+        titles,
+        total_shows: Number(dog.total_shows) || 0,
+        monoScore,
+      })
+    }
+  }
+  monoScored.sort((a, b) => {
+    if (b.monoScore !== a.monoScore) return b.monoScore - a.monoScore
+    return compareShowDogsMonoTieBreak(a, b, 'all')
+  })
+
+  const monoPage0 = monoScored.slice(0, pageSize).map((entry, idx) => ({
+    ...entry.dog,
+    rank_score: entry.monoScore,
+    rank: idx + 1,
+  }))
+
+  const breedCounts = new Map<string, number>()
+  for (const dog of dogs) {
+    const b = typeof dog.breed === 'string' ? dog.breed.trim() : ''
+    if (b) breedCounts.set(b, (breedCounts.get(b) || 0) + 1)
+  }
+  const breeds = Array.from(breedCounts.entries()).sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'),
+  )
+
   const outName = `dog-ranking-${year}-page0.json`
   const body = {
     schema: 'coursing-stats/show-dog-ranking-page0-v1',
     year,
     total_count: dogs.length,
-    count: page0.length,
-    dogs: page0,
+    mono_total_count: monoScored.length,
+    count: topGeneral.length,
+    dogs: topGeneral,
+    mono_dogs: monoPage0,
+    breeds,
   }
   safeWriteFileSync(path.join(INDEXES_DIR, outName), JSON.stringify(body))
   const kb = (Buffer.byteLength(JSON.stringify(body)) / 1024).toFixed(1)
-  console.log(`  Saved ${outName} (${page0.length}/${dogs.length} dogs, ${kb} KB)`)
+  console.log(
+    `  Saved ${outName} (dogs=${topGeneral.length}/${dogs.length}, mono=${monoPage0.length}/${monoScored.length}, breeds=${breeds.length}, ${kb} KB)`,
+  )
   return outName
 }
 

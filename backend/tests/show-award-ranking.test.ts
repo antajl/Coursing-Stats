@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   bestShowAward,
   compareShowDogs,
+  compareShowDogsMono,
+  compareShowDogsMonoTieBreak,
   EMPTY_SHOW_TITLES,
   glueWrappedTitleAbbrev,
   glueWrappedTitleParts,
@@ -9,6 +11,7 @@ import {
   mergeShowTitles,
   parseShowTitles,
   presentShowAwards,
+  showMonoRankScoreForCategory,
   showRankScore,
   splitShowTitleTokens,
 } from '../lib/show-award-ranking'
@@ -175,5 +178,40 @@ describe('mergeShowTitles', () => {
     const merged = mergeShowTitles(parseShowTitles('CAC'), parseShowTitles('BOB'))
     expect(merged.CAC).toBe(1)
     expect(merged.BOB).toBe(1)
+  })
+})
+
+describe('compareShowDogsMonoTieBreak', () => {
+  it('matches compareShowDogsMono for tied mono scores across all categories', () => {
+    const categories = ['all', 'adult', 'junior', 'veteran'] as const
+    const pairs = [
+      {
+        a: { titles: { ...EMPTY_SHOW_TITLES, CH_NKP: 1, KCHP: 1 }, total_shows: 10 },
+        b: { titles: { ...EMPTY_SHOW_TITLES, CH_NKP: 1, KCHP: 1 }, total_shows: 15 },
+      },
+      {
+        a: { titles: { ...EMPTY_SHOW_TITLES, KCHP: 1, SS: 10 }, total_shows: 5 },
+        b: { titles: { ...EMPTY_SHOW_TITLES, KCHK: 3, SS: 10 }, total_shows: 5 },
+      },
+      {
+        a: { titles: { ...EMPTY_SHOW_TITLES, YKCHP: 1, YKCHK: 2 }, total_shows: 4 },
+        b: { titles: { ...EMPTY_SHOW_TITLES, YKCHK: 4, YSS: 3 }, total_shows: 8 },
+      },
+      {
+        a: { titles: { ...EMPTY_SHOW_TITLES, VKCHP: 1, VSS: 1 }, total_shows: 6 },
+        b: { titles: { ...EMPTY_SHOW_TITLES, VKCHK: 3, VSS: 1 }, total_shows: 6 },
+      },
+    ]
+
+    for (const category of categories) {
+      for (const { a, b } of pairs) {
+        const scoreA = showMonoRankScoreForCategory(a.titles, category)
+        const scoreB = showMonoRankScoreForCategory(b.titles, category)
+        const direct = compareShowDogsMono(a, b, category)
+        const withPrecomputed =
+          scoreB !== scoreA ? scoreB - scoreA : compareShowDogsMonoTieBreak(a, b, category)
+        expect(Math.sign(withPrecomputed)).toBe(Math.sign(direct))
+      }
+    }
   })
 })

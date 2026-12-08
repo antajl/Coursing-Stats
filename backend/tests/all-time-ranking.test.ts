@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '..')
 const INDEXES_DIR = path.join(ROOT, '../data/v1/shows/indexes')
 
 describe('All-time show ranking tests', () => {
-  it('dog-ranking-all-time-page0.json exists, is valid JSON, and has top 100 dogs', () => {
+  it('dog-ranking-all-time-page0.json exists, is valid JSON, and has top 100 general + mono dogs and breeds', () => {
     const page0Path = path.join(INDEXES_DIR, 'dog-ranking-all-time-page0.json')
     expect(fs.existsSync(page0Path)).toBe(true)
 
@@ -22,6 +22,46 @@ describe('All-time show ranking tests', () => {
     expect(topDog.rank_score).toBeGreaterThan(0)
     expect(topDog.name_lat).toBeDefined()
     expect(topDog.breed).toBeDefined()
+
+    // Check mono_dogs and breeds
+    expect(Array.isArray(raw.mono_dogs)).toBe(true)
+    expect(raw.mono_dogs.length).toBe(100)
+    for (let i = 0; i < raw.mono_dogs.length; i++) {
+      expect(raw.mono_dogs[i].rank).toBe(i + 1)
+      if (i > 0) {
+        expect(raw.mono_dogs[i].rank_score).toBeLessThanOrEqual(raw.mono_dogs[i - 1].rank_score)
+      }
+    }
+    expect(Array.isArray(raw.breeds)).toBe(true)
+    expect(raw.breeds.length).toBeGreaterThan(100)
+  })
+
+  it('dog-ranking-2026-page0.json has contiguous general dogs, mono_dogs, totals, and all breeds', () => {
+    const page0Path = path.join(INDEXES_DIR, 'dog-ranking-2026-page0.json')
+    expect(fs.existsSync(page0Path)).toBe(true)
+
+    const raw = JSON.parse(fs.readFileSync(page0Path, 'utf8'))
+    expect(raw.schema).toBe('coursing-stats/show-dog-ranking-page0-v1')
+    expect(raw.total_count).toBeGreaterThan(1000)
+    expect(raw.mono_total_count).toBeGreaterThan(1000)
+
+    expect(Array.isArray(raw.dogs)).toBe(true)
+    expect(raw.dogs.length).toBe(400)
+    for (let i = 0; i < raw.dogs.length; i++) {
+      expect(raw.dogs[i].rank).toBe(i + 1)
+    }
+
+    expect(Array.isArray(raw.mono_dogs)).toBe(true)
+    expect(raw.mono_dogs.length).toBe(400)
+    for (let i = 0; i < raw.mono_dogs.length; i++) {
+      expect(raw.mono_dogs[i].rank).toBe(i + 1)
+      if (i > 0) {
+        expect(raw.mono_dogs[i].rank_score).toBeLessThanOrEqual(raw.mono_dogs[i - 1].rank_score)
+      }
+    }
+
+    expect(Array.isArray(raw.breeds)).toBe(true)
+    expect(raw.breeds.length).toBeGreaterThan(250)
   })
 
   it('dog-ranking-all-time.json exists, is valid JSON, and is within size limits', () => {
