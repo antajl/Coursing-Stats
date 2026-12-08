@@ -4,6 +4,8 @@ import { Bell } from 'lucide-react'
 import { Icons } from '../../lib/icons'
 import { useNavLogoVisibility } from './useNavLogoVisibility'
 import FavoritesCapsule from './FavoritesCapsule'
+import { WinterSnowToggle } from '../winter/WinterSnowToggle'
+import { useSeasonalTheme } from '../../lib/seasonalTheme'
 import type { OpenMenuId } from './navLinks'
 import { getSectionLink, getLastDoninoPath } from '../../lib/navState'
 
@@ -35,6 +37,7 @@ export function NavDesktop({
   const logoRef = useRef<HTMLAnchorElement>(null)
   const navCenterRef = useRef<HTMLDivElement>(null)
   const { logoVisible, logoOpacity } = useNavLogoVisibility(logoRef, navCenterRef)
+  const { brandLogoUrl } = useSeasonalTheme()
   return (
     <div className="hidden md:flex relative h-16 w-full items-center justify-between pl-2 pr-2 sm:pl-3 sm:pr-3 lg:pl-4 lg:pr-4">
       <Link
@@ -50,7 +53,7 @@ export function NavDesktop({
       >
         {/* Full typographic brand mark on xl and larger screens (>= 1280px) */}
         <img
-          src="/assets/brand/logo.svg"
+          src={brandLogoUrl('full')}
           width={348}
           height={62}
           alt="Курсинг Статс"
@@ -62,7 +65,7 @@ export function NavDesktop({
 
         {/* Compact emblem badge on md to xl screens (768px - 1279px) to prevent overlap with navigation links */}
         <img
-          src="/assets/brand/logo-badge.svg"
+          src={brandLogoUrl('badge')}
           width={60}
           height={62}
           alt="Курсинг Статс"
@@ -232,6 +235,7 @@ export function NavDesktop({
           <span className="hidden md:inline">Поиск</span>
         </button>
         <FavoritesCapsule />
+        <WinterSnowToggle variant="desktop" />
       </div>
     </div>
   )

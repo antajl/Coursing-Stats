@@ -15,6 +15,8 @@ import { Icons } from '../../lib/icons'
 import FavoritesCapsule from './FavoritesCapsule'
 import { useInteractiveDrawer } from '../../hooks/useInteractiveDrawer'
 import { getSectionLink, getLastDoninoPath } from '../../lib/navState'
+import { WinterSnowToggle } from '../winter/WinterSnowToggle'
+import { useSeasonalTheme } from '../../lib/seasonalTheme'
 
 type NavMobileProps = {
   isActive: (path: string) => boolean
@@ -42,6 +44,7 @@ export function NavMobile({
   onOpenSearch,
 }: NavMobileProps) {
   const [mounted, setMounted] = useState(false)
+  const { brandLogoUrl } = useSeasonalTheme()
 
   const { containerRef, overlayRef, drawerRef } = useInteractiveDrawer({
     isOpen: mobileMenuOpen,
@@ -63,7 +66,7 @@ export function NavMobile({
           aria-label="Главная страница Курсинг Статс"
         >
           <img
-            src="/assets/brand/logo.svg"
+            src={brandLogoUrl('full')}
             width={348}
             height={62}
             alt="Курсинг Статс"
@@ -153,7 +156,7 @@ export function NavMobile({
                 <div className="flex items-center justify-between px-4 py-3.5 border-b border-old-money-200/80 bg-cream-100/60">
                   <div className="flex items-center gap-2">
                     <img
-                      src="/assets/brand/logo-badge.svg"
+                      src={brandLogoUrl('badge')}
                       width={32}
                       height={32}
                       alt=""
@@ -277,9 +280,14 @@ export function NavMobile({
                 </nav>
               </div>
 
-              {/* Чистый аккуратный подвал без лишних подсказок */}
-              <div className="p-4 border-t border-old-money-200/80 bg-cream-100/40 text-[11px] text-charcoal-600 font-serif flex items-center justify-center">
-                <span>Coursing Stats · 2026</span>
+              {/* Подвал и сезонный переключатель */}
+              <div className="border-t border-old-money-200/80 bg-cream-100/40">
+                <div className="px-3 pt-2">
+                  <WinterSnowToggle variant="drawer" />
+                </div>
+                <div className="px-4 py-3 text-[11px] text-charcoal-600 font-serif flex items-center justify-center">
+                  <span>Coursing Stats · 2026</span>
+                </div>
               </div>
             </aside>
           </div>
