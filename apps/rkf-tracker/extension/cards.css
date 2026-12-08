@@ -6,11 +6,21 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-gutter: stable;
   background: var(--card-bg);
   border: 1px solid rgba(195, 168, 128, 0.55);
   border-radius: 10px;
   box-shadow: var(--shadow-sm);
+}
+
+.apps-list::-webkit-scrollbar {
+  width: 4px;
+}
+.apps-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.apps-list::-webkit-scrollbar-thumb {
+  background: rgba(200, 157, 102, 0.45);
+  border-radius: 9999px;
 }
 
 /* Unified Row with Left Status Accent */

@@ -85,6 +85,7 @@ function createEventRowHtml(ev, trackedIds) {
     : '';
 
   const details = [];
+  if (club) details.push(['Клуб', club]);
   if (ev.judges) details.push(['Судьи', ev.judges]);
   if (ev.reglament) details.push(['Регламент', ev.reglament]);
   if (ev.summary) details.push(['Заявка', ev.summary]);
@@ -110,9 +111,7 @@ function createEventRowHtml(ev, trackedIds) {
             ${protocolBadge}
             ${notePill}
           </div>
-          <div class="comp-club" title="${escapeHtml(location)} — ${escapeHtml(club)}">
-            <strong class="comp-loc-inline">${escapeHtml(location)}</strong> · ${escapeHtml(club)}
-          </div>
+          <div class="comp-club">${escapeHtml(location)}</div>
         </div>
 
         <div class="comp-head-right">
