@@ -1,6 +1,6 @@
 // DOM Renderer for Applications and Cards (ES Module)
 import { formatDogName, formatDocTitle, formatStatusName } from './formatters.js';
-import { printApplicationReceipt } from './print-receipt.js';
+import { printApplicationReceipt, isPrintSelectionMode, togglePrintRowSelection } from './print-receipt.js';
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -129,6 +129,10 @@ export function attachRowEvents(apps, onToggleCheck) {
   document.querySelectorAll('.app-row').forEach(row => {
     row.addEventListener('click', (e) => {
       if (e.target.closest('.check-btn') || e.target.closest('.barcode-link') || e.target.closest('.btn-print-receipt')) return;
+      if (isPrintSelectionMode()) {
+        togglePrintRowSelection(row.getAttribute('data-barcode'));
+        return;
+      }
       row.classList.toggle('is-open');
     });
   });
@@ -137,6 +141,10 @@ export function attachRowEvents(apps, onToggleCheck) {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const barcode = btn.getAttribute('data-barcode');
+      if (isPrintSelectionMode()) {
+        togglePrintRowSelection(barcode);
+        return;
+      }
       const isChecked = !btn.classList.contains('checked');
       onToggleCheck(barcode, isChecked);
     });

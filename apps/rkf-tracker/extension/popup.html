@@ -109,6 +109,15 @@
               <div class="filter-pill" data-filter="collected">Забрали <span class="count" id="cnt-collected">(0)</span></div>
               <div class="filter-pill pill-danger" data-filter="rejected" style="display: none;">Отклонено <span class="count" id="cnt-rejected">(0)</span></div>
             </div>
+
+            <div class="print-mode-controls" id="print-mode-controls">
+              <button type="button" class="toolbar-action-btn" id="btn-print-mode" title="Выбрать заявки для печати реестра РКФ">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>Реестр</span>
+              </button>
+              <button type="button" class="toolbar-action-btn is-accent" id="btn-print-confirm" style="display: none;">Печать (0)</button>
+              <button type="button" class="toolbar-action-btn" id="btn-print-cancel" style="display: none;">Отмена</button>
+            </div>
           </div>
 
           <div class="apps-list" id="apps-list">

@@ -1,5 +1,5 @@
-// Dedicated MV3 Print Receipt Renderer (ES Module)
-import { formatDogName, formatDocTitle, formatStatusName } from './formatters.js';
+// Dedicated MV3 Print Registry Renderer matching Official RKF Table (ES Module)
+import { formatDogName, formatDocTitle } from './formatters.js';
 
 function esc(str) {
   return String(str || '')
@@ -7,6 +7,24 @@ function esc(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function formatShortDate(raw) {
+  if (!raw) return '';
+  const dt = new Date(raw);
+  if (Number.isNaN(dt.getTime())) return '';
+  const dd = String(dt.getDate()).padStart(2, '0');
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const yy = String(dt.getFullYear()).slice(-2);
+  return `${dd}.${mm}.${yy}`;
+}
+
+function formatTodayFull() {
+  const dt = new Date();
+  const dd = String(dt.getDate()).padStart(2, '0');
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const yyyy = dt.getFullYear();
+  return { dotted: `${dd}.${mm}.${yyyy}`, slug: `${dd}_${mm}_${yyyy}` };
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -17,43 +35,69 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (btnPrint) btnPrint.addEventListener('click', () => window.print());
   if (btnClose) btnClose.addEventListener('click', () => window.close());
 
-  const { cs_print_receipt_app: app } = await chrome.storage.local.get('cs_print_receipt_app');
-  if (!app) {
-    if (root) root.textContent = 'Данные заявки не найдены. Откройте памятку заново из расширения.';
+  const store = await chrome.storage.local.get(['cs_print_receipt_payload', 'cs_print_receipt_app']);
+  let apps = store.cs_print_receipt_payload?.apps;
+  if (!Array.isArray(apps) || apps.length === 0) {
+    apps = store.cs_print_receipt_app ? [store.cs_print_receipt_app] : [];
+  }
+
+  if (apps.length === 0) {
+    if (root) root.textContent = 'Заявки для печати не выбраны. Выберите нужные строки через кнопку «Реестр» в расширении.';
     return;
   }
 
-  const dog = esc(formatDogName(app.dogName) || 'Собака не указана');
-  const doc = esc(formatDocTitle(app.documentName) || 'Документ РКФ');
-  const status = esc(formatStatusName(app.currentStatus));
-  const barcode = esc(app.barcode);
-  const pedigree = esc(app.pedigreeNumber);
-  const updated = new Date(app.lastUpdated).toLocaleDateString('ru-RU', {
-    day: '2-digit', month: '2-digit', year: 'numeric'
-  });
+  const today = formatTodayFull();
+  document.title = `Реестр_от_${today.slug}`;
 
-  document.title = `Памятка РКФ № ${app.barcode || ''}`;
+  const rowsHtml = apps.map((app, idx) => {
+    const dateSubmit = formatShortDate(app.dateCreate || app.history?.[0]?.date);
+    const title = esc((formatDocTitle(app.documentName) || 'ДОКУМЕНТ РКФ').toUpperCase());
+    const rosette = app.withRosette ? 'Да' : '';
+    const breed = esc(app.breedName || '');
+    const dog = esc((formatDogName(app.dogName) || '').toUpperCase());
+    const pedigree = esc(app.pedigreeNumber || '');
+    const datePrint = formatShortDate(app.datePrint || app.lastUpdated);
+    const certNum = esc(app.certificateNumber || '0');
+    const barcode = esc(app.barcode || '');
 
-  const histRows = (app.history || []).map((h) => {
-    const d = new Date(h.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    return `<tr><td>${d}</td><td>${esc(formatStatusName(h.status))}</td></tr>`;
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${esc(dateSubmit)}</td>
+        <td class="col-title">${title}</td>
+        <td>${rosette}</td>
+        <td>${breed}</td>
+        <td class="col-dog">${dog}</td>
+        <td>${pedigree}</td>
+        <td>${esc(datePrint)}</td>
+        <td>${certNum}</td>
+        <td>${barcode}</td>
+        <td class="col-clerk"></td>
+      </tr>
+    `;
   }).join('');
 
   if (root) {
     root.innerHTML = `
-      <div class="head">
-        <span class="brand">CoursingStats • Памятка для получения в РКФ</span>
-        <span class="num">№ ${barcode}</span>
-      </div>
-      <h1>${dog}</h1>
-      <div class="doc">${doc}</div>
-      <div class="grid">
-        <span class="lbl">Статус:</span><span class="val">${status}</span>
-        <span class="lbl">Дата обновления:</span><span class="val">${updated}</span>
-        ${pedigree ? `<span class="lbl">№ родословной РКФ:</span><span class="val">${pedigree}</span>` : ''}
-      </div>
-      ${histRows ? `<table><thead><tr><th>Дата</th><th>Этап обработки</th></tr></thead><tbody>${histRows}</tbody></table>` : ''}
-      <div class="foot">Сформировано ${new Date().toLocaleDateString('ru-RU')}</div>
+      <div class="registry-title">Реестр выполненных заявок на получение документов РКФ от ${today.dotted}</div>
+      <table class="rkf-table">
+        <thead>
+          <tr>
+            <th>№<br>п/п</th>
+            <th>Дата<br>сдачи в<br>РКФ</th>
+            <th>Название документа (титул)</th>
+            <th>С<br>розеткой/жетоном</th>
+            <th>Порода</th>
+            <th>Кличка</th>
+            <th>№ РКФ</th>
+            <th>Дата печати<br>диплома</th>
+            <th>Номер сертификата<br>(пателла, дисплазия,<br>рабочий, племенной)</th>
+            <th>Трек-номер</th>
+            <th>Дата получения<br>(заполняет<br>работник РКФ)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
     `;
   }
 

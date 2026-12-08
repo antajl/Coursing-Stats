@@ -1,6 +1,7 @@
 // CoursingStats RKF Tracker — Main Popup Orchestrator (ES Module)
 import { checkAuthFromTabs, fetchAppsData } from './api.js';
 import { renderApps, handleSearch, toggleAppReceived } from './render.js';
+import { setupBatchPrintMode } from './print-receipt.js';
 import { setupSettings } from './settings.js';
 import { initCompetitions, refreshCompetitions } from './competitions.js';
 
@@ -106,6 +107,8 @@ function setupEventListeners() {
 
   const btnCloseError = document.getElementById('btn-close-error');
   if (btnCloseError) btnCloseError.addEventListener('click', () => { errorModal.style.display = 'none'; });
+
+  setupBatchPrintMode(() => currentApps);
 }
 
 function openFullscreenTab() {

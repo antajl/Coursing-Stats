@@ -107,7 +107,12 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
         documentName: doc.document_short_name,
         pedigreeNumber: doc.pedigree_number,
         status: doc.status_name,
-        date: doc.date_change || doc.date_create
+        date: doc.date_change || doc.date_create,
+        dateCreate: doc.date_create || doc.date_created || '',
+        breedName: doc.breed_name || doc.breed || '',
+        withRosette: Boolean(doc.with_rosette || doc.rosette || doc.is_rosette || doc.need_rosette || doc.with_token),
+        certificateNumber: doc.certificate_number || doc.cert_number || '',
+        datePrint: doc.date_print || doc.date_change || ''
       };
     }
   }
@@ -118,7 +123,12 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
         documentName: doc.type_name || 'Проверка на дисплазию',
         pedigreeNumber: doc.pedigree_number,
         status: doc.status_name,
-        date: doc.date_change || doc.date_create
+        date: doc.date_change || doc.date_create,
+        dateCreate: doc.date_create || doc.date_created || '',
+        breedName: doc.breed_name || doc.breed || '',
+        withRosette: Boolean(doc.with_rosette || doc.rosette || doc.is_rosette || doc.need_rosette || doc.with_token),
+        certificateNumber: doc.certificate_number || doc.cert_number || '',
+        datePrint: doc.date_print || doc.date_change || ''
       };
     }
   }
@@ -147,6 +157,11 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
         dogName: m.dogName || '',
         documentName: docName,
         pedigreeNumber: m.pedigreeNumber || '',
+        dateCreate: m.dateCreate || '',
+        breedName: m.breedName || '',
+        withRosette: !!m.withRosette,
+        certificateNumber: m.certificateNumber || '',
+        datePrint: m.datePrint || '',
         history: []
       };
     }
@@ -163,6 +178,11 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
         dogName: m.dogName || '',
         documentName: m.documentName || 'Заявка РКФ',
         pedigreeNumber: m.pedigreeNumber || '',
+        dateCreate: m.dateCreate || '',
+        breedName: m.breedName || '',
+        withRosette: !!m.withRosette,
+        certificateNumber: m.certificateNumber || '',
+        datePrint: m.datePrint || '',
         history: [{ date: m.date || new Date().toISOString(), status: m.status || 'В обработке' }]
       };
     }
@@ -180,6 +200,8 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
     const metaFallback = metaMap[app.barcode] || {};
     app.currentStatus = cleanHist[cleanHist.length - 1]?.status || metaFallback.status || 'В обработке';
     app.lastUpdated = cleanHist[cleanHist.length - 1]?.date || metaFallback.date || new Date().toISOString();
+    app.dateCreate = app.dateCreate || cleanHist[0]?.date || '';
+    app.datePrint = app.datePrint || app.lastUpdated || '';
     app.statusGroup = determineStatusGroup(app.currentStatus);
     app.isReceived = !!receivedMap[app.barcode];
   }

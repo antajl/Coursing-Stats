@@ -274,10 +274,35 @@
 
 .app-row.is-open .chevron-icon {
   transform: rotate(180deg);
-  stroke: var(--camel-hover);
+  stroke: var(--camel);
 }
 
-.app-row.is-open .chevron-icon {
-  transform: rotate(180deg);
-  stroke: var(--camel);
+/* Batch Registry Print Selection Mode */
+#apps-list.is-print-mode .app-row {
+  opacity: 0.85;
+}
+
+#apps-list.is-print-mode .app-row.is-print-selected {
+  background: #FBF4E6;
+  opacity: 1;
+}
+
+#apps-list.is-print-mode .app-row.is-print-selected .check-btn {
+  background: #C89D66;
+  border-color: #B28247;
+}
+
+#apps-list.is-print-mode .app-row.is-print-selected .check-btn svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#apps-list.is-print-mode .app-row:not(.is-print-selected) .check-btn {
+  background: #FFFFFF;
+  border-color: #C89D66;
+}
+
+#apps-list.is-print-mode .app-row:not(.is-print-selected) .check-btn svg {
+  opacity: 0;
+  transform: scale(0.45);
 }
