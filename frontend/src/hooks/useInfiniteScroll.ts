@@ -5,7 +5,8 @@ const ITEMS_PER_PAGE = 30
 export function useInfiniteScroll(
   itemCount: number,
   resetDeps: unknown[] = [],
-  pageSize: number = ITEMS_PER_PAGE
+  pageSize: number = ITEMS_PER_PAGE,
+  autoLoad: boolean = true
 ) {
   const [visibleCount, setVisibleCount] = useState(pageSize)
   const loadMoreRef = useRef<HTMLDivElement>(null)
@@ -13,8 +14,8 @@ export function useInfiniteScroll(
 
   useEffect(() => {
     setVisibleCount(pageSize)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when filters or list length change
-  }, [itemCount, pageSize, ...resetDeps])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when explicit filter deps or pageSize change, not when async full data appends items
+  }, [pageSize, ...resetDeps])
 
   const loadMore = useCallback(() => {
     setVisibleCount((prev) => Math.min(prev + pageSize, itemCount))
@@ -23,7 +24,7 @@ export function useInfiniteScroll(
   const hasMore = visibleCount < itemCount
 
   useEffect(() => {
-    if (!hasMore) return
+    if (!hasMore || !autoLoad) return
     const el = loadMoreRef.current
     if (!el) return
 
@@ -37,7 +38,7 @@ export function useInfiniteScroll(
     observerRef.current.observe(el)
 
     return () => observerRef.current?.disconnect()
-  }, [loadMore, hasMore, visibleCount])
+  }, [loadMore, hasMore, visibleCount, autoLoad])
 
-  return { visibleCount, loadMoreRef, hasMore }
+  return { visibleCount, loadMoreRef, hasMore, loadMore }
 }

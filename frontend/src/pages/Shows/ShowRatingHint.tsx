@@ -1,4 +1,4 @@
-import { Info, Award, Trophy, Crown, FileText } from 'lucide-react'
+import { Info, Award, Trophy, Crown } from 'lucide-react'
 import ModernDropdown from '../../components/ui/ModernDropdown'
 
 export const SHOW_RATING_MODAL_CONTENT = (
@@ -54,22 +54,43 @@ export const SHOW_RATING_MODAL_CONTENT = (
         </div>
       </div>
     </div>
-
-    <div className="border-t border-old-money-200/80 pt-2.5 mt-2.5 text-[10.5px] leading-relaxed text-charcoal-600 flex items-start gap-1.5">
-      <FileText className="h-3.5 w-3.5 text-camel-700 shrink-0 mt-0.5" aria-hidden />
-      <p>
-        <strong className="text-charcoal-800 font-semibold">Примечание:</strong> выставочные результаты систематизированы на основе открытых ведомостей и каталогов РКФ (rkf.online). Сведения могут содержать ошибки или быть неполными из-за фрагментарности открытых источников и ручного ведения баз организаторами. Проект не является официальным сайтом РКФ.
-      </p>
-    </div>
   </div>
 )
 
 interface ShowRatingHintProps {
   embedded?: boolean
   compact?: boolean
+  variant?: 'default' | 'plaque'
 }
 
-export default function ShowRatingHint({ embedded: _embedded, compact }: ShowRatingHintProps) {
+export default function ShowRatingHint({
+  embedded: _embedded,
+  compact,
+  variant = 'default',
+}: ShowRatingHintProps) {
+  if (variant === 'plaque') {
+    return (
+      <ModernDropdown
+        trigger={
+          <button
+            type="button"
+            className="inline-flex h-6 items-center justify-center gap-1 rounded-full border border-camel-300/75 bg-white/80 px-2 text-[11px] font-medium text-camel-800 hover:bg-white hover:border-camel-400 hover:text-camel-950 transition-colors cursor-pointer whitespace-nowrap"
+            aria-label="О рейтинге выставок"
+            title="О рейтинге выставок"
+          >
+            <Info className="h-3 w-3 text-camel-700 shrink-0" aria-hidden />
+            <span className="hidden sm:inline">О рейтинге</span>
+          </button>
+        }
+        width="340px"
+        portal
+        closeOnScroll
+      >
+        {SHOW_RATING_MODAL_CONTENT}
+      </ModernDropdown>
+    )
+  }
+
   const isCompact = compact === true
   const isAuto = compact === undefined
 

@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
 import { useListReveal } from '../../hooks/useListReveal'
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe'
 import EmptyState from '../../components/EmptyState'
 import DoninoColumnPlaque, { DoninoColumnShell } from '../SpeedRecords/DoninoColumnPlaque'
 import { ColumnSwipeEdgeTab } from '../../components/ui/ColumnSwipeEdgeTab'
+import LoadMoreButton from '../../components/ui/LoadMoreButton'
+import ShowRatingHint from './ShowRatingHint'
 import ShowDogCard, { type ShowDogCardData } from './ShowDogCard'
 import { displayBreed } from '../../lib/breedMapping'
 import type { ShowMonoAgeCategory } from '../../../../backend/lib/show-award-ranking'
@@ -14,12 +16,17 @@ export type RankedShowDog = ShowDogCardData & { rank: number }
 interface ShowRankingColumnsProps {
   generalDogs: RankedShowDog[]
   monoDogs: RankedShowDog[]
+  generalTotalCount?: number
+  monoTotalCount?: number
+  onNearListEnd?: () => void
+  isFullLoading?: boolean
   filterYear: string
   filterBreed?: string
   monoAgeCategory?: ShowMonoAgeCategory
   onMonoAgeCategoryChange?: (category: ShowMonoAgeCategory) => void
   activeMobileColumn?: 'general' | 'mono'
   onMobileColumnChange?: (col: 'general' | 'mono') => void
+  resetKey?: string
 }
 
 function dogListKey(dog: ShowDogCardData, prefix: string): string {
@@ -30,12 +37,17 @@ function dogListKey(dog: ShowDogCardData, prefix: string): string {
 export default function ShowRankingColumns({
   generalDogs,
   monoDogs,
+  generalTotalCount,
+  monoTotalCount,
+  onNearListEnd,
+  isFullLoading = false,
   filterYear,
   filterBreed,
   monoAgeCategory = 'all',
   onMonoAgeCategoryChange: _onMonoAgeCategoryChange,
   activeMobileColumn: activeMobileColumnProp,
   onMobileColumnChange: onMobileColumnChangeProp,
+  resetKey = '',
 }: ShowRankingColumnsProps) {
   const [selectedMobileColumn, setSelectedMobileColumn] = useState<'general' | 'mono' | null>(null)
   const activeMobileColumn =
@@ -67,13 +79,26 @@ export default function ShowRankingColumns({
   })
 
   const listLength = Math.max(generalDogs.length, monoDogs.length)
+  const totalListLength = Math.max(
+    generalTotalCount ?? generalDogs.length,
+    monoTotalCount ?? monoDogs.length,
+  )
 
-  const { visibleCount, loadMoreRef, hasMore } = useInfiniteScroll(listLength, [
-    filterYear,
-    filterBreed,
-    generalDogs.length,
-    monoDogs.length,
-  ])
+  const { visibleCount, hasMore, loadMore } = useInfiniteScroll(
+    totalListLength,
+    [filterYear, filterBreed, monoAgeCategory, resetKey],
+    30,
+    false
+  )
+
+  useEffect(() => {
+    if (
+      onNearListEnd &&
+      (visibleCount >= 180 || (visibleCount + 60 >= listLength && totalListLength > listLength))
+    ) {
+      onNearListEnd()
+    }
+  }, [onNearListEnd, visibleCount, listLength, totalListLength])
 
   const visibleGeneral = generalDogs.slice(0, visibleCount)
   const visibleMono = monoDogs.slice(0, visibleCount)
@@ -132,7 +157,9 @@ export default function ShowRankingColumns({
       <DoninoColumnPlaque
         asHeader
         title={generalTitle}
-        count={generalDogs.length}
+        count={generalTotalCount ?? generalDogs.length}
+        action={<ShowRatingHint variant="plaque" />}
+        actionPlacement="inline"
         countClassName="pr-28 lg:pr-0"
       />
       <ColumnSwipeEdgeTab
@@ -152,7 +179,7 @@ export default function ShowRankingColumns({
       <DoninoColumnPlaque
         asHeader
         title={monoTitle}
-        count={monoDogs.length}
+        count={monoTotalCount ?? monoDogs.length}
         titleClassName="pl-20 lg:pl-0"
       />
       <ColumnSwipeEdgeTab
@@ -209,14 +236,17 @@ export default function ShowRankingColumns({
         </div>
       </div>
 
-      {hasMore && (
-        <div
-          ref={loadMoreRef}
-          className="py-4 text-center text-sm text-charcoal-500"
-        >
-          Загрузка…
-        </div>
-      )}
+      {hasMore && (visibleCount >= listLength ? (
+        isFullLoading ? (
+          <div className="pt-2 flex justify-center">
+            <span className="cs-glass-pill inline-flex items-center rounded-full px-6 h-10 text-xs font-semibold text-charcoal-600">
+              Загрузка полного рейтинга…
+            </span>
+          </div>
+        ) : null
+      ) : (
+        <LoadMoreButton remaining={totalListLength - visibleCount} onClick={loadMore} />
+      ))}
     </div>
   )
 }

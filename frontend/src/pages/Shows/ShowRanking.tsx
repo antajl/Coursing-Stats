@@ -6,7 +6,7 @@ import { getShowDogRanking, getShowDogRankingPage0 } from '../../lib/staticData'
 import { queryGlobalSearchShards } from '../../components/nav/searchShardClient'
 import {
   compareShowDogs,
-  compareShowDogsMono,
+  compareShowDogsMonoTieBreak,
   showMonoRankScoreForCategory,
   type ShowMonoAgeCategory,
 } from '../../../../backend/lib/show-award-ranking'
@@ -33,9 +33,6 @@ const SHOW_RANKING_YEARS = [
 ] as const
 
 const SHOW_ACTIVE_SEASON = resolveActiveSeason(SHOW_RANKING_YEARS)
-
-/** Brief grace period for page0 to paint before requesting the full season file. */
-const FULL_RANKING_DELAY_MS = 3000
 
 export type ShowRankingProps = {
   urlYear?: string
@@ -158,43 +155,23 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
     setAllowFullLoad(false)
   }, [rankingYear])
 
-  // Full season/all-time fetch: start immediately if filters are active or page0 failed; otherwise after a brief delay
+  // Full season/all-time fetch: start only on filters, page0 failure, or scroll past page0
   useEffect(() => {
     const hasActiveFilters =
       Boolean(searchQuery.trim()) ||
       Boolean(filterBreed) ||
       Boolean(filterSex) ||
-      monoAgeCategory !== 'all' ||
-      selectedMobileColumn === 'mono'
+      monoAgeCategory !== 'all'
 
     if (hasActiveFilters || page0Failed) {
       setAllowFullLoad(true)
-      return
     }
-
-    if (!isPage0Fetched && !isPage0Error) return
-
-    const idle =
-      typeof window !== 'undefined' && 'requestIdleCallback' in window
-        ? window.requestIdleCallback.bind(window)
-        : (cb: () => void) => window.setTimeout(cb, 500)
-
-    let idleId: number | null = null
-    const timer = window.setTimeout(() => {
-      idleId = idle(() => setAllowFullLoad(true)) as unknown as number
-    }, FULL_RANKING_DELAY_MS)
-
-    return () => {
-      window.clearTimeout(timer)
-      if (idleId && typeof window !== 'undefined' && 'cancelIdleCallback' in window) {
-        window.cancelIdleCallback(idleId)
-      }
-    }
-  }, [rankingYear, isPage0Fetched, isPage0Error, page0Failed, searchQuery, filterBreed, filterSex, monoAgeCategory, selectedMobileColumn])
+  }, [page0Failed, searchQuery, filterBreed, filterSex, monoAgeCategory])
 
   const {
     data: rankingData,
     isFetched: isRankingFetched,
+    isFetching: isRankingFetching,
     error: rankingError,
   } = useQuery({
     queryKey: ['showDogRanking', rankingYear],
@@ -202,6 +179,8 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
     staleTime: 5 * 60 * 1000,
     enabled: allowFullLoad,
   })
+
+  const isFullLoaded = Boolean(rankingData?.success && rankingData.data)
 
   const trimmedSearch = debouncedSearchQuery.trim()
   const useShardSearch = trimmedSearch.length >= 3 && !rankingData?.success
@@ -346,13 +325,23 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
     }
   }, [searchParams, routeYear])
 
-  // Single-pass computation of unique breeds and compact dogIndex (avoids allocating 115k objects)
+  // Single-pass computation of unique breeds and compact dogIndex (uses precomputed page0.breeds when available)
   const { breeds, dogIndex } = useMemo(() => {
     const counts = new Map<string, number>()
-    for (let i = 0; i < allDogs.length; i++) {
-      const b = canonicalBreed(allDogs[i].breed)
-      if (b && OFFICIAL_BREEDS_SET.has(b)) {
-        counts.set(b, (counts.get(b) || 0) + 1)
+    if (!isFullLoaded && page0Data?.success && page0Data.breeds) {
+      for (let i = 0; i < page0Data.breeds.length; i++) {
+        const [rawBreed, count] = page0Data.breeds[i]
+        const b = canonicalBreed(rawBreed)
+        if (b && OFFICIAL_BREEDS_SET.has(b)) {
+          counts.set(b, (counts.get(b) || 0) + count)
+        }
+      }
+    } else {
+      for (let i = 0; i < allDogs.length; i++) {
+        const b = canonicalBreed(allDogs[i].breed)
+        if (b && OFFICIAL_BREEDS_SET.has(b)) {
+          counts.set(b, (counts.get(b) || 0) + 1)
+        }
       }
     }
     const idx: import('../../lib/competingBreeds').DogsIndexEntry[] = []
@@ -367,7 +356,7 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
       return a.localeCompare(b, 'ru')
     })
     return { breeds: breedList, dogIndex: idx }
-  }, [allDogs])
+  }, [isFullLoaded, page0Data, allDogs])
 
   const years = Array.from(
     new Set(['2017', '2018', '2019', '2021', '2022', '2023', '2024', '2025', '2026']),
@@ -385,15 +374,32 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
 
   // 2. Монопородный рейтинг НКП (без всепородных BIG/BIS) с поддержкой возрастных лиг
   const rankedMonoDogs = useMemo<RankedShowDog[]>(() => {
-    return allDogs
-      .map((dog) => ({
-        ...dog,
-        rank_score: showMonoRankScoreForCategory(dog.titles, monoAgeCategory),
-      }))
-      .filter((dog) => (dog.rank_score ?? 0) > 0)
-      .sort((a, b) => compareShowDogsMono(a, b, monoAgeCategory))
-      .map((dog, i) => ({ ...dog, rank: i + 1 }))
-  }, [allDogs, monoAgeCategory])
+    if (
+      !isFullLoaded &&
+      monoAgeCategory === 'all' &&
+      page0Data?.success &&
+      page0Data.monoDogs &&
+      !(useShardSearch && shardSearchData?.dogs?.length)
+    ) {
+      return page0Data.monoDogs as RankedShowDog[]
+    }
+    const scored: Array<ShowDogCardData & { rank_score: number; rank: number }> = []
+    for (let i = 0; i < allDogs.length; i++) {
+      const dog = allDogs[i]
+      const score = showMonoRankScoreForCategory(dog.titles, monoAgeCategory)
+      if (score > 0) {
+        scored.push({ ...dog, rank_score: score, rank: 0 })
+      }
+    }
+    scored.sort((a, b) => {
+      if (b.rank_score !== a.rank_score) return b.rank_score - a.rank_score
+      return compareShowDogsMonoTieBreak(a, b, monoAgeCategory)
+    })
+    for (let i = 0; i < scored.length; i++) {
+      scored[i].rank = i + 1
+    }
+    return scored
+  }, [isFullLoaded, monoAgeCategory, page0Data, useShardSearch, shardSearchData, allDogs])
 
   const filteredGeneralDogs = useMemo(
     () => filterShowDogs(rankedGeneralDogs, filterBreed, filterSex, debouncedSearchQuery),
@@ -439,7 +445,25 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
     navigate(`/shows/ranking/${SHOW_ACTIVE_SEASON}/`)
   }, [navigate])
 
-  const showListSkeleton = allDogs.length === 0 && (isPage0Loading || !isPage0Fetched)
+  const handleNearListEnd = useCallback(() => {
+    setAllowFullLoad(true)
+  }, [])
+
+  const hasActiveFiltersForCounts =
+    Boolean(debouncedSearchQuery.trim()) ||
+    Boolean(filterBreed) ||
+    Boolean(filterSex) ||
+    monoAgeCategory !== 'all'
+
+  const isWaitingFullForFilter =
+    hasActiveFiltersForCounts &&
+    !isFullLoaded &&
+    !rankingError &&
+    (!isRankingFetched || isRankingFetching) &&
+    !(useShardSearch && (shardSearchData?.dogs?.length ?? 0) > 0)
+
+  const showListSkeleton =
+    (allDogs.length === 0 && (isPage0Loading || !isPage0Fetched)) || isWaitingFullForFilter
   const loadFailed =
     allDogs.length === 0 &&
     isPage0Fetched &&
@@ -449,7 +473,7 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
     (rankingError || (rankingData && !rankingData.success))
 
   return (
-    <div className="max-w-full mx-auto pb-2 sm:pb-4">
+    <div className="max-w-full mx-auto">
       <ShowRankingFilters
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -472,7 +496,11 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
       {showListSkeleton ? (
         <div className="min-h-[360px]" aria-busy="true" aria-live="polite">
           <p className="mb-3 text-xs text-charcoal-500">
-            {rankingYear ? 'Загрузка рейтинга сезона…' : 'Загрузка рейтинга за все года…'}
+            {isWaitingFullForFilter
+              ? 'Загрузка полного рейтинга…'
+              : rankingYear
+                ? 'Загрузка рейтинга сезона…'
+                : 'Загрузка рейтинга за все года…'}
           </p>
           <SkeletonLoader variant="card" count={8} />
         </div>
@@ -486,12 +514,21 @@ export default function ShowRanking({ urlYear }: ShowRankingProps = {}) {
         <ShowRankingColumns
           generalDogs={displayedGeneralDogs}
           monoDogs={displayedMonoDogs}
+          generalTotalCount={
+            !hasActiveFiltersForCounts && page0Data?.success ? page0Data.totalCount : undefined
+          }
+          monoTotalCount={
+            !hasActiveFiltersForCounts && page0Data?.success ? page0Data.monoTotalCount : undefined
+          }
+          onNearListEnd={handleNearListEnd}
+          isFullLoading={allowFullLoad && isRankingFetching && !isFullLoaded}
           filterYear={rankingYear}
           filterBreed={filterBreed}
           monoAgeCategory={monoAgeCategory}
           onMonoAgeCategoryChange={setMonoAgeCategory}
           activeMobileColumn={activeMobileColumn}
           onMobileColumnChange={setSelectedMobileColumn}
+          resetKey={`${filterSex}|${searchQuery}`}
         />
       )}
     </div>

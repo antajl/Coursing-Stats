@@ -38,7 +38,12 @@ interface ShowDog {
   }>
 }
 
-function hydrateShowDog(raw: ShowDog & { titles?: Partial<ShowTitleCounts> }): ShowDog {
+function hydrateRankingDog(raw: ShowDog & { titles?: Partial<ShowTitleCounts> }): ShowDog {
+  if (raw.titles) return raw as ShowDog
+  return { ...raw, titles: {} as ShowTitleCounts }
+}
+
+function hydrateShowDogDetail(raw: ShowDog & { titles?: Partial<ShowTitleCounts> }): ShowDog {
   if (raw.titles && raw.history && raw.name_ru != null && raw.sex != null) {
     return raw as ShowDog
   }
@@ -56,7 +61,7 @@ async function loadShowDogRankingYear(year: string): Promise<ShowDog[] | null> {
     ShowDog[] | { schema?: string; shards?: string[]; count?: number }
   >(`shows/indexes/dog-ranking-${year}.json`)
   if (!file) return null
-  if (Array.isArray(file)) return file.map(hydrateShowDog)
+  if (Array.isArray(file)) return file.map(hydrateRankingDog)
   if (Array.isArray(file.shards) && file.shards.length > 0) {
     const parts = await Promise.all(
       file.shards.map((name) => fetchJson<ShowDog[]>(`shows/indexes/${name}`)),
@@ -64,26 +69,43 @@ async function loadShowDogRankingYear(year: string): Promise<ShowDog[] | null> {
     const dogs: ShowDog[] = []
     for (const part of parts) {
       if (!Array.isArray(part)) continue
-      for (const dog of part) dogs.push(hydrateShowDog(dog))
+      for (const dog of part) dogs.push(hydrateRankingDog(dog))
     }
     return dogs.length > 0 ? dogs : null
   }
   return null
 }
 
-/** First-paint slice (~top 400). Falls back to null if not built yet. */
-export async function getShowDogRankingPage0(year: string): Promise<ApiResult<ShowDog[]>> {
+export type ShowDogRankingPage0Result = ApiResult<ShowDog[]> & {
+  monoDogs?: ShowDog[]
+  breeds?: Array<[string, number]>
+  totalCount?: number
+  monoTotalCount?: number
+}
+
+/** First-paint slice (top general, top mono, and breed counts). Falls back to null if not built yet. */
+export async function getShowDogRankingPage0(year: string): Promise<ShowDogRankingPage0Result> {
   const fileName = year ? `dog-ranking-${year}-page0.json` : 'dog-ranking-all-time-page0.json'
   const file = await fetchJson<{
     schema?: string
     dogs?: ShowDog[]
+    mono_dogs?: ShowDog[]
+    breeds?: Array<[string, number]>
     count?: number
     total_count?: number
+    mono_total_count?: number
   }>(`shows/indexes/${fileName}`)
   if (!file || !Array.isArray(file.dogs) || file.dogs.length === 0) {
     return { success: false, error: `Dog ranking page0 for ${year || 'all time'} unavailable` }
   }
-  return { success: true, data: file.dogs.map(hydrateShowDog) }
+  return {
+    success: true,
+    data: file.dogs.map(hydrateRankingDog),
+    monoDogs: Array.isArray(file.mono_dogs) ? file.mono_dogs.map(hydrateRankingDog) : undefined,
+    breeds: Array.isArray(file.breeds) ? file.breeds : undefined,
+    totalCount: typeof file.total_count === 'number' ? file.total_count : undefined,
+    monoTotalCount: typeof file.mono_total_count === 'number' ? file.mono_total_count : undefined,
+  }
 }
 
 export async function getShowDogRanking(year = ''): Promise<ApiResult<ShowDog[]>> {
@@ -92,7 +114,7 @@ export async function getShowDogRanking(year = ''): Promise<ApiResult<ShowDog[]>
     if (!file || !Array.isArray(file)) {
       return { success: false, error: 'Dog ranking for all time unavailable' }
     }
-    return { success: true, data: file.map(hydrateShowDog) }
+    return { success: true, data: file.map(hydrateRankingDog) }
   }
   const targetYear = year
   console.debug('[getShowDogRanking] Requested year:', year, 'targetYear:', targetYear)
@@ -159,7 +181,7 @@ export async function getShowDogDetail(id: string, depth = 0): Promise<ApiResult
     return getShowDogDetail(String((raw as any).alias_to), depth + 1)
   }
   console.debug('[getShowDogDetail] Dog found:', (raw as ShowDog).name_lat)
-  return { success: true, data: hydrateShowDog(raw as ShowDog) }
+  return { success: true, data: hydrateShowDogDetail(raw as ShowDog) }
 }
 
 function cleanShowDogNameVariants(rawName: string): string[] {
