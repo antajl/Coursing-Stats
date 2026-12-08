@@ -1,19 +1,23 @@
 import { useMemo, memo } from 'react'
 import { Link } from 'react-router-dom'
 import { Camera, Circle, Minus } from 'lucide-react'
-import CoursingHistorySparkline from '../../components/CoursingHistorySparkline'
+import CoursingHistorySparkline, {
+  buildCoursingTimeline,
+  type CoursingTimelinePoint,
+} from '../../components/CoursingHistorySparkline'
 import DogSexIcon from '../../components/DogSexIcon'
 import OwnerCrownName from '../../components/OwnerCrownName'
-import SpeedHistorySparkline from '../../components/SpeedHistorySparkline'
-import RankBadge from '../../components/RankBadge'
+import SpeedHistorySparkline, {
+  buildSpeedTimeline,
+  type SpeedTimelinePoint,
+} from '../../components/SpeedHistorySparkline'
+import RankBadge, { DeltaBadge } from '../../components/RankBadge'
 import {
   formatRecordDate,
   formatDoninoSpeedKmh,
   parseRecordHistory,
   time350ToSpeedKmh,
 } from '../../lib/recordDates'
-import { buildCoursingTimeline } from '../../components/CoursingHistorySparkline'
-import { buildSpeedTimeline } from '../../components/SpeedHistorySparkline'
 import { toDogTitleCase } from '../../lib/dogName'
 import { canonicalBreed, displayBreed } from '../../lib/breedMapping'
 import { CANDIDATE_BREEDS } from '../TopDogs/QuickBreedBar/constants'
@@ -47,7 +51,6 @@ interface DoninoListRecordRowProps {
   embedded?: boolean
   rank?: number
   delta?: number | 'NEW' | null
-  latestDateInDataset?: string | null
   /** If true, omit redundant breed name and collapse date + track into one line (e.g. in BreedHub). */
   hideBreed?: boolean
   /** Compact vertical padding (py-1 sm:py-1.5). */
@@ -85,11 +88,13 @@ function DoninoListRecordRow({
   embedded = true,
   rank,
   delta,
-  latestDateInDataset: _latestDateInDataset,
   hideBreed = false,
   compact = false,
 }: DoninoListRecordRowProps) {
-  const historyItems = useMemo(() => parseRecordHistory(history), [history])
+  const historyItems = useMemo(
+    () => (Array.isArray(history) ? history : parseRecordHistory(history)),
+    [history],
+  )
 
   const coursingSpeedKmh = useMemo(() => {
     if (mode !== 'coursing' || timeSeconds == null || timeSeconds <= 0) return null
@@ -101,10 +106,14 @@ function DoninoListRecordRow({
     : 'donino-list-row'
 
   const typedHistory = historyItems as unknown[]
-  const hasSparkline =
-    mode === 'speed'
-      ? buildSpeedTimeline({ speed_km_h: speedKmh ?? 0, date: date ?? '' }, typedHistory).length >= 2
-      : buildCoursingTimeline({ time_seconds: timeSeconds ?? 0, date: date ?? '' }, typedHistory).length >= 2
+  const timeline = useMemo(
+    () =>
+      mode === 'speed'
+        ? buildSpeedTimeline({ speed_km_h: speedKmh ?? 0, date: date ?? '' }, typedHistory)
+        : buildCoursingTimeline({ time_seconds: timeSeconds ?? 0, date: date ?? '' }, typedHistory),
+    [mode, speedKmh, timeSeconds, date, typedHistory],
+  )
+  const hasSparkline = timeline.length >= 2
 
   const shortBreed = useMemo(() => (breed ? formatShortDoninoBreed(breed) : ''), [breed])
 
@@ -115,13 +124,17 @@ function DoninoListRecordRow({
       <SpeedHistorySparkline
         current={{ speed_km_h: speedKmh ?? 0, date: date ?? '' }}
         history={typedHistory}
-        className={compact ? 'h-5 w-14 sm:w-16' : 'h-6 w-[85px] min-[380px]:w-[105px] sm:h-8 sm:w-full'}
+        points={timeline as SpeedTimelinePoint[]}
+        viewBoxWidth={compact ? 200 : 260}
+        className={compact ? 'h-5 w-14 sm:w-16' : 'h-6 w-[85px] min-[380px]:w-[105px] sm:h-9 sm:w-full sm:max-w-[234px]'}
       />
     ) : (
       <CoursingHistorySparkline
         current={{ time_seconds: timeSeconds ?? 0, date: date ?? '' }}
         history={typedHistory}
-        className={compact ? 'h-5 w-14 sm:w-16' : 'h-6 w-[85px] min-[380px]:w-[105px] sm:h-8 sm:w-full'}
+        points={timeline as CoursingTimelinePoint[]}
+        viewBoxWidth={compact ? 200 : 260}
+        className={compact ? 'h-5 w-14 sm:w-16' : 'h-6 w-[85px] min-[380px]:w-[105px] sm:h-9 sm:w-full sm:max-w-[234px]'}
       />
     )
 
@@ -176,13 +189,13 @@ function DoninoListRecordRow({
       to={`/donino-dog/${encodeURIComponent(name)}/${encodeURIComponent(breed)}/`}
       state={{ from: mode === 'speed' ? 'speed-records' : 'coursing-records' }}
       className={`donino-list-row-link group min-w-0 flex-1 border-b border-old-money-200 bg-white ${
-        compact ? 'py-0.5 sm:py-1 px-2.5 sm:px-3' : 'py-1 sm:py-1 px-2.5 sm:px-4'
+        compact ? 'py-0.5 sm:py-1 px-2.5 sm:px-3' : 'min-h-[44px] py-1 px-2.5 sm:px-4'
       } transition-colors duration-150 hover:bg-camel-100/60`}
     >
         <div className={`flex items-center gap-2 min-w-0 ${hasSparkline && !compact ? 'flex-1 sm:flex-none sm:w-[172px] md:w-[182px]' : 'flex-1'}`}>
           {rank != null && (
             <div className="shrink-0 flex items-center justify-center w-7 sm:w-8 mr-0.5 sm:mr-1">
-              <RankBadge rank={rank} delta={delta} />
+              <RankBadge rank={rank} hideDelta />
             </div>
           )}
           <div className="donino-home-row-main min-w-0 flex-1">
@@ -193,6 +206,7 @@ function DoninoListRecordRow({
                 </span>
               </OwnerCrownName>
               {sex && <DogSexIcon sex={sex} />}
+              {delta != null && delta !== 0 && <DeltaBadge delta={delta} className="shrink-0" />}
             </div>
 
             {hideBreed ? (
@@ -226,7 +240,7 @@ function DoninoListRecordRow({
 
         {/* Компактный график по центру в одну строку */}
         {hasSparkline && (
-          <div className={`donino-list-row-chart shrink-0 flex items-center justify-center ${compact ? 'px-1' : 'sm:flex-1 sm:min-w-0 sm:px-2'}`}>
+          <div className={`donino-list-row-chart shrink-0 flex items-center justify-center ${compact ? 'px-1' : 'sm:flex-1 sm:min-w-0 sm:px-1'}`}>
             {sparkline}
           </div>
         )}

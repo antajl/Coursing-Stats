@@ -54,20 +54,28 @@ export function buildCoursingTimeline(
 interface CoursingHistorySparklineProps {
   current: { time_seconds: number; date: string }
   history?: unknown[]
+  points?: CoursingTimelinePoint[]
   className?: string
+  /** SVG viewBox width (default 200). Increase for wider slots without distorting text/dots. */
+  viewBoxWidth?: number
 }
 
 export default function CoursingHistorySparkline({
   current,
   history,
+  points: propPoints,
   className = '',
+  viewBoxWidth = 200,
 }: CoursingHistorySparklineProps) {
   const gradientId = useId()
-  const points = useMemo(() => buildCoursingTimeline(current, history), [current, history])
+  const points = useMemo(
+    () => propPoints ?? buildCoursingTimeline(current, history),
+    [propPoints, current, history],
+  )
 
   if (points.length < 2) return null
 
-  const width = 200
+  const width = viewBoxWidth
   const height = 40
   const padding = { top: 12, right: 16, bottom: 4, left: 14 }
   const times = points.map((point) => point.time_seconds)
@@ -99,7 +107,7 @@ export default function CoursingHistorySparkline({
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      className={`h-10 w-full max-w-[200px] ${className}`}
+      className={`h-10 w-full ${viewBoxWidth > 200 ? 'max-w-none' : 'max-w-[200px]'} ${className}`}
       role="img"
       aria-label={`История времени 350 м: от ${formatTime(minTime)} с (${time350ToSpeedKmh(minTime).toFixed(1)} км/ч) до ${formatTime(maxTime)} с (${time350ToSpeedKmh(maxTime).toFixed(1)} км/ч)`}
     >

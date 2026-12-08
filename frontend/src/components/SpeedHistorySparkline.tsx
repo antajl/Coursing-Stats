@@ -54,16 +54,28 @@ export function buildSpeedTimeline(
 interface SpeedHistorySparklineProps {
   current: { speed_km_h: number; date: string }
   history?: unknown[]
+  points?: SpeedTimelinePoint[]
   className?: string
+  /** SVG viewBox width (default 200). Increase for wider slots without distorting text/dots. */
+  viewBoxWidth?: number
 }
 
-export default function SpeedHistorySparkline({ current, history, className = '' }: SpeedHistorySparklineProps) {
+export default function SpeedHistorySparkline({
+  current,
+  history,
+  points: propPoints,
+  className = '',
+  viewBoxWidth = 200,
+}: SpeedHistorySparklineProps) {
   const gradientId = useId()
-  const points = useMemo(() => buildSpeedTimeline(current, history), [current, history])
+  const points = useMemo(
+    () => propPoints ?? buildSpeedTimeline(current, history),
+    [propPoints, current, history],
+  )
 
   if (points.length < 2) return null
 
-  const width = 200
+  const width = viewBoxWidth
   const height = 40
   const padding = { top: 12, right: 16, bottom: 4, left: 14 }
   const speeds = points.map((point) => point.speed)
@@ -90,7 +102,7 @@ export default function SpeedHistorySparkline({ current, history, className = ''
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      className={`h-10 w-full max-w-[200px] ${className}`}
+      className={`h-10 w-full ${viewBoxWidth > 200 ? 'max-w-none' : 'max-w-[200px]'} ${className}`}
       role="img"
       aria-label={`История скорости: от ${minSpeed} до ${maxSpeed} км/ч`}
     >
