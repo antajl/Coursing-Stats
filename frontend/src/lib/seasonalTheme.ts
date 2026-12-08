@@ -7,7 +7,7 @@ export type BrandLogoVariant = 'full' | 'badge'
 /**
  * Единый рубильник сезонной темы сайта.
  * Чтобы полностью вернуть эталонную кремовую тему (#f5f1e8, см. docs/invariants/references/ui-shell-and-themes.md)
- * и скрыть переключатель, достаточно поменять значение на 'default'.
+ * и скрыть переключатель, достаточно поменять значение на 'default' (и убрать early-init скрипт в frontend/index.html).
  */
 export const SEASONAL_THEME: SeasonalTheme = 'winter'
 
