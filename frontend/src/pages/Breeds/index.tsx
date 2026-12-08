@@ -1,13 +1,24 @@
+import { useState } from 'react'
 import { SEO } from '../../components/SEO'
 import { JsonLd, breadcrumbListSchema, itemPageSchema } from '../../components/JsonLd'
 import LoadingCard from '../../components/LoadingCard'
 import { SectionFooter } from '../../components/SectionFooter'
+import { MobileSubNavTabs, type SubNavTabItem } from '../../components/ui/MobileSubNavTabs'
+import { DISCLAIMERS } from '../../lib/disclaimers'
 import { useBreedsFilterAndSort } from './useBreedsFilterAndSort'
 import BreedsToolbar from './BreedsToolbar'
 import BreedsList from './BreedsList'
 import { BreedsFaqSection, BREEDS_FAQS } from './BreedsSpeedOverview'
 
+type BreedsTabId = 'catalog' | 'analytics'
+
+const BREEDS_TABS: readonly SubNavTabItem<BreedsTabId>[] = [
+  { id: 'catalog', label: 'Каталог пород' },
+  { id: 'analytics', label: 'Аналитика' },
+]
+
 export default function BreedsDirectory() {
+  const [activeTab, setActiveTab] = useState<BreedsTabId>('catalog')
   const {
     selectedGroup,
     selectedBreed,
@@ -27,7 +38,7 @@ export default function BreedsDirectory() {
     sortedBreeds,
     quickBreedBarValue,
     plaqueTitle,
-    loadMoreRef,
+    handleLoadMore,
     handleSelectGroup,
     handleSelectBreed,
   } = useBreedsFilterAndSort()
@@ -76,37 +87,59 @@ export default function BreedsDirectory() {
         }}
       />
 
-      <BreedsToolbar
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        selectedGroup={selectedGroup}
-        handleSelectGroup={handleSelectGroup}
-        selectedBreed={selectedBreed}
-        handleSelectBreed={handleSelectBreed}
-        quickBreedBarValue={quickBreedBarValue}
-        groupCounts={groupCounts}
-        sortedGroupKeys={sortedGroupKeys}
-        mobileBreedList={mobileBreedList}
-        breedCandidates={breedCandidates}
-        allBreedKeys={allBreedKeys}
+      <MobileSubNavTabs
+        tabs={BREEDS_TABS}
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        ariaLabel="Разделы каталога пород"
       />
 
-      <BreedsList
-        sortedBreeds={sortedBreeds}
-        statsMap={statsMap}
-        visibleCount={visibleCount}
-        sortKey={sortKey}
-        setSortKey={setSortKey}
-        plaqueTitle={plaqueTitle}
-        loadMoreRef={loadMoreRef}
-        loading={loading}
-      />
+      {activeTab === 'catalog' ? (
+        <>
+          <BreedsToolbar
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            selectedGroup={selectedGroup}
+            handleSelectGroup={handleSelectGroup}
+            selectedBreed={selectedBreed}
+            handleSelectBreed={handleSelectBreed}
+            quickBreedBarValue={quickBreedBarValue}
+            groupCounts={groupCounts}
+            sortedGroupKeys={sortedGroupKeys}
+            mobileBreedList={mobileBreedList}
+            breedCandidates={breedCandidates}
+            allBreedKeys={allBreedKeys}
+          />
 
-      <BreedsFaqSection />
+          <BreedsList
+            sortedBreeds={sortedBreeds}
+            statsMap={statsMap}
+            visibleCount={visibleCount}
+            sortKey={sortKey}
+            setSortKey={setSortKey}
+            plaqueTitle={plaqueTitle}
+            onLoadMore={handleLoadMore}
+            loading={loading}
+          />
+        </>
+      ) : (
+        <div className="space-y-4">
+          <section className="cs-glass-card rounded-2xl border border-old-money-200/90 p-8 sm:p-10 text-center">
+            <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal-900">
+              Аналитика по породам
+            </h2>
+            <p className="mt-2 max-w-md mx-auto text-sm text-charcoal-600">
+              Раздел находится в подготовке — здесь появятся сводные графики и сравнительная статистика пород.
+            </p>
+          </section>
+
+          <BreedsFaqSection />
+        </div>
+      )}
 
       <SectionFooter
         source="multi"
-        disclaimer="Каталог пород и сводные метрики рассчитываются автоматически по результатам соревнований, выставок РКФ и замеров скорости Донино."
+        disclaimer={DISCLAIMERS.multi}
       />
     </div>
   )
