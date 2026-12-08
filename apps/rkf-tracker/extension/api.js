@@ -88,7 +88,7 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
     throw new Error('AUTH_EXPIRED');
   }
 
-  const [feed6, feed9, ownerDocsRes, healthDocsRes] = await Promise.all([
+  const [feed6, feed9, ownerDocsRes, healthDocsRes, registryRes] = await Promise.all([
     fetchFeed(6, headers),
     fetchFeed(9, headers),
     fetch('https://rkf.online/api/requests/get_rkf_document_request/ownergetrkfdocumentrequest/register_of_requests', { headers }).then(r => r.json()).catch(() => ({})),
@@ -96,78 +96,42 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
       method: 'POST',
       headers: { ...headers, 'content-type': 'application/json' },
       body: JSON.stringify({ type_id: 1 })
-    }).then(r => r.json()).catch(() => ({}))
+    }).then(r => r.json()).catch(() => ({})),
+    fetch('https://rkf.online/api/requests/commonrequest/completed_requests_registry', { headers }).then(r => r.json()).catch(() => ({}))
   ]);
 
-function extractRegistryMeta(doc) {
-  let breedName = doc.breed_name || doc.dog_breed || doc.breed_title ||
-    (typeof doc.breed === 'string' ? doc.breed : (doc.breed?.name || doc.breed?.title || ''));
-  if (!breedName) {
-    for (const [k, v] of Object.entries(doc)) {
-      if (/breed|пород/i.test(k) && v) {
-        breedName = typeof v === 'string' ? v : (v.name || v.title || '');
-        if (breedName) break;
-      }
+  const registryByBarcode = {};
+  const breedByPedigree = {};
+  for (const doc of (registryRes?.result?.documents || [])) {
+    if (doc.barcode) registryByBarcode[String(doc.barcode)] = doc;
+    if (doc.rkf_number && doc.dog_breed_name) {
+      breedByPedigree[String(doc.rkf_number)] = doc.dog_breed_name;
     }
   }
 
-  let withRosette = false;
-  const isTruthyFlag = (v) => v === true || v === 1 || /^(1|true|да|yes)$/i.test(String(v || '').trim());
-  const rosetteKeys = ['with_rosette', 'rosette', 'is_rosette', 'need_rosette', 'with_token', 'is_attribute', 'with_attribute', 'attribute', 'receiving_attributes'];
-  if (rosetteKeys.some((k) => isTruthyFlag(doc[k]))) {
-    withRosette = true;
-  } else {
-    for (const [k, v] of Object.entries(doc)) {
-      if (/roset|token|medal|badge|attrib|ribbon|жетон|розет/i.test(k) && isTruthyFlag(v)) {
-        withRosette = true;
-        break;
-      }
-    }
-  }
-
-  let certificateNumber = doc.certificate_number || doc.cert_number || doc.work_certificate_number || '';
-  if (!certificateNumber) {
-    for (const [k, v] of Object.entries(doc)) {
-      if (/cert.*num/i.test(k) && v) {
-        certificateNumber = String(v);
-        break;
-      }
-    }
-  }
-
-  return {
-    dateCreate: doc.date_create || doc.date_created || '',
-    breedName: String(breedName || '').trim(),
-    withRosette,
-    certificateNumber: String(certificateNumber || '').trim(),
-    datePrint: doc.date_print || doc.date_change || ''
+  const pickMeta = (doc, docNameFallback) => {
+    const reg = doc.barcode ? registryByBarcode[String(doc.barcode)] : null;
+    const ped = doc.pedigree_number || reg?.rkf_number || '';
+    return {
+      dogName: doc.dog_name,
+      documentName: docNameFallback || doc.document_short_name,
+      pedigreeNumber: ped,
+      status: doc.status_name,
+      date: doc.date_change || doc.date_create,
+      dateCreate: reg?.rkf_creation_date || doc.date_create || '',
+      breedName: reg?.dog_breed_name || breedByPedigree[String(ped)] || '',
+      withRosette: reg ? Boolean(reg.with_attribute) : Boolean(doc.with_attribute),
+      certificateNumber: reg?.cert_number != null ? String(reg.cert_number) : '',
+      datePrint: reg?.print_document_date || doc.date_change || ''
+    };
   };
-}
 
   const metaMap = {};
   for (const doc of (ownerDocsRes.result || [])) {
-    if (doc.barcode) {
-      metaMap[doc.barcode] = {
-        dogName: doc.dog_name,
-        documentName: doc.document_short_name,
-        pedigreeNumber: doc.pedigree_number,
-        status: doc.status_name,
-        date: doc.date_change || doc.date_create,
-        ...extractRegistryMeta(doc)
-      };
-    }
+    if (doc.barcode) metaMap[doc.barcode] = pickMeta(doc, doc.document_short_name);
   }
   for (const doc of (healthDocsRes.result || [])) {
-    if (doc.barcode) {
-      metaMap[doc.barcode] = {
-        dogName: doc.dog_name,
-        documentName: doc.type_name || 'Проверка на дисплазию',
-        pedigreeNumber: doc.pedigree_number,
-        status: doc.status_name,
-        date: doc.date_change || doc.date_create,
-        ...extractRegistryMeta(doc)
-      };
-    }
+    if (doc.barcode) metaMap[doc.barcode] = pickMeta(doc, doc.type_name || 'Проверка на дисплазию');
   }
 
   const allNotifications = [...feed6, ...feed9];
@@ -237,8 +201,12 @@ function extractRegistryMeta(doc) {
     const metaFallback = metaMap[app.barcode] || {};
     app.currentStatus = cleanHist[cleanHist.length - 1]?.status || metaFallback.status || 'В обработке';
     app.lastUpdated = cleanHist[cleanHist.length - 1]?.date || metaFallback.date || new Date().toISOString();
-    app.dateCreate = app.dateCreate || cleanHist[0]?.date || '';
-    app.datePrint = app.datePrint || app.lastUpdated || '';
+    const reg = registryByBarcode[String(app.barcode)];
+    app.breedName = reg?.dog_breed_name || app.breedName || breedByPedigree[String(app.pedigreeNumber)] || '';
+    app.withRosette = reg ? Boolean(reg.with_attribute) : Boolean(app.withRosette);
+    app.dateCreate = reg?.rkf_creation_date || app.dateCreate || cleanHist[0]?.date || '';
+    app.datePrint = reg?.print_document_date || app.datePrint || app.lastUpdated || '';
+    app.certificateNumber = reg?.cert_number != null ? String(reg.cert_number) : (app.certificateNumber || '');
     app.statusGroup = determineStatusGroup(app.currentStatus);
     app.isReceived = !!receivedMap[app.barcode];
   }

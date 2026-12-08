@@ -109,7 +109,7 @@ async function performBackgroundCheck(store) {
   }
 
   // Parallel fetch notifications & metadata
-  const [feed6, feed9, ownerDocsRes, healthDocsRes] = await Promise.all([
+  const [feed6, feed9, ownerDocsRes, healthDocsRes, registryRes] = await Promise.all([
     fetchFeedBackground(6, headers),
     fetchFeedBackground(9, headers),
     fetch('https://rkf.online/api/requests/get_rkf_document_request/ownergetrkfdocumentrequest/register_of_requests', { headers }).then(r => r.json()).catch(() => ({})),
@@ -117,30 +117,34 @@ async function performBackgroundCheck(store) {
       method: 'POST',
       headers: { ...headers, 'content-type': 'application/json' },
       body: JSON.stringify({ type_id: 1 })
-    }).then(r => r.json()).catch(() => ({}))
+    }).then(r => r.json()).catch(() => ({})),
+    fetch('https://rkf.online/api/requests/commonrequest/completed_requests_registry', { headers }).then(r => r.json()).catch(() => ({}))
   ]);
+
+  const registryByBarcode = {};
+  const breedByPedigree = {};
+  for (const doc of (registryRes?.result?.documents || [])) {
+    if (doc.barcode) registryByBarcode[String(doc.barcode)] = doc;
+    if (doc.rkf_number && doc.dog_breed_name) {
+      breedByPedigree[String(doc.rkf_number)] = doc.dog_breed_name;
+    }
+  }
 
   const metaMap = {};
   const pickMeta = (doc, docNameFallback) => {
-    const str = (k) => (typeof doc[k] === 'string' ? doc[k] : (doc[k]?.name || doc[k]?.title || ''));
-    let breedName = doc.breed_name || doc.dog_breed || doc.breed_title || str('breed');
-    if (!breedName) {
-      const f = Object.entries(doc).find(([k, v]) => /breed|пород/i.test(k) && v);
-      if (f) breedName = typeof f[1] === 'string' ? f[1] : (f[1]?.name || f[1]?.title || '');
-    }
-    const isFlag = (v) => v === true || v === 1 || /^(1|true|да|yes)$/i.test(String(v || '').trim());
-    const withRosette = Object.entries(doc).some(([k, v]) => /roset|token|medal|badge|attrib|ribbon|жетон|розет/i.test(k) && isFlag(v));
+    const reg = doc.barcode ? registryByBarcode[String(doc.barcode)] : null;
+    const ped = doc.pedigree_number || reg?.rkf_number || '';
     return {
       dogName: doc.dog_name,
       documentName: docNameFallback || doc.document_short_name,
-      pedigreeNumber: doc.pedigree_number,
+      pedigreeNumber: ped,
       status: doc.status_name,
       date: doc.date_change || doc.date_create,
-      dateCreate: doc.date_create || doc.date_created || '',
-      breedName: String(breedName || '').trim(),
-      withRosette,
-      certificateNumber: String(doc.certificate_number || doc.cert_number || '').trim(),
-      datePrint: doc.date_print || doc.date_change || ''
+      dateCreate: reg?.rkf_creation_date || doc.date_create || '',
+      breedName: reg?.dog_breed_name || breedByPedigree[String(ped)] || '',
+      withRosette: reg ? Boolean(reg.with_attribute) : Boolean(doc.with_attribute),
+      certificateNumber: reg?.cert_number != null ? String(reg.cert_number) : '',
+      datePrint: reg?.print_document_date || doc.date_change || ''
     };
   };
   for (const doc of (ownerDocsRes.result || [])) {
@@ -220,8 +224,12 @@ async function performBackgroundCheck(store) {
     const metaFallback = metaMap[app.barcode] || {};
     app.currentStatus = cleanHist[cleanHist.length - 1]?.status || metaFallback.status || 'В обработке';
     app.lastUpdated = cleanHist[cleanHist.length - 1]?.date || metaFallback.date || new Date().toISOString();
-    app.dateCreate = app.dateCreate || cleanHist[0]?.date || '';
-    app.datePrint = app.datePrint || app.lastUpdated || '';
+    const reg = registryByBarcode[String(app.barcode)];
+    app.breedName = reg?.dog_breed_name || app.breedName || breedByPedigree[String(app.pedigreeNumber)] || '';
+    app.withRosette = reg ? Boolean(reg.with_attribute) : Boolean(app.withRosette);
+    app.dateCreate = reg?.rkf_creation_date || app.dateCreate || cleanHist[0]?.date || '';
+    app.datePrint = reg?.print_document_date || app.datePrint || app.lastUpdated || '';
+    app.certificateNumber = reg?.cert_number != null ? String(reg.cert_number) : (app.certificateNumber || '');
     app.statusGroup = determineStatusGroup(app.currentStatus);
     app.isReceived = !!receivedMap[app.barcode];
   }

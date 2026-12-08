@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (btnPrint) btnPrint.addEventListener('click', () => window.print());
   if (btnClose) btnClose.addEventListener('click', () => window.close());
 
-  const store = await chrome.storage.local.get(['cs_print_receipt_payload', 'cs_print_receipt_app']);
+  const store = await chrome.storage.local.get(['cs_print_receipt_payload', 'cs_print_receipt_app', 'rkfToken']);
   let apps = store.cs_print_receipt_payload?.apps;
   if (!Array.isArray(apps) || apps.length === 0) {
     apps = store.cs_print_receipt_app ? [store.cs_print_receipt_app] : [];
@@ -46,8 +46,43 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
+  let registryInfo = null;
+  if (store.rkfToken && apps.some((a) => !a.breedName)) {
+    try {
+      const cleanToken = String(store.rkfToken).replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
+      const res = await fetch('https://rkf.online/api/requests/commonrequest/completed_requests_registry', {
+        headers: { authorization: `Bearer ${cleanToken}`, accept: 'application/json' }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        registryInfo = data?.result?.info || null;
+        const byBarcode = {};
+        const breedByPed = {};
+        for (const doc of (data?.result?.documents || [])) {
+          if (doc.barcode) byBarcode[String(doc.barcode)] = doc;
+          if (doc.rkf_number && doc.dog_breed_name) breedByPed[String(doc.rkf_number)] = doc.dog_breed_name;
+        }
+        apps = apps.map((a) => {
+          const reg = byBarcode[String(a.barcode)];
+          const breed = reg?.dog_breed_name || a.breedName || breedByPed[String(a.pedigreeNumber)] || '';
+          return {
+            ...a,
+            breedName: breed,
+            withRosette: reg ? Boolean(reg.with_attribute) : Boolean(a.withRosette),
+            dateCreate: reg?.rkf_creation_date || a.dateCreate,
+            datePrint: reg?.print_document_date || a.datePrint,
+            certificateNumber: reg?.cert_number != null ? String(reg.cert_number) : (a.certificateNumber || '0')
+          };
+        });
+      }
+    } catch (_) {}
+  }
+
   const today = formatTodayFull();
   document.title = `Реестр_от_${today.slug}`;
+  const folderSuffix = [registryInfo?.folder_number ? `папка № ${registryInfo.folder_number}` : '', registryInfo?.federation_name || '']
+    .filter(Boolean).join(', ');
+  const headingSuffix = folderSuffix ? `, ${esc(folderSuffix)}` : '';
 
   const rowsHtml = apps.map((app, idx) => {
     const dateSubmit = formatShortDate(app.dateCreate || app.history?.[0]?.date);
@@ -79,7 +114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (root) {
     root.innerHTML = `
-      <div class="registry-title">Реестр выполненных заявок на получение документов РКФ от ${today.dotted}</div>
+      <div class="registry-title">Реестр выполненных заявок на получение документов РКФ${headingSuffix} от ${today.dotted}</div>
       <table class="rkf-table">
         <thead>
           <tr>
