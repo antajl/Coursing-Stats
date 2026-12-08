@@ -98,24 +98,28 @@ export function renderRowHtml(app, userUuid) {
         </div>
       </div>
 
-      <div class="timeline" id="hist-${safeBarcode}" style="display: none;">
-        <div class="timeline-head">
-          <span class="timeline-title">История статусов${app.history.length > 0 ? ` (${Math.max(0, Math.floor((Date.now() - new Date(app.history[0].date).getTime()) / 86400000))} дн. в работе)` : ''}</span>
-          <button type="button" class="btn-print-receipt" data-barcode="${safeBarcode}" title="Распечатать памятку для получения в РКФ">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            <span>Печать памятки</span>
-          </button>
-        </div>
-        ${app.history.map(h => {
-          const d = new Date(h.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
-          return `
-            <div class="t-item">
-              <span class="t-date">${d}</span>
-              <div class="t-bullet"></div>
-              <span class="t-status">${escapeHtml(h.status)}</span>
+      <div class="timeline-wrap" id="hist-${safeBarcode}">
+        <div class="timeline-inner">
+          <div class="timeline">
+            <div class="timeline-head">
+              <span class="timeline-title">История статусов${app.history.length > 0 ? ` (${Math.max(0, Math.floor((Date.now() - new Date(app.history[0].date).getTime()) / 86400000))} дн. в работе)` : ''}</span>
+              <button type="button" class="btn-print-receipt" data-barcode="${safeBarcode}" title="Распечатать памятку для получения в РКФ">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>Печать памятки</span>
+              </button>
             </div>
-          `;
-        }).join('')}
+            ${app.history.map(h => {
+              const d = new Date(h.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+              return `
+                <div class="t-item">
+                  <span class="t-date">${d}</span>
+                  <div class="t-bullet"></div>
+                  <span class="t-status">${escapeHtml(h.status)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -124,12 +128,8 @@ export function renderRowHtml(app, userUuid) {
 export function attachRowEvents(apps, onToggleCheck) {
   document.querySelectorAll('.app-row').forEach(row => {
     row.addEventListener('click', (e) => {
-      if (e.target.closest('.check-btn') || e.target.closest('.barcode-link')) return;
-      const barcode = row.getAttribute('data-barcode');
-      const hist = document.getElementById('hist-' + barcode);
-      const isOpen = hist.style.display !== 'none';
-      hist.style.display = isOpen ? 'none' : 'flex';
-      row.classList.toggle('is-open', !isOpen);
+      if (e.target.closest('.check-btn') || e.target.closest('.barcode-link') || e.target.closest('.btn-print-receipt')) return;
+      row.classList.toggle('is-open');
     });
   });
 

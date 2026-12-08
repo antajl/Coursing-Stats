@@ -233,11 +233,24 @@ async function fetchData(token, profileId, userUuid) {
   }
 }
 
+let ignoreNextCachedAppsSync = false;
+
 async function handleToggleCheck(barcode, isChecked) {
-  await toggleAppReceived(barcode, isChecked, currentApps);
+  ignoreNextCachedAppsSync = true;
+  try {
+    await toggleAppReceived(barcode, isChecked, currentApps);
+  } finally {
+    setTimeout(() => { ignoreNextCachedAppsSync = false; }, 120);
+  }
   showToast(isChecked ? 'Отмечено: документ забран' : 'Отметка снята');
   const { rkf_received_docs = {} } = await chrome.storage.local.get('rkf_received_docs');
   updateBadge(currentApps, rkf_received_docs);
+  const toPickupCount = currentApps.filter(a => a.statusGroup === 'ready' && !a.isReceived).length;
+  const collectedCount = currentApps.filter(a => a.statusGroup === 'ready' && a.isReceived).length;
+  const pEl = document.getElementById('cnt-pickup');
+  const cEl = document.getElementById('cnt-collected');
+  if (pEl) pEl.innerText = `(${toPickupCount})`;
+  if (cEl) cEl.innerText = `(${collectedCount})`;
   handleSearch(currentFilter);
 }
 
@@ -256,6 +269,10 @@ function setupStorageSync() {
       else checkAuthAndInit();
     }
     if (changes.cached_apps?.newValue) {
+      if (ignoreNextCachedAppsSync) {
+        ignoreNextCachedAppsSync = false;
+        return;
+      }
       currentApps = changes.cached_apps.newValue;
       renderApps(currentApps, currentMeta, handleToggleCheck);
       handleSearch(currentFilter);
