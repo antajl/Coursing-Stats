@@ -166,23 +166,12 @@ export default function DoninoAnalytics() {
       <div className="space-y-4 sm:space-y-5">
         {/* Universal Top Toolbar with Search, Year, Sex and QuickBreedBar */}
         <DoninoPageToolbar
-          view="table"
           searchQuery={page.searchQuery}
           onSearchChange={page.setSearchQuery}
           filterYears={page.filterYears}
           filterBreeds={page.filterBreeds}
           onBreedChange={page.onBreedChange}
           filterSexes={page.filterSexes}
-          filterMinSpeed={page.filterMinSpeed}
-          filterMaxSpeed={page.filterMaxSpeed}
-          filterMinTime={page.filterMinTime}
-          filterMaxTime={page.filterMaxTime}
-          onFilterMinSpeedChange={page.setFilterMinSpeed}
-          onFilterMaxSpeedChange={page.setFilterMaxSpeed}
-          onFilterMinTimeChange={page.setFilterMinTime}
-          onFilterMaxTimeChange={page.setFilterMaxTime}
-          statsGroupBy={page.statsGroupBy}
-          onStatsGroupByChange={page.setStatsGroupBy}
           dropdownRef={page.dropdownRef}
           years={page.years}
           breeds={page.breeds}
@@ -190,12 +179,7 @@ export default function DoninoAnalytics() {
           onToggleFilter={page.toggleFilter}
           onYearChange={page.onYearChange}
           currentSeason={page.currentSeason}
-          onClearFilters={page.clearAllFilters}
-          onClearPanelFilters={page.clearPanelFilters}
-          hasActiveFilters={page.hasActiveFilters}
           dogIndex={page.dogIndex}
-          speedRecords={page.filteredRecords}
-          coursingRecords={page.filteredCoursingRecords}
         />
 
         {page.loading && <SkeletonLoader variant="card" count={6} />}

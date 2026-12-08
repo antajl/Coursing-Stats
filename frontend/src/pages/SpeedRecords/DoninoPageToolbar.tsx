@@ -7,28 +7,15 @@ import BreedSearchDropdown from '../../components/ui/BreedSearchDropdown'
 import { displayBreed } from '../../lib/breedMapping'
 import { toolbarPillTriggerClass } from '../../lib/toolbar'
 import type { DogsIndexEntry } from '../../lib/competingBreeds'
-import type { GroupBy } from './stats/constants'
 import { DoninoYearDropdown } from './components/DoninoYearDropdown'
 import { DoninoSexDropdown, sexLabel } from './components/DoninoSexDropdown'
-import { DoninoThresholdDropdown } from './components/DoninoThresholdDropdown'
 
 interface DoninoPageToolbarProps {
-  view: 'table' | 'stats'
   searchQuery: string
   onSearchChange: (value: string) => void
   filterYears: string[]
   filterBreeds: string[]
   filterSexes: string[]
-  filterMinSpeed: string
-  filterMaxSpeed: string
-  filterMinTime: string
-  filterMaxTime: string
-  onFilterMinSpeedChange: (value: string) => void
-  onFilterMaxSpeedChange: (value: string) => void
-  onFilterMinTimeChange: (value: string) => void
-  onFilterMaxTimeChange: (value: string) => void
-  statsGroupBy: GroupBy
-  onStatsGroupByChange: (value: GroupBy) => void
   dropdownRef: React.RefObject<HTMLDivElement | null>
   years: string[]
   breeds: string[]
@@ -37,33 +24,15 @@ interface DoninoPageToolbarProps {
   onYearChange?: (year: string) => void
   onBreedChange?: (breed: string) => void
   currentSeason?: string
-  onClearFilters?: () => void
-  onClearPanelFilters: () => void
-  hasActiveFilters?: boolean
   dogIndex?: DogsIndexEntry[]
-  speedRecords?: { name: string; sex: string; breed: string; speed_km_h: number; date: string; screenshot_url?: string }[]
-  coursingRecords?: { name: string; breed: string; time_seconds: number; date: string }[]
-  speedStats?: { breed: string; count: number; bestSpeed: number; avgSpeed: number }[]
-  coursingStats?: { breed: string; count: number; bestTime: number; avgTime: number }[]
 }
 
 export default function DoninoPageToolbar({
-  view,
   searchQuery,
   onSearchChange,
   filterYears,
   filterBreeds,
   filterSexes,
-  filterMinSpeed,
-  filterMaxSpeed,
-  filterMinTime,
-  filterMaxTime,
-  onFilterMinSpeedChange,
-  onFilterMaxSpeedChange,
-  onFilterMinTimeChange,
-  onFilterMaxTimeChange,
-  statsGroupBy,
-  onStatsGroupByChange,
   dropdownRef,
   years,
   breeds,
@@ -72,20 +41,12 @@ export default function DoninoPageToolbar({
   onYearChange,
   onBreedChange,
   currentSeason = '2026',
-  onClearFilters: _onClearFilters,
-  onClearPanelFilters,
-  hasActiveFilters: _hasActiveFilters,
   dogIndex: propDogIndex,
 }: DoninoPageToolbarProps) {
   const [mobileYearDropdownOpen, setMobileYearDropdownOpen] = useState(false)
   const [desktopYearDropdownOpen, setDesktopYearDropdownOpen] = useState(false)
   const [mobileSexDropdownOpen, setMobileSexDropdownOpen] = useState(false)
   const [desktopSexDropdownOpen, setDesktopSexDropdownOpen] = useState(false)
-
-  const hasThresholdFilters = Boolean(
-    filterMinSpeed || filterMaxSpeed || filterMinTime || filterMaxTime,
-  )
-  const thresholdCount = [filterMinSpeed, filterMaxSpeed, filterMinTime, filterMaxTime].filter(Boolean).length
 
   const sortedYears = useMemo(
     () => [...years].map(String).sort((a, b) => Number(b) - Number(a)),
@@ -100,22 +61,27 @@ export default function DoninoPageToolbar({
     [propDogIndex, breeds],
   )
 
-  const clearAllYears = () => {
-    for (const y of [...filterYears]) onToggleFilter('year', y)
-  }
-
   const handleSelectYear = (year: string) => {
     if (onYearChange) {
       onYearChange(year)
-    } else {
-      clearAllYears()
-      if (year) onToggleFilter('year', year)
+      return
     }
+    for (const y of [...filterYears]) onToggleFilter('year', y)
+    if (year) onToggleFilter('year', year)
   }
 
   const handleSelectSex = (sex: string) => {
     for (const s of [...filterSexes]) onToggleFilter('sex', s)
     if (sex) onToggleFilter('sex', sex)
+  }
+
+  const handleSelectBreed = (breed: string) => {
+    if (onBreedChange) {
+      onBreedChange(breed)
+      return
+    }
+    for (const b of [...filterBreeds]) onToggleFilter('breed', b)
+    if (breed) onToggleFilter('breed', breed)
   }
 
   const yearTriggerLabel =
@@ -172,14 +138,7 @@ export default function DoninoPageToolbar({
                 <BreedSearchDropdown
                   breeds={breeds}
                   selectedBreed={filterBreeds.length === 1 ? filterBreeds[0] : ''}
-                  onSelect={(breed) => {
-                    if (onBreedChange) {
-                      onBreedChange(breed)
-                    } else {
-                      for (const b of [...filterBreeds]) onToggleFilter('breed', b)
-                      if (breed) onToggleFilter('breed', breed)
-                    }
-                  }}
+                  onSelect={handleSelectBreed}
                   trigger={
                     <button
                       type="button"
@@ -203,26 +162,6 @@ export default function DoninoPageToolbar({
                 sexTriggerLabel={sexTriggerLabel}
                 onSelectSex={handleSelectSex}
               />
-
-              {view === 'stats' ? (
-                <DoninoThresholdDropdown
-                  hasThresholdFilters={hasThresholdFilters}
-                  thresholdCount={thresholdCount}
-                  onClearPanelFilters={onClearPanelFilters}
-                  statsGroupBy={statsGroupBy}
-                  onStatsGroupByChange={onStatsGroupByChange}
-                  filterMinSpeed={filterMinSpeed}
-                  filterMaxSpeed={filterMaxSpeed}
-                  filterMinTime={filterMinTime}
-                  filterMaxTime={filterMaxTime}
-                  onFilterMinSpeedChange={onFilterMinSpeedChange}
-                  onFilterMaxSpeedChange={onFilterMaxSpeedChange}
-                  onFilterMinTimeChange={onFilterMinTimeChange}
-                  onFilterMaxTimeChange={onFilterMaxTimeChange}
-                />
-              ) : null}
-
-
             </div>
 
             {/* Десктопная панель фильтров (>= 1024px): второй ряд */}
@@ -252,26 +191,6 @@ export default function DoninoPageToolbar({
                 onSelectSex={handleSelectSex}
               />
 
-              {view === 'stats' ? (
-                <DoninoThresholdDropdown
-                  hasThresholdFilters={hasThresholdFilters}
-                  thresholdCount={thresholdCount}
-                  onClearPanelFilters={onClearPanelFilters}
-                  statsGroupBy={statsGroupBy}
-                  onStatsGroupByChange={onStatsGroupByChange}
-                  filterMinSpeed={filterMinSpeed}
-                  filterMaxSpeed={filterMaxSpeed}
-                  filterMinTime={filterMinTime}
-                  filterMaxTime={filterMaxTime}
-                  onFilterMinSpeedChange={onFilterMinSpeedChange}
-                  onFilterMaxSpeedChange={onFilterMaxSpeedChange}
-                  onFilterMinTimeChange={onFilterMinTimeChange}
-                  onFilterMaxTimeChange={onFilterMaxTimeChange}
-                />
-              ) : null}
-
-
-
               {/* Разделитель между фильтрами и породами на десктопе */}
               <div className="h-5 w-px bg-old-money-300 shrink-0 mx-0.5" aria-hidden="true" />
 
@@ -279,14 +198,7 @@ export default function DoninoPageToolbar({
               <div className="flex-1 min-w-0">
                 <QuickBreedBar
                   selectedBreed={filterBreeds.length === 1 ? filterBreeds[0] : ''}
-                  onSelectBreed={(breed) => {
-                    if (onBreedChange) {
-                      onBreedChange(breed)
-                    } else {
-                      for (const b of [...filterBreeds]) onToggleFilter('breed', b)
-                      if (breed) onToggleFilter('breed', breed)
-                    }
-                  }}
+                  onSelectBreed={handleSelectBreed}
                   breedValues={breeds}
                   dogIndex={dogIndex}
                 />
@@ -295,23 +207,11 @@ export default function DoninoPageToolbar({
           </div>
         }
       />
-      {view === 'table' && filterSexes.length > 0 && (
+      {filterSexes.length > 0 && (
         <p className="mt-2 text-xs text-old-money-500">
           Фильтр по полу применяется только к колонке «Замер».
         </p>
       )}
-      {view === 'stats' &&
-        (filterSexes.length > 0 ||
-          filterMinSpeed ||
-          filterMaxSpeed ||
-          filterMinTime ||
-          filterMaxTime) && (
-          <p className="mt-2 text-xs text-old-money-500">
-            {filterSexes.length > 0 && 'Фильтр по полу — только «Замер». '}
-            {(filterMinSpeed || filterMaxSpeed) && 'Диапазон км/ч — только «Замер». '}
-            {(filterMinTime || filterMaxTime) && 'Диапазон сек — только «Бега 350 м».'}
-          </p>
-        )}
     </div>
   )
 }

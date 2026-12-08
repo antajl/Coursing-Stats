@@ -126,23 +126,12 @@ function SpeedRecords() {
 
       <div className="space-y-4">
         <DoninoPageToolbar
-          view="table"
           searchQuery={page.searchQuery}
           onSearchChange={page.setSearchQuery}
           filterYears={page.filterYears}
           filterBreeds={page.filterBreeds}
           onBreedChange={page.onBreedChange}
           filterSexes={page.filterSexes}
-          filterMinSpeed={page.filterMinSpeed}
-          filterMaxSpeed={page.filterMaxSpeed}
-          filterMinTime={page.filterMinTime}
-          filterMaxTime={page.filterMaxTime}
-          onFilterMinSpeedChange={page.setFilterMinSpeed}
-          onFilterMaxSpeedChange={page.setFilterMaxSpeed}
-          onFilterMinTimeChange={page.setFilterMinTime}
-          onFilterMaxTimeChange={page.setFilterMaxTime}
-          statsGroupBy={page.statsGroupBy}
-          onStatsGroupByChange={page.setStatsGroupBy}
           dropdownRef={page.dropdownRef}
           years={page.years}
           breeds={page.breeds}
@@ -150,12 +139,7 @@ function SpeedRecords() {
           onToggleFilter={page.toggleFilter}
           onYearChange={page.onYearChange}
           currentSeason={page.currentSeason}
-          onClearFilters={page.clearAllFilters}
-          onClearPanelFilters={page.clearPanelFilters}
-          hasActiveFilters={page.hasActiveFilters}
           dogIndex={page.dogIndex}
-          speedRecords={page.filteredRecords}
-          coursingRecords={page.filteredCoursingRecords}
         />
 
         <div>
@@ -171,9 +155,6 @@ function SpeedRecords() {
             <DoninoRecordsColumns
               speedRecords={page.filteredRecords}
               coursingRecords={page.filteredCoursingRecords}
-              sortField={page.sortField}
-              sortDirection={page.sortDirection}
-              onSort={page.handleSort}
               resetScrollKey={scrollResetKey}
             />
           )}

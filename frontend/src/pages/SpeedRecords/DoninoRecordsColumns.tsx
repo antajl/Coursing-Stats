@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import DoninoListRecordRow from './DoninoListRecordRow'
 import DoninoColumnPlaque, { DoninoColumnShell } from './DoninoColumnPlaque'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
@@ -38,18 +38,12 @@ interface CoursingRecord {
 interface DoninoRecordsColumnsProps {
   speedRecords: SpeedRecord[]
   coursingRecords: CoursingRecord[]
-  sortField: string
-  sortDirection: string
-  onSort: (field: string) => void
   resetScrollKey: string
 }
 
 export default function DoninoRecordsColumns({
   speedRecords,
   coursingRecords,
-  sortField: _sortField,
-  sortDirection: _sortDirection,
-  onSort: _onSort,
   resetScrollKey,
 }: DoninoRecordsColumnsProps) {
   const [mobileTab, setMobileTab] = useState<'speed' | 'coursing'>('speed')
@@ -96,22 +90,6 @@ export default function DoninoRecordsColumns({
 
   const listLength = Math.max(speedRecords.length, coursingRecords.length)
   const { visibleCount, loadMoreRef, hasMore } = useInfiniteScroll(listLength, [resetScrollKey])
-
-  const latestSpeedDate = useMemo(() => {
-    let max = ''
-    for (const r of speedRecords) {
-      if (r.date && r.date > max) max = r.date
-    }
-    return max || null
-  }, [speedRecords])
-
-  const latestCoursingDate = useMemo(() => {
-    let max = ''
-    for (const r of coursingRecords) {
-      if (r.date && r.date > max) max = r.date
-    }
-    return max || null
-  }, [coursingRecords])
 
   const visibleSpeed = speedRecords.slice(0, visibleCount)
   const visibleCoursing = coursingRecords.slice(0, visibleCount)
@@ -205,7 +183,6 @@ export default function DoninoRecordsColumns({
                     trackType={record.track_type}
                     rank={record.rank}
                     delta={record.delta}
-                    latestDateInDataset={latestSpeedDate}
                   />
                 ))
               ) : (
@@ -231,7 +208,6 @@ export default function DoninoRecordsColumns({
                     timeSeconds={record.time_seconds}
                     rank={record.rank}
                     delta={record.delta}
-                    latestDateInDataset={latestCoursingDate}
                   />
                 ))
               ) : (

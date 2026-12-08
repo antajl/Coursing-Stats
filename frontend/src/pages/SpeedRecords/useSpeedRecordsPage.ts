@@ -3,9 +3,8 @@ import { useSearchParams, useLocation, useNavigate, useParams } from 'react-rout
 import { useSpeedRecords, useCoursingRecords } from '../../hooks/useStaticData'
 import { getRecordYear, parseRecordHistory } from '../../lib/recordDates'
 import { DEFAULT_ACTIVE_SEASON, resolveActiveSeason } from '../../lib/season'
-import { breedToSlug, resolveBreedParam } from '../../lib/breedMapping'
+import { resolveBreedParam } from '../../lib/breedMapping'
 import { buildSexByDogMap, type SpeedRecordRow } from './stats/doninoStatsUtils'
-import type { GroupBy } from './stats/constants'
 import {
   buildDoninoDogIndex,
   extractBestCoursingRecords,
@@ -14,6 +13,7 @@ import {
   filterCoursingRecords,
   filterSpeedRecords,
 } from './speedRecordsFilters'
+import { useSpeedRecordsUrlSync } from './useSpeedRecordsUrlSync'
 
 const EMPTY_RECORDS: Record<string, unknown>[] = []
 
@@ -31,38 +31,6 @@ export function useSpeedRecordsPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [view, setView] = useState<'table' | 'stats'>(() => {
-    const rawTab = searchParams.get('tab')
-    if (rawTab === 'stats') return 'stats'
-    const rawView = searchParams.get('view')
-    return rawView === 'stats' ? 'stats' : 'table'
-  })
-
-  const rawView = searchParams.get('view')
-  const rawTab = searchParams.get('tab')
-
-  useEffect(() => {
-    // Normalize legacy ?view= to ?tab=
-    if (rawView) {
-      const params = new URLSearchParams(searchParams)
-      params.delete('view')
-      params.set('tab', rawView === 'stats' ? 'stats' : 'records')
-      params.delete('statsTab')
-      setSearchParams(params, { replace: true })
-      setView(rawView === 'stats' ? 'stats' : 'table')
-      return
-    }
-
-    if (rawTab === 'table' || rawTab === 'coursing') {
-      const params = new URLSearchParams(searchParams)
-      params.set('tab', 'records')
-      setSearchParams(params, { replace: true })
-      setView('table')
-      return
-    }
-
-    setView(rawTab === 'stats' ? 'stats' : 'table')
-  }, [rawView, rawTab, searchParams, setSearchParams])
 
   const speedRecordsQuery = useSpeedRecords('', '', 10000, '', '')
   const coursingRecordsQuery = useCoursingRecords('', 10000, '', '')
@@ -83,6 +51,7 @@ export function useSpeedRecordsPage() {
       setFilterYears((prev) => (prev.join(',') !== target.join(',') ? target : prev))
     }
   }, [routeYearParam])
+
   const [filterBreeds, setFilterBreeds] = useState(() => {
     const raw = searchParams.get('breed') || searchParams.get('breeds')
     if (!raw) return []
@@ -91,65 +60,38 @@ export function useSpeedRecordsPage() {
       .map((b) => resolveBreedParam(b))
       .filter(Boolean)
   })
+
   const [filterSexes, setFilterSexes] = useState(() => {
     const raw = searchParams.get('sex') || searchParams.get('sexes')
     return raw ? raw.split(',') : []
   })
+
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') || '')
-  const [sortField, setSortField] = useState<string>(() => {
+  const [sortField] = useState<string>(() => {
     const raw = searchParams.get('sort')
     if (raw === 'speed_km_h' || raw === 'time_seconds' || raw === 'result') return 'result'
     if (raw === 'date') return 'date'
     if (raw === 'name') return 'name'
     return 'result'
   })
-  const [sortDirection, setSortDirection] = useState<string>(() => {
+  const [sortDirection] = useState<string>(() => {
     const raw = searchParams.get('dir')
     if (raw === 'asc' || raw === 'desc') return raw
     return 'desc'
   })
-  const [filterMinSpeed, setFilterMinSpeed] = useState(() => searchParams.get('minSpeed') || '')
-  const [filterMaxSpeed, setFilterMaxSpeed] = useState(() => searchParams.get('maxSpeed') || '')
-  const [filterMinTime, setFilterMinTime] = useState(() => searchParams.get('minTime') || '')
-  const [filterMaxTime, setFilterMaxTime] = useState(() => searchParams.get('maxTime') || '')
-
-  const statsGroupBy = ((): GroupBy => {
-    const valid: GroupBy[] = ['breed', 'sex', 'year']
-    const direct = searchParams.get('groupBy') as GroupBy | null
-    if (direct && valid.includes(direct)) return direct
-    const legacy =
-      (searchParams.get('speedGroupBy') as GroupBy | null) ||
-      (searchParams.get('coursingGroupBy') as GroupBy | null)
-    if (legacy && valid.includes(legacy)) return legacy
-    return 'breed'
-  })()
-
-  const setStatsGroupBy = useCallback(
-    (value: GroupBy) => {
-      setSearchParams((prev) => {
-        const params = new URLSearchParams(prev)
-        if (value === 'breed') params.delete('groupBy')
-        else params.set('groupBy', value)
-        params.delete('speedGroupBy')
-        params.delete('coursingGroupBy')
-        return params
-      })
-    },
-    [setSearchParams]
-  )
 
   const speedRecordsData = useMemo(
     () => doninoRecordsFromQuery(speedRecordsQuery.data),
-    [speedRecordsQuery.data]
+    [speedRecordsQuery.data],
   )
   const coursingRecordsData = useMemo(
     () => doninoRecordsFromQuery(coursingRecordsQuery.data),
-    [coursingRecordsQuery.data]
+    [coursingRecordsQuery.data],
   )
 
   const sexByDog = useMemo(
     () => buildSexByDogMap(speedRecordsData as unknown as SpeedRecordRow[]),
-    [speedRecordsData]
+    [speedRecordsData],
   )
 
   const coursingRecords = useMemo(
@@ -159,7 +101,7 @@ export function useSpeedRecordsPage() {
         history: parseRecordHistory(record.history),
         sex: (record.sex as string) || sexByDog.get(`${record.name}_${record.breed}`) || '',
       })),
-    [coursingRecordsData, sexByDog]
+    [coursingRecordsData, sexByDog],
   )
 
   const speedRecordsWithHistory = useMemo(
@@ -168,34 +110,22 @@ export function useSpeedRecordsPage() {
         ...record,
         history: parseRecordHistory(record.history),
       })),
-    [speedRecordsData]
+    [speedRecordsData],
   )
 
   const bestCoursingRecords = useMemo(
     () => extractBestCoursingRecords(coursingRecords),
-    [coursingRecords]
+    [coursingRecords],
   )
 
   const bestSpeedRecords = useMemo(
     () => extractBestSpeedRecords(speedRecordsWithHistory),
-    [speedRecordsWithHistory]
+    [speedRecordsWithHistory],
   )
 
   const loading = speedRecordsQuery.isLoading || coursingRecordsQuery.isLoading
   const error = speedRecordsQuery.error || coursingRecordsQuery.error
-
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setOpenDropdown(null)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
 
   const filteredRecords = useMemo(
     () =>
@@ -206,20 +136,8 @@ export function useSpeedRecordsPage() {
         searchQuery,
         sortField,
         sortDirection,
-        filterMinSpeed,
-        filterMaxSpeed,
       }),
-    [
-      bestSpeedRecords,
-      filterYears,
-      filterBreeds,
-      filterSexes,
-      searchQuery,
-      sortField,
-      sortDirection,
-      filterMinSpeed,
-      filterMaxSpeed,
-    ]
+    [bestSpeedRecords, filterYears, filterBreeds, filterSexes, searchQuery, sortField, sortDirection],
   )
 
   const filteredCoursingRecords = useMemo(
@@ -230,19 +148,8 @@ export function useSpeedRecordsPage() {
         searchQuery,
         sortField,
         sortDirection,
-        filterMinTime,
-        filterMaxTime,
       }),
-    [
-      bestCoursingRecords,
-      filterYears,
-      filterBreeds,
-      searchQuery,
-      sortField,
-      sortDirection,
-      filterMinTime,
-      filterMaxTime,
-    ]
+    [bestCoursingRecords, filterYears, filterBreeds, searchQuery, sortField, sortDirection],
   )
 
   const toggleFilter = useCallback((type: string, value: string) => {
@@ -255,29 +162,20 @@ export function useSpeedRecordsPage() {
     }
   }, [])
 
-  const handleSort = useCallback(
-    (field: string) => {
-      if (sortField === field) {
-        setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))
-      } else {
-        setSortField(field)
-        setSortDirection(field === 'name' ? 'asc' : 'desc')
+  const onYearChange = useCallback(
+    (year: string) => {
+      setFilterYears(year ? [year] : [])
+      if (location.pathname.startsWith('/speed-records')) {
+        const targetSlug = year === '' ? 'all' : year
+        const nextParams = new URLSearchParams(searchParams)
+        nextParams.delete('year')
+        nextParams.delete('years')
+        const qs = nextParams.toString()
+        navigate(`/speed-records/${targetSlug}/${qs ? '?' + qs : ''}`)
       }
     },
-    [sortField]
+    [location.pathname, navigate, searchParams],
   )
-
-  const onYearChange = useCallback((year: string) => {
-    setFilterYears(year ? [year] : [])
-    if (location.pathname.startsWith('/speed-records')) {
-      const targetSlug = year === '' ? 'all' : year
-      const nextParams = new URLSearchParams(searchParams)
-      nextParams.delete('year')
-      nextParams.delete('years')
-      const qs = nextParams.toString()
-      navigate(`/speed-records/${targetSlug}/${qs ? '?' + qs : ''}`)
-    }
-  }, [location.pathname, navigate, searchParams])
 
   const onBreedChange = useCallback((breed: string) => {
     setFilterBreeds(breed ? [breed] : [])
@@ -310,202 +208,39 @@ export function useSpeedRecordsPage() {
     }
   }, [hasUrlYear, years])
 
-  const clearAllFilters = useCallback(() => {
-    setFilterYears([activeSeason])
-    setFilterBreeds([])
-    setFilterSexes([])
-    setSearchQuery('')
-    setFilterMinSpeed('')
-    setFilterMaxSpeed('')
-    setFilterMinTime('')
-    setFilterMaxTime('')
-    if (location.pathname.startsWith('/speed-records')) {
-      navigate(`/speed-records/${activeSeason}/`)
-    }
-  }, [activeSeason, location.pathname, navigate])
-
-  const clearPanelFilters = useCallback(() => {
-    setFilterYears([activeSeason])
-    setFilterBreeds([])
-    setFilterSexes([])
-    setFilterMinSpeed('')
-    setFilterMaxSpeed('')
-    setFilterMinTime('')
-    setFilterMaxTime('')
-    if (location.pathname.startsWith('/speed-records')) {
-      navigate(`/speed-records/${activeSeason}/`)
-    }
-  }, [activeSeason, location.pathname, navigate])
-
-  // Synchronize state with URL search params (TopDogs / Competitions pattern)
-  const isFirstRender = useRef(true)
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        let changed = false
-
-        // Breed
-        const currentBreed = next.get('breed') || ''
-        const rawTarget = filterBreeds.length > 0 ? filterBreeds[0] : ''
-        const targetBreed = rawTarget ? breedToSlug(rawTarget) : ''
-        if (targetBreed !== currentBreed) {
-          if (targetBreed) next.set('breed', targetBreed)
-          else next.delete('breed')
-          next.delete('breeds')
-          changed = true
-        }
-
-        // Year
-        if (!location.pathname.startsWith('/speed-records/')) {
-          const currentYear = next.get('year')
-          const targetYearParam =
-            filterYears.length === 0
-              ? 'all'
-              : filterYears.length === 1 && filterYears[0] === activeSeason
-                ? null
-                : filterYears.join(',')
-          if (targetYearParam !== null) {
-            if (currentYear !== targetYearParam) {
-              next.set('year', targetYearParam)
-              next.delete('years')
-              changed = true
-            }
-          } else {
-            if (currentYear === 'all' || (currentYear && currentYear !== activeSeason)) {
-              next.delete('year')
-              next.delete('years')
-              changed = true
-            }
-          }
-        } else {
-          if (next.has('year') || next.has('years')) {
-            next.delete('year')
-            next.delete('years')
-            changed = true
-          }
-        }
-
-        // Search query
-        const trimmedSearch = searchQuery.trim()
-        const currentSearch = next.get('search') || ''
-        if (trimmedSearch !== currentSearch) {
-          if (trimmedSearch) next.set('search', trimmedSearch)
-          else next.delete('search')
-          changed = true
-        }
-
-        // Sexes
-        const currentSex = next.get('sex') || ''
-        const targetSex = filterSexes.join(',')
-        if (targetSex !== currentSex) {
-          if (targetSex) next.set('sex', targetSex)
-          else next.delete('sex')
-          next.delete('sexes')
-          changed = true
-        }
-
-        // Sort
-        const currentSort = next.get('sort') || ''
-        const targetSort = sortField !== 'result' ? sortField : ''
-        if (targetSort !== currentSort) {
-          if (targetSort) next.set('sort', targetSort)
-          else next.delete('sort')
-          changed = true
-        }
-
-        // Sort Direction
-        const currentDir = next.get('dir') || ''
-        const defaultDir = sortField === 'name' ? 'asc' : 'desc'
-        const targetDir = sortDirection !== defaultDir ? sortDirection : ''
-        if (targetDir !== currentDir) {
-          if (targetDir) next.set('dir', targetDir)
-          else next.delete('dir')
-          changed = true
-        }
-
-        // Clean up legacy params
-        if (next.has('cSort')) { next.delete('cSort'); changed = true }
-        if (next.has('cDir')) { next.delete('cDir'); changed = true }
-
-        return changed ? next : prev
-      },
-      { replace: true }
-    )
-  }, [
+  useSpeedRecordsUrlSync({
+    pathname: location.pathname,
+    routeYearParam,
+    searchParams,
+    setSearchParams,
+    activeSeason,
+    filterYears,
+    setFilterYears,
     filterBreeds,
-    searchQuery,
+    setFilterBreeds,
     filterSexes,
+    setFilterSexes,
+    searchQuery,
     sortField,
     sortDirection,
-    activeSeason,
-    setSearchParams,
-  ])
-
-  // Respond to browser back/forward navigation
-  useEffect(() => {
-    const breedFromUrl = searchParams.get('breed') || searchParams.get('breeds') || ''
-    const breedArr = breedFromUrl
-      ? breedFromUrl
-          .split(',')
-          .map((b) => resolveBreedParam(b))
-          .filter(Boolean)
-      : []
-    if (breedArr.join(',') !== filterBreeds.join(',')) {
-      setFilterBreeds(breedArr)
-    }
-
-    const yearFromUrl = searchParams.get('year') ?? searchParams.get('years')
-    if (yearFromUrl !== null) {
-      const yearArr = yearFromUrl === '' || yearFromUrl === 'all' ? [] : yearFromUrl.split(',').filter(Boolean)
-      if (yearArr.join(',') !== filterYears.join(',')) {
-        setFilterYears(yearArr)
-      }
-    }
-
-    const sexFromUrl = searchParams.get('sex') || searchParams.get('sexes') || ''
-    const sexArr = sexFromUrl ? sexFromUrl.split(',') : []
-    if (sexArr.join(',') !== filterSexes.join(',')) {
-      setFilterSexes(sexArr)
-    }
-  }, [searchParams, routeYearParam])
-
-  const isYearNonDefault =
-    filterYears.length !== 1 || filterYears[0] !== activeSeason
-
-  const hasActiveFilters = Boolean(
-    isYearNonDefault ||
-      filterBreeds.length > 0 ||
-      filterSexes.length > 0 ||
-      searchQuery ||
-      filterMinSpeed ||
-      filterMaxSpeed ||
-      filterMinTime ||
-      filterMaxTime
-  )
+  })
 
   const breeds = useMemo(
     () => extractUniqueBreeds(bestSpeedRecords, bestCoursingRecords),
-    [bestSpeedRecords, bestCoursingRecords]
+    [bestSpeedRecords, bestCoursingRecords],
   )
 
   const sexes = useMemo(
     () => [...new Set(bestSpeedRecords.map((r) => r.sex) as string[])].sort(),
-    [bestSpeedRecords]
+    [bestSpeedRecords],
   )
 
   const dogIndex = useMemo(
     () => buildDoninoDogIndex(bestSpeedRecords, bestCoursingRecords),
-    [bestSpeedRecords, bestCoursingRecords]
+    [bestSpeedRecords, bestCoursingRecords],
   )
 
   return {
-    view,
     searchQuery,
     setSearchQuery,
     filterYears,
@@ -514,32 +249,14 @@ export function useSpeedRecordsPage() {
     filterBreeds,
     onBreedChange,
     filterSexes,
-    filterMinSpeed,
-    setFilterMinSpeed,
-    filterMaxSpeed,
-    setFilterMaxSpeed,
-    filterMinTime,
-    setFilterMinTime,
-    filterMaxTime,
-    setFilterMaxTime,
     sortField,
     sortDirection,
-    statsGroupBy,
-    setStatsGroupBy,
-    openDropdown,
-    setOpenDropdown,
     dropdownRef,
     filteredRecords,
     filteredCoursingRecords,
-    speedRecordsWithHistory,
-    coursingRecords,
     loading,
     error,
     toggleFilter,
-    handleSort,
-    clearAllFilters,
-    clearPanelFilters,
-    hasActiveFilters,
     years,
     breeds,
     sexes,
