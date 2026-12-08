@@ -1,6 +1,13 @@
 :root{
   --page-bg:#f5f1e8;
   --white:#ffffff;
+  /* Tailwind RGB channels (canonical Old Money default) */
+  --tw-om-50:250 248 244;--tw-om-100:243 237 228;--tw-om-200:231 221 207;--tw-om-300:217 204 184;--tw-om-400:199 183 158;--tw-om-500:176 157 132;--tw-om-600:152 131 106;--tw-om-700:121 104 85;--tw-om-800:93 81 68;--tw-om-900:67 58 49;
+  --tw-cream-50:252 250 247;--tw-cream-100:247 242 234;--tw-cream-200:238 229 214;--tw-cream-300:226 214 195;
+  --tw-camel-50:250 246 240;--tw-camel-100:243 231 213;--tw-camel-200:231 209 171;--tw-camel-300:216 181 122;--tw-camel-400:199 156 86;--tw-camel-500:182 130 49;--tw-camel-600:155 103 32;--tw-camel-700:123 81 28;--tw-camel-800:92 60 21;--tw-camel-900:63 42 15;--tw-camel-950:42 28 10;
+  --tw-old-money-50:248 246 243;--tw-old-money-100:240 235 227;--tw-old-money-200:230 223 212;--tw-old-money-300:217 208 195;--tw-old-money-400:201 191 176;--tw-old-money-500:184 173 160;--tw-old-money-600:166 154 141;--tw-old-money-700:138 127 117;--tw-old-money-800:110 100 92;--tw-old-money-900:82 74 69;--tw-old-money-950:58 53 49;
+  --tw-amber-50:255 251 235;--tw-amber-100:254 243 199;--tw-amber-200:253 230 138;--tw-amber-300:252 211 77;--tw-amber-400:251 191 36;--tw-amber-500:245 158 11;--tw-amber-600:217 119 6;--tw-amber-700:180 83 9;--tw-amber-800:146 64 14;--tw-amber-900:120 53 15;--tw-amber-950:69 26 3;
+  --tw-orange-50:255 247 237;--tw-orange-100:255 237 213;
   --om-50:#faf8f4;--om-100:#f3ede4;--om-200:#e7ddcf;--om-300:#d9ccb8;--om-400:#c7b79e;--om-500:#b09d84;--om-600:#98836a;--om-700:#796855;--om-800:#5d5144;--om-900:#433a31;
   --cream-50:#fcfaf7;--cream-100:#f7f2ea;--cream-200:#eee5d6;
   --camel-50:#faf6f0;--camel-100:#f3e7d5;--camel-200:#e7d1ab;--camel-300:#d8b57a;--camel-400:#c79c56;--camel-500:#b68231;--camel-600:#9b6720;--camel-700:#7b511c;--camel-800:#5c3c15;--camel-900:#3f2a0f;--camel-950:#2a1c0a;
