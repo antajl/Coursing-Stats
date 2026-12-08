@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { writeFileSync } from 'fs';
+import { fetchSheetXlsxBuffer } from './fetch-sheet-xlsx';
 import {
   attachSpeedRecordHistory,
   dedupeSpeedRecords,
@@ -22,12 +23,7 @@ async function main() {
 
   // 1. Download from Google Sheets
   console.log('Fetching XLSX from Google Sheets...');
-  const response = await fetch(GOOGLE_SHEETS_URL);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch speed sheet: ${response.status} ${response.statusText}`);
-  }
-  const arrayBuffer = await response.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+  const buffer = await fetchSheetXlsxBuffer(GOOGLE_SHEETS_URL, 'speed sheet');
   console.log(`XLSX fetched: ${buffer.length} bytes`);
 
   // 2. Parse XLSX
@@ -65,4 +61,7 @@ async function main() {
   console.log('Export completed successfully!');
 }
 
-main().catch(console.error);
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -6,6 +6,7 @@ import {
   findDoninoDogSex,
   DONINO_MANUAL_MAPPINGS,
 } from '../scripts/speed/match-donino-dog';
+import { convertExcelDate } from '../scripts/speed/parse-speed-xlsx';
 
 describe('Donino Dog Mappings and Identity', () => {
   it('correctly maps Saluki Tundra / Kayala to canonical Tundra with sport dog 10742', () => {
@@ -51,6 +52,15 @@ describe('Donino Dog Mappings and Identity', () => {
 
     const sexTayga = findDoninoDogSex('Тайга', 'Салюки');
     expect(sexTayga).toBe('С');
+  });
+
+  it('converts Excel numeric, 5-digit, DD.MM.YYYY, DD.MM.YY and ISO dates deterministically in UTC', () => {
+    // 46153 -> 2026-05-11 (UTC)
+    expect(convertExcelDate(46153)).toBe('2026-05-11');
+    expect(convertExcelDate('46153')).toBe('2026-05-11');
+    expect(convertExcelDate('11.05.2026')).toBe('2026-05-11');
+    expect(convertExcelDate('11.05.26')).toBe('2026-05-11');
+    expect(convertExcelDate('2026-05-11')).toBe('2026-05-11');
   });
 });
 

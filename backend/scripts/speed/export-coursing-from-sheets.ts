@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { writeFileSync } from 'fs';
+import { fetchSheetXlsxBuffer } from './fetch-sheet-xlsx';
 import {
   dedupeCoursingRecords,
   parseCoursingRecordsFromWorkbook,
@@ -23,12 +24,7 @@ const OUTPUT_FILE = 'data/v1/donino/coursing_records.json';
 
 async function fetchWorkbook(url: string, label: string): Promise<XLSX.WorkBook> {
   console.log(`Fetching ${label}...`);
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch ${label}: ${response.status} ${response.statusText}`);
-  }
-  const arrayBuffer = await response.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+  const buffer = await fetchSheetXlsxBuffer(url, label);
   console.log(`${label} fetched: ${buffer.length} bytes`);
   return XLSX.read(buffer, { type: 'buffer', cellStyles: true });
 }

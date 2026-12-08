@@ -1,6 +1,9 @@
 import * as XLSX from 'xlsx';
 import { statusFromNameCell } from './speed-sheet-status';
 import { findSportDogId, resolveDoninoDog } from './match-donino-dog';
+import { convertExcelDate } from './excel-date';
+
+export { convertExcelDate };
 
 export interface SpeedHistoryEntry {
   speed_km_h: number | string;
@@ -21,34 +24,6 @@ export interface ParsedSpeedRecord {
   history?: SpeedHistoryEntry[];
   dog_id?: number | null;
   aliases?: string[];
-}
-
-export function convertExcelDate(dateValue: unknown): string {
-  if (typeof dateValue === 'number') {
-    const excelDate = new Date(Math.round((dateValue - 25569) * 86400 * 1000));
-    const year = excelDate.getFullYear();
-    const month = String(excelDate.getMonth() + 1).padStart(2, '0');
-    const day = String(excelDate.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
-  if (typeof dateValue === 'string') {
-    if (/^\d{5}$/.test(dateValue)) {
-      const excelDate = new Date(Math.round((parseInt(dateValue, 10) - 25569) * 86400 * 1000));
-      const year = excelDate.getFullYear();
-      const month = String(excelDate.getMonth() + 1).padStart(2, '0');
-      const day = String(excelDate.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-    const normalized = dateValue.replace(/[;,\/\-]/g, '.');
-    const parts = normalized.split('.');
-    if (parts.length === 3) {
-      const day = String(parts[0]).padStart(2, '0');
-      const month = String(parts[1]).padStart(2, '0');
-      const year = parts[2];
-      return `${year}-${month}-${day}`;
-    }
-  }
-  return dateValue ? String(dateValue) : '';
 }
 
 function parseSpeedValue(value: unknown): number {
