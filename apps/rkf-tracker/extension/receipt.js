@@ -62,16 +62,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     return `
       <tr>
-        <td>${idx + 1}</td>
-        <td>${esc(dateSubmit)}</td>
+        <td class="col-num">${idx + 1}</td>
+        <td class="col-date">${esc(dateSubmit)}</td>
         <td class="col-title">${title}</td>
-        <td>${rosette}</td>
-        <td>${breed}</td>
+        <td class="col-rosette">${rosette}</td>
+        <td class="col-breed">${breed}</td>
         <td class="col-dog">${dog}</td>
-        <td>${pedigree}</td>
-        <td>${esc(datePrint)}</td>
-        <td>${certNum}</td>
-        <td>${barcode}</td>
+        <td class="col-pedigree">${pedigree}</td>
+        <td class="col-date">${esc(datePrint)}</td>
+        <td class="col-cert">${certNum}</td>
+        <td class="col-barcode">${barcode}</td>
         <td class="col-clerk"></td>
       </tr>
     `;
@@ -83,17 +83,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       <table class="rkf-table">
         <thead>
           <tr>
-            <th>№<br>п/п</th>
-            <th>Дата<br>сдачи в<br>РКФ</th>
+            <th class="col-num">№<br>п/п</th>
+            <th class="col-date">Дата<br>сдачи в<br>РКФ</th>
             <th>Название документа (титул)</th>
-            <th>С<br>розеткой/жетоном</th>
-            <th>Порода</th>
+            <th class="col-rosette">С<br>розеткой/жетоном</th>
+            <th class="col-breed">Порода</th>
             <th>Кличка</th>
-            <th>№ РКФ</th>
-            <th>Дата печати<br>диплома</th>
+            <th class="col-pedigree">№ РКФ</th>
+            <th class="col-date">Дата печати<br>диплома</th>
             <th>Номер сертификата<br>(пателла, дисплазия,<br>рабочий, племенной)</th>
-            <th>Трек-номер</th>
-            <th>Дата получения<br>(заполняет<br>работник РКФ)</th>
+            <th class="col-barcode">Трек-номер</th>
+            <th class="col-clerk">Дата получения<br>(заполняет<br>работник РКФ)</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>

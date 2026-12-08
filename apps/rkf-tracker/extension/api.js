@@ -99,6 +99,51 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
     }).then(r => r.json()).catch(() => ({}))
   ]);
 
+function extractRegistryMeta(doc) {
+  let breedName = doc.breed_name || doc.dog_breed || doc.breed_title ||
+    (typeof doc.breed === 'string' ? doc.breed : (doc.breed?.name || doc.breed?.title || ''));
+  if (!breedName) {
+    for (const [k, v] of Object.entries(doc)) {
+      if (/breed|пород/i.test(k) && v) {
+        breedName = typeof v === 'string' ? v : (v.name || v.title || '');
+        if (breedName) break;
+      }
+    }
+  }
+
+  let withRosette = false;
+  const isTruthyFlag = (v) => v === true || v === 1 || /^(1|true|да|yes)$/i.test(String(v || '').trim());
+  const rosetteKeys = ['with_rosette', 'rosette', 'is_rosette', 'need_rosette', 'with_token', 'is_attribute', 'with_attribute', 'attribute', 'receiving_attributes'];
+  if (rosetteKeys.some((k) => isTruthyFlag(doc[k]))) {
+    withRosette = true;
+  } else {
+    for (const [k, v] of Object.entries(doc)) {
+      if (/roset|token|medal|badge|attrib|ribbon|жетон|розет/i.test(k) && isTruthyFlag(v)) {
+        withRosette = true;
+        break;
+      }
+    }
+  }
+
+  let certificateNumber = doc.certificate_number || doc.cert_number || doc.work_certificate_number || '';
+  if (!certificateNumber) {
+    for (const [k, v] of Object.entries(doc)) {
+      if (/cert.*num/i.test(k) && v) {
+        certificateNumber = String(v);
+        break;
+      }
+    }
+  }
+
+  return {
+    dateCreate: doc.date_create || doc.date_created || '',
+    breedName: String(breedName || '').trim(),
+    withRosette,
+    certificateNumber: String(certificateNumber || '').trim(),
+    datePrint: doc.date_print || doc.date_change || ''
+  };
+}
+
   const metaMap = {};
   for (const doc of (ownerDocsRes.result || [])) {
     if (doc.barcode) {
@@ -108,11 +153,7 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
         pedigreeNumber: doc.pedigree_number,
         status: doc.status_name,
         date: doc.date_change || doc.date_create,
-        dateCreate: doc.date_create || doc.date_created || '',
-        breedName: doc.breed_name || doc.breed || '',
-        withRosette: Boolean(doc.with_rosette || doc.rosette || doc.is_rosette || doc.need_rosette || doc.with_token),
-        certificateNumber: doc.certificate_number || doc.cert_number || '',
-        datePrint: doc.date_print || doc.date_change || ''
+        ...extractRegistryMeta(doc)
       };
     }
   }
@@ -124,11 +165,7 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
         pedigreeNumber: doc.pedigree_number,
         status: doc.status_name,
         date: doc.date_change || doc.date_create,
-        dateCreate: doc.date_create || doc.date_created || '',
-        breedName: doc.breed_name || doc.breed || '',
-        withRosette: Boolean(doc.with_rosette || doc.rosette || doc.is_rosette || doc.need_rosette || doc.with_token),
-        certificateNumber: doc.certificate_number || doc.cert_number || '',
-        datePrint: doc.date_print || doc.date_change || ''
+        ...extractRegistryMeta(doc)
       };
     }
   }

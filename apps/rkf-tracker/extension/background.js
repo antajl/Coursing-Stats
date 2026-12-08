@@ -121,27 +121,33 @@ async function performBackgroundCheck(store) {
   ]);
 
   const metaMap = {};
-  for (const doc of (ownerDocsRes.result || [])) {
-    if (doc.barcode) {
-      metaMap[doc.barcode] = {
-        dogName: doc.dog_name,
-        documentName: doc.document_short_name,
-        pedigreeNumber: doc.pedigree_number,
-        status: doc.status_name,
-        date: doc.date_change || doc.date_create
-      };
+  const pickMeta = (doc, docNameFallback) => {
+    const str = (k) => (typeof doc[k] === 'string' ? doc[k] : (doc[k]?.name || doc[k]?.title || ''));
+    let breedName = doc.breed_name || doc.dog_breed || doc.breed_title || str('breed');
+    if (!breedName) {
+      const f = Object.entries(doc).find(([k, v]) => /breed|пород/i.test(k) && v);
+      if (f) breedName = typeof f[1] === 'string' ? f[1] : (f[1]?.name || f[1]?.title || '');
     }
+    const isFlag = (v) => v === true || v === 1 || /^(1|true|да|yes)$/i.test(String(v || '').trim());
+    const withRosette = Object.entries(doc).some(([k, v]) => /roset|token|medal|badge|attrib|ribbon|жетон|розет/i.test(k) && isFlag(v));
+    return {
+      dogName: doc.dog_name,
+      documentName: docNameFallback || doc.document_short_name,
+      pedigreeNumber: doc.pedigree_number,
+      status: doc.status_name,
+      date: doc.date_change || doc.date_create,
+      dateCreate: doc.date_create || doc.date_created || '',
+      breedName: String(breedName || '').trim(),
+      withRosette,
+      certificateNumber: String(doc.certificate_number || doc.cert_number || '').trim(),
+      datePrint: doc.date_print || doc.date_change || ''
+    };
+  };
+  for (const doc of (ownerDocsRes.result || [])) {
+    if (doc.barcode) metaMap[doc.barcode] = pickMeta(doc, doc.document_short_name);
   }
   for (const doc of (healthDocsRes.result || [])) {
-    if (doc.barcode) {
-      metaMap[doc.barcode] = {
-        dogName: doc.dog_name,
-        documentName: doc.type_name || 'Проверка на дисплазию',
-        pedigreeNumber: doc.pedigree_number,
-        status: doc.status_name,
-        date: doc.date_change || doc.date_create
-      };
-    }
+    if (doc.barcode) metaMap[doc.barcode] = pickMeta(doc, doc.type_name || 'Проверка на дисплазию');
   }
 
   const allNotifications = [...feed6, ...feed9];
@@ -169,6 +175,11 @@ async function performBackgroundCheck(store) {
         dogName: m.dogName || '',
         documentName: docName,
         pedigreeNumber: m.pedigreeNumber || '',
+        dateCreate: m.dateCreate || '',
+        breedName: m.breedName || '',
+        withRosette: !!m.withRosette,
+        certificateNumber: m.certificateNumber || '',
+        datePrint: m.datePrint || '',
         history: []
       };
     }
@@ -186,6 +197,11 @@ async function performBackgroundCheck(store) {
         dogName: m.dogName || '',
         documentName: m.documentName || 'Заявка РКФ',
         pedigreeNumber: m.pedigreeNumber || '',
+        dateCreate: m.dateCreate || '',
+        breedName: m.breedName || '',
+        withRosette: !!m.withRosette,
+        certificateNumber: m.certificateNumber || '',
+        datePrint: m.datePrint || '',
         history: [{ date: m.date || new Date().toISOString(), status: m.status || 'В обработке' }]
       };
     }
@@ -204,6 +220,8 @@ async function performBackgroundCheck(store) {
     const metaFallback = metaMap[app.barcode] || {};
     app.currentStatus = cleanHist[cleanHist.length - 1]?.status || metaFallback.status || 'В обработке';
     app.lastUpdated = cleanHist[cleanHist.length - 1]?.date || metaFallback.date || new Date().toISOString();
+    app.dateCreate = app.dateCreate || cleanHist[0]?.date || '';
+    app.datePrint = app.datePrint || app.lastUpdated || '';
     app.statusGroup = determineStatusGroup(app.currentStatus);
     app.isReceived = !!receivedMap[app.barcode];
   }

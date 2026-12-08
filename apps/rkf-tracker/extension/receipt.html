@@ -59,31 +59,43 @@
     table.rkf-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 10.5px;
+      font-size: 10px;
       line-height: 1.3;
     }
     table.rkf-table th,
     table.rkf-table td {
       border: 1px solid #BDBDBD;
-      padding: 6px 5px;
+      padding: 5px;
       text-align: center;
       vertical-align: middle;
-      word-break: break-word;
+      word-break: normal;
+      overflow-wrap: normal;
     }
     table.rkf-table th {
       background: #EAEAEA;
       font-weight: 700;
       color: #111111;
-      font-size: 10px;
+      font-size: 9.5px;
+    }
+    .col-num,
+    .col-date,
+    .col-rosette,
+    .col-breed,
+    .col-pedigree,
+    .col-cert,
+    .col-barcode {
+      white-space: nowrap;
     }
     table.rkf-table td.col-title {
-      min-width: 140px;
+      min-width: 170px;
+      overflow-wrap: break-word;
     }
     table.rkf-table td.col-dog {
-      min-width: 110px;
+      min-width: 120px;
+      overflow-wrap: break-word;
     }
     table.rkf-table td.col-clerk {
-      min-width: 100px;
+      min-width: 95px;
     }
     @media print {
       body { background: #FFFFFF; padding: 0; }
