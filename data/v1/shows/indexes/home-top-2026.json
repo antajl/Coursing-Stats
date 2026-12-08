@@ -3,41 +3,43 @@
   "year": "2026",
   "dogs": [
     {
-      "id": "721631058",
-      "name_lat": "EMEREI HUGO BOSS",
-      "name_ru": "",
-      "breed": "ПУДЕЛЬ БОЛЬШОЙ ЧЕРНЫЙ, БЕЛЫЙ, КОРИЧНЕВЫЙ",
+      "id": "1394343317",
+      "name_lat": "PIRS BROSNAN IZ BELYKH GYAUROV",
+      "name_ru": "ПИРС БРОСНАН ИЗ БЕЛЫХ ГЯУРОВ",
+      "breed": "ИРЛАНДСКИЙ ВОЛЬФХАУНД",
       "sex": "",
-      "total_shows": 46,
+      "total_shows": 42,
       "best_award": "BIS",
-      "rank_score": 229655,
+      "rank_score": 259915,
+      "rank": 1,
       "titles": {
-        "BIS": 5,
-        "BIG": 18,
+        "BIS": 9,
+        "BIG": 16,
         "BOB": 42,
-        "CAC": 43,
-        "CHRKF": 19,
-        "KCHK": 5,
-        "CW": 1
+        "CAC": 42,
+        "CHRKF": 28,
+        "KCHK": 1
       },
       "competition_dog_id": null
     },
     {
-      "id": "1394343317",
-      "name_lat": "PIRS BROSNAN IZ BELYKH GYAUROV",
-      "name_ru": "",
-      "breed": "ИРЛАНДСКИЙ ВОЛЬФХАУНД",
+      "id": "1232625316",
+      "name_lat": "EMEREI HUGO BOSS",
+      "name_ru": "ЭМЕРЭЙ ХЬЮГО БОСС",
+      "breed": "ПУДЕЛЬ СТАНДАРТНЫЙ",
       "sex": "",
-      "total_shows": 38,
+      "total_shows": 48,
       "best_award": "BIS",
-      "rank_score": 216275,
+      "rank_score": 231855,
+      "rank": 2,
       "titles": {
-        "BIS": 7,
-        "BIG": 13,
-        "BOB": 38,
-        "CAC": 38,
-        "CHRKF": 24,
-        "KCHK": 1
+        "BIS": 5,
+        "BIG": 18,
+        "BOB": 43,
+        "CAC": 45,
+        "CHRKF": 19,
+        "KCHK": 5,
+        "CW": 1
       },
       "competition_dog_id": null
     },
@@ -47,358 +49,2924 @@
       "name_ru": "",
       "breed": "САЛЮКИ",
       "sex": "",
-      "total_shows": 44,
+      "total_shows": 49,
       "best_award": "BIS",
-      "rank_score": 150885,
+      "rank_score": 181625,
+      "rank": 3,
       "titles": {
-        "BIS": 1,
-        "BIG": 10,
+        "BIS": 2,
         "BIS_JUNIOR": 2,
-        "BOB": 38,
+        "BIG": 12,
+        "BOB": 43,
         "BOS": 1,
         "LYU": 1,
-        "CAC": 2,
+        "CAC": 7,
         "JCAC": 42,
-        "CHRKF": 2,
+        "CHRKF": 6,
         "YCHRKF": 28,
         "YP_RUSSIA": 1,
         "YP_MOSCOW": 1,
         "YKCHK": 8,
         "CW": 2
       },
-      "competition_dog_id": null
+      "competition_dog_id": 791
     }
   ],
-  "updated_at": "2026-10-26",
   "breed_slides": [
     {
-      "breed": "УИППЕТ",
-      "dog_count": 481,
+      "breed": "ВЕЛЬШ КОРГИ ПЕМБРОК",
+      "dog_count": 3037,
       "dogs": [
         {
-          "id": "1419212727",
-          "name_lat": "LAVING BRIZ AURELIANUS THE-GREATEST",
+          "id": "940039565",
+          "name_lat": "UDZHER BRIZ IZ DOMA KARMANOVOI",
           "name_ru": "",
-          "breed": "УИППЕТ",
+          "breed": "ВЕЛЬШ КОРГИ ПЕМБРОК",
           "sex": "",
-          "total_shows": 35,
+          "total_shows": 39,
           "best_award": "BIS",
-          "rank_score": 82690,
+          "rank_score": 62695,
+          "rank": 1,
+          "titles": {
+            "BIS": 1,
+            "BIG": 5,
+            "BOB": 12,
+            "CAC": 26,
+            "CHRKF": 11,
+            "KCHK": 5,
+            "R_CAC": 5,
+            "SS": 4
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "530749545",
+          "name_lat": "RIGHT HUNTER ALBUS DAMBLDOR",
+          "name_ru": "",
+          "breed": "ВЕЛЬШ КОРГИ ПЕМБРОК",
+          "sex": "",
+          "total_shows": 29,
+          "best_award": "BIS",
+          "rank_score": 50958,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIS_VETERAN": 4,
+            "BIG": 2,
+            "BOB": 8,
+            "VCAC": 21,
+            "VCHRKF": 7,
+            "VKCHK": 12,
+            "R_VCAC": 1,
+            "VSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "578217420",
+          "name_lat": "DJET SET MARLEY",
+          "name_ru": "",
+          "breed": "ВЕЛЬШ КОРГИ ПЕМБРОК",
+          "sex": "",
+          "total_shows": 18,
+          "best_award": "BIS",
+          "rank_score": 47260,
+          "rank": 3,
+          "titles": {
+            "BIS": 2,
+            "BIG": 1,
+            "BOB": 10,
+            "CAC": 14,
+            "CHRKF": 9,
+            "KCHK": 8,
+            "R_CAC": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "КАВАЛЕР КИНГ ЧАРЛЬЗ СПАНИЕЛЬ",
+      "dog_count": 2650,
+      "dogs": [
+        {
+          "id": "814537080",
+          "name_lat": "VERSAL S BEREGOV TEMZY",
+          "name_ru": "ВЕРСАЛЬ С БЕРЕГОВ ТЕМЗЫ",
+          "breed": "КАВАЛЕР КИНГ ЧАРЛЬЗ СПАНИЕЛЬ",
+          "sex": "",
+          "total_shows": 24,
+          "best_award": "BIS",
+          "rank_score": 78360,
+          "rank": 1,
+          "titles": {
+            "BIS": 1,
+            "BIS_JUNIOR": 4,
+            "BIG": 4,
+            "BOB": 16,
+            "CAC": 6,
+            "JCAC": 14,
+            "CHRKF": 5,
+            "YCHRKF": 5,
+            "YKCHK": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "988590392",
+          "name_lat": "JIVE DANCER",
+          "name_ru": "",
+          "breed": "КАВАЛЕР КИНГ ЧАРЛЬЗ СПАНИЕЛЬ",
+          "sex": "",
+          "total_shows": 37,
+          "best_award": "BIS",
+          "rank_score": 69440,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIG": 2,
+            "BOB": 23,
+            "CAC": 26,
+            "CHRKF": 9,
+            "KCHK": 4,
+            "CW": 1,
+            "R_CAC": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1525344661",
+          "name_lat": "SILK WAY GLORY ESHLY BOY",
+          "name_ru": "",
+          "breed": "КАВАЛЕР КИНГ ЧАРЛЬЗ СПАНИЕЛЬ",
+          "sex": "",
+          "total_shows": 48,
+          "best_award": "BIG",
+          "rank_score": 53972,
+          "rank": 3,
+          "titles": {
+            "BIS_JUNIOR": 3,
+            "BIG": 2,
+            "BOB": 15,
+            "CAC": 12,
+            "JCAC": 16,
+            "CHRKF": 2,
+            "YCHRKF": 6,
+            "KCHK": 3,
+            "YKCHK": 4,
+            "R_CAC": 5,
+            "R_JCAC": 4,
+            "SS": 1,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЛАБРАДОР РЕТРИВЕР",
+      "dog_count": 2082,
+      "dogs": [
+        {
+          "id": "1122839465",
+          "name_lat": "ВИТ",
+          "name_ru": "",
+          "breed": "ЛАБРАДОР РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 3,
+          "best_award": "BIS",
+          "rank_score": 51300,
+          "rank": 1,
+          "titles": {
+            "BIS": 3,
+            "BIG": 3,
+            "BOB": 3,
+            "CAC": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1567278733",
+          "name_lat": "FILLARI IN LOVE",
+          "name_ru": "",
+          "breed": "ЛАБРАДОР РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 9,
+          "best_award": "BIS",
+          "rank_score": 42900,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIG": 4,
+            "BOB": 6,
+            "CAC": 7,
+            "CHRKF": 2,
+            "R_CAC": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "557041725",
+          "name_lat": "LABRASTAR SHOW GABRIELLE",
+          "name_ru": "",
+          "breed": "ЛАБРАДОР РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 19,
+          "best_award": "BIS",
+          "rank_score": 37405,
+          "rank": 3,
+          "titles": {
+            "BIS": 1,
+            "BIG": 2,
+            "BOB": 8,
+            "CAC": 9,
+            "CHRKF": 3,
+            "KCHK": 7,
+            "R_CAC": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "НЕМЕЦКАЯ ОВЧАРКА К-Ш",
+      "dog_count": 1982,
+      "dogs": [
+        {
+          "id": "749489772",
+          "name_lat": "ТИМ ДЕЛЬ СОЛЬ НАШЕНТЕ ХЕЛЬГА",
+          "name_ru": "ТИМ ДЕЛЬ СОЛЬ НАШЕНТЕ ХЕЛЬГА",
+          "breed": "НЕМЕЦКАЯ ОВЧАРКА К-Ш",
+          "sex": "",
+          "total_shows": 8,
+          "best_award": "BIS",
+          "rank_score": 43640,
+          "rank": 1,
+          "titles": {
+            "BIS": 2,
+            "BIG": 3,
+            "BOB": 4,
+            "CAC": 3,
+            "JCAC": 3,
+            "YCHRKF": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1072080404",
+          "name_lat": "KENSITI DEMETRA",
+          "name_ru": "КЕНСИТИ ДЕМЕТРА",
+          "breed": "НЕМЕЦКАЯ ОВЧАРКА К-Ш",
+          "sex": "",
+          "total_shows": 26,
+          "best_award": "BIG",
+          "rank_score": 36710,
+          "rank": 2,
+          "titles": {
+            "BIG": 2,
+            "BOB": 12,
+            "CAC": 21,
+            "CHRKF": 7,
+            "KCHK": 2,
+            "CW": 2,
+            "R_CAC": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1565851774",
+          "name_lat": "EMANU DEGLI ACHEI",
+          "name_ru": "",
+          "breed": "НЕМЕЦКАЯ ОВЧАРКА К-Ш",
+          "sex": "",
+          "total_shows": 11,
+          "best_award": "BIS",
+          "rank_score": 33875,
+          "rank": 3,
+          "titles": {
+            "BIS": 2,
+            "BIG": 1,
+            "BOB": 4,
+            "CAC": 5,
+            "CHRKF": 2,
+            "P_RUSSIA": 1,
+            "YKCHK": 4,
+            "CW": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "АМЕРИКАНСКИЙ СТАФФОРДШИРСКИЙ ТЕРЬЕР",
+      "dog_count": 1835,
+      "dogs": [
+        {
+          "id": "118501516",
+          "name_lat": "WOLF STYLE CHAKONA",
+          "name_ru": "",
+          "breed": "АМЕРИКАНСКИЙ СТАФФОРДШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 29,
+          "best_award": "BIS",
+          "rank_score": 101135,
+          "rank": 1,
+          "titles": {
+            "BIS": 2,
+            "BIG": 8,
+            "BOB": 19,
+            "CAC": 19,
+            "CHRKF": 13,
+            "KCHK": 6,
+            "R_CAC": 5,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "505164861",
+          "name_lat": "Staffisfaction Minnie Vinnie ЛАГЕРТА ИЗ",
+          "name_ru": "",
+          "breed": "АМЕРИКАНСКИЙ СТАФФОРДШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 51,
+          "best_award": "BIS",
+          "rank_score": 91450,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIG": 5,
+            "BOB": 26,
+            "CAC": 33,
+            "CHRKF": 10,
+            "KCHK": 4,
+            "YKCHK": 1,
+            "R_CAC": 8,
+            "SS": 4
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "215765626",
+          "name_lat": "RAMMSTEIN LONG STEP",
+          "name_ru": "",
+          "breed": "АМЕРИКАНСКИЙ СТАФФОРДШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 21,
+          "best_award": "BIS",
+          "rank_score": 66150,
+          "rank": 3,
+          "titles": {
+            "BIS": 3,
+            "BIG": 3,
+            "BOB": 9,
+            "BOS": 1,
+            "CAC": 12,
+            "CHRKF": 3,
+            "P_MOSCOW": 1,
+            "KCHK": 4,
+            "CW": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "НЕМЕЦКИЙ ШПИЦ ТОЙ (ПОМЕРАНСКИЙ)",
+      "dog_count": 1595,
+      "dogs": [
+        {
+          "id": "7812041",
+          "name_lat": "BELLISSIMO STAR RED ROBIN HOOD",
+          "name_ru": "",
+          "breed": "НЕМЕЦКИЙ ШПИЦ ТОЙ (ПОМЕРАНСКИЙ)",
+          "sex": "",
+          "total_shows": 56,
+          "best_award": "BIS",
+          "rank_score": 117580,
+          "rank": 1,
+          "titles": {
+            "BIS": 1,
+            "BIG": 3,
+            "BOB": 42,
+            "BOS": 1,
+            "CAC": 45,
+            "CHRKF": 26,
+            "P_MOSCOW": 1,
+            "KCHK": 20,
+            "CW": 1,
+            "R_CAC": 5,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1595096419",
+          "name_lat": "SHINY SHI SHAKIRA",
+          "name_ru": "",
+          "breed": "НЕМЕЦКИЙ ШПИЦ ТОЙ (ПОМЕРАНСКИЙ)",
+          "sex": "",
+          "total_shows": 41,
+          "best_award": "BIG",
+          "rank_score": 77420,
+          "rank": 2,
+          "titles": {
+            "BIG": 1,
+            "BOB": 33,
+            "CAC": 36,
+            "CHRKF": 32,
+            "P_MOSCOW": 1,
+            "KCHK": 20,
+            "CW": 1,
+            "R_CAC": 2,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "113268344",
+          "name_lat": "DAN-STAR-KOM TRIUMPHATOR RUSSKIY KOROL'",
+          "name_ru": "",
+          "breed": "НЕМЕЦКИЙ ШПИЦ ТОЙ (ПОМЕРАНСКИЙ)",
+          "sex": "",
+          "total_shows": 33,
+          "best_award": "BOB",
+          "rank_score": 41215,
+          "rank": 3,
+          "titles": {
+            "BOB": 18,
+            "CAC": 28,
+            "CHRKF": 25,
+            "P_RUSSIA": 1,
+            "KCHK": 16,
+            "CW": 1,
+            "R_CAC": 5,
+            "SS": 4
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "СРЕДНЕАЗИАТСКАЯ ОВЧАРКА",
+      "dog_count": 1552,
+      "dogs": [
+        {
+          "id": "1598095482",
+          "name_lat": "ТРАЙПЛ ТРАСТ ЯНАЯ",
+          "name_ru": "ТРАЙПЛ ТРАСТ ЯНАЯ",
+          "breed": "СРЕДНЕАЗИАТСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 26,
+          "best_award": "BIS",
+          "rank_score": 70470,
+          "rank": 1,
+          "titles": {
+            "BIS": 3,
+            "BIS_JUNIOR": 1,
+            "BIG": 3,
+            "BOB": 10,
+            "CAC": 4,
+            "JCAC": 10,
+            "CHRKF": 4,
+            "YCHRKF": 2,
+            "KCHK": 6,
+            "YKCHK": 5,
+            "R_CAC": 1,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "267441958",
+          "name_lat": "БИШЕНЕЛИ ЭЙРА",
+          "name_ru": "",
+          "breed": "СРЕДНЕАЗИАТСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 17,
+          "best_award": "BIS",
+          "rank_score": 59495,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIG": 6,
+            "BOB": 9,
+            "CAC": 5,
+            "JCAC": 7,
+            "CHRKF": 1,
+            "YCHRKF": 3,
+            "KCHK": 3,
+            "YKCHK": 2,
+            "SS": 4
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1321941314",
+          "name_lat": "ALKHANAY TSAGAAN BAAVGAY",
+          "name_ru": "",
+          "breed": "СРЕДНЕАЗИАТСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 10,
+          "best_award": "BIS",
+          "rank_score": 48180,
+          "rank": 3,
+          "titles": {
+            "BIS": 2,
+            "BIG": 3,
+            "BOB": 6,
+            "CAC": 7,
+            "JCAC": 1,
+            "CHRKF": 3,
+            "YCHRKF": 1,
+            "KCHK": 4,
+            "YKCHK": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ПУДЕЛЬ ТОЙ",
+      "dog_count": 1437,
+      "dogs": [
+        {
+          "id": "1040688153",
+          "name_lat": "ВАНИЛЬ ДЛЯ МОЕЙ ДУШИ",
+          "name_ru": "ВАНИЛЬ ДЛЯ МОЕЙ ДУШИ",
+          "breed": "ПУДЕЛЬ ТОЙ",
+          "sex": "",
+          "total_shows": 44,
+          "best_award": "BOB",
+          "rank_score": 64660,
+          "rank": 1,
+          "titles": {
+            "BOB": 30,
+            "CAC": 30,
+            "JCAC": 5,
+            "CHRKF": 14,
+            "KCHK": 12
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1306194679",
+          "name_lat": "EVAN PERFECT FOR ME",
+          "name_ru": "",
+          "breed": "ПУДЕЛЬ ТОЙ",
+          "sex": "",
+          "total_shows": 26,
+          "best_award": "BOB",
+          "rank_score": 51565,
+          "rank": 2,
+          "titles": {
+            "BOB": 24,
+            "CAC": 24,
+            "CHRKF": 13,
+            "KCHK": 11
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1348452458",
+          "name_lat": "LJUSMO NEZHNAYA KRASOTKA",
+          "name_ru": "",
+          "breed": "ПУДЕЛЬ ТОЙ",
+          "sex": "",
+          "total_shows": 10,
+          "best_award": "BIS",
+          "rank_score": 51360,
+          "rank": 3,
+          "titles": {
+            "BIS": 2,
+            "BIS_JUNIOR": 1,
+            "BIG": 3,
+            "BOB": 6,
+            "CAC": 5,
+            "JCAC": 4,
+            "R_CAC": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЗОЛОТИСТЫЙ РЕТРИВЕР",
+      "dog_count": 1384,
+      "dogs": [
+        {
+          "id": "620952629",
+          "name_lat": "BLACK PEARL VEIL SHANEL",
+          "name_ru": "",
+          "breed": "ЗОЛОТИСТЫЙ РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 24,
+          "best_award": "BIS",
+          "rank_score": 100540,
+          "rank": 1,
+          "titles": {
+            "BIS": 2,
+            "BIG": 8,
+            "BOB": 19,
+            "CAC": 21,
+            "CHRKF": 6,
+            "R_CAC": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "587065431",
+          "name_lat": "LUMIERE DE CHAMP VESENNYAYA KAPEL",
+          "name_ru": "",
+          "breed": "ЗОЛОТИСТЫЙ РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 33,
+          "best_award": "BIS",
+          "rank_score": 95825,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIG": 5,
+            "BOB": 28,
+            "CAC": 31,
+            "CHRKF": 27,
+            "KCHK": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1607592080",
+          "name_lat": "RIGHT HUNTER AMUR LION'S SOUL",
+          "name_ru": "",
+          "breed": "ЗОЛОТИСТЫЙ РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 17,
+          "best_award": "BIS",
+          "rank_score": 60960,
+          "rank": 3,
+          "titles": {
+            "BIS": 1,
+            "BIS_VETERAN": 2,
+            "BIG": 5,
+            "BOB": 9,
+            "CAC": 3,
+            "VCAC": 9,
+            "CHRKF": 3,
+            "VCHRKF": 4,
+            "P_RUSSIA": 1,
+            "KCHK": 1,
+            "VKCHK": 5,
+            "CW": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ПАПИЙОН",
+      "dog_count": 1377,
+      "dogs": [
+        {
+          "id": "10722",
+          "name_lat": "ROMANTIC FOR ME",
+          "name_ru": "РОМАНТИК ФОР МИ",
+          "breed": "КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ПАПИЙОН",
+          "sex": "",
+          "total_shows": 26,
+          "best_award": "BIS",
+          "rank_score": 98095,
+          "rank": 1,
+          "titles": {
+            "BIS": 3,
+            "BIG": 5,
+            "BOB": 20,
+            "CAC": 23,
+            "CHRKF": 11,
+            "KCHK": 3,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1135662046",
+          "name_lat": "INTER WIN ELF",
+          "name_ru": "",
+          "breed": "КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ПАПИЙОН",
+          "sex": "",
+          "total_shows": 22,
+          "best_award": "BIG",
+          "rank_score": 37957,
+          "rank": 2,
+          "titles": {
+            "BIS_JUNIOR": 1,
+            "BIG": 1,
+            "BOB": 14,
+            "CAC": 4,
+            "JCAC": 10,
+            "YCHRKF": 3,
+            "KCHK": 1,
+            "YKCHK": 2,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1858984909",
+          "name_lat": "NEYPIR BLACK ANGEL",
+          "name_ru": "",
+          "breed": "КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ПАПИЙОН",
+          "sex": "",
+          "total_shows": 12,
+          "best_award": "BIS",
+          "rank_score": 35105,
+          "rank": 3,
+          "titles": {
+            "BIS": 1,
+            "BIG": 2,
+            "BOB": 7,
+            "CAC": 8,
+            "CHRKF": 3,
+            "KCHK": 2,
+            "R_CAC": 1,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЧИХУАХУА К-Ш",
+      "dog_count": 1261,
+      "dogs": [
+        {
+          "id": "948234958",
+          "name_lat": "ALARI'CHI CHAYNA TAUN",
+          "name_ru": "АЛАРИ'ЧИ ЧАЙНА ТАУН",
+          "breed": "ЧИХУАХУА К-Ш",
+          "sex": "",
+          "total_shows": 12,
+          "best_award": "BIS",
+          "rank_score": 49450,
+          "rank": 1,
+          "titles": {
+            "BIS": 2,
+            "BIG": 2,
+            "BOB": 9,
+            "CAC": 9,
+            "CHRKF": 5,
+            "KCHK": 6,
+            "R_CAC": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "561748342",
+          "name_lat": "NOBBI NEIL I-MAKSIM",
+          "name_ru": "",
+          "breed": "ЧИХУАХУА К-Ш",
+          "sex": "",
+          "total_shows": 13,
+          "best_award": "BIG",
+          "rank_score": 45610,
+          "rank": 2,
+          "titles": {
+            "BIG": 4,
+            "BOB": 12,
+            "CAC": 13,
+            "CHRKF": 4,
+            "KCHK": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "277676749",
+          "name_lat": "SANFAER KINGS DRAGON",
+          "name_ru": "",
+          "breed": "ЧИХУАХУА К-Ш",
+          "sex": "",
+          "total_shows": 23,
+          "best_award": "BIG",
+          "rank_score": 45565,
+          "rank": 3,
+          "titles": {
+            "BIS_JUNIOR": 3,
+            "BIG": 1,
+            "BOB": 14,
+            "CAC": 9,
+            "JCAC": 9,
+            "CHRKF": 2,
+            "YCHRKF": 3,
+            "KCHK": 5
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ФРАНЦУЗСКИЙ БУЛЬДОГ",
+      "dog_count": 1239,
+      "dogs": [
+        {
+          "id": "1940222644",
+          "name_lat": "CHAMPION OF-MY- HEART GVEN PARTY",
+          "name_ru": "",
+          "breed": "ФРАНЦУЗСКИЙ БУЛЬДОГ",
+          "sex": "",
+          "total_shows": 31,
+          "best_award": "BIG",
+          "rank_score": 56932,
+          "rank": 1,
+          "titles": {
+            "BIS_JUNIOR": 3,
+            "BIG": 2,
+            "BOB": 17,
+            "CAC": 5,
+            "JCAC": 13,
+            "CHRKF": 1,
+            "YCHRKF": 9,
+            "KCHK": 2,
+            "YKCHK": 9,
+            "R_JCAC": 1,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1967464402",
+          "name_lat": "IGNAVI BERTRAN",
+          "name_ru": "ИГНАВИ БЕРТРАН",
+          "breed": "ФРАНЦУЗСКИЙ БУЛЬДОГ",
+          "sex": "",
+          "total_shows": 24,
+          "best_award": "BIS",
+          "rank_score": 37907,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIG": 2,
+            "BOB": 8,
+            "CAC": 8,
+            "JCAC": 6,
+            "CHRKF": 3,
+            "YCHRKF": 4,
+            "KCHK": 2,
+            "YKCHK": 5,
+            "SS": 1,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1979178350",
+          "name_lat": "ASTARTA AGERATUM KARDINAL BORDO",
+          "name_ru": "АСТАРТА АГЕРАТУМ КАРДИНАЛ БОРДО",
+          "breed": "ФРАНЦУЗСКИЙ БУЛЬДОГ",
+          "sex": "",
+          "total_shows": 25,
+          "best_award": "BOB",
+          "rank_score": 37050,
+          "rank": 3,
+          "titles": {
+            "BOB": 16,
+            "BOS": 1,
+            "CAC": 17,
+            "CHRKF": 17,
+            "P_RUSSIA": 1,
+            "KCHK": 14,
+            "CW": 1,
+            "R_CAC": 5,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЧИХУАХУА Д-Ш",
+      "dog_count": 1164,
+      "dogs": [
+        {
+          "id": "1047997103",
+          "name_lat": "MAGIC GIFT CINNAMON SUGAR (LONG COAT)",
+          "name_ru": "",
+          "breed": "ЧИХУАХУА Д-Ш",
+          "sex": "",
+          "total_shows": 29,
+          "best_award": "BIS",
+          "rank_score": 85412,
+          "rank": 1,
+          "titles": {
+            "BIS": 1,
+            "BIS_VETERAN": 3,
+            "BIG": 3,
+            "BOB": 23,
+            "LV": 2,
+            "VCAC": 25,
+            "VCHRKF": 18,
+            "VP_RUSSIA": 1,
+            "VP_MOSCOW": 1,
+            "VKCHK": 14,
+            "CW": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1414610005",
+          "name_lat": "ПАИЗ АНЖЭЛО УСЛАДА",
+          "name_ru": "ПАИЗ АНЖЭЛО УСЛАДА",
+          "breed": "ЧИХУАХУА Д-Ш",
+          "sex": "",
+          "total_shows": 29,
+          "best_award": "BIS",
+          "rank_score": 50052,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIS_JUNIOR": 1,
+            "BIG": 2,
+            "BOB": 12,
+            "CAC": 4,
+            "JCAC": 14,
+            "CHRKF": 3,
+            "YCHRKF": 8,
+            "KCHK": 4,
+            "YKCHK": 7,
+            "R_JCAC": 3,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1695992076",
+          "name_lat": "OLERY-UMY EMIRALD (LONG COAT)",
+          "name_ru": "",
+          "breed": "ЧИХУАХУА Д-Ш",
+          "sex": "",
+          "total_shows": 28,
+          "best_award": "BOB",
+          "rank_score": 41967,
+          "rank": 3,
+          "titles": {
+            "BOB": 18,
+            "LYU": 2,
+            "CAC": 14,
+            "JCAC": 9,
+            "CHRKF": 12,
+            "YCHRKF": 9,
+            "YP_RUSSIA": 1,
+            "YP_MOSCOW": 1,
+            "KCHK": 14,
+            "YKCHK": 6,
+            "CW": 2,
+            "R_JCAC": 1,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "АВСТРАЛИЙСКАЯ ОВЧАРКА",
+      "dog_count": 1150,
+      "dogs": [
+        {
+          "id": "1900245174",
+          "name_lat": "АКСЕЛЬ",
+          "name_ru": "",
+          "breed": "АВСТРАЛИЙСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 48,
+          "best_award": "BIG",
+          "rank_score": 51746,
+          "rank": 1,
+          "titles": {
+            "BIG": 1,
+            "BOB": 21,
+            "CAC": 31,
+            "CHRKF": 14,
+            "KCHK": 3,
+            "KCHP": 1,
+            "VKCHP": 7,
+            "YKCHP": 7,
+            "R_CAC": 5,
+            "SS": 4
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "3633729",
+          "name_lat": "SHOT'N STOUT MICHELANGELO",
+          "name_ru": "",
+          "breed": "АВСТРАЛИЙСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 27,
+          "best_award": "BIG",
+          "rank_score": 49112,
+          "rank": 2,
+          "titles": {
+            "BIS_JUNIOR": 1,
+            "BIS_PUPPY": 2,
+            "BIG": 1,
+            "BOB": 15,
+            "LYU": 2,
+            "JCAC": 18,
+            "YCHRKF": 17,
+            "YP_RUSSIA": 1,
+            "YP_MOSCOW": 1,
+            "KCHP": 3,
+            "VKCHP": 4,
+            "YKCHK": 13,
+            "YKCHP": 5,
+            "CW": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1542123664",
+          "name_lat": "BELIY KIT KYARA",
+          "name_ru": "",
+          "breed": "АВСТРАЛИЙСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 15,
+          "best_award": "BIG",
+          "rank_score": 44745,
+          "rank": 3,
+          "titles": {
+            "BIS_JUNIOR": 2,
+            "BIG": 4,
+            "BOB": 8,
+            "CAC": 8,
+            "JCAC": 4,
+            "CHRKF": 5,
+            "YCHRKF": 2,
+            "P_MOSCOW": 1,
+            "KCHK": 3,
+            "CW": 1,
+            "R_JCAC": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "СИБА",
+      "dog_count": 1140,
+      "dogs": [
+        {
+          "id": "1203185477",
+          "name_lat": "RED MARY'S THUNDER",
+          "name_ru": "",
+          "breed": "СИБА",
+          "sex": "",
+          "total_shows": 29,
+          "best_award": "BIG",
+          "rank_score": 51505,
+          "rank": 1,
+          "titles": {
+            "BIG": 2,
+            "BOB": 19,
+            "CAC": 22,
+            "CHRKF": 17,
+            "KCHK": 7,
+            "R_CAC": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "293316135",
+          "name_lat": "BIG FLAUER TOSHIN",
+          "name_ru": "",
+          "breed": "СИБА",
+          "sex": "",
+          "total_shows": 6,
+          "best_award": "BIS",
+          "rank_score": 42780,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIG": 4,
+            "BOB": 6,
+            "CAC": 6,
+            "CHRKF": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1306600477",
+          "name_lat": "IRON SPIRIT UTIYAMA KOKI GOU LYURUA DYURING",
+          "name_ru": "",
+          "breed": "СИБА",
+          "sex": "",
+          "total_shows": 23,
+          "best_award": "BIG",
+          "rank_score": 37010,
+          "rank": 3,
+          "titles": {
+            "BIS_JUNIOR": 1,
+            "BIS_PUPPY": 2,
+            "BIG": 2,
+            "BOB": 8,
+            "JCAC": 15,
+            "YCHRKF": 13,
+            "YKCHK": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ДОБЕРМАН",
+      "dog_count": 1109,
+      "dogs": [
+        {
+          "id": "1125825873",
+          "name_lat": "YUTLAND FIRE FABBIANA",
+          "name_ru": "",
+          "breed": "ДОБЕРМАН",
+          "sex": "",
+          "total_shows": 19,
+          "best_award": "BIS",
+          "rank_score": 58745,
+          "rank": 1,
+          "titles": {
+            "BIS": 1,
+            "BIG": 5,
+            "BOB": 11,
+            "CAC": 12,
+            "CHRKF": 4,
+            "KCHK": 4,
+            "R_CAC": 3,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1458716647",
+          "name_lat": "ANGELS FROM SHELTER HORSEY",
+          "name_ru": "",
+          "breed": "ДОБЕРМАН",
+          "sex": "",
+          "total_shows": 4,
+          "best_award": "BIS",
+          "rank_score": 43520,
+          "rank": 2,
+          "titles": {
+            "BIS": 2,
+            "BIG": 3,
+            "BOB": 4,
+            "CAC": 4,
+            "CHRKF": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "133110554",
+          "name_lat": "CHERNYY KORSAR YARKAYA ZVEZDA",
+          "name_ru": "ЧЕРНЫЙ КОРСАР ЯРКАЯ ЗВЕЗДА",
+          "breed": "ДОБЕРМАН",
+          "sex": "",
+          "total_shows": 13,
+          "best_award": "BIS",
+          "rank_score": 43410,
+          "rank": 3,
+          "titles": {
+            "BIS": 1,
+            "BIS_JUNIOR": 1,
+            "BIG": 3,
+            "BOB": 7,
+            "CAC": 6,
+            "JCAC": 3,
+            "R_CAC": 1,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ИТАЛЬЯНСКИЙ КАНЕ КОРСО",
+      "dog_count": 1083,
+      "dogs": [
+        {
+          "id": "1869528305",
+          "name_lat": "OLIMPIUS PRIDE APPLE FOR RING OF DESTINY",
+          "name_ru": "",
+          "breed": "ИТАЛЬЯНСКИЙ КАНЕ КОРСО",
+          "sex": "",
+          "total_shows": 30,
+          "best_award": "BOB",
+          "rank_score": 39810,
+          "rank": 1,
+          "titles": {
+            "BOB": 18,
+            "CAC": 21,
+            "CHRKF": 20,
+            "KCHK": 6,
+            "KCHP": 2,
+            "CW": 1,
+            "R_CAC": 4,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "842633360",
+          "name_lat": "SHULVI ROZAN GORDAYA DAMA",
+          "name_ru": "",
+          "breed": "ИТАЛЬЯНСКИЙ КАНЕ КОРСО",
+          "sex": "",
+          "total_shows": 15,
+          "best_award": "BIG",
+          "rank_score": 31855,
+          "rank": 2,
+          "titles": {
+            "BIG": 1,
+            "BOB": 12,
+            "LYU": 1,
+            "CAC": 4,
+            "JCAC": 11,
+            "YCHRKF": 9,
+            "YP_RUSSIA": 1,
+            "YP_MOSCOW": 1,
+            "YKCHP": 2,
+            "CW": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1593002595",
+          "name_lat": "ВЫБОР ИМПЕРАТОРА ОТВЕТНЫЙ ОГОНЬ",
+          "name_ru": "ВЫБОР ИМПЕРАТОРА ОТВЕТНЫЙ ОГОНЬ",
+          "breed": "ИТАЛЬЯНСКИЙ КАНЕ КОРСО",
+          "sex": "",
+          "total_shows": 10,
+          "best_award": "BIS",
+          "rank_score": 30805,
+          "rank": 3,
+          "titles": {
+            "BIS": 1,
+            "BIS_JUNIOR": 1,
+            "BOB": 8,
+            "CAC": 3,
+            "JCAC": 7,
+            "CHRKF": 1,
+            "YCHRKF": 4,
+            "KCHK": 1,
+            "YKCHK": 1,
+            "YKCHP": 4
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЙОРКШИРСКИЙ ТЕРЬЕР",
+      "dog_count": 1076,
+      "dogs": [
+        {
+          "id": "1724208503",
+          "name_lat": "IMPOSSIBLE BEAUTY OSMIUM",
+          "name_ru": "",
+          "breed": "ЙОРКШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 8,
+          "best_award": "BIS",
+          "rank_score": 44830,
           "rank": 1,
           "titles": {
             "BIS": 1,
             "BIG": 4,
-            "BOB": 24,
-            "CAC": 31,
-            "CHRKF": 21
-          },
-          "competition_dog_id": null
-        },
-        {
-          "id": "766262365",
-          "name_lat": "VASURU TAFFI'S DUBLIN",
-          "name_ru": "",
-          "breed": "УИППЕТ",
-          "sex": "",
-          "total_shows": 17,
-          "best_award": "BIG",
-          "rank_score": 38740,
-          "rank": 2,
-          "titles": {
-            "BIG": 3,
-            "BOB": 11,
-            "JCAC": 14,
-            "YCHRKF": 10
-          },
-          "competition_dog_id": null
-        },
-        {
-          "id": "1395725090",
-          "name_lat": "GROZA KRIMSKOY STEPI",
-          "name_ru": "",
-          "breed": "УИППЕТ",
-          "sex": "",
-          "total_shows": 6,
-          "best_award": "BIS",
-          "rank_score": 37570,
-          "rank": 3,
-          "titles": {
-            "BIS": 1,
-            "BIG": 3,
-            "BOB": 6,
-            "CAC": 2,
+            "BOB": 7,
+            "CAC": 4,
             "JCAC": 4,
-            "YCHRKF": 1
-          },
-          "competition_dog_id": null
-        }
-      ]
-    },
-    {
-      "breed": "РУССКАЯ ПСОВАЯ БОРЗАЯ",
-      "dog_count": 670,
-      "dogs": [
-        {
-          "id": "340257139",
-          "name_lat": "SOKROVISCHE TAIGI BUREVESTNIK",
-          "name_ru": "",
-          "breed": "РУССКАЯ ПСОВАЯ БОРЗАЯ",
-          "sex": "",
-          "total_shows": 20,
-          "best_award": "BIS",
-          "rank_score": 77149,
-          "rank": 1,
-          "titles": {
-            "BIS": 2,
-            "BIG": 6,
-            "BOB": 11,
-            "CAC": 2,
-            "JCAC": 11,
-            "CW": 1,
-            "CHRKF": 2,
-            "YCHRKF": 3
-          },
-          "competition_dog_id": null
-        },
-        {
-          "id": "723075483",
-          "name_lat": "SOKROVISCHE TAIGI BALERION",
-          "name_ru": "",
-          "breed": "РУССКАЯ ПСОВАЯ БОРЗАЯ",
-          "sex": "",
-          "total_shows": 23,
-          "best_award": "BIG",
-          "rank_score": 43652,
-          "rank": 2,
-          "titles": {
-            "BIG": 1,
-            "BOB": 18,
-            "CAC": 5,
-            "JCAC": 14,
-            "CHRKF": 5,
-            "YCHRKF": 10
-          },
-          "competition_dog_id": null
-        },
-        {
-          "id": "293716818",
-          "name_lat": "BARSKAYA PRIKHOT BELOGOR",
-          "name_ru": "",
-          "breed": "РУССКАЯ ПСОВАЯ БОРЗАЯ",
-          "sex": "",
-          "total_shows": 8,
-          "best_award": "BIG",
-          "rank_score": 33170,
-          "rank": 3,
-          "titles": {
-            "BIG": 3,
-            "BOB": 4,
-            "JCAC": 4,
-            "YCHRKF": 1
-          },
-          "competition_dog_id": null
-        }
-      ]
-    },
-    {
-      "breed": "БАСЕНДЖИ",
-      "dog_count": 564,
-      "dogs": [
-        {
-          "id": "275039416",
-          "name_lat": "TIM SPIRIT KAYYA I",
-          "name_ru": "",
-          "breed": "БАСЕНДЖИ",
-          "sex": "",
-          "total_shows": 54,
-          "best_award": "BIG",
-          "rank_score": 88914,
-          "rank": 1,
-          "titles": {
-            "BIG": 3,
-            "BOB": 29,
-            "CAC": 3,
-            "JCAC": 41,
-            "CW": 2,
             "CHRKF": 1,
-            "YCHRKF": 21
+            "YCHRKF": 1
           },
           "competition_dog_id": null
         },
         {
-          "id": "1907040703",
-          "name_lat": "NASLEDIYE ETERA MILK`N HONEY LOLIPOP",
-          "name_ru": "",
-          "breed": "БАСЕНДЖИ",
+          "id": "1755017717",
+          "name_lat": "LAKRISTI ADONIS",
+          "name_ru": "ЛАКРИСТИ АДОНИС",
+          "breed": "ЙОРКШИРСКИЙ ТЕРЬЕР",
           "sex": "",
-          "total_shows": 33,
-          "best_award": "BIS",
-          "rank_score": 75285,
+          "total_shows": 10,
+          "best_award": "BIG",
+          "rank_score": 41708,
           "rank": 2,
           "titles": {
-            "BIS": 1,
-            "BIG": 3,
-            "BOB": 23,
-            "CAC": 28,
-            "CW": 1,
-            "CHRKF": 19
+            "BIS_VETERAN": 4,
+            "BIG": 2,
+            "BOB": 9,
+            "VCAC": 10,
+            "VCHRKF": 4,
+            "VKCHK": 1
           },
           "competition_dog_id": null
         },
         {
-          "id": "353054014",
-          "name_lat": "ALANIYA LONG AVAYTED KVIN S FABRIKI GRYOZ",
+          "id": "1934767317",
+          "name_lat": "TOY SAVOY MOVADO MASINO QUENTIN",
           "name_ru": "",
-          "breed": "БАСЕНДЖИ",
+          "breed": "ЙОРКШИРСКИЙ ТЕРЬЕР",
           "sex": "",
           "total_shows": 18,
-          "best_award": "BIS",
-          "rank_score": 75050,
+          "best_award": "BIG",
+          "rank_score": 37090,
           "rank": 3,
           "titles": {
-            "BIS": 2,
-            "BIG": 5,
-            "BOB": 14,
+            "BIG": 1,
+            "BOB": 15,
             "CAC": 16,
-            "CHRKF": 6
+            "CHRKF": 7,
+            "KCHK": 2
           },
           "competition_dog_id": null
         }
       ]
     },
     {
-      "breed": "САЛЮКИ",
-      "dog_count": 125,
+      "breed": "ЦВЕРГПИНЧЕР",
+      "dog_count": 1016,
       "dogs": [
         {
-          "id": "97117709",
-          "name_lat": "BEL ETUAL LIBERA STELLA",
+          "id": "1223699338",
+          "name_lat": "MAJESTIC DREAM LINE SAMURAI",
           "name_ru": "",
-          "breed": "САЛЮКИ",
+          "breed": "ЦВЕРГПИНЧЕР",
           "sex": "",
-          "total_shows": 44,
+          "total_shows": 28,
           "best_award": "BIS",
-          "rank_score": 150885,
+          "rank_score": 62825,
           "rank": 1,
           "titles": {
             "BIS": 1,
-            "BIG": 10,
-            "BOB": 38,
+            "BIG": 4,
+            "BOB": 15,
+            "CAC": 19,
+            "CHRKF": 11,
+            "KCHK": 6,
+            "R_CAC": 1,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1602783154",
+          "name_lat": "SLAVJANKA VASSABI VIP",
+          "name_ru": "",
+          "breed": "ЦВЕРГПИНЧЕР",
+          "sex": "",
+          "total_shows": 25,
+          "best_award": "BIS",
+          "rank_score": 62800,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIG": 1,
+            "BOB": 21,
             "BOS": 1,
-            "CAC": 2,
-            "JCAC": 42,
-            "CW": 2,
-            "CHRKF": 2,
-            "YCHRKF": 28
+            "CAC": 22,
+            "CHRKF": 22,
+            "P_RUSSIA": 1,
+            "KCHK": 18,
+            "CW": 1,
+            "R_CAC": 1,
+            "SS": 1
           },
           "competition_dog_id": null
         },
         {
-          "id": "5629",
-          "name_lat": "BEL ETUAL VERMONT",
+          "id": "20043851",
+          "name_lat": "STRONG FIRE GALAXY DREAM (Изм. Реш ВК 25.06.2026 в.33)",
           "name_ru": "",
-          "breed": "САЛЮКИ",
+          "breed": "ЦВЕРГПИНЧЕР",
           "sex": "",
-          "total_shows": 26,
+          "total_shows": 35,
           "best_award": "BIS",
-          "rank_score": 126125,
-          "rank": 2,
-          "titles": {
-            "BIS": 4,
-            "BIG": 9,
-            "BOB": 19,
-            "CAC": 25,
-            "CW": 2,
-            "CHRKF": 6
-          },
-          "competition_dog_id": 5629
-        },
-        {
-          "id": "1061836576",
-          "name_lat": "ALANSARI’S MASHTAN",
-          "name_ru": "",
-          "breed": "САЛЮКИ",
-          "sex": "",
-          "total_shows": 9,
-          "best_award": "BIS",
-          "rank_score": 69020,
+          "rank_score": 62725,
           "rank": 3,
           "titles": {
-            "BIS": 2,
-            "BIG": 6,
-            "BOB": 9,
-            "CAC": 9,
-            "CHRKF": 2
+            "BIS": 1,
+            "BIG": 3,
+            "BOB": 17,
+            "CAC": 21,
+            "CHRKF": 14,
+            "KCHK": 22,
+            "SS": 1
           },
           "competition_dog_id": null
         }
       ]
     },
     {
-      "breed": "РОДЕЗИЙСКИЙ РИДЖБЕК",
-      "dog_count": 182,
+      "breed": "МОПС",
+      "dog_count": 992,
       "dogs": [
         {
-          "id": "1789070648",
-          "name_lat": "RED PRAYD EXPRESSIVE ENZO FOR JELANY RED",
+          "id": "593453793",
+          "name_lat": "RUS KARTEL MAJOR HOOP",
           "name_ru": "",
-          "breed": "РОДЕЗИЙСКИЙ РИДЖБЕК",
+          "breed": "МОПС",
           "sex": "",
-          "total_shows": 39,
+          "total_shows": 46,
           "best_award": "BIG",
-          "rank_score": 111065,
+          "rank_score": 73650,
           "rank": 1,
           "titles": {
-            "BIG": 10,
-            "BOB": 25,
-            "CAC": 25,
-            "JCAC": 7,
-            "CHRKF": 8,
-            "YCHRKF": 3
+            "BIS_JUNIOR": 3,
+            "BIG": 2,
+            "BOB": 24,
+            "CAC": 5,
+            "JCAC": 30,
+            "CHRKF": 1,
+            "YCHRKF": 27,
+            "YKCHK": 20,
+            "R_JCAC": 5,
+            "SS": 2,
+            "YSS": 5
           },
           "competition_dog_id": null
         },
         {
-          "id": "804113822",
-          "name_lat": "JELANY RED UNO",
+          "id": "910211572",
+          "name_lat": "HIMMELL VAHE EFREM",
           "name_ru": "",
-          "breed": "РОДЕЗИЙСКИЙ РИДЖБЕК",
+          "breed": "МОПС",
           "sex": "",
-          "total_shows": 23,
-          "best_award": "BIS",
-          "rank_score": 60820,
+          "total_shows": 38,
+          "best_award": "BIS_JUNIOR",
+          "rank_score": 44868,
           "rank": 2,
           "titles": {
-            "BIS": 1,
-            "BIG": 3,
-            "BOB": 12,
-            "CAC": 1,
-            "VCAC": 20,
-            "CHRKF": 1
+            "BIS_JUNIOR": 1,
+            "BOB": 19,
+            "CAC": 10,
+            "JCAC": 18,
+            "CHRKF": 2,
+            "YCHRKF": 8,
+            "KCHK": 4,
+            "YKCHK": 2,
+            "R_CAC": 1,
+            "R_JCAC": 3,
+            "SS": 2,
+            "YSS": 4
           },
           "competition_dog_id": null
         },
         {
-          "id": "1336314246",
-          "name_lat": "RED PRAYD EXCEEDING STAR EYA",
-          "name_ru": "",
-          "breed": "РОДЕЗИЙСКИЙ РИДЖБЕК",
+          "id": "514897965",
+          "name_lat": "POTSELUY UDACHI OLIVIYA",
+          "name_ru": "ПОЦЕЛУЙ УДАЧИ ОЛИВИЯ",
+          "breed": "МОПС",
           "sex": "",
-          "total_shows": 40,
-          "best_award": "BIG",
-          "rank_score": 51230,
+          "total_shows": 8,
+          "best_award": "BIS",
+          "rank_score": 39330,
           "rank": 3,
           "titles": {
+            "BIS": 1,
+            "BIS_JUNIOR": 1,
             "BIG": 3,
-            "BOB": 16,
-            "CAC": 28,
-            "JCAC": 6,
-            "CHRKF": 10,
+            "BOB": 5,
+            "CAC": 4,
+            "JCAC": 4,
+            "CHRKF": 1,
             "YCHRKF": 1
           },
           "competition_dog_id": null
         }
       ]
     }
-  ]
+  ],
+  "mono_breed_slides": [
+    {
+      "breed": "ВЕЛЬШ КОРГИ ПЕМБРОК",
+      "dog_count": 1190,
+      "dogs": [
+        {
+          "id": "183449865",
+          "name_lat": "POETRY IZ DOMA VENGRE",
+          "name_ru": "",
+          "breed": "ВЕЛЬШ КОРГИ ПЕМБРОК",
+          "sex": "",
+          "total_shows": 31,
+          "best_award": "KCHK",
+          "rank_score": 9900,
+          "rank": 1,
+          "titles": {
+            "BOB": 8,
+            "CAC": 14,
+            "CHRKF": 15,
+            "KCHK": 16,
+            "R_CAC": 8,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1366944962",
+          "name_lat": "REGULUS ALFA LEONIS",
+          "name_ru": "РЕГУЛУС АЛЬФА ЛЕОНИС",
+          "breed": "ВЕЛЬШ КОРГИ ПЕМБРОК",
+          "sex": "",
+          "total_shows": 29,
+          "best_award": "KCHK",
+          "rank_score": 8760,
+          "rank": 2,
+          "titles": {
+            "BOB": 8,
+            "CAC": 14,
+            "JCAC": 6,
+            "CHRKF": 10,
+            "YCHRKF": 4,
+            "KCHK": 10,
+            "YKCHK": 5,
+            "R_JCAC": 2,
+            "SS": 3,
+            "YSS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1781612657",
+          "name_lat": "ALICE HUNTERS IMAGE",
+          "name_ru": "",
+          "breed": "ВЕЛЬШ КОРГИ ПЕМБРОК",
+          "sex": "",
+          "total_shows": 27,
+          "best_award": "YKCHP",
+          "rank_score": 8230,
+          "rank": 3,
+          "titles": {
+            "BOB": 1,
+            "CAC": 1,
+            "JCAC": 4,
+            "VKCHP": 3,
+            "YKCHK": 3,
+            "YKCHP": 3,
+            "R_CAC": 8,
+            "R_JCAC": 3,
+            "YSS": 4
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "КАВАЛЕР КИНГ ЧАРЛЬЗ СПАНИЕЛЬ",
+      "dog_count": 861,
+      "dogs": [
+        {
+          "id": "1246316696",
+          "name_lat": "BOSS IN THE RING TAURUNUM ANGEL'S",
+          "name_ru": "",
+          "breed": "КАВАЛЕР КИНГ ЧАРЛЬЗ СПАНИЕЛЬ",
+          "sex": "",
+          "total_shows": 18,
+          "best_award": "KCHP",
+          "rank_score": 9370,
+          "rank": 1,
+          "titles": {
+            "BIS_PUPPY": 1,
+            "BIS_BABY": 1,
+            "KCHP": 1,
+            "VKCHP": 3,
+            "YKCHK": 2,
+            "YKCHP": 3,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1498774681",
+          "name_lat": "CAVACORNS KLEVER BLOSSOM",
+          "name_ru": "",
+          "breed": "КАВАЛЕР КИНГ ЧАРЛЬЗ СПАНИЕЛЬ",
+          "sex": "",
+          "total_shows": 14,
+          "best_award": "KCHP",
+          "rank_score": 8550,
+          "rank": 2,
+          "titles": {
+            "BOB": 8,
+            "CAC": 3,
+            "JCAC": 4,
+            "CHRKF": 1,
+            "YCHRKF": 1,
+            "KCHK": 3,
+            "KCHP": 1,
+            "VKCHP": 2,
+            "YKCHK": 1,
+            "YKCHP": 2,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "731847498",
+          "name_lat": "GIFTED GLEAM SHINES",
+          "name_ru": "",
+          "breed": "КАВАЛЕР КИНГ ЧАРЛЬЗ СПАНИЕЛЬ",
+          "sex": "",
+          "total_shows": 12,
+          "best_award": "YKCHP",
+          "rank_score": 8020,
+          "rank": 3,
+          "titles": {
+            "BIS_PUPPY": 1,
+            "BOB": 2,
+            "JCAC": 4,
+            "YCHRKF": 1,
+            "VKCHP": 3,
+            "YKCHK": 3,
+            "YKCHP": 3,
+            "R_JCAC": 1,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЛАБРАДОР РЕТРИВЕР",
+      "dog_count": 733,
+      "dogs": [
+        {
+          "id": "860353047",
+          "name_lat": "PRIMA FLORI VALDAY",
+          "name_ru": "ПРИМА ФЛОРИ ВАЛДАЙ",
+          "breed": "ЛАБРАДОР РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 25,
+          "best_award": "KCHK",
+          "rank_score": 8900,
+          "rank": 1,
+          "titles": {
+            "BOB": 4,
+            "CAC": 13,
+            "CHRKF": 10,
+            "KCHK": 14,
+            "CW": 1,
+            "R_CAC": 4,
+            "SS": 5
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "349385121",
+          "name_lat": "ASPINELL TOM",
+          "name_ru": "",
+          "breed": "ЛАБРАДОР РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 27,
+          "best_award": "KCHK",
+          "rank_score": 6300,
+          "rank": 2,
+          "titles": {
+            "BIG": 1,
+            "BOB": 10,
+            "CAC": 20,
+            "CHRKF": 11,
+            "KCHK": 10,
+            "R_CAC": 2,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "698462975",
+          "name_lat": "ХИТ ОФ ХИТ ЭМПИРЕЙ",
+          "name_ru": "",
+          "breed": "ЛАБРАДОР РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 14,
+          "best_award": "YKCHP",
+          "rank_score": 6050,
+          "rank": 3,
+          "titles": {
+            "BOB": 4,
+            "CAC": 4,
+            "JCAC": 5,
+            "CHRKF": 3,
+            "YCHRKF": 3,
+            "KCHK": 4,
+            "VKCHP": 1,
+            "YKCHK": 3,
+            "YKCHP": 1,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "НЕМЕЦКАЯ ОВЧАРКА К-Ш",
+      "dog_count": 388,
+      "dogs": [
+        {
+          "id": "345747066",
+          "name_lat": "ALLEMO HAUS PANK",
+          "name_ru": "",
+          "breed": "НЕМЕЦКАЯ ОВЧАРКА К-Ш",
+          "sex": "",
+          "total_shows": 11,
+          "best_award": "YKCHK",
+          "rank_score": 2840,
+          "rank": 1,
+          "titles": {
+            "BOB": 3,
+            "CAC": 3,
+            "CHRKF": 2,
+            "YKCHK": 6,
+            "YSS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "950190316",
+          "name_lat": "КРИСТАЛЬ ФОМ МАИР ХОФ",
+          "name_ru": "КРИСТАЛЬ ФОМ МАИР ХОФ",
+          "breed": "НЕМЕЦКАЯ ОВЧАРКА К-Ш",
+          "sex": "",
+          "total_shows": 5,
+          "best_award": "KCHK",
+          "rank_score": 2400,
+          "rank": 2,
+          "titles": {
+            "KCHK": 4
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "667902932",
+          "name_lat": "МАРВИЛ ЮНИОН ТОР",
+          "name_ru": "МАРВИЛ ЮНИОН ТОР",
+          "breed": "НЕМЕЦКАЯ ОВЧАРКА К-Ш",
+          "sex": "",
+          "total_shows": 8,
+          "best_award": "KCHK",
+          "rank_score": 2100,
+          "rank": 3,
+          "titles": {
+            "KCHK": 3,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "АМЕРИКАНСКИЙ СТАФФОРДШИРСКИЙ ТЕРЬЕР",
+      "dog_count": 655,
+      "dogs": [
+        {
+          "id": "1912754729",
+          "name_lat": "INFANT IZ DOMA LANKASTER",
+          "name_ru": "ИНФАНТ ИЗ ДОМА ЛАНКАСТЕР",
+          "breed": "АМЕРИКАНСКИЙ СТАФФОРДШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 33,
+          "best_award": "KCHK",
+          "rank_score": 10400,
+          "rank": 1,
+          "titles": {
+            "BOB": 12,
+            "CAC": 21,
+            "CHRKF": 13,
+            "KCHK": 17,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "351576478",
+          "name_lat": "FAITER MARY JANE",
+          "name_ru": "",
+          "breed": "АМЕРИКАНСКИЙ СТАФФОРДШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 32,
+          "best_award": "KCHK",
+          "rank_score": 10200,
+          "rank": 2,
+          "titles": {
+            "BOB": 14,
+            "CAC": 18,
+            "JCAC": 3,
+            "CHRKF": 16,
+            "YCHRKF": 1,
+            "KCHK": 15,
+            "YKCHK": 2,
+            "R_CAC": 4,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "288471778",
+          "name_lat": "AST POINT KLUB I'ICE AND FIRE",
+          "name_ru": "",
+          "breed": "АМЕРИКАНСКИЙ СТАФФОРДШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 33,
+          "best_award": "KCHK",
+          "rank_score": 7490,
+          "rank": 3,
+          "titles": {
+            "BIS_JUNIOR": 2,
+            "BIG": 3,
+            "BOB": 6,
+            "JCAC": 20,
+            "YCHRKF": 15,
+            "KCHK": 1,
+            "YKCHK": 15,
+            "R_JCAC": 5,
+            "YSS": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "НЕМЕЦКИЙ ШПИЦ ТОЙ (ПОМЕРАНСКИЙ)",
+      "dog_count": 321,
+      "dogs": [
+        {
+          "id": "7812041",
+          "name_lat": "BELLISSIMO STAR RED ROBIN HOOD",
+          "name_ru": "",
+          "breed": "НЕМЕЦКИЙ ШПИЦ ТОЙ (ПОМЕРАНСКИЙ)",
+          "sex": "",
+          "total_shows": 56,
+          "best_award": "KCHK",
+          "rank_score": 12200,
+          "rank": 1,
+          "titles": {
+            "BIS": 1,
+            "BIG": 3,
+            "BOB": 42,
+            "BOS": 1,
+            "CAC": 45,
+            "CHRKF": 26,
+            "P_MOSCOW": 1,
+            "KCHK": 20,
+            "CW": 1,
+            "R_CAC": 5,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1595096419",
+          "name_lat": "SHINY SHI SHAKIRA",
+          "name_ru": "",
+          "breed": "НЕМЕЦКИЙ ШПИЦ ТОЙ (ПОМЕРАНСКИЙ)",
+          "sex": "",
+          "total_shows": 41,
+          "best_award": "KCHK",
+          "rank_score": 12200,
+          "rank": 2,
+          "titles": {
+            "BIG": 1,
+            "BOB": 33,
+            "CAC": 36,
+            "CHRKF": 32,
+            "P_MOSCOW": 1,
+            "KCHK": 20,
+            "CW": 1,
+            "R_CAC": 2,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "548760052",
+          "name_lat": "POMSTYLE UNIQUE ROYAL GOLD",
+          "name_ru": "",
+          "breed": "НЕМЕЦКИЙ ШПИЦ ТОЙ (ПОМЕРАНСКИЙ)",
+          "sex": "",
+          "total_shows": 42,
+          "best_award": "KCHK",
+          "rank_score": 10770,
+          "rank": 3,
+          "titles": {
+            "CAC": 18,
+            "JCAC": 15,
+            "CHRKF": 6,
+            "YCHRKF": 15,
+            "KCHK": 8,
+            "YKCHK": 12,
+            "CW": 2,
+            "R_CAC": 3,
+            "R_JCAC": 1,
+            "SS": 5,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "СРЕДНЕАЗИАТСКАЯ ОВЧАРКА",
+      "dog_count": 521,
+      "dogs": [
+        {
+          "id": "1857416102",
+          "name_lat": "БИШЕНЕЛИ УНО ИЗ ЗАПРУДА",
+          "name_ru": "",
+          "breed": "СРЕДНЕАЗИАТСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 8,
+          "best_award": "YKCHP",
+          "rank_score": 6600,
+          "rank": 1,
+          "titles": {
+            "BOB": 1,
+            "JCAC": 3,
+            "YCHRKF": 2,
+            "VKCHP": 3,
+            "YKCHP": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1272206795",
+          "name_lat": "DAYMON",
+          "name_ru": "ДАЙМОН",
+          "breed": "СРЕДНЕАЗИАТСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 10,
+          "best_award": "YKCHP",
+          "rank_score": 6200,
+          "rank": 2,
+          "titles": {
+            "JCAC": 2,
+            "VKCHP": 2,
+            "YKCHK": 4,
+            "YKCHP": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1598095482",
+          "name_lat": "ТРАЙПЛ ТРАСТ ЯНАЯ",
+          "name_ru": "ТРАЙПЛ ТРАСТ ЯНАЯ",
+          "breed": "СРЕДНЕАЗИАТСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 26,
+          "best_award": "KCHK",
+          "rank_score": 6050,
+          "rank": 3,
+          "titles": {
+            "BIS": 3,
+            "BIS_JUNIOR": 1,
+            "BIG": 3,
+            "BOB": 10,
+            "CAC": 4,
+            "JCAC": 10,
+            "CHRKF": 4,
+            "YCHRKF": 2,
+            "KCHK": 6,
+            "YKCHK": 5,
+            "R_CAC": 1,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ПУДЕЛЬ ТОЙ",
+      "dog_count": 391,
+      "dogs": [
+        {
+          "id": "246949101",
+          "name_lat": "SOLNECHNYI LEV MON CHER",
+          "name_ru": "",
+          "breed": "ПУДЕЛЬ ТОЙ",
+          "sex": "",
+          "total_shows": 15,
+          "best_award": "KCHK",
+          "rank_score": 7300,
+          "rank": 1,
+          "titles": {
+            "BOB": 9,
+            "CAC": 12,
+            "CHRKF": 11,
+            "KCHK": 12,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1040688153",
+          "name_lat": "ВАНИЛЬ ДЛЯ МОЕЙ ДУШИ",
+          "name_ru": "ВАНИЛЬ ДЛЯ МОЕЙ ДУШИ",
+          "breed": "ПУДЕЛЬ ТОЙ",
+          "sex": "",
+          "total_shows": 44,
+          "best_award": "KCHK",
+          "rank_score": 7200,
+          "rank": 2,
+          "titles": {
+            "BOB": 30,
+            "CAC": 30,
+            "JCAC": 5,
+            "CHRKF": 14,
+            "KCHK": 12
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1306194679",
+          "name_lat": "EVAN PERFECT FOR ME",
+          "name_ru": "",
+          "breed": "ПУДЕЛЬ ТОЙ",
+          "sex": "",
+          "total_shows": 26,
+          "best_award": "KCHK",
+          "rank_score": 6600,
+          "rank": 3,
+          "titles": {
+            "BOB": 24,
+            "CAC": 24,
+            "CHRKF": 13,
+            "KCHK": 11
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЗОЛОТИСТЫЙ РЕТРИВЕР",
+      "dog_count": 546,
+      "dogs": [
+        {
+          "id": "1376939004",
+          "name_lat": "PUELLO ORIS L'AMOUR EST COMME LE VENT",
+          "name_ru": "",
+          "breed": "ЗОЛОТИСТЫЙ РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 13,
+          "best_award": "YKCHP",
+          "rank_score": 7390,
+          "rank": 1,
+          "titles": {
+            "BOB": 3,
+            "CAC": 4,
+            "JCAC": 4,
+            "CHRKF": 4,
+            "YCHRKF": 3,
+            "KCHK": 6,
+            "VKCHP": 1,
+            "YKCHK": 3,
+            "YKCHP": 1,
+            "R_JCAC": 1,
+            "SS": 1,
+            "YSS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1653730991",
+          "name_lat": "GOLDEN HAPPINESS PROSERPINE VIVIAN",
+          "name_ru": "",
+          "breed": "ЗОЛОТИСТЫЙ РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 12,
+          "best_award": "YKCHP",
+          "rank_score": 6270,
+          "rank": 2,
+          "titles": {
+            "BOB": 1,
+            "JCAC": 3,
+            "YCHRKF": 3,
+            "VKCHP": 2,
+            "YKCHK": 4,
+            "YKCHP": 2,
+            "R_JCAC": 2,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "863960518",
+          "name_lat": "ZORRO IZ DOLINY SOLNCA",
+          "name_ru": "",
+          "breed": "ЗОЛОТИСТЫЙ РЕТРИВЕР",
+          "sex": "",
+          "total_shows": 20,
+          "best_award": "KCHK",
+          "rank_score": 5700,
+          "rank": 3,
+          "titles": {
+            "BIG": 1,
+            "BOB": 4,
+            "CAC": 5,
+            "CHRKF": 3,
+            "KCHK": 9,
+            "R_CAC": 1,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ПАПИЙОН",
+      "dog_count": 513,
+      "dogs": [
+        {
+          "id": "1805760875",
+          "name_lat": "ШИШКИН ШАРМ ПИЖОН",
+          "name_ru": "ШИШКИН ШАРМ ПИЖОН",
+          "breed": "КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ПАПИЙОН",
+          "sex": "",
+          "total_shows": 10,
+          "best_award": "KCHP",
+          "rank_score": 7420,
+          "rank": 1,
+          "titles": {
+            "BOB": 3,
+            "CAC": 2,
+            "JCAC": 5,
+            "YCHRKF": 5,
+            "KCHK": 1,
+            "KCHP": 3,
+            "YKCHK": 3,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1844523763",
+          "name_lat": "FASHION FIRST CHA CHA CHA",
+          "name_ru": "",
+          "breed": "КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ПАПИЙОН",
+          "sex": "",
+          "total_shows": 26,
+          "best_award": "KCHK",
+          "rank_score": 5600,
+          "rank": 2,
+          "titles": {
+            "BOB": 8,
+            "CAC": 21,
+            "CHRKF": 10,
+            "KCHK": 9,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1978390120",
+          "name_lat": "AMELIA CELESTIAL STAR",
+          "name_ru": "",
+          "breed": "КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ ПАПИЙОН",
+          "sex": "",
+          "total_shows": 16,
+          "best_award": "KCHK",
+          "rank_score": 5600,
+          "rank": 3,
+          "titles": {
+            "BOB": 7,
+            "CAC": 13,
+            "CHRKF": 9,
+            "KCHK": 9,
+            "CW": 2,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЧИХУАХУА К-Ш",
+      "dog_count": 264,
+      "dogs": [
+        {
+          "id": "912794209",
+          "name_lat": "KROSH VEZDE HOROSH",
+          "name_ru": "КРОШ ВЕЗДЕ ХОРОШ",
+          "breed": "ЧИХУАХУА К-Ш",
+          "sex": "",
+          "total_shows": 12,
+          "best_award": "YKCHP",
+          "rank_score": 7950,
+          "rank": 1,
+          "titles": {
+            "BOB": 3,
+            "JCAC": 5,
+            "YCHRKF": 1,
+            "VKCHP": 3,
+            "YKCHK": 3,
+            "YKCHP": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "75010197",
+          "name_lat": "MARVEL HAUS DRAKARIS",
+          "name_ru": "",
+          "breed": "ЧИХУАХУА К-Ш",
+          "sex": "",
+          "total_shows": 17,
+          "best_award": "YKCHP",
+          "rank_score": 7950,
+          "rank": 2,
+          "titles": {
+            "BOB": 3,
+            "LYU": 2,
+            "JCAC": 14,
+            "YCHRKF": 14,
+            "YP_RUSSIA": 1,
+            "YP_MOSCOW": 1,
+            "KCHK": 1,
+            "YKCHK": 11,
+            "YKCHP": 2,
+            "CW": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "719362608",
+          "name_lat": "INFANTA CHIQUITA OT VEDERNIKOVA",
+          "name_ru": "",
+          "breed": "ЧИХУАХУА К-Ш",
+          "sex": "",
+          "total_shows": 11,
+          "best_award": "YKCHP",
+          "rank_score": 6950,
+          "rank": 3,
+          "titles": {
+            "BOB": 3,
+            "CAC": 2,
+            "JCAC": 4,
+            "CHRKF": 1,
+            "YCHRKF": 3,
+            "KCHK": 2,
+            "VKCHP": 2,
+            "YKCHK": 3,
+            "YKCHP": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ФРАНЦУЗСКИЙ БУЛЬДОГ",
+      "dog_count": 508,
+      "dogs": [
+        {
+          "id": "1979178350",
+          "name_lat": "ASTARTA AGERATUM KARDINAL BORDO",
+          "name_ru": "АСТАРТА АГЕРАТУМ КАРДИНАЛ БОРДО",
+          "breed": "ФРАНЦУЗСКИЙ БУЛЬДОГ",
+          "sex": "",
+          "total_shows": 25,
+          "best_award": "KCHK",
+          "rank_score": 8700,
+          "rank": 1,
+          "titles": {
+            "BOB": 16,
+            "BOS": 1,
+            "CAC": 17,
+            "CHRKF": 17,
+            "P_RUSSIA": 1,
+            "KCHK": 14,
+            "CW": 1,
+            "R_CAC": 5,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1262038338",
+          "name_lat": "DASHIN DOM DARINA",
+          "name_ru": "Дашин Дом Дарина",
+          "breed": "ФРАНЦУЗСКИЙ БУЛЬДОГ",
+          "sex": "",
+          "total_shows": 18,
+          "best_award": "KCHK",
+          "rank_score": 7200,
+          "rank": 2,
+          "titles": {
+            "BOB": 2,
+            "CAC": 12,
+            "CHRKF": 8,
+            "KCHK": 12,
+            "CW": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1287854319",
+          "name_lat": "СНЕГИЗИ СТАР ОЛЬФ",
+          "name_ru": "СНЕГИЗИ СТАР ОЛЬФ",
+          "breed": "ФРАНЦУЗСКИЙ БУЛЬДОГ",
+          "sex": "",
+          "total_shows": 7,
+          "best_award": "KCHP",
+          "rank_score": 6600,
+          "rank": 3,
+          "titles": {
+            "BOB": 1,
+            "CAC": 3,
+            "CHRKF": 1,
+            "KCHK": 2,
+            "KCHP": 3
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЧИХУАХУА Д-Ш",
+      "dog_count": 308,
+      "dogs": [
+        {
+          "id": "1695992076",
+          "name_lat": "OLERY-UMY EMIRALD (LONG COAT)",
+          "name_ru": "",
+          "breed": "ЧИХУАХУА Д-Ш",
+          "sex": "",
+          "total_shows": 28,
+          "best_award": "KCHK",
+          "rank_score": 11170,
+          "rank": 1,
+          "titles": {
+            "BOB": 18,
+            "LYU": 2,
+            "CAC": 14,
+            "JCAC": 9,
+            "CHRKF": 12,
+            "YCHRKF": 9,
+            "YP_RUSSIA": 1,
+            "YP_MOSCOW": 1,
+            "KCHK": 14,
+            "YKCHK": 6,
+            "CW": 2,
+            "R_JCAC": 1,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1594034556",
+          "name_lat": "MARVEL HAUS DEYNA (LONG COAT)",
+          "name_ru": "",
+          "breed": "ЧИХУАХУА Д-Ш",
+          "sex": "",
+          "total_shows": 24,
+          "best_award": "YKCHP",
+          "rank_score": 8250,
+          "rank": 2,
+          "titles": {
+            "BOB": 18,
+            "CAC": 7,
+            "JCAC": 13,
+            "CHRKF": 7,
+            "YCHRKF": 12,
+            "KCHK": 3,
+            "YKCHK": 9,
+            "YKCHP": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1414610005",
+          "name_lat": "ПАИЗ АНЖЭЛО УСЛАДА",
+          "name_ru": "ПАИЗ АНЖЭЛО УСЛАДА",
+          "breed": "ЧИХУАХУА Д-Ш",
+          "sex": "",
+          "total_shows": 29,
+          "best_award": "KCHK",
+          "rank_score": 5620,
+          "rank": 3,
+          "titles": {
+            "BIS": 1,
+            "BIS_JUNIOR": 1,
+            "BIG": 2,
+            "BOB": 12,
+            "CAC": 4,
+            "JCAC": 14,
+            "CHRKF": 3,
+            "YCHRKF": 8,
+            "KCHK": 4,
+            "YKCHK": 7,
+            "R_JCAC": 3,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "АВСТРАЛИЙСКАЯ ОВЧАРКА",
+      "dog_count": 546,
+      "dogs": [
+        {
+          "id": "3633729",
+          "name_lat": "SHOT'N STOUT MICHELANGELO",
+          "name_ru": "",
+          "breed": "АВСТРАЛИЙСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 27,
+          "best_award": "KCHP",
+          "rank_score": 21250,
+          "rank": 1,
+          "titles": {
+            "BIS_JUNIOR": 1,
+            "BIS_PUPPY": 2,
+            "BIG": 1,
+            "BOB": 15,
+            "LYU": 2,
+            "JCAC": 18,
+            "YCHRKF": 17,
+            "YP_RUSSIA": 1,
+            "YP_MOSCOW": 1,
+            "KCHP": 3,
+            "VKCHP": 4,
+            "YKCHK": 13,
+            "YKCHP": 5,
+            "CW": 2
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "722036944",
+          "name_lat": "IMAS STARS LOGICHNYI VYBOR",
+          "name_ru": "",
+          "breed": "АВСТРАЛИЙСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 26,
+          "best_award": "KCHP",
+          "rank_score": 20110,
+          "rank": 2,
+          "titles": {
+            "BIS_BABY": 1,
+            "BOB": 9,
+            "JCAC": 11,
+            "YCHRKF": 3,
+            "KCHP": 2,
+            "VKCHP": 7,
+            "YKCHK": 2,
+            "YKCHP": 7,
+            "R_JCAC": 3,
+            "YSS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1677943873",
+          "name_lat": "BRIGHTTOUCH MEKE WAVES MOVE MOUNTAINS",
+          "name_ru": "",
+          "breed": "АВСТРАЛИЙСКАЯ ОВЧАРКА",
+          "sex": "",
+          "total_shows": 26,
+          "best_award": "YKCHP",
+          "rank_score": 19770,
+          "rank": 3,
+          "titles": {
+            "BOB": 8,
+            "CAC": 15,
+            "JCAC": 5,
+            "CHRKF": 9,
+            "YCHRKF": 5,
+            "KCHK": 6,
+            "VKCHP": 6,
+            "YKCHK": 6,
+            "YKCHP": 6,
+            "R_JCAC": 1,
+            "SS": 2,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "СИБА",
+      "dog_count": 366,
+      "dogs": [
+        {
+          "id": "1763150591",
+          "name_lat": "SATELLIGHT LIFE HIME",
+          "name_ru": "",
+          "breed": "СИБА",
+          "sex": "",
+          "total_shows": 22,
+          "best_award": "KCHK",
+          "rank_score": 7900,
+          "rank": 1,
+          "titles": {
+            "BOB": 13,
+            "CAC": 21,
+            "CHRKF": 19,
+            "KCHK": 13,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "187338691",
+          "name_lat": "EKATO KADZUKEMONO DAIKI",
+          "name_ru": "",
+          "breed": "СИБА",
+          "sex": "",
+          "total_shows": 9,
+          "best_award": "YKCHP",
+          "rank_score": 7050,
+          "rank": 2,
+          "titles": {
+            "BIG": 1,
+            "BOB": 1,
+            "JCAC": 4,
+            "VKCHP": 3,
+            "YKCHK": 1,
+            "YKCHP": 3,
+            "R_JCAC": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1052190300",
+          "name_lat": "SATELLIGHT LIFE DIAMOND",
+          "name_ru": "",
+          "breed": "СИБА",
+          "sex": "",
+          "total_shows": 3,
+          "best_award": "YKCHP",
+          "rank_score": 6200,
+          "rank": 3,
+          "titles": {
+            "KCHK": 3,
+            "VKCHP": 2,
+            "YKCHP": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ДОБЕРМАН",
+      "dog_count": 492,
+      "dogs": [
+        {
+          "id": "1958673316",
+          "name_lat": "EXCLUSIVE STAR NEBESNYI IMPERATOR",
+          "name_ru": "",
+          "breed": "ДОБЕРМАН",
+          "sex": "",
+          "total_shows": 7,
+          "best_award": "KCHP",
+          "rank_score": 10200,
+          "rank": 1,
+          "titles": {
+            "BOB": 1,
+            "KCHP": 2,
+            "VKCHP": 3,
+            "YKCHP": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "33455890",
+          "name_lat": "ERIA PRO UNA URSELA",
+          "name_ru": "ЭРИА ПРО УНА УРСЕЛА",
+          "breed": "ДОБЕРМАН",
+          "sex": "",
+          "total_shows": 38,
+          "best_award": "KCHK",
+          "rank_score": 8700,
+          "rank": 2,
+          "titles": {
+            "BOB": 18,
+            "CAC": 27,
+            "JCAC": 2,
+            "CHRKF": 16,
+            "KCHK": 14,
+            "R_CAC": 1,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1003892481",
+          "name_lat": "BEAUTIFUL TRIUMPH ARES",
+          "name_ru": "",
+          "breed": "ДОБЕРМАН",
+          "sex": "",
+          "total_shows": 12,
+          "best_award": "YKCHP",
+          "rank_score": 7600,
+          "rank": 3,
+          "titles": {
+            "BOB": 1,
+            "CAC": 1,
+            "JCAC": 3,
+            "CHRKF": 1,
+            "YCHRKF": 3,
+            "KCHK": 2,
+            "VKCHP": 2,
+            "YKCHK": 4,
+            "YKCHP": 2,
+            "R_JCAC": 1,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ИТАЛЬЯНСКИЙ КАНЕ КОРСО",
+      "dog_count": 256,
+      "dogs": [
+        {
+          "id": "525440890",
+          "name_lat": "VYBOR IMPERATORA ROZOVYY ZAKAT",
+          "name_ru": "ВЫБОР ИМПЕРАТОРА РОЗОВЫЙ ЗАКАТ",
+          "breed": "ИТАЛЬЯНСКИЙ КАНЕ КОРСО",
+          "sex": "",
+          "total_shows": 12,
+          "best_award": "KCHP",
+          "rank_score": 9700,
+          "rank": 1,
+          "titles": {
+            "BOB": 7,
+            "CAC": 10,
+            "CHRKF": 4,
+            "KCHK": 1,
+            "KCHP": 5,
+            "R_CAC": 1,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1209982507",
+          "name_lat": "OLLADA ARLEKIN URANIYA",
+          "name_ru": "ОЛЛАДА АРЛЕКИН УРАНИЯ",
+          "breed": "ИТАЛЬЯНСКИЙ КАНЕ КОРСО",
+          "sex": "",
+          "total_shows": 18,
+          "best_award": "KCHP",
+          "rank_score": 7900,
+          "rank": 2,
+          "titles": {
+            "BOB": 10,
+            "CAC": 15,
+            "CHRKF": 7,
+            "KCHK": 1,
+            "KCHP": 4,
+            "R_CAC": 2,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1869528305",
+          "name_lat": "OLIMPIUS PRIDE APPLE FOR RING OF DESTINY",
+          "name_ru": "",
+          "breed": "ИТАЛЬЯНСКИЙ КАНЕ КОРСО",
+          "sex": "",
+          "total_shows": 30,
+          "best_award": "KCHP",
+          "rank_score": 7400,
+          "rank": 3,
+          "titles": {
+            "BOB": 18,
+            "CAC": 21,
+            "CHRKF": 20,
+            "KCHK": 6,
+            "KCHP": 2,
+            "CW": 1,
+            "R_CAC": 4,
+            "SS": 2
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЙОРКШИРСКИЙ ТЕРЬЕР",
+      "dog_count": 301,
+      "dogs": [
+        {
+          "id": "1597384025",
+          "name_lat": "WAY TO DREAM YUVELIR",
+          "name_ru": "",
+          "breed": "ЙОРКШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 14,
+          "best_award": "YKCHP",
+          "rank_score": 7400,
+          "rank": 1,
+          "titles": {
+            "BOB": 1,
+            "CAC": 5,
+            "CHRKF": 2,
+            "KCHK": 3,
+            "VKCHP": 2,
+            "YKCHK": 2,
+            "YKCHP": 2,
+            "SS": 3
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "561129584",
+          "name_lat": "SILKHOPE ROSKOSHNYY PODAROK",
+          "name_ru": "",
+          "breed": "ЙОРКШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 11,
+          "best_award": "KCHP",
+          "rank_score": 5420,
+          "rank": 2,
+          "titles": {
+            "JCAC": 5,
+            "YCHRKF": 4,
+            "KCHP": 1,
+            "VKCHP": 1,
+            "YKCHK": 3,
+            "YKCHP": 1,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1122657308",
+          "name_lat": "ROYAL FIREWORKS OPTIMIST",
+          "name_ru": "",
+          "breed": "ЙОРКШИРСКИЙ ТЕРЬЕР",
+          "sex": "",
+          "total_shows": 7,
+          "best_award": "KCHP",
+          "rank_score": 5350,
+          "rank": 3,
+          "titles": {
+            "BOB": 3,
+            "JCAC": 4,
+            "KCHP": 1,
+            "VKCHP": 1,
+            "YKCHK": 3,
+            "YKCHP": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "ЦВЕРГПИНЧЕР",
+      "dog_count": 385,
+      "dogs": [
+        {
+          "id": "20043851",
+          "name_lat": "STRONG FIRE GALAXY DREAM (Изм. Реш ВК 25.06.2026 в.33)",
+          "name_ru": "",
+          "breed": "ЦВЕРГПИНЧЕР",
+          "sex": "",
+          "total_shows": 35,
+          "best_award": "KCHK",
+          "rank_score": 13300,
+          "rank": 1,
+          "titles": {
+            "BIS": 1,
+            "BIG": 3,
+            "BOB": 17,
+            "CAC": 21,
+            "CHRKF": 14,
+            "KCHK": 22,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1602783154",
+          "name_lat": "SLAVJANKA VASSABI VIP",
+          "name_ru": "",
+          "breed": "ЦВЕРГПИНЧЕР",
+          "sex": "",
+          "total_shows": 25,
+          "best_award": "KCHK",
+          "rank_score": 10900,
+          "rank": 2,
+          "titles": {
+            "BIS": 1,
+            "BIG": 1,
+            "BOB": 21,
+            "BOS": 1,
+            "CAC": 22,
+            "CHRKF": 22,
+            "P_RUSSIA": 1,
+            "KCHK": 18,
+            "CW": 1,
+            "R_CAC": 1,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "1696197933",
+          "name_lat": "SILA SIBIRI NOVYI GEROY",
+          "name_ru": "",
+          "breed": "ЦВЕРГПИНЧЕР",
+          "sex": "",
+          "total_shows": 35,
+          "best_award": "KCHK",
+          "rank_score": 9970,
+          "rank": 3,
+          "titles": {
+            "BIS_JUNIOR": 1,
+            "BOB": 7,
+            "CAC": 7,
+            "JCAC": 12,
+            "CHRKF": 5,
+            "YCHRKF": 6,
+            "KCHK": 9,
+            "YKCHK": 10,
+            "R_JCAC": 1,
+            "YSS": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    },
+    {
+      "breed": "МОПС",
+      "dog_count": 405,
+      "dogs": [
+        {
+          "id": "593453793",
+          "name_lat": "RUS KARTEL MAJOR HOOP",
+          "name_ru": "",
+          "breed": "МОПС",
+          "sex": "",
+          "total_shows": 46,
+          "best_award": "YKCHK",
+          "rank_score": 9550,
+          "rank": 1,
+          "titles": {
+            "BIS_JUNIOR": 3,
+            "BIG": 2,
+            "BOB": 24,
+            "CAC": 5,
+            "JCAC": 30,
+            "CHRKF": 1,
+            "YCHRKF": 27,
+            "YKCHK": 20,
+            "R_JCAC": 5,
+            "SS": 2,
+            "YSS": 5
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "718522249",
+          "name_lat": "MASVET SVIT-DRIM DIVNAYA NOCH'",
+          "name_ru": "",
+          "breed": "МОПС",
+          "sex": "",
+          "total_shows": 8,
+          "best_award": "YKCHP",
+          "rank_score": 8100,
+          "rank": 2,
+          "titles": {
+            "BOB": 1,
+            "CAC": 4,
+            "CHRKF": 2,
+            "KCHK": 6,
+            "VKCHP": 2,
+            "YKCHP": 2,
+            "SS": 1
+          },
+          "competition_dog_id": null
+        },
+        {
+          "id": "314699968",
+          "name_lat": "МЭЙДЖИТ СТАЙЛ ВЕНЕЦИЯ",
+          "name_ru": "МЭЙДЖИТ СТАЙЛ ВЕНЕЦИЯ",
+          "breed": "МОПС",
+          "sex": "",
+          "total_shows": 16,
+          "best_award": "YKCHP",
+          "rank_score": 7300,
+          "rank": 3,
+          "titles": {
+            "BOB": 3,
+            "CAC": 4,
+            "JCAC": 5,
+            "CHRKF": 2,
+            "YCHRKF": 3,
+            "KCHK": 4,
+            "VKCHP": 1,
+            "YKCHK": 6,
+            "YKCHP": 1
+          },
+          "competition_dog_id": null
+        }
+      ]
+    }
+  ],
+  "updated_at": "2026-12-07"
 }
