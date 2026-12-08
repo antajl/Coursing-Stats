@@ -106,12 +106,13 @@ function createEventRowHtml(ev, trackedIds) {
 
         <div class="comp-center">
           <div class="comp-line-top">
-            <span class="comp-city">${escapeHtml(location)}</span>
-            ${rank ? `<span class="comp-tag tag-rank">${escapeHtml(rank)}</span>` : ''}
+            <span class="comp-city">${escapeHtml(rank || 'Соревнование РКФ')}</span>
             ${protocolBadge}
             ${notePill}
           </div>
-          <div class="comp-club" title="${escapeHtml(club)}">${escapeHtml(club)}</div>
+          <div class="comp-club" title="${escapeHtml(location)} — ${escapeHtml(club)}">
+            <strong class="comp-loc-inline">${escapeHtml(location)}</strong> · ${escapeHtml(club)}
+          </div>
         </div>
 
         <div class="comp-head-right">

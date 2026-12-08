@@ -6,6 +6,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   background: var(--card-bg);
   border: 1px solid rgba(195, 168, 128, 0.55);
   border-radius: 10px;
