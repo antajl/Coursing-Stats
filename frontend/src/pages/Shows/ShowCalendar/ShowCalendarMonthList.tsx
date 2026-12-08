@@ -1,7 +1,9 @@
-import { useMemo, type RefObject } from 'react'
+import { useMemo } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { RkfCalendarGroup } from '../showCalendarGroup'
 import { ShowCalendarRow } from './ShowCalendarRow'
+import LoadMoreButton from '../../../components/ui/LoadMoreButton'
+import ShowCalendarHint from './ShowCalendarHint'
 
 export type ShowCalendarFlatRow =
   | { kind: 'month'; key: string; label: string; count: number }
@@ -12,7 +14,9 @@ export interface ShowCalendarMonthListProps {
   expandedKeys: Set<string>
   onToggleExpanded: (key: string) => void
   hasMore: boolean
-  loadMoreRef: RefObject<HTMLDivElement | null>
+  remaining: number
+  onLoadMore: () => void
+  calendarUpdatedAt?: string | null
   prevMonthLabel?: string | null
   nextMonthLabel?: string | null
   onGoPrev?: () => void
@@ -33,7 +37,9 @@ export function ShowCalendarMonthList({
   expandedKeys,
   onToggleExpanded,
   hasMore,
-  loadMoreRef,
+  remaining,
+  onLoadMore,
+  calendarUpdatedAt,
   prevMonthLabel,
   nextMonthLabel,
   onGoPrev,
@@ -73,15 +79,20 @@ export function ShowCalendarMonthList({
 
   return (
     <div className="space-y-4">
-      {monthChunks.map((chunk) => (
+      {monthChunks.map((chunk, idx) => (
         <div key={chunk.key} className="min-w-0">
           <div className="cs-glass-card min-w-0 overflow-hidden rounded-2xl bg-white flex flex-col">
             {/* Шапка месяца в стиле рейтинга (DoninoColumnPlaque asHeader) с кнопками навигации */}
-            <div className="relative flex min-h-11 items-center justify-between gap-1.5 border-b border-[rgba(195,168,128,0.55)] bg-cream-100/90 px-3 sm:px-4 py-1.5">
+            <div className="relative flex min-h-11 items-center justify-between gap-1.5 border-b border-camel-300/60 bg-cream-100 px-3 sm:px-4 py-1.5">
               <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink">
                 <h2 className="relative z-[1] text-xs sm:text-sm font-bold uppercase tracking-wider text-camel-800 truncate">
                   {chunk.label}
                 </h2>
+                {idx === 0 && (
+                  <div className="relative z-[1] shrink-0">
+                    <ShowCalendarHint variant="plaque" updatedAt={calendarUpdatedAt} />
+                  </div>
+                )}
                 <span className="relative z-[1] hidden sm:inline text-xs font-semibold text-old-money-600 shrink-0">
                   {formatShowCount(chunk.count)}
                 </span>
@@ -157,14 +168,7 @@ export function ShowCalendarMonthList({
         </div>
       ))}
 
-      {hasMore && (
-        <div
-          ref={loadMoreRef}
-          className="py-4 text-center text-sm text-charcoal-500"
-        >
-          Загрузка…
-        </div>
-      )}
+      {hasMore && <LoadMoreButton remaining={remaining} onClick={onLoadMore} />}
     </div>
   )
 }

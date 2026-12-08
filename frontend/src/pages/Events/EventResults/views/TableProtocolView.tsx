@@ -13,6 +13,7 @@ import { normalizeQualificationAndVc } from '../ResultSummary'
 import { parseDogName } from '../../../../lib/dogName'
 import HoverTooltip from '../../../../components/ui/HoverTooltip'
 import { useInfiniteScroll } from '../../../../hooks/useInfiniteScroll'
+import LoadMoreButton from '../../../../components/ui/LoadMoreButton'
 import ProtocolHeatBadge, { getHeatDistance } from '../components/ProtocolHeatBadge'
 import type { Result } from '../types'
 
@@ -62,11 +63,12 @@ export default function TableProtocolView({
     1
   )
 
-  // Пошаговая (lazy) подгрузка участников при прокрутке страницы
-  const { visibleCount, loadMoreRef } = useInfiniteScroll(
+  // Пошаговая ручная подгрузка участников
+  const { visibleCount, loadMore } = useInfiniteScroll(
     allResults.length,
     [sortedGroupKeys, results],
-    30
+    30,
+    false
   )
 
   // Выбираем целые группы, суммарное число собак в которых укладывается в visibleCount
@@ -395,7 +397,7 @@ export default function TableProtocolView({
               return (
                 <Fragment key={groupKey}>
                   {/* Нативный компактный разделитель группы прямо в таблице на ВСЮ ширину таблицы */}
-                  <tr className="bg-camel-100/75 border-y border-[rgba(195,168,128,0.75)] first:border-t-0 select-none">
+                  <tr className="bg-camel-100/75 border-y border-camel-300/75 first:border-t-0 select-none">
                     <td colSpan={100} className="py-1 px-3">
                       <div className="flex items-center justify-between gap-2 min-w-0">
                         <span className="font-semibold text-xs text-camel-950">
@@ -419,12 +421,10 @@ export default function TableProtocolView({
     </div>
 
     {effectiveHasMore && (
-      <div
-        ref={loadMoreRef}
-        className="py-3 text-center text-xs text-charcoal-500 font-medium select-none"
-      >
-        Загрузка следующих участников…
-      </div>
+      <LoadMoreButton
+        remaining={Math.max(1, allResults.length - visibleCount)}
+        onClick={loadMore}
+      />
     )}
   </div>
   )

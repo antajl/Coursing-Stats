@@ -52,7 +52,7 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
 
       {/* 2. ТЕЛО КАРТОЧКИ: 3 равноправных монолитных сектора */}
       <div className="home-v2-stats-cockpit flex flex-col flex-1 min-h-0 overflow-hidden relative">
-        <div className="flex flex-col flex-1 min-h-0 bg-white/95 divide-y divide-[rgba(195,168,128,0.40)]">
+        <div className="flex flex-col flex-1 min-h-0 bg-white/95 divide-y divide-old-money-300/60">
           {/* Сектор 1: Соревнования борзых */}
           <Link
             to="/competitions/ranking/2026/"

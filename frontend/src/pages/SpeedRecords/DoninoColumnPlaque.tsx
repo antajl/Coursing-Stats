@@ -14,6 +14,7 @@ interface DoninoColumnPlaqueProps {
   count?: number
   countLabel?: string
   action?: ReactNode
+  inlineAction?: ReactNode
   actionPlacement?: 'inline' | 'center' | 'right'
   countClassName?: string
   titleClassName?: string
@@ -26,14 +27,15 @@ export default function DoninoColumnPlaque({
   count,
   countLabel,
   action,
+  inlineAction,
   actionPlacement = 'center',
   countClassName,
   titleClassName,
   asHeader = false,
 }: DoninoColumnPlaqueProps) {
   const shellClass = asHeader
-    ? 'donino-column-plaque relative flex h-10 min-h-10 items-center justify-between border-b border-[rgba(195,168,128,0.55)] bg-cream-100/90 px-3.5'
-    : 'donino-column-plaque relative mb-3 flex h-10 min-h-10 items-center justify-between rounded-xl border border-[rgba(195,168,128,0.75)] bg-cream-100/90 px-3.5 shadow-sm'
+    ? 'donino-column-plaque relative flex h-10 min-h-10 items-center justify-between border-b border-camel-300/60 bg-cream-100 px-3.5'
+    : 'donino-column-plaque relative mb-3 flex h-10 min-h-10 items-center justify-between rounded-xl border border-camel-300/75 bg-cream-100 px-3.5 shadow-sm'
 
   const isInlineAction = actionPlacement === 'inline'
   const isRightAction = actionPlacement === 'right'
@@ -44,6 +46,11 @@ export default function DoninoColumnPlaque({
         <h2 className={`text-xs font-bold uppercase tracking-wider text-camel-800 truncate min-w-0 ${titleClassName || ''}`}>
           {title}
         </h2>
+        {inlineAction && (
+          <div className="flex items-center shrink-0">
+            {inlineAction}
+          </div>
+        )}
         {action && isInlineAction && (
           <div className="flex items-center shrink-0">
             {action}

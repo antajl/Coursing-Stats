@@ -147,12 +147,12 @@ export default function BreedShowsColumns({
   return (
     <div
       id="shows"
-      className="rounded-2xl border border-[rgba(195,168,128,0.70)] bg-white shadow-2xs overflow-hidden scroll-mt-24 md:scroll-mt-28"
+      className="rounded-2xl border border-camel-300/70 bg-white shadow-2xs overflow-hidden scroll-mt-24 md:scroll-mt-28"
     >
       {/* ================= ДЕСКТОПНЫЙ ВИД (>= 1024px): 2 широкие колонки (САС | Моно) ================= */}
       <div className="hidden lg:block w-full">
         {/* Шапка таблицы: 2 плашки дисциплин */}
-        <div className={`grid ${gridClass} divide-x divide-[rgba(195,168,128,0.80)] bg-cream-100/90`}>
+        <div className={`grid ${gridClass} divide-x divide-camel-300/80 bg-cream-100`}>
           {hasShowsCac && (
             <div>
               <BreedDisciplinePlaque
@@ -189,7 +189,7 @@ export default function BreedShowsColumns({
               return (
                 <div
                   key={year}
-                  className={`grid ${gridClass} divide-x divide-[rgba(195,168,128,0.80)] hover:bg-cream-50/50 transition-colors items-center min-h-[52px]`}
+                  className={`grid ${gridClass} divide-x divide-camel-300/80 hover:bg-cream-50/50 transition-colors items-center min-h-[52px]`}
                 >
                   {hasShowsCac && (
                     <div className="px-3.5 py-2 min-w-0 h-full flex items-center">
@@ -219,12 +219,12 @@ export default function BreedShowsColumns({
       {/* ================= МОБИЛЬНЫЙ ВИД (< 1024px): переключатель язычков и свайп ================= */}
       <div className="block lg:hidden w-full">
         {/* Шапка таблицы с язычками перехода */}
-        <div className="donino-column-plaque relative flex h-11 min-h-[44px] items-center justify-between border-b border-[rgba(195,168,128,0.55)] bg-cream-100/90 px-3 select-none overflow-hidden">
+        <div className="donino-column-plaque relative flex h-11 min-h-[44px] items-center justify-between border-b border-camel-300/60 bg-cream-100 px-3 select-none overflow-hidden">
           {prevTab && (
             <button
               type="button"
               onClick={() => setActiveMobileTab(prevTab.id)}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-[#fbf7f0]/85 text-camel-950 font-bold text-[11px] py-1 pl-2.5 pr-3 rounded-r-full border-y border-r border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer select-none"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-cream-50/85 text-camel-950 font-bold text-[11px] py-1 pl-2.5 pr-3 rounded-r-full border-y border-r border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer select-none"
               title={`Перейти: ${prevTab.label}`}
             >
               <ChevronLeft className="w-3.5 h-3.5 text-camel-800 shrink-0" aria-hidden />
@@ -245,7 +245,7 @@ export default function BreedShowsColumns({
             <button
               type="button"
               onClick={() => setActiveMobileTab(nextTab.id)}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-[#fbf7f0]/85 text-camel-950 font-bold text-[11px] py-1 pl-3 pr-2.5 rounded-l-full border-y border-l border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer select-none"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-cream-50/85 text-camel-950 font-bold text-[11px] py-1 pl-3 pr-2.5 rounded-l-full border-y border-l border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer select-none"
               title={`Перейти: ${nextTab.label}`}
             >
               <span className="tracking-tight">{nextTab.label}</span>
@@ -311,7 +311,7 @@ export default function BreedShowsColumns({
         <button
           type="button"
           onClick={() => setIsArchiveExpanded(!isArchiveExpanded)}
-          className="w-full py-2.5 px-4 bg-cream-50/70 hover:bg-cream-100/90 active:bg-cream-200/60 text-xs font-semibold text-charcoal-700 hover:text-camel-800 border-t border-[rgba(195,168,128,0.55)] transition-all flex items-center justify-center gap-1.5 cursor-pointer select-none"
+          className="w-full py-2.5 px-4 bg-cream-50/70 hover:bg-cream-100/90 active:bg-cream-200/60 text-xs font-semibold text-charcoal-700 hover:text-camel-800 border-t border-camel-300/60 transition-all flex items-center justify-center gap-1.5 cursor-pointer select-none"
           aria-expanded={isArchiveExpanded}
         >
           {isArchiveExpanded ? (

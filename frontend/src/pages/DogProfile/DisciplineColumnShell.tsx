@@ -99,12 +99,12 @@ export function DisciplineStatsCard({
     <div
       className={`relative flex shrink-0 flex-col overflow-hidden rounded-xl border bg-white mb-7 lg:mb-0 ${t.cardBorder}`}
     >
-      <div className="donino-column-plaque relative flex h-10 min-h-10 shrink-0 items-center justify-between gap-1.5 border-b border-[rgba(195,168,128,0.55)] bg-cream-100/90 px-3.5">
+      <div className="donino-column-plaque relative flex h-10 min-h-10 shrink-0 items-center justify-between gap-1.5 border-b border-camel-300/60 bg-cream-100 px-3.5">
         {prevTab && (
           <button
             type="button"
             onClick={() => onNavigateTab?.(prevTab.id)}
-            className="lg:hidden absolute left-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-[#fbf7f0]/95 text-camel-950 font-bold text-[11px] py-1 pl-2.5 pr-2.5 rounded-r-full border-y border-r border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer touch-manipulation select-none"
+            className="lg:hidden absolute left-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-cream-50/95 text-camel-950 font-bold text-[11px] py-1 pl-2.5 pr-2.5 rounded-r-full border-y border-r border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer touch-manipulation select-none"
             title={`Перейти: ${prevTab.label}`}
             aria-label={`Перейти: ${prevTab.label}`}
           >
@@ -160,7 +160,7 @@ export function DisciplineStatsCard({
           <button
             type="button"
             onClick={() => onNavigateTab?.(nextTab.id)}
-            className="lg:hidden absolute right-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-[#fbf7f0]/95 text-camel-950 font-bold text-[11px] py-1 pl-2.5 pr-2.5 rounded-l-full border-y border-l border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer touch-manipulation select-none"
+            className="lg:hidden absolute right-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-cream-50/95 text-camel-950 font-bold text-[11px] py-1 pl-2.5 pr-2.5 rounded-l-full border-y border-l border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer touch-manipulation select-none"
             title={`Перейти: ${nextTab.label}`}
             aria-label={`Перейти: ${nextTab.label}`}
           >
@@ -229,7 +229,7 @@ export function DisciplineHistoryCard({
       className={`flex flex-col overflow-hidden rounded-xl border bg-white lg:flex-1 lg:min-h-0 ${t.cardBorder}`}
     >
       {participations != null && participations > 0 ? (
-        <div className="donino-column-plaque relative flex h-9 min-h-9 shrink-0 items-center justify-between gap-2 border-b border-[rgba(195,168,128,0.55)] bg-cream-100/90 px-3.5">
+        <div className="donino-column-plaque relative flex h-9 min-h-9 shrink-0 items-center justify-between gap-2 border-b border-camel-300/60 bg-cream-100 px-3.5">
           <span className="text-xs font-bold text-camel-800 truncate">
             {displayLabel}
           </span>

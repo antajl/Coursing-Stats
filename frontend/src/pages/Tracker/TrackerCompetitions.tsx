@@ -161,7 +161,7 @@ export function TrackerCompetitions({
 
       {/* Monolithic Glass Table */}
       <div className="cs-glass-card bg-white rounded-2xl overflow-hidden shadow-2xs">
-        <div className="relative flex min-h-9 items-center justify-between gap-2 border-b border-[rgba(195,168,128,0.55)] bg-cream-100/90 px-3 sm:px-4 py-1.5">
+        <div className="relative flex min-h-9 items-center justify-between gap-2 border-b border-camel-300/60 bg-cream-100 px-3 sm:px-4 py-1.5">
           <span className="text-[11.5px] font-bold uppercase tracking-wider text-charcoal-700">
             График согласования РКФ {season}
           </span>

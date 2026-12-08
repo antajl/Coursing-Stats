@@ -31,7 +31,7 @@ export const ShowsHallOfFameColumn = memo(function ShowsHallOfFameColumn({
   return (
     <div className="flex flex-col h-full bg-white">
       {/* Plaque Header: matching BreedDisciplinePlaque style */}
-      <div className="donino-column-plaque relative flex h-10 min-h-10 items-center justify-between border-b border-[rgba(195,168,128,0.80)] bg-cream-100/90 px-3.5">
+      <div className="donino-column-plaque relative flex h-10 min-h-10 items-center justify-between border-b border-camel-300/80 bg-cream-100 px-3.5">
         <h2 className="text-xs font-bold uppercase tracking-wider text-camel-800 inline-flex items-center gap-1.5 shrink-0 min-w-0">
           <Crown className="w-3.5 h-3.5 text-camel-700 shrink-0" aria-hidden />
           <span>Зал славы: Выставки</span>

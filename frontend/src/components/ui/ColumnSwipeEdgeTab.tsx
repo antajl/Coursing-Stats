@@ -28,7 +28,7 @@ export function ColumnSwipeEdgeTab({
     <button
       type="button"
       onClick={onClick}
-      className={`lg:hidden absolute top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-[#fbf7f0]/90 text-camel-950 font-bold text-[11px] py-1 border-camel-400/75 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/95 active:scale-95 cursor-pointer touch-manipulation select-none before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] ${sideClasses} ${nudgeShift}`.trim()}
+      className={`lg:hidden absolute top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-cream-50/90 text-camel-950 font-bold text-[11px] py-1 border-camel-400/75 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/95 active:scale-95 cursor-pointer touch-manipulation select-none before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] ${sideClasses} ${nudgeShift}`.trim()}
       title={title ?? `Перейти: ${label}`}
       aria-label={`Перейти: ${label}`}
     >

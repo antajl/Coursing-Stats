@@ -1,6 +1,7 @@
 import EventListRow from './EventListRow'
 import type { CalendarEvent } from './eventListUtils'
 import { useListReveal } from '../../hooks/useListReveal'
+import { EventsArchiveHint } from './EventsToolbar'
 
 function formatEventsCount(count: number): string {
   const mod10 = count % 10
@@ -28,13 +29,20 @@ export default function EventsMonthList({ monthGroups, reveal }: EventsMonthList
 
   return (
     <div ref={listRevealRef} className="space-y-4">
-      {monthGroups.map((group) => (
+      {monthGroups.map((group, idx) => (
         <div key={group.key} className="min-w-0">
           <div className="cs-glass-card min-w-0 overflow-hidden rounded-2xl bg-white flex flex-col">
-            <div className="relative flex h-10 min-h-10 items-center justify-between border-b border-[rgba(195,168,128,0.55)] bg-cream-100/90 px-3.5">
-              <h2 className="relative z-[1] text-xs font-bold uppercase tracking-wider text-camel-800 truncate">
-                {group.label}
-              </h2>
+            <div className="relative flex h-10 min-h-10 items-center justify-between border-b border-camel-300/60 bg-cream-100 px-3.5">
+              <div className="relative z-[1] flex items-center gap-2 min-w-0">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-camel-800 truncate">
+                  {group.label}
+                </h2>
+                {idx === 0 && (
+                  <div className="shrink-0">
+                    <EventsArchiveHint />
+                  </div>
+                )}
+              </div>
               <span className="relative z-[1] ml-auto shrink-0 pl-2 text-xs font-semibold text-old-money-600">
                 {formatEventsCount(group.events.length)}
               </span>

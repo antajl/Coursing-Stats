@@ -14,6 +14,7 @@ import { displayStatusReason } from '../../../../lib/statusReason'
 import { normalizeQualificationAndVc } from '../ResultSummary'
 import { parseDogName } from '../../../../lib/dogName'
 import { useInfiniteScroll } from '../../../../hooks/useInfiniteScroll'
+import LoadMoreButton from '../../../../components/ui/LoadMoreButton'
 import type { Result } from '../types'
 
 interface MobileCardsProtocolViewProps {
@@ -49,10 +50,11 @@ export default function MobileCardsProtocolView({
     return []
   }, [results, groupedResults, sortedGroupKeys])
 
-  const { visibleCount, loadMoreRef } = useInfiniteScroll(
+  const { visibleCount, loadMore } = useInfiniteScroll(
     allResults.length,
     [sortedGroupKeys, results],
-    25
+    25,
+    false
   )
 
   const visibleGroupKeys = useMemo(() => {
@@ -314,7 +316,7 @@ export default function MobileCardsProtocolView({
               className="cs-glass-card overflow-hidden rounded-xl bg-white divide-y divide-old-money-200/80"
             >
               {/* Фирменная плашка группы пород — бесшовно переходит в первую собаку */}
-              <div className="bg-camel-100/80 border-b border-[rgba(195,168,128,0.75)] py-1.5 px-2.5 sm:px-3 select-none flex items-center justify-between gap-2 min-w-0">
+              <div className="bg-camel-100/80 border-b border-camel-300/75 py-1.5 px-2.5 sm:px-3 select-none flex items-center justify-between gap-2 min-w-0">
                 <span className="font-semibold text-[11px] sm:text-xs text-camel-950 leading-tight">
                   {formatGroupTitle(groupKey)}
                 </span>
@@ -334,12 +336,11 @@ export default function MobileCardsProtocolView({
       )}
 
       {effectiveHasMore && (
-        <div
-          ref={loadMoreRef}
-          className="py-3 text-center text-xs text-charcoal-500 font-medium select-none"
-        >
-          Загрузка следующих участников…
-        </div>
+        <LoadMoreButton
+          remaining={Math.max(1, allResults.length - visibleCount)}
+          batchSize={25}
+          onClick={loadMore}
+        />
       )}
     </div>
   )

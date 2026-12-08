@@ -42,9 +42,9 @@ export const BreedHallOfFame = memo(function BreedHallOfFame({
   return (
     <div
       id="hall-of-fame"
-      className="rounded-2xl border border-[rgba(195,168,128,0.70)] bg-white shadow-2xs overflow-hidden scroll-mt-24 md:scroll-mt-28"
+      className="rounded-2xl border border-camel-300/70 bg-white shadow-2xs overflow-hidden scroll-mt-24 md:scroll-mt-28"
     >
-      <div className={`grid grid-cols-1 ${gridColsClass} divide-y lg:divide-y-0 lg:divide-x divide-[rgba(195,168,128,0.80)]`}>
+      <div className={`grid grid-cols-1 ${gridColsClass} divide-y lg:divide-y-0 lg:divide-x divide-camel-300/80`}>
         {hasSport && (
           <SportHallOfFameColumn
             breedNameRu={breedNameRu}

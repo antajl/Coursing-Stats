@@ -96,7 +96,7 @@ export function DogCoursingCriteriaSection({
       className="overflow-hidden rounded-xl border border-forest-200 bg-white"
     >
       {/* Фирменная кремовая шапка-плашка с кнопками в стиле cs-glass-pill */}
-      <div className="donino-column-plaque relative flex min-h-10 flex-wrap items-center justify-between gap-2 border-b border-[rgba(195,168,128,0.55)] bg-cream-100/90 px-3.5 py-1.5">
+      <div className="donino-column-plaque relative flex min-h-10 flex-wrap items-center justify-between gap-2 border-b border-camel-300/60 bg-cream-100 px-3.5 py-1.5">
         <div className="inline-flex min-w-0 items-center gap-1.5">
           <Compass className="h-3.5 w-3.5 shrink-0 text-camel-700" strokeWidth={1.9} aria-hidden />
           <h2
