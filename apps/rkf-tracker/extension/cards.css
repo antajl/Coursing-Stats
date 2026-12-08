@@ -18,14 +18,13 @@
   width: 0;
 }
 
-/* Unified Row with Left Status Accent */
+/* Unified Clean Row (No Left Stripe) */
 .app-row {
   background: var(--card-bg);
   border-bottom: 1px solid #EFE9DE;
-  border-left: 3px solid transparent;
-  padding: 7px 10px 7px 9px;
+  padding: 6px 11px;
   cursor: pointer;
-  transition: border-left-color 0.2s ease, background-color 0.18s ease, padding 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  transition: background-color 0.18s ease, opacity 0.2s ease;
   user-select: none;
 }
 
@@ -37,20 +36,18 @@
   background: #FAF8F5;
 }
 
-.app-row.status-ready { background: #F4FBF7; border-left-color: #10B981; }
-.app-row.status-ready:hover { background: #EBF8F1; }
+.app-row.status-ready { background: #EFFAF3; }
+.app-row.status-ready:hover { background: #E5F6EC; }
 
-.app-row.status-active { background: #FFFDF4; border-left-color: #F59E0B; }
-.app-row.status-active:hover { background: #FEF8E4; }
+.app-row.status-active { background: #FFFDF3; }
+.app-row.status-active:hover { background: #FEF7E0; }
 
-.app-row.status-rejected { background: #FFF6F7; border-left-color: #F43F5E; }
-.app-row.status-rejected:hover { background: #FFECEF; }
+.app-row.status-rejected { background: #FFF5F6; }
+.app-row.status-rejected:hover { background: #FFE9EC; }
 
-/* Collapsed Compact State for Collected Documents (Smooth, Zero-Snap) */
+/* Collapsed Compact State for Collected Documents (Smooth, Zero-Bounce) */
 .app-row.is-collected {
-  padding: 5px 10px 5px 9px;
   background: #FFFFFF;
-  border-left-color: transparent;
   opacity: 0.58;
 }
 .app-row.is-collected:hover {
@@ -60,10 +57,10 @@
 
 .dog-pedigree,
 .doc-meta {
-  max-height: 20px;
+  max-height: 16px;
   opacity: 1;
   overflow: hidden;
-  transition: max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, margin 0.2s ease;
+  transition: max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, margin-top 0.2s ease;
 }
 
 .app-row.is-collected:not(.is-open) .dog-pedigree,
@@ -74,17 +71,15 @@
 }
 
 .app-row.is-collected.is-open {
-  padding: 7px 10px 7px 9px;
   background: #FAF8F5;
-  border-left-color: #D5CBBF;
   opacity: 0.98;
 }
 
-/* Responsive Table Columns (Horizontal) */
+/* Responsive Table Columns (Top-Aligned to Prevent Vertical Text Bounce) */
 .row-main {
   display: grid;
   grid-template-columns: 18px minmax(130px, 180px) minmax(0, 1fr) auto 14px;
-  align-items: center;
+  align-items: start;
   gap: 8px;
 }
 
@@ -94,6 +89,7 @@
   align-items: center;
   justify-content: center;
   width: 18px;
+  padding-top: 1px;
 }
 
 .check-btn {
@@ -262,6 +258,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-top: 2px;
 }
 
 .chevron-icon {
