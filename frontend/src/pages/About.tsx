@@ -318,7 +318,7 @@ export default function AboutPage() {
       {/* RKF Tracker section */}
       <section className="rounded-xl border border-old-money-200/90 bg-white/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-camel-200 bg-sand-100 text-camel-800">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-camel-200 bg-cream-100 text-camel-800">
             <Bell className="h-5 w-5" aria-hidden />
           </span>
           <div>
@@ -326,7 +326,7 @@ export default function AboutPage() {
               <h2 className="font-serif text-base font-bold text-charcoal-900">
                 РКФ Трекер
               </h2>
-              <span className="rounded-full border border-camel-200/80 bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-camel-900">
+              <span className="rounded-full border border-camel-200/80 bg-cream-100 px-2 py-0.5 text-[10px] font-semibold text-camel-900">
                 @coursing_stats_bot
               </span>
             </div>

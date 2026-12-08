@@ -57,7 +57,7 @@ export const DogPhotoFrame: React.FC<DogPhotoFrameProps> = ({
   if (silhouetteKey) {
     return (
       <div
-        className={`group relative shrink-0 overflow-hidden rounded-2xl border border-cream-200/90 bg-[#FAF7F0] shadow-xs flex items-center justify-center select-none ${className}`}
+        className={`group relative shrink-0 overflow-hidden rounded-2xl border border-cream-200/90 bg-cream-50 shadow-xs flex items-center justify-center select-none ${className}`}
         title={breed ? `Порода: ${breed}` : 'Силуэт породы'}
         aria-label={breed ? `Силуэт породы ${breed}` : 'Силуэт породы'}
       >
@@ -75,7 +75,7 @@ export const DogPhotoFrame: React.FC<DogPhotoFrameProps> = ({
   // Empty cube / placeholder frame when neither photo nor breed silhouette is available yet
   return (
     <div
-      className={`relative shrink-0 overflow-hidden rounded-2xl border border-cream-200/90 bg-[#FAF7F0]/60 shadow-2xs select-none ${className}`}
+      className={`relative shrink-0 overflow-hidden rounded-2xl border border-cream-200/90 bg-cream-50/60 shadow-2xs select-none ${className}`}
       title={breed ? `Фото отсутствует (${breed})` : 'Фото отсутствует'}
       aria-label="Фото отсутствует"
     />

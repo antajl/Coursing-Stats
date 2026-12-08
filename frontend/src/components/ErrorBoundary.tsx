@@ -116,7 +116,7 @@ export function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] rounded-full pointer-events-none opacity-40 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(216,181,122,0.3) 0%, rgba(245,241,232,0) 70%)',
+            'radial-gradient(circle, rgb(var(--tw-camel-300) / 0.3) 0%, transparent 70%)',
         }}
         aria-hidden="true"
       />
