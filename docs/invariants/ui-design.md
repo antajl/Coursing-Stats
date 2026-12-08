@@ -42,7 +42,8 @@ description: Правила интерфейса, дизайн-системы Ol
 - Protocol Builder Production UX, Responsive Cards & Multi-Page PDF (L226-L228)
 - Section Footers, Ranking Cards Consistency & Profile Discovery (L230-L232)
 - Dog Profile Criteria, History & Discipline Plaques (L234-L236)
-- Domain Forbidden Rules (L238-L248)
+- Page Shell, Sticky Navigation & Seasonal Theme Baseline (L239-L241)
+- Domain Forbidden Rules (L243-L253)
 
 ---
 
@@ -234,6 +235,10 @@ description: Правила интерфейса, дизайн-системы Ol
 ### Dog Profile Criteria, History & Discipline Plaques
 
 Единая сетка 5 критериев и скорости, режимы «Общий зачёт / Последний раунд» и синхронное раскрытие истории дисциплин. См. [references/ui-profiles-and-catalogs.md](references/ui-profiles-and-catalogs.md).
+
+### Page Shell, Sticky Navigation & Seasonal Theme Baseline
+
+Единый ровный фон `--page-bg: #f5f1e8` без градиента/grain, `overflow-x: clip` для работы `sticky`-шапки, порталы для `fixed`-элементов вне `backdrop-filter` и эталон базовой темы для отката сезонного зимнего режима. См. [references/ui-shell-and-themes.md](references/ui-shell-and-themes.md).
 
 ## Domain Forbidden Rules
 
