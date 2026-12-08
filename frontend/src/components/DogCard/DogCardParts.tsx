@@ -12,7 +12,7 @@ import { useDogCardContext } from './DogCardContext'
 import { StartsLabel, ScoreStatsRow } from './DogCardHelpers'
 
 export const DogCardHeader: FC = function DogCardHeader() {
-  const { dog, filterYear } = useDogCardContext()
+  const { dog, filterYear, hideBreed } = useDogCardContext()
   const { primary, secondary } = parseDogName(dog.name_lat, dog.name_ru)
   const breedDisplay = displayBreed(dog.breed)
   const yearBadge = dogYearBadge(dog, filterYear)
@@ -29,6 +29,9 @@ export const DogCardHeader: FC = function DogCardHeader() {
             {primary}
           </h3>
         </OwnerCrownName>
+        {hideBreed && dog.sex && (
+          <DogSexIcon sex={dog.sex} size={11} variant="neutral" strokeWidth={2.25} />
+        )}
         {dog.aggression_count && dog.aggression_count > 0 ? (
           <HoverTooltip
             label={
@@ -48,34 +51,42 @@ export const DogCardHeader: FC = function DogCardHeader() {
           </HoverTooltip>
         ) : null}
       </div>
-      <div className="flex items-center gap-1 text-[10.5px] 2xl:text-xs">
-        <span className="text-charcoal-600 font-medium truncate">
-          {breedDisplay.primary}
-        </span>
-        {breedDisplay.variety && (
-          <span className="text-charcoal-400 font-normal shrink-0">
-            {breedDisplay.variety}
-          </span>
-        )}
-        {dog.sex && (
-          <>
-            <span className="text-charcoal-300 shrink-0" aria-hidden>
-              ·
-            </span>
-            <DogSexIcon sex={dog.sex} size={11} variant="neutral" strokeWidth={2.25} />
-          </>
-        )}
-        {showYear && (
-          <>
-            <span className="text-charcoal-300 shrink-0" aria-hidden>
-              ·
-            </span>
-            <span className="text-charcoal-500 shrink-0">
-              {yearBadge.label}
-            </span>
-          </>
-        )}
-      </div>
+      {(!hideBreed || showYear) && (
+        <div className="flex items-center gap-1 text-[10.5px] 2xl:text-xs">
+          {!hideBreed && (
+            <>
+              <span className="text-charcoal-600 font-medium truncate">
+                {breedDisplay.primary}
+              </span>
+              {breedDisplay.variety && (
+                <span className="text-charcoal-400 font-normal shrink-0">
+                  {breedDisplay.variety}
+                </span>
+              )}
+              {dog.sex && (
+                <>
+                  <span className="text-charcoal-300 shrink-0" aria-hidden>
+                    ·
+                  </span>
+                  <DogSexIcon sex={dog.sex} size={11} variant="neutral" strokeWidth={2.25} />
+                </>
+              )}
+            </>
+          )}
+          {showYear && (
+            <>
+              {!hideBreed && (
+                <span className="text-charcoal-300 shrink-0" aria-hidden>
+                  ·
+                </span>
+              )}
+              <span className="text-charcoal-500 shrink-0">
+                {yearBadge.label}
+              </span>
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }

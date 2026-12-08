@@ -63,7 +63,7 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
                 <Trophy className="w-3.5 h-3.5 text-camel-700 shrink-0" aria-hidden />
                 <span>Соревнования борзых</span>
               </span>
-              <span className="text-[9.5px] text-charcoal-600 font-medium flex items-center gap-0.5">
+              <span className="text-[10px] text-charcoal-700 font-medium flex items-center gap-0.5">
                 <span>курсинг и рейсинг</span>
                 <ArrowRight className="w-2.5 h-2.5 text-camel-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" aria-hidden />
               </span>
@@ -73,19 +73,19 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
                 <div className="text-[13px] 2xl:text-[14px] font-bold text-charcoal-900 tabular-nums">
                   {stats ? formatNum(stats.events) : '—'}
                 </div>
-                <div className="text-[8px] 2xl:text-[8.5px] text-charcoal-600 font-semibold uppercase tracking-wider">турниров</div>
+                <div className="text-[9.5px] 2xl:text-[10px] text-charcoal-700 font-semibold uppercase tracking-wide">турниров</div>
               </div>
               <div className="px-1">
                 <div className="text-[13px] 2xl:text-[14px] font-bold text-charcoal-900 tabular-nums">
                   {stats ? formatNum(stats.results) : '—'}
                 </div>
-                <div className="text-[8px] 2xl:text-[8.5px] text-charcoal-600 font-semibold uppercase tracking-wider">забегов</div>
+                <div className="text-[9.5px] 2xl:text-[10px] text-charcoal-700 font-semibold uppercase tracking-wide">забегов</div>
               </div>
               <div className="px-1">
                 <div className="text-[13px] 2xl:text-[14px] font-bold text-charcoal-900 tabular-nums">
                   {stats ? formatNum(stats.dogs) : '—'}
                 </div>
-                <div className="text-[8px] 2xl:text-[8.5px] text-charcoal-600 font-semibold uppercase tracking-wider">собак</div>
+                <div className="text-[9.5px] 2xl:text-[10px] text-charcoal-700 font-semibold uppercase tracking-wide">собак</div>
               </div>
             </div>
           </Link>
@@ -100,7 +100,7 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
                 <Award className="w-3.5 h-3.5 text-forest-700 shrink-0" aria-hidden />
                 <span>Выставки и ринги</span>
               </span>
-              <span className="text-[9.5px] text-charcoal-600 font-medium flex items-center gap-0.5">
+              <span className="text-[10px] text-charcoal-700 font-medium flex items-center gap-0.5">
                 <span>все ранги РКФ</span>
                 <ArrowRight className="w-2.5 h-2.5 text-old-money-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" aria-hidden />
               </span>
@@ -110,19 +110,19 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
                 <div className="text-[13px] 2xl:text-[14px] font-bold text-charcoal-900 tabular-nums">
                   {showStats ? formatNum(showStats.exhibitions) : '—'}
                 </div>
-                <div className="text-[8px] 2xl:text-[8.5px] text-charcoal-600 font-semibold uppercase tracking-wider">выставок</div>
+                <div className="text-[9.5px] 2xl:text-[10px] text-charcoal-700 font-semibold uppercase tracking-wide">выставок</div>
               </div>
               <div className="px-1">
                 <div className="text-[13px] 2xl:text-[14px] font-bold text-charcoal-900 tabular-nums">
                   {showStats ? formatNum(showStats.appearances) : '—'}
                 </div>
-                <div className="text-[8px] 2xl:text-[8.5px] text-charcoal-600 font-semibold uppercase tracking-wider">записей</div>
+                <div className="text-[9.5px] 2xl:text-[10px] text-charcoal-700 font-semibold uppercase tracking-wide">записей</div>
               </div>
               <div className="px-1">
                 <div className="text-[13px] 2xl:text-[14px] font-bold text-charcoal-900 tabular-nums">
                   {showStats ? formatNum(showStats.dogs) : '—'}
                 </div>
-                <div className="text-[8px] 2xl:text-[8.5px] text-charcoal-600 font-semibold uppercase tracking-wider">собак</div>
+                <div className="text-[9.5px] 2xl:text-[10px] text-charcoal-700 font-semibold uppercase tracking-wide">собак</div>
               </div>
             </div>
           </Link>
@@ -137,7 +137,7 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
                 <Gauge className="w-3.5 h-3.5 text-camel-700 shrink-0" aria-hidden />
                 <span>Полигон Донино</span>
               </span>
-              <span className="text-[9.5px] text-charcoal-600 font-medium flex items-center gap-0.5">
+              <span className="text-[10px] text-charcoal-700 font-medium flex items-center gap-0.5">
                 <span>радар и спринт 350 м</span>
                 <ArrowRight className="w-2.5 h-2.5 text-camel-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" aria-hidden />
               </span>
@@ -145,17 +145,17 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
             <div className="grid grid-cols-3 text-center divide-x divide-camel-200/50">
               <div className="px-1">
                 <div className="text-[13px] 2xl:text-[14px] font-bold text-charcoal-900 tabular-nums">{speedRecordLabel}</div>
-                <div className="text-[8px] 2xl:text-[8.5px] text-charcoal-600 font-semibold uppercase tracking-wider">рекорд</div>
+                <div className="text-[9.5px] 2xl:text-[10px] text-charcoal-700 font-semibold uppercase tracking-wide">рекорд</div>
               </div>
               <div className="px-1">
                 <div className="text-[13px] 2xl:text-[14px] font-bold text-charcoal-900 tabular-nums">
                   {stats ? formatNum(stats.donino_records) : '—'}
                 </div>
-                <div className="text-[8px] 2xl:text-[8.5px] text-charcoal-600 font-semibold uppercase tracking-wider">замеров</div>
+                <div className="text-[9.5px] 2xl:text-[10px] text-charcoal-700 font-semibold uppercase tracking-wide">замеров</div>
               </div>
               <div className="px-1">
                 <div className="text-[13px] 2xl:text-[14px] font-bold text-charcoal-900 tabular-nums">3 лиги</div>
-                <div className="text-[8px] 2xl:text-[8.5px] text-charcoal-600 font-semibold uppercase tracking-wider">чемпионат</div>
+                <div className="text-[9.5px] 2xl:text-[10px] text-charcoal-700 font-semibold uppercase tracking-wide">чемпионат</div>
               </div>
             </div>
           </Link>

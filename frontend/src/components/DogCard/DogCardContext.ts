@@ -36,6 +36,7 @@ export interface DogCardProps {
    * `embedded` — flat row inside DoninoColumnShell (no nested card chrome).
    */
   variant?: DogCardVariant
+  hideBreed?: boolean
 }
 
 export interface DogCardContextValue {
@@ -44,6 +45,7 @@ export interface DogCardContextValue {
   filterYear: string
   rank?: number
   variant: DogCardVariant
+  hideBreed: boolean
 }
 
 export const DogCardContext = createContext<DogCardContextValue | null>(null)

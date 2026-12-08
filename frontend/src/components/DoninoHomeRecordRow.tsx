@@ -30,6 +30,7 @@ interface DoninoHomeRecordRowProps {
   trackType?: string | null
   latestDateInDataset?: string | null
   rank?: number
+  hideBreed?: boolean
 }
 
 function getTrackTypeIcon(trackType: string | null | undefined) {
@@ -62,6 +63,7 @@ export default function DoninoHomeRecordRow({
   trackType,
   latestDateInDataset: _latestDateInDataset,
   rank,
+  hideBreed = false,
 }: DoninoHomeRecordRowProps) {
   const historyItems = useMemo(() => parseRecordHistory(history) as unknown[], [history])
   const coursingSpeedKmh =
@@ -111,11 +113,11 @@ export default function DoninoHomeRecordRow({
           </OwnerCrownName>
           {sex && <DogSexIcon sex={sex} />}
         </div>
-        {(date || breed) && (
+        {(date || (!hideBreed && breed)) && (
           <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-old-money-500 whitespace-nowrap">
             {date && <span className="shrink-0">{formatRecordDate(date)}</span>}
-            {date && breed && <span className="text-old-money-300">·</span>}
-            {breed && <span className="truncate donino-home-row-breed">{breed}</span>}
+            {date && !hideBreed && breed && <span className="text-old-money-300">·</span>}
+            {!hideBreed && breed && <span className="truncate donino-home-row-breed">{breed}</span>}
           </div>
         )}
         {trackType && (

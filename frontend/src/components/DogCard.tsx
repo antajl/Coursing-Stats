@@ -34,7 +34,7 @@ interface DogCardComposition {
   Rank: typeof DogCardRank
 }
 
-const DogCardInner = function DogCard({ dog, type, filterYear, rank, variant = 'card' }: DogCardProps) {
+const DogCardInner = function DogCard({ dog, type, filterYear, rank, variant = 'card', hideBreed = false }: DogCardProps) {
   const isTop3 = (type === 'combined' || type === 'speed') && rank != null && rank > 0 && rank <= 3
   const top3Wash = isTop3 ? TOP3_WASH[rank as 1 | 2 | 3] : ''
   const isEmbedded = variant === 'embedded'
@@ -52,8 +52,8 @@ const DogCardInner = function DogCard({ dog, type, filterYear, rank, variant = '
     : cardShell
 
   const contextValue = useMemo<DogCardContextValue>(
-    () => ({ dog, type, filterYear, rank, variant }),
-    [dog, type, filterYear, rank, variant]
+    () => ({ dog, type, filterYear, rank, variant, hideBreed }),
+    [dog, type, filterYear, rank, variant, hideBreed]
   )
 
   const statsColClass = isEmbedded
@@ -140,7 +140,8 @@ const DogCardMemo = memo(DogCardInner, (prevProps, nextProps) => {
     prevProps.type === nextProps.type &&
     prevProps.filterYear === nextProps.filterYear &&
     prevProps.rank === nextProps.rank &&
-    prevProps.variant === nextProps.variant
+    prevProps.variant === nextProps.variant &&
+    prevProps.hideBreed === nextProps.hideBreed
   )
 }) as unknown as NamedExoticComponent<DogCardProps> & DogCardComposition
 

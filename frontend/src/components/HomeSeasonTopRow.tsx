@@ -35,6 +35,7 @@ interface HomeSeasonTopRowProps {
   totalStarts?: number
   showTitles?: ReactNode
   bestAward?: string | null
+  hideBreed?: boolean
 }
 
 /**
@@ -57,6 +58,7 @@ export default function HomeSeasonTopRow({
   totalStarts,
   showTitles,
   bestAward,
+  hideBreed = false,
 }: HomeSeasonTopRowProps) {
   const participations = totalStarts || 0
   const isTop3 = rank != null && rank >= 1 && rank <= 3
@@ -72,22 +74,27 @@ export default function HomeSeasonTopRow({
 
   const renderHeader = (
     <div className="min-w-0 overflow-hidden">
-      <OwnerCrownName name={name} breed={breed} dogId={dogId} kind="competition">
-        <h3
-          className="text-[13px] sm:text-sm 2xl:text-[15px] font-bold leading-snug text-charcoal-900 truncate"
-          title={name}
-        >
-          {name}
-        </h3>
-      </OwnerCrownName>
-      {breedDisplay || sex || meta ? (
+      <div className="flex items-center gap-1.5 min-w-0">
+        <OwnerCrownName name={name} breed={breed} dogId={dogId} kind="competition">
+          <h3
+            className="text-[13px] sm:text-sm 2xl:text-[15px] font-bold leading-snug text-charcoal-900 truncate"
+            title={name}
+          >
+            {name}
+          </h3>
+        </OwnerCrownName>
+        {hideBreed && sex && (
+          <DogSexIcon sex={sex} size={11} variant="neutral" strokeWidth={2.25} />
+        )}
+      </div>
+      {(!hideBreed && (breedDisplay || sex)) || meta ? (
         <div className="flex items-center gap-1 text-[10.5px] 2xl:text-xs">
-          {breedDisplay && (
+          {!hideBreed && breedDisplay && (
             <span className="text-charcoal-600 font-medium truncate">
               {breedDisplay.primary}
             </span>
           )}
-          {sex && (
+          {!hideBreed && sex && (
             <>
               <span className="text-charcoal-300 shrink-0" aria-hidden>
                 ·
@@ -97,9 +104,11 @@ export default function HomeSeasonTopRow({
           )}
           {meta && (
             <>
-              <span className="text-charcoal-300 shrink-0" aria-hidden>
-                ·
-              </span>
+              {!hideBreed && (
+                <span className="text-charcoal-300 shrink-0" aria-hidden>
+                  ·
+                </span>
+              )}
               <span className="text-charcoal-500 shrink-0">{meta}</span>
             </>
           )}
