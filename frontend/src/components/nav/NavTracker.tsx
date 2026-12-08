@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCw, User, LogIn, ArrowLeft } from 'lucide-react';
 import type { TrackerTab } from '../../pages/Tracker/trackerTypes';
+import { useSeasonalTheme } from '../../lib/seasonalTheme';
 
 interface NavTrackerProps {
   activeTab: TrackerTab;
@@ -74,6 +75,7 @@ export function NavTracker({
   };
 
   const activeSync = isRefreshing;
+  const { brandLogoUrl } = useSeasonalTheme();
 
   return (
     <div className="flex relative h-14 sm:h-16 w-full items-center justify-between px-2 sm:px-3 lg:px-4 gap-1.5 sm:gap-2">
@@ -85,7 +87,7 @@ export function NavTracker({
         title="РКФ Трекер"
       >
         <img
-          src="/assets/brand/logo.svg"
+          src={brandLogoUrl('full')}
           width={348}
           height={62}
           alt="Курсинг Статс"
@@ -95,7 +97,7 @@ export function NavTracker({
           decoding="async"
         />
         <img
-          src="/assets/brand/logo-badge.svg"
+          src={brandLogoUrl('badge')}
           width={60}
           height={62}
           alt="Курсинг Статс"

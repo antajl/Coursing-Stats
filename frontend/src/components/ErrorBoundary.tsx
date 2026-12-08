@@ -13,6 +13,7 @@ import {
   Send,
 } from 'lucide-react';
 import { createLogger } from '../lib/logging';
+import { brandLogoUrl } from '../lib/seasonalTheme';
 
 const errorLogger = createLogger('error-boundary');
 
@@ -125,7 +126,7 @@ export function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
         {/* Гербовый бренд-медальон */}
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-b from-cream-50 to-cream-100 border border-camel-300/80 shadow-xs mb-4">
           <img
-            src="/assets/brand/logo-badge.svg"
+            src={brandLogoUrl('badge')}
             alt="CoursingStats"
             width={48}
             height={48}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { prefersReducedMotion } from '../lib/motion'
 import { Icons } from '../lib/icons'
 import { BREAKPOINTS, LAYOUT } from '../lib/constants'
+import { useSeasonalTheme } from '../lib/seasonalTheme'
 
 interface HomeHeroStageProps {
   children?: ReactNode
@@ -65,6 +66,7 @@ export default function HomeHeroStage({
   }, [metrics, disableScrollFade])
 
   const [mobileClosed, setMobileClosed] = useState(false)
+  const { heroImageUrl } = useSeasonalTheme()
   const isClosingRef = useRef(false)
 
   const handleCloseMobile = () => {
@@ -148,19 +150,19 @@ export default function HomeHeroStage({
         <picture>
           <source
             media="(max-width: 480px)"
-            srcSet="/assets/hero/background-mobile-480.webp"
+            srcSet={heroImageUrl('mobile-480')}
             width={480}
             height={252}
           />
           <source
             media="(max-width: 768px)"
-            srcSet="/assets/hero/background-mobile.webp"
+            srcSet={heroImageUrl('mobile')}
             width={820}
             height={430}
           />
           <img
-            src="/assets/hero/background.webp"
-            srcSet="/assets/hero/background.webp 1x"
+            src={heroImageUrl('desktop')}
+            srcSet={`${heroImageUrl('desktop')} 1x`}
             width={1731}
             height={909}
             alt=""

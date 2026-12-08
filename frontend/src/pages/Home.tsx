@@ -10,9 +10,11 @@ import { HomeFooter } from './Home/components/HomeFooter'
 import { ANIMATION } from '../lib/constants'
 import { ConceptSymmetricFinal } from './Home/components/HomeConcepts'
 import { CORE_BREED_HUBS } from '../lib/breed-hubs-data'
+import { useSeasonalTheme } from '../lib/seasonalTheme'
 
 export default function Home() {
   const pageRef = useRef<HTMLDivElement>(null)
+  const { heroImageUrl } = useSeasonalTheme()
   const homeData = useHomeData()
 
   // Lock root scroll on single-screen static dashboard ONLY on desktop (>= 1024px)
@@ -165,18 +167,18 @@ export default function Home() {
           <picture>
             <source
               media="(max-width: 480px)"
-              srcSet="/assets/hero/background-mobile-480.webp"
+              srcSet={heroImageUrl('mobile-480')}
               width={480}
               height={160}
             />
             <source
               media="(max-width: 768px)"
-              srcSet="/assets/hero/background-mobile.webp"
+              srcSet={heroImageUrl('mobile')}
               width={820}
               height={278}
             />
             <img
-              src="/assets/hero/background-mobile-480.webp"
+              src={heroImageUrl('mobile-480')}
               width={480}
               height={160}
               alt=""
@@ -188,7 +190,13 @@ export default function Home() {
             />
           </picture>
           {/* Bottom soft gradient overlay into page-bg */}
-          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#f5f1e8] via-[#f5f1e8]/70 to-transparent pointer-events-none" />
+          <div
+            className="absolute inset-x-0 bottom-0 h-10 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(to top, var(--page-bg) 0%, color-mix(in srgb, var(--page-bg) 70%, transparent) 55%, transparent 100%)',
+            }}
+          />
         </div>
 
         {/* Content Container */}
