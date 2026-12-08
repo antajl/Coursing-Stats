@@ -55,20 +55,7 @@ export function ExtensionVisual() {
 }
 
 /**
- * Screenshot Visual 3: Real Windows 11 Desktop Application
- */
-export function WindowsToastVisual() {
-  return (
-    <ScreenshotFrame
-      src="/images/tracker/windows-desktop.webp"
-      alt="Окно десктопного приложения Windows 11"
-      badge="Windows Desktop"
-    />
-  );
-}
-
-/**
- * Screenshot Visual 4: Real Mobile Smartphone PWA App
+ * Screenshot Visual 3: Real Mobile Smartphone PWA App
  */
 export function PwaHomeVisual() {
   return (
