@@ -39,7 +39,8 @@ description: Правила выставок РКФ: 56k статических 
 - Breed Hub Show Columns & Monobreed Championship Invariant (L157-L166)
 - Show Title Calculation, JCAC/VCAC Isolation & Tooltip Completeness Invariant (L167-L170)
 - Show Title Deduplication & Per-Year Merging (`show-detail-merge`) (L171-L176)
-- Domain Forbidden Rules (L177-L183)
+- Show Ranking Page0 Split & On-Demand Full Load Invariant (L177-L180)
+- Domain Forbidden Rules (L181-L187)
 
 ---
 
@@ -172,6 +173,10 @@ description: Правила выставок РКФ: 56k статических 
 ### Show Title Deduplication & Per-Year Merging (`show-detail-merge`)
 
 При сборке `shows/indexes/dog-details/*.json` и слиянии годовых агрегатов запрещено повторно суммировать накопленные `titles` поверх существующих счётчиков (защита от 2x-инфляции титулов). Слияние обязано выполняться строго через `mergeYearDogIntoDetail` (`backend/lib/show-detail-merge.ts`), а сверка шардов — через `reconcile-dog-detail-titles.ts` по фактическим результатам рингов.
+
+### Show Ranking Page0 Split & On-Demand Full Load Invariant
+
+Файлы `dog-ranking-*-page0.json` разделяют `dogs`, `mono_dogs`, `breeds`, `total_count` и `mono_total_count`; полный индекс загружается строго по фильтру/скроллу без таймера, а `hydrateRankingDog` и `compareShowDogsMonoTieBreak` исключают клонирование и пересчёт очков в сортировке. Подробнее: [references/shows-rkf-details.md](references/shows-rkf-details.md).
 
 ---
 
