@@ -74,7 +74,7 @@ export function registerAuthHandler(composer: Composer<BotContext>): void {
     }
   });
 
-  // Method 2: Browser Extension / Desktop guide
+  // Method 2: Browser Extension guide
   composer.callbackQuery('cmd_auth_ext', async (ctx) => {
     await ctx.answerCallbackQuery({ text: 'Инструкция для ПК...' });
     try {
