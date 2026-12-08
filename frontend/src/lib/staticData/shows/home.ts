@@ -34,6 +34,7 @@ export type ShowHomeBreedSlide = {
 export type ShowHomeTopPayload = {
   dogs: ShowHomeTopDog[]
   breed_slides?: ShowHomeBreedSlide[]
+  mono_breed_slides?: ShowHomeBreedSlide[]
 }
 
 /** Топ выставочного рейтинга за год для главной (shows/indexes/home-top-{year}.json). */
@@ -41,6 +42,7 @@ export async function getShowHomeTop(year: string): Promise<ApiResult<ShowHomeTo
   const file = await fetchJson<{
     dogs?: ShowHomeTopDog[]
     breed_slides?: ShowHomeBreedSlide[]
+    mono_breed_slides?: ShowHomeBreedSlide[]
   }>(`shows/indexes/home-top-${year}.json`)
   if (!file?.dogs?.length && !file?.breed_slides?.length) {
     return { success: false, error: `Show home top for ${year} unavailable` }
@@ -50,6 +52,7 @@ export async function getShowHomeTop(year: string): Promise<ApiResult<ShowHomeTo
     data: {
       dogs: (file.dogs ?? []).slice(0, 3),
       breed_slides: file.breed_slides ?? [],
+      mono_breed_slides: file.mono_breed_slides ?? [],
     },
   }
 }
