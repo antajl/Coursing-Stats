@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { useRef } from 'react'
-import { Bell } from 'lucide-react'
 import { Icons } from '../../lib/icons'
 import { useNavLogoVisibility } from './useNavLogoVisibility'
 import FavoritesCapsule from './FavoritesCapsule'
@@ -13,8 +12,8 @@ type NavDesktopProps = {
   isActive: (path: string) => boolean
   isCompetitionsActive: boolean
   isShowsActive: boolean
+  isBreedsActive: boolean
   isSpeedRecordsActive: boolean
-  isTrackerActive?: boolean
   isGuideActive: boolean
   isAboutActive: boolean
   openMenu?: OpenMenuId
@@ -26,8 +25,8 @@ export function NavDesktop({
   isActive,
   isCompetitionsActive,
   isShowsActive,
+  isBreedsActive,
   isSpeedRecordsActive,
-  isTrackerActive = false,
   isGuideActive,
   isAboutActive,
   openMenu: _openMenu,
@@ -166,6 +165,27 @@ export function NavDesktop({
           />
         </Link>
 
+        {/* Породы */}
+        <Link
+          to="/breeds/"
+          onClick={() => {
+            if (isBreedsActive && typeof window !== 'undefined') {
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }
+          }}
+          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 lg:px-3.5 lg:text-sm 2xl:px-5 ${
+            isBreedsActive ? 'text-camel-700' : 'text-charcoal-700 hover:text-charcoal-900'
+          }`}
+          title="Каталог пород и персональные хабы"
+        >
+          <span className="relative z-10">Породы</span>
+          <span
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
+              isBreedsActive ? 'w-full' : 'w-0 group-hover:w-full'
+            }`}
+          />
+        </Link>
+
         {/* Справка */}
         <Link
           to={getSectionLink('guide')}
@@ -204,26 +224,6 @@ export function NavDesktop({
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 lg:gap-2 2xl:gap-2.5">
-        <Link
-          to="/tracker/"
-          className={`${
-            isTrackerActive ? 'cs-glass-pill-active text-camel-950' : 'cs-glass-pill text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300'
-          } flex items-center justify-center gap-1.5 h-9 w-9 xl:w-auto xl:px-2.5 2xl:px-3 rounded-full text-xs font-semibold transition-all shrink-0 no-underline active:scale-95`}
-          title="РКФ Трекер: заявки на титулы и график состязаний"
-          aria-label="РКФ Трекер"
-        >
-          <Bell className="w-3.5 h-3.5 text-camel-700 shrink-0" aria-hidden />
-          <span className="hidden xl:inline">Трекер</span>
-        </Link>
-        <Link
-          to="/breeds/"
-          className="cs-glass-pill flex items-center justify-center gap-1.5 h-9 px-2.5 2xl:px-3 rounded-full text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300 text-xs font-semibold transition-all shrink-0 no-underline active:scale-95"
-          title="Каталог пород и персональные хабы"
-          aria-label="Каталог пород"
-        >
-          <Icons.dog className="w-3.5 h-3.5 text-camel-700" aria-hidden />
-          <span>Породы</span>
-        </Link>
         <button
           type="button"
           onClick={onOpenSearch}

@@ -30,8 +30,10 @@ export default function Nav() {
     location.pathname.startsWith('/donino-');
   const isShowsActive =
     location.pathname === '/shows' || location.pathname.startsWith('/shows/')
-  const isTrackerActive =
-    location.pathname === '/tracker' || location.pathname.startsWith('/tracker/')
+  const isBreedsActive =
+    location.pathname === '/breeds' ||
+    location.pathname.startsWith('/breeds/') ||
+    location.pathname.startsWith('/breed/')
   const isGuideActive = location.pathname === '/guide';
   const isAboutActive = location.pathname === '/about';
   const [trackerRefreshing, setTrackerRefreshing] = useState(false);
@@ -123,8 +125,8 @@ export default function Nav() {
         isActive={isActive}
         isCompetitionsActive={isCompetitionsActive}
         isShowsActive={isShowsActive}
+        isBreedsActive={isBreedsActive}
         isSpeedRecordsActive={isSpeedRecordsActive}
-        isTrackerActive={isTrackerActive}
         isGuideActive={isGuideActive}
         isAboutActive={isAboutActive}
         openMenu={openMenu}
@@ -135,6 +137,7 @@ export default function Nav() {
         isActive={isActive}
         isCompetitionsActive={isCompetitionsActive}
         isShowsActive={isShowsActive}
+        isBreedsActive={isBreedsActive}
         isSpeedRecordsActive={isSpeedRecordsActive}
         isGuideActive={isGuideActive}
         isAboutActive={isAboutActive}
