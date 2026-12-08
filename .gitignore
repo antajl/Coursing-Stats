@@ -30,9 +30,6 @@ apps/rkf-tracker/bot/test-bundle/
 apps/rkf-tracker/**/config.json
 apps/rkf-tracker/**/state.json
 apps/rkf-tracker/**/received.json
-apps/rkf-tracker/desktop/lib/
-apps/rkf-tracker/desktop/bin/
-apps/rkf-tracker/desktop/obj/
 !apps/rkf-tracker/**/config.example.json
 
 # Local personal Donino autofill extension (contains personal contact details)
