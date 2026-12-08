@@ -46,3 +46,22 @@ description: Инварианты единого фона сайта, sticky-ш�
 
 - Зимнее оформление включается **обратимо** — через единый флаг конфигурации и/или атрибут темы на корневом элементе (например, `data-theme="winter"` на `<html>`), переопределяющий `--page-bg` и связанные поверхностные токены.
 - Выключение сезонного флага (возврат к `default`) обязано полностью восстанавливать таблицу базовой темы выше без ручной правки компонентов.
+
+---
+
+## 4. Реализация сезонной зимней темы (Winter Mode)
+
+1. **Единый контроллер и полный откат темы (`seasonalTheme.ts`):**
+   - Конфигурация `SEASONAL_THEME = 'winter'` и ключ `THEME_STORAGE_KEY = 'cs:winter-theme'` живут в [seasonalTheme.ts](../../../frontend/src/lib/seasonalTheme.ts). Инициализация `initSeasonalTheme()` вызывается синхронно в [main.tsx](../../../frontend/src/main.tsx) до рендера React.
+   - Кнопка снежинки (`WinterSnowToggle`) в [NavDesktop.tsx](../../../frontend/src/components/nav/NavDesktop.tsx) и [NavMobile.tsx](../../../frontend/src/components/nav/NavMobile.tsx) переключает не только частицы снега, но **всю тему целиком** (переводит `data-theme` на `<html>` между `'winter'` и `'default'`, возвращая классический Old Money без перезагрузки).
+2. **RGB-параметризация Tailwind и CSS-токенов:**
+   - Цветовые шкалы `om`, `cream`, `camel`, `old-money`, `amber`, `orange` (50/100) в [tailwind.config.js](../../../frontend/tailwind.config.js) и [tokens-zindex.css](../../../frontend/src/styles/tokens-zindex.css) заданы через RGB-каналы (`rgb(var(--tw-...) / <alpha-value>)`).
+   - Оверлей [seasonal-winter.css](../../../frontend/src/styles/seasonal-winter.css) переопределяет `--page-bg: #edf2f7`, `--tw-*`, `--om-*`, `--cream-*`, `--camel-*`, `.nav-glass`, `.cs-glass-card` и `.home-v2-monolith-shell` строго под селектором `html[data-theme='winter']`.
+   - Запрещено хардкодить тёплые `rgba(195, 168, 128, ...)`, `#fbf7f0` или `#c4956a` в компонентах и спарклайнах — использовать `var(--camel-400)` и токены `--cream-*` / `--camel-*`, чтобы переключение темы работало без дублирования.
+3. **Сезонные ассеты (Hero и логотипы) и печатные исключения:**
+   - Hero-изображения (`background-winter*.webp`) и векторные логотипы ([logo-winter.svg](../../../frontend/public/assets/brand/logo-winter.svg), [logo-badge-winter.svg](../../../frontend/public/assets/brand/logo-badge-winter.svg) с `#3D6894` и `#516478`) отдаются через `useSeasonalTheme()` (`heroImageUrl`, `brandLogoUrl`).
+   - Печатные A4-протоколы (`ProtocolPrintView.tsx` с `logo.webp`) и экспортная карточка `DogPassportCard` намеренно сохраняют классическое оформление Old Money.
+4. **Canvas-снегопад и сугробы на блоках (`WinterSnowCanvas`, `snowPhysics.ts`, `snowLedges.ts`):**
+   - Кристаллические 6-лучевые спрайты (`SPRITE_ARMS = [2.6, 3.6, 4.6]`, ледяная обводка + белое ядро) с плотностью `40 / 52 / 85` снежинок по ширине экрана и числу ядер.
+   - Сугробы на верхних гранях карточек (`MAX_DRIFT = 10`) обязаны считывать `borderTopLeftRadius` / `borderTopRightRadius` через `getComputedStyle` и огибать скругления блоков (`quadraticCurveTo`), не образуя плоских полос.
+   - При смене маршрута (`pathname` в `WinterSnowCanvas.tsx`) `clearLedgesRef` обязан мгновенно очищать `sim.ledges` и `sim.puffs`, а цикл отрисовки в `snowPhysics.ts` должен отфильтровывать `ledge.el.isConnected === false`, чтобы сугробы с предыдущей страницы не оставались шлейфом на экране.
