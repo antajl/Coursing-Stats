@@ -60,11 +60,6 @@ textarea {
   outline-offset: 1px;
 }
 
-input:focus-visible,
-textarea:focus-visible {
-  outline: none;
-}
-
 /* Remove default focus for mouse users */
 :focus:not(:focus-visible) {
   outline: none;

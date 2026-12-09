@@ -5,6 +5,7 @@ import {
   FileCode,
   FileSpreadsheet,
   FileText,
+  Loader2,
   Printer,
 } from 'lucide-react'
 import type { CategoryGroup, CompetitionHeader, CompetitionKind } from '../types'
@@ -41,7 +42,11 @@ export const ProtocolDownloadMenu: React.FC<ProtocolDownloadMenuProps> = ({
         disabled={isExportingPDF}
         className="min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 px-4 bg-camel-600 hover:bg-camel-700 active:bg-camel-800 disabled:opacity-75 text-white text-xs font-semibold rounded-full shadow-xs transition-all cursor-pointer"
       >
-        <Download className={`w-3.5 h-3.5 ${isExportingPDF ? 'animate-bounce' : ''}`} />
+        {isExportingPDF ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : (
+          <Download className="w-3.5 h-3.5" />
+        )}
         <span>{isExportingPDF ? 'Формирование PDF...' : 'Скачать'}</span>
         <ChevronDown
           className={`w-3.5 h-3.5 transition-transform ${isDownloadOpen ? 'rotate-180' : ''}`}
