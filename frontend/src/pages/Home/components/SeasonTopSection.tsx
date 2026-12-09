@@ -127,7 +127,7 @@ function SeasonTopSectionInner({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleTabChange(tab.id)}
-                className={`h-[25px] px-3 rounded-full text-xs transition-all flex items-center justify-center cursor-pointer whitespace-nowrap select-none ${
+                className={`relative touch-manipulation before:absolute before:-inset-y-3 before:-inset-x-0.5 before:content-[''] md:before:hidden h-[25px] px-3 rounded-full text-xs transition-all flex items-center justify-center cursor-pointer whitespace-nowrap select-none ${
                   isActive
                     ? 'cs-glass-pill-active !text-camel-950 font-semibold shadow-2xs'
                     : 'text-charcoal-700 hover:text-charcoal-950 hover:bg-white/60 font-medium'

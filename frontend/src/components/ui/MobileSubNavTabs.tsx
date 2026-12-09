@@ -78,7 +78,7 @@ export function MobileSubNavTabs<T extends string = string>({
               onClick={() => onChange(tab.id)}
               onMouseEnter={() => onHoverTab?.(tab.id)}
               onTouchStart={() => onHoverTab?.(tab.id)}
-              className={`h-9 px-3.5 sm:px-4 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 ease-out flex items-center justify-center cursor-pointer whitespace-nowrap select-none active:scale-[0.97] touch-manipulation ${
+              className={`relative before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] md:before:hidden h-9 px-3.5 sm:px-4 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 ease-out flex items-center justify-center cursor-pointer whitespace-nowrap select-none active:scale-[0.97] touch-manipulation ${
                 isFill ? 'flex-1' : 'shrink-0 sm:flex-1'
               } ${
                 isActive

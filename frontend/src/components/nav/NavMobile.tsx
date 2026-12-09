@@ -63,7 +63,7 @@ export function NavMobile({
       <div className="md:hidden flex items-center justify-between h-12 pl-2 pr-0 gap-2">
         <Link
           to="/"
-          className="flex items-center min-w-0 shrink-0"
+          className="flex items-center min-w-0 shrink-0 min-h-[44px]"
           aria-label="Главная страница Курсинг Статс"
         >
           <img
