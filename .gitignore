@@ -107,6 +107,7 @@ frontend/public/data/v1/
 # ==========================================
 playwright-report/
 test-results/
+.playwright-cli/
 backend/tests/fixtures/2015/
 backend/backend/
 frontend/src/data/mockData.js
