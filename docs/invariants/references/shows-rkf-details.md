@@ -34,3 +34,8 @@ description: Подробные правила санитайзинга реес
   2. `ShowRanking.tsx` никогда не запускает автозагрузку полного JSON по таймеру на простое — полная база запрашивается строго по действию (активные фильтры, поиск, сбой `page0` или скролл к границе среза `visibleCount >= 180` / `visibleCount + 60 >= listLength`), с показом скелетона при фильтрации (`isWaitingFullForFilter`) и индикатора догрузки внизу списка (`isFullLoading` в `ShowRankingColumns.tsx`).
   3. `hydrateRankingDog` (`frontend/src/lib/staticData/shows/ranking.ts`) пропускает без клонирования строки рейтингов с полем `titles` (отдельно от полной `hydrateShowDogDetail` для карточек собак); клиентская сортировка моно-рейтинга использует предвычисленный `rank_score` и `compareShowDogsMonoTieBreak` (`backend/lib/show-awards/score.ts`).
 
+### Search Shards Breed Sanitization Parity
+
+- В `backend/src/lib/breed-mapping.ts` и `frontend/src/lib/breedMapping.ts` склеенный/обрезанный вариант Бернского зенненхунда (`АФФЕНПИНЧЕР БЕРНСКИЙ`, одиночный `БЕРНСКИЙ`) синхронно нормализуется в `БЕРНСКИЙ ЗЕННЕНХУНД`.
+- `backend/scripts/build-derived/search-shards.ts` проверяет канонизированную породу через `OFFICIAL_BREEDS_SET` и сбрасывает нераспознанный мусор (`isGarbageShowBreed`) в пустую строку вместо вывода артефактов парсинга в глобальном поиске.
+

@@ -53,7 +53,9 @@ description: Правила инфраструктуры: Yandex Object Storage 
 - Monthly S3 Push Cadence, Deploy Billing Guard & Bucket Hygiene (L232-L238)
 - Sitemap Redirect-Stub & Soft 404 Guard (L240-L243)
 - Hub Prerender Data Parity, Seasonal Isolation & Async Infinite Scroll (L245-L251)
-- Domain Forbidden Rules (L253-L264)
+- Unified Apps Directory & CI Path Sync Invariant (L252-L255)
+- Token-Efficient UI Verification & E2E Isolation (L256-L259)
+- Domain Forbidden Rules (L263-L272)
 
 ---
 
@@ -251,7 +253,12 @@ Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton
 
 ### Unified Apps Directory & CI Path Sync Invariant
 
-Все самостоятельные приложения (Telegram-боты, трекер РКФ и браузерные расширения) размещаются в едином каталоге `apps/` (`apps/bot/`, `apps/rkf-tracker/`, локально игнорируемый `apps/donino-autofill/`). 1) Изоляция деплоя сайта в `.github/workflows/deploy.yml` задаётся общим правилом `paths-ignore: - 'apps/**'`, а локальные расширения с персональными данными обязаны быть закрыты в `.gitignore`; 2) При любом переносе директорий приложений необходимо синхронно обновлять не только `paths-ignore` и отдельные ботовые workflow, но и шаг `Install dependencies` внутри `deploy.yml` (`cd apps/bot`, `cd apps/rkf-tracker/bot`), глубину `ROOT` в `apps/rkf-tracker/shared/sync-tracker-calendar.cjs` и пути в `backend/scripts/ops/pack-extension.cjs`.
+Приложения (`apps/bot/`, `apps/rkf-tracker/`, gitignored `apps/donino-autofill/`) изолированы от S3 в `.github/workflows/deploy.yml` через `paths-ignore: - 'apps/**'`. При переносе путей синхронно обновляй `paths-ignore`, шаги `Install dependencies` в `deploy.yml`, `ROOT` в `apps/rkf-tracker/shared/sync-tracker-calendar.cjs` и `backend/scripts/ops/pack-extension.cjs`.
+
+### Token-Efficient UI Verification & E2E Isolation
+
+1) Playwright-спеки именуются строго `*.e2e.ts` (`testMatch: /.*\.e2e\.ts$/` в `playwright.config.ts`), чтобы Vitest не запускал браузерные тесты.
+2) `yarn check-page <route>` (`check-page.ts` + `e2e/helpers/pageAudit.ts`) переиспользует `:5173` (или поднимает и гасит Vite), проверяя desktop/mobile, same-origin `4xx/5xx` (игнорируя внешнюю аналитику) и overflow; временные скрины пишутся в `.tmp/ui-verify/` ([ui-verify](../../.agents/skills/ui-verify/SKILL.md)).
 
 ---
 

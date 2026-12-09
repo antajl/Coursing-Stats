@@ -32,18 +32,18 @@ description: Правила интерфейса, дизайн-системы Ol
 - Header Navigation, Underline Animation & Mobile Header Buttons (L165-L173)
 - Placement Medal Badges, Compact Event Header & Error Fallback (L175-L179)
 - Component Architecture, File Budget (< 300 Lines) & Decomposition (L181-L189)
-- Unslop & Anti-Slop Interface Polish Standard (L191-L197)
-- Ranking Dog Card Density & Consolidated Metrics Invariant (L199-L204)
-- Canine Card (Dog Passport) & Profile Action Bar Invariants (L206-L208)
-- BreedHub Modular Decomposition & File Budget Standard (L210-L212)
-- Status Badges & Non-Wrapping Text Invariant (L214-L216)
-- Tracker Navigation & Unified Single-Row Toolbar Invariant (L218-L220)
-- Dog Profile Achievements & One-Step-Away Card Invariants (L222-L224)
-- Protocol Builder Production UX, Responsive Cards & Multi-Page PDF (L226-L228)
-- Section Footers, Ranking Cards Consistency & Profile Discovery (L230-L232)
-- Dog Profile Criteria, History & Discipline Plaques (L234-L236)
-- Page Shell, Sticky Navigation & Seasonal Theme Baseline (L239-L241)
-- Domain Forbidden Rules (L243-L253)
+- Unslop & Anti-Slop Interface Polish Standard (L194-L201)
+- Ranking Dog Card Density & Consolidated Metrics Invariant (L203-L208)
+- Canine Card (Dog Passport) & Profile Action Bar Invariants (L210-L212)
+- BreedHub Modular Decomposition & File Budget Standard (L214-L216)
+- Status Badges & Non-Wrapping Text Invariant (L218-L220)
+- Tracker Navigation & Unified Single-Row Toolbar Invariant (L222-L224)
+- Dog Profile Achievements & One-Step-Away Card Invariants (L226-L228)
+- Protocol Builder Production UX, Responsive Cards & Multi-Page PDF (L230-L232)
+- Section Footers, Ranking Cards Consistency & Profile Discovery (L234-L236)
+- Dog Profile Criteria, History & Discipline Plaques (L238-L240)
+- Page Shell, Sticky Navigation & Seasonal Theme Baseline (L242-L244)
+- Domain Forbidden Rules (L246-L256)
 
 ---
 
@@ -198,6 +198,7 @@ description: Правила интерфейса, дизайн-системы Ol
 2. Никаких бейджей с искрами («New ✨», «AI-powered», «Smart AI»).
 3. Никаких пульсирующих индикаторов (`animate-pulse`) на статических элементах.
 4. Отступы и паддинги выстроены по строгой 4px/8px модульной сетке Tailwind (`p-2`, `p-4`, `p-6`).
+5. **Авто-роутинг дизайн-инструментов (баланс качества и токенов):** главный стиль проекта — `old-money-design`; глобальные `impeccable` (`critique`/`audit`/`polish`), `unslop` и `stitch` MCP применяются строго внутри палитры Old Money. На одну задачу загружать не более 1–2 дизайн-скиллов; для оценки вида сначала визуальная проверка (`yarn check-page --shot` / `Chrome DevTools`), затем `impeccable`, без вызова `stitch`; `stitch` подключать только для новых экранов/редизайна с нуля; `modern-web-guidance` — только при работе со специфичными современными HTML/CSS/DOM API.
 
 ### Ranking Dog Card Density & Consolidated Metrics Invariant
 

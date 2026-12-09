@@ -61,13 +61,34 @@
 ```bash
 yarn dev                                # Vite dev-сервер :5173
 cd frontend; yarn build                 # TypeScript + Vite сборка
+yarn check-page <route>                 # Быстрый UI-аудит маршрута (desktop+mobile)
 yarn test:fast                          # Быстрые тесты (~3 сек, Vitest)
 yarn test                               # Все тесты (~13 сек)
+yarn test:e2e                           # E2E smoke-аудит основных страниц (Playwright)
 yarn run ingest-competition <draft.json> # Безопасный импорт состязания
 yarn export-protocol <eventId> [outDir]  # Векторный HTML/PDF протокол
 yarn run build-all-data                 # Полная пересборка индексов и publish-gates
 cd apps/bot; yarn test:run; yarn build       # Проверка Telegram-бота
 ```
+
+## UI & Visual Verification Router (auto-select by task)
+
+> Подробный протокол — [.agents/skills/ui-verify/SKILL.md](.agents/skills/ui-verify/SKILL.md). Выбирай минимальный достаточный уровень, не проси скриншоты у пользователя.
+
+| Тип задачи / жалобы | Инструмент | Расход токенов |
+|---|---|---|
+| Логика, формулы, данные, бот | `cd frontend; yarn build` + `yarn test:fast` | Минимальный |
+| Новая страница, правка вёрстки, mobile, ошибки/404 | `yarn check-page <route>` (сам переиспользует `:5173`) | Очень низкий |
+| Отступы, размеры, структура DOM без PNG | `yarn check-page <route> --inspect=".sel" --aria` | Очень низкий |
+| Повтор кликов, фильтров, модалок вживую | `agent-browser` (`open` -> `snapshot -i` -> `click` -> `diff snapshot` -> `close`) | Низкий |
+| Визуальная оценка дизайна / Old Money | `yarn check-page <route> --shot=".sel"` (обрезанный PNG) | Умеренный |
+| Сквозная регрессия перед отчётом | `yarn test:e2e` (`e2e/*.e2e.ts`) | Очень низкий |
+
+**Дизайн-роутер (авто-выбор, максимум 1–2 дизайн-скилла на задачу):**
+- **Приоритет:** в `CoursingStats` главный — `old-money-design` (`docs/invariants/ui-design.md`); глобальные `impeccable`, `unslop` и `stitch` работают строго внутри палитры Old Money.
+- **Оценка вида / полировка:** сначала смотреть глазами (`yarn check-page --shot` или `Chrome DevTools`), затем один `impeccable` (`critique`/`audit`/`polish`; `unslop` — при AI-мусоре). `stitch` не дёргать.
+- **Новый экран / редизайн с нуля:** `impeccable` + `stitch` MCP (концепт/`DESIGN.md` -> код).
+- **`modern-web-guidance`:** только при работе с современными HTML/CSS/DOM API, не на каждую правку стилей.
 
 ## Протокол «Лёрн и коммит» (строго локально, без push)
 
@@ -83,7 +104,7 @@ cd apps/bot; yarn test:run; yarn build       # Проверка Telegram-бот�
 
 | Область | Критерий |
 |---------|----------|
-| **Фронтенд** | `cd frontend; yarn build` без ошибок |
+| **Фронтенд** | `cd frontend; yarn build` без ошибок; при UI/вёрстке — `yarn check-page <route>` |
 | **Сайт / данные** | `yarn run build-all-data` + `yarn test:fast` |
 | **Бот** | `cd apps/bot; yarn run build` + `yarn test:run` |
 | **Парсеры** | `yarn run test-parser-fixtures` |

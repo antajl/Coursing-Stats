@@ -14,8 +14,8 @@ verified: 2026-11-08
 | Слой | Где | Когда |
 |------|-----|-------|
 | Project skills | `.agents/skills/*/SKILL.md` | доменные workflows CoursingStats |
-| Global skills | `~/.agents/skills/` / builtin | инженерные практики (ponytail, verification, etc.) |
-| MCP | `.mcp.json` | GitHub Copilot MCP + Cloudflare MCP |
+| Global skills | `~/.gemini/config/skills/` / `plugins/` / builtin | инженерные практики (`ponytail`, `verification`) и глобальный дизайн-стек (`impeccable`, `unslop`, `modern-web-guidance`, `chrome-devtools`, `stitch-*`) |
+| MCP | `.mcp.json` + `~/.gemini/config/mcp_config.json` | GitHub Copilot, Cloudflare, Google `stitch` MCP |
 
 ### Priority
 
@@ -51,6 +51,7 @@ verified: 2026-11-08
 | `hyrum-law-guard` | защита контрактов данных /data/v1/ от поломки фронтенда и бота |
 | `dead-code-pruner` | аудит и зачистка неиспользуемых компонентов, экспортов и стилей |
 | `markdown-link-integrity-checker` | валидация целостности внутренних ссылок документации docs/ |
+| `ui-verify` | экономичная верификация UI, визуальная отладка и E2E (`yarn check-page`, `agent-browser`, Playwright) |
 
 ### Global (активируются автоматически)
 
@@ -58,11 +59,16 @@ verified: 2026-11-08
 - `verification-before-completion` — обязательная проверка тестами перед отчетом о готовности
 - `incremental-implementation` — пошаговая разработка тонкими вертикальными слайсами
 - `old-money-design` — эстетика Old Money, отсутствие эмодзи, палитра camel/cream, touch targets >= 44px
+- `impeccable` — UX-критика, аудит и дизайн-полировка (поверх `old-money-design`, максимум 1–2 дизайн-скилла на задачу)
+- `unslop` — очистка шаблонного AI-мусора
+- `stitch-design` / `stitch-build` / `stitch-utilities` + `stitch` MCP (`~/.gemini/config/mcp_config.json`) — только для новых экранов и редизайна с нуля
+- `modern-web-guidance` — современные HTML/CSS/DOM API (только при реальной необходимости)
+- `chrome-devtools` — живая инспекция DOM/CSS/перформанса в браузере
 - `smart-commit-and-learn` — автономная фиксация проектных законов (zero-prompt) и атомарные коммиты
 
 ## Key files
 
-- `.agents/skills/*/SKILL.md` — 25 проектных скиллов
+- `.agents/skills/*/SKILL.md` — 26 проектных скиллов
 - `AGENTS.md` — главная точка входа для любого ИИ-агента
 - `docs/ROADMAP.md` — дорожная карта развития и актуальный фокус
 - `docs/specs/_template.md` — компактный шаблон спеки и pre-implementation чеклист для крупных фич

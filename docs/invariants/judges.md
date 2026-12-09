@@ -31,8 +31,9 @@ description: Правила для судей (спорт и выставки): 
 - Show Judge Card Mobile Ergonomics & Clean Subtitle Invariant (L100-L105)
 - Judges Unified 3-Column Architecture & Strictness Calibration Invariant (L106-L109)
 - Per-Breed Judge Strictness & Main Ring Counters (L110-L113)
-- Calendar-Only Brigade Sport Judges (No Artificial Summary Entries) (L114-L120)
-- Domain Forbidden Rules (L121-L127)
+- Calendar-Only Brigade Sport Judges (No Artificial Summary Entries) (L116-L120)
+- Show Judge Sanitization, Puppy-Only Auto-Scope & Global Search Indexing (L122-L126)
+- Domain Forbidden Rules (L130-L135)
 
 ---
 
@@ -116,6 +117,12 @@ description: Правила для судей (спорт и выставки): 
 
 1) Судьи соревнований из шапок турниров без поштучных листов оценок в `heats` (рейсинг с хронометражем, командная «Тройка», общие бригады) **не добавляются искусственно** в `judges-summary.json`, чтобы не искажать рейтинги и строгость.
 2) Для их числовых маршрутов из `sitemap-judges.xml` (`/judges/33/`, `/judges/34/`, `/judges/35/`) первоисточником служит `data/v1/indexes/calendar-index.json`: пререндер (`prerenderSportJudges` в `prerender-pages.ts` -> `sportJudgeMeta`) генерирует полноценные SEO-страницы со списком обслуженных турниров и ссылками на `/event/:id/`, а фронтенд (`staticData/judges.ts` -> `JudgeDetail.tsx`) при пустом `breed_stats` подгружает `calendar_events` и открывает вкладку «Соревнования» без ложного «0 турниров».
+
+### Show Judge Sanitization, Puppy-Only Auto-Scope & Global Search Indexing
+
+1) `normalizeShowJudgeDisplayName` (`backend/lib/show-judge-name.ts`) отрезает незакрытые скобки в конце строки (`(`) и отбрасывает (`''`) строки с цифрами после удаления дат, кодами клейм (`б оп`) и обрывками решений ВК (`измене но по решению вк`).
+2) `ShowJudgeDetail.tsx` при `adult` оценках `0` и `puppyGraded > 0` автоматически переключает начальный `gradeScope` на `'puppy'` (если не задан `?scope=` или выбор пользователя); русские склонения для оценок и щенков в `JudgeStatsOverview.tsx` и `judgeUiUtils.ts` строятся строго через `formatRussianCount`.
+3) `backend/scripts/build-derived/search-shards.ts` обязан читать плоские JSON-карты `Record<string, number>` (`sport-judge-id-map.json`, `shows/indexes/judge-id-map.json`) с резервным чтением вложенного формата, а `searchShardClient.ts` маршрутизирует спортивных судей (`js`) строго на `/judges/${id}/` (не на `/competitions/judges/${id}/`).
 
 ---
 
