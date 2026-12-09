@@ -268,7 +268,7 @@ export function normalizeShowJudgeDisplayName(raw: string): string {
 
   // Удаляем административные пометки выставочной комиссии
   normalized = normalized.replace(/\(.*решени[ею].*\)/gi, '')
-  normalized = normalized.replace(/\b(изменено\s+по\s+решению\s+вк|вопрос\s+\d+|решени[ею]\s+вк).*$/iu, '')
+  normalized = normalized.replace(/\(?.*?\b(?:измене\s*но\s+по\s+решению\s+вк|изменено\s+по\s+решению\s+вк|вопрос\s+\d+|решени[ею]\s+вк).*$/iu, '')
 
   // Отсекаем числовые токены, номера родословных, классы и дрессировочные сертификаты
   if (/^(?:\d|ккл|окд|згс|угс|бх|bh|ипо|ipo|игп|igp)/iu.test(normalized)) {
@@ -285,6 +285,7 @@ export function normalizeShowJudgeDisplayName(raw: string): string {
   // Отрезаем пометки внимания в конце
   normalized = normalized.replace(/\s+внимание.*$/iu, '').replace(/[!?:;]+$/g, '')
   normalized = normalized.replace(/\([^)]*\)/g, ' ')
+  normalized = normalized.replace(/\([^)]*$/g, ' ')
   normalized = normalized.replace(
     /\s*[-–—]\s*(serbia|russia|rf|rkf|azerbaijan|azerba[iy]dzhan|kazakhstan|kazahstan|ukraine|belarus|poland|germany|france|italy|spain|finland|sweden|norway|china|japan|korea|usa|uk|россия|ркф|украина|беларусь|казахстан|азербайджан)\s*$/iu,
     '',
@@ -337,6 +338,9 @@ export function normalizeShowJudgeDisplayName(raw: string): string {
 
   // Удаляем случайно просочившиеся в имя даты
   normalized = normalized.replace(/\s+\d{2}\s+\d{2}\s+\d{4}\b/g, '')
+  if (/\d/.test(normalized) || /\b[бв]\s+оп\b/iu.test(normalized)) {
+    return ''
+  }
   // Удаляем лидирующие и хвостовые тире и пунктуацию
   normalized = normalized.replace(/^[-–—\s.,;:]+/g, '').replace(/[-–—\s.,;:]+$/g, '')
   normalized = normalized.replace(/\s+[-–—]\s+/g, ' ')

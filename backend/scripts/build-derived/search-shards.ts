@@ -8,7 +8,8 @@ import {
   type SearchShardsManifest,
   type SearchShardTuple,
 } from '../../lib/search-prefix'
-import { canonicalBreed } from '../../src/lib/breed-mapping'
+import { canonicalBreed, OFFICIAL_BREEDS_SET } from '../../src/lib/breed-mapping'
+import { isGarbageShowBreed } from '../../lib/show-dog-dedupe'
 
 const DATA_V1 = path.resolve('data/v1')
 const OUT_DIR = path.join(DATA_V1, 'indexes/search-shards')
@@ -83,7 +84,13 @@ export function buildSearchShards(): SearchShardsManifest {
         if (!primary) continue
 
         const rawBreed = String(d.breed || '').trim()
-        const cleanBreed = canonicalBreed(rawBreed) || rawBreed
+        const canon = canonicalBreed(rawBreed)
+        const cleanBreed =
+          canon && OFFICIAL_BREEDS_SET.has(canon)
+            ? canon
+            : isGarbageShowBreed(rawBreed)
+              ? ''
+              : canon || rawBreed
         const showsCount = Number(d.total_shows) || 0
         const tuple: SearchShardTuple = [id, primary, secondary, cleanBreed, 'x', showsCount]
 
@@ -133,10 +140,11 @@ export function buildSearchShards(): SearchShardsManifest {
   }
 
   // 5. Sport judges
-  const sportJudgeMap =
-    readJsonSafe<{ nameToNumericId?: Record<string, number> }>(
-      path.join(DATA_V1, 'indexes/sport-judge-id-map.json'),
-    )?.nameToNumericId || {}
+  const rawSportJudgeMap = readJsonSafe<Record<string, any>>(
+    path.join(DATA_V1, 'indexes/sport-judge-id-map.json'),
+  )
+  const sportJudgeMap: Record<string, number> =
+    (rawSportJudgeMap?.nameToNumericId as Record<string, number>) || rawSportJudgeMap || {}
   const sportJudges =
     readJsonSafe<{ judges?: Array<{ name: string; total_evaluations?: number; unique_events?: number }> }>(
       path.join(DATA_V1, 'indexes/judges-summary.json'),
@@ -155,10 +163,11 @@ export function buildSearchShards(): SearchShardsManifest {
   }
 
   // 6. Show judges
-  const showJudgeMap =
-    readJsonSafe<{ idToNumericId?: Record<string, number> }>(
-      path.join(DATA_V1, 'shows/indexes/judge-id-map.json'),
-    )?.idToNumericId || {}
+  const rawShowJudgeMap = readJsonSafe<Record<string, any>>(
+    path.join(DATA_V1, 'shows/indexes/judge-id-map.json'),
+  )
+  const showJudgeMap: Record<string, number> =
+    (rawShowJudgeMap?.idToNumericId as Record<string, number>) || rawShowJudgeMap || {}
   const showJudges =
     readJsonSafe<Array<{ id: string; name: string; display_name?: string; total_judged?: number }>>(
       path.join(DATA_V1, 'shows/indexes/judges.json'),

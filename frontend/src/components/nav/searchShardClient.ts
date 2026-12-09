@@ -125,7 +125,7 @@ export async function queryGlobalSearchShards(rawQuery: string): Promise<{
 }
 
 export function getGlobalSearchHitUrl(hit: GlobalSearchHit): string {
-  if (hit.kind === 'js') return `/competitions/judges/${hit.id}/`
+  if (hit.kind === 'js') return `/judges/${hit.id}/`
   if (hit.kind === 'jx') return `/shows/judges/${hit.id}/`
   if (hit.kind === 'd') {
     const [name, breed] = hit.id.split('|')

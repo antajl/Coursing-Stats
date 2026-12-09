@@ -70,6 +70,8 @@ describe('RKF Breed Sanitization & Normalization Invariants', () => {
     expect(canonicalBreed('СОБАКА / PYRENEAN')).toBe('ПИРЕНЕЙСКАЯ ГОРНАЯ СОБАКА')
     expect(canonicalBreed('СОБАКА / LITTLE LION')).toBe('МАЛАЯ ЛЬВИНАЯ СОБАКА')
     expect(canonicalBreed('МОНГОЛЬСКАЯ СОБАКА) / HOTOSHO (BURYAT-')).toBe('ХОТОШО (БУРЯТСКАЯ СОБАКА)')
+    expect(canonicalBreed('АФФЕНПИНЧЕР БЕРНСКИЙ')).toBe('БЕРНСКИЙ ЗЕННЕНХУНД')
+    expect(canonicalBreed('БЕРНСКИЙ')).toBe('БЕРНСКИЙ ЗЕННЕНХУНД')
   })
 
   it('ensures official RKF breed registry exists and contains 500+ standard breeds', () => {

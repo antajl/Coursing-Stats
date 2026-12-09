@@ -294,5 +294,13 @@ describe('show judge name deduplication', () => {
       expect(normalizeShowJudgeDisplayName('Французский Бульдог Wang Zhiwei Aidy')).toBe('wang zhiwei aidy')
       expect(normalizeShowJudgeDisplayName('Вест Хайленд Вайт Терьер Кузнецов Александр')).toBe('кузнецов александр')
     })
+
+    it('cleans unclosed country parentheses and drops PDF tattoo/admin garbage', () => {
+      expect(normalizeShowJudgeDisplayName('Fedorov Valentin(belarus')).toBe('fedorov valentin')
+      expect(normalizeShowJudgeDisplayName('moravia 5130250')).toBe('')
+      expect(normalizeShowJudgeDisplayName('еnе 5638 б оп')).toBe('')
+      expect(normalizeShowJudgeDisplayName('рnа 3918 б оп')).toBe('')
+      expect(normalizeShowJudgeDisplayName('юрьевич (измене но по решению вк от в')).toBe('')
+    })
   })
 })
