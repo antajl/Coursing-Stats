@@ -2,10 +2,19 @@
   "schema": "coursing-stats/calendar-changelog-v1",
   "season": 2027,
   "source_url": "https://info.rkf.online/article/fb2b53ca-bdf2-5e35-bea2-2e973592e2d7",
-  "attachment_url": "https://info.rkf.online/attachment/07339f8a-ebd3-45fe-a6ee-e513027d8cda",
-  "last_checked_at": "2026-12-04T23:42:13.844Z",
-  "source_sha256": "137a08a48cd5d66c3c967f8621fe83df4ea349176090173406bf2bbd77722555",
+  "attachment_url": "https://info.rkf.online/attachment/d6b4e342-3908-43d2-9fc3-f21dcb63ae6d",
+  "last_checked_at": "2026-12-09T18:38:32.558Z",
+  "source_sha256": "a96805472eefac0af06e21bed937ed112c42ff3f38b0dcdb4c6670265dcce4c3",
   "entries": [
+    {
+      "date": "2026-12-09",
+      "version": "1.6",
+      "title": "Обновление утвержденного плана РКФ (2026-12-09)",
+      "summary": "Синхронизация с официальным реестром РКФ. Изменений: 1.",
+      "changes": [
+        "Удалено 10 состязаний"
+      ]
+    },
     {
       "date": "2026-12-04",
       "version": "1.5",
