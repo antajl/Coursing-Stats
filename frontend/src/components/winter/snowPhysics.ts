@@ -1,6 +1,13 @@
-import { addSnowAtLedge, drawLedgeCap, scanSnowLedges, type SnowLedge } from './snowLedges'
+import { createFrostSprites, drawLedgeFrost } from './snowFrost'
+import {
+  addSnowAtLedge,
+  drawLedgeCap,
+  scanSnowLedges,
+  type LedgeStateCache,
+  type SnowLedge,
+} from './snowLedges'
 
-export { scanSnowLedges, type SnowLedge }
+export { createFrostSprites, scanSnowLedges, type LedgeStateCache, type SnowLedge }
 
 export interface Flake {
   x: number
@@ -31,6 +38,9 @@ export interface SnowSimulation {
   ledges: SnowLedge[]
   puffs: LandingPuff[]
   sprites: HTMLCanvasElement[]
+  frostSprites: HTMLCanvasElement[]
+  idleSec: number
+  frostLevel: number
 }
 
 const SPRITE_ARMS = [2.6, 3.6, 4.6] as const
@@ -119,16 +129,37 @@ export function stepAndRenderSnow(
   dtSec: number,
   scrollY: number,
 ): void {
-  const { width, height, flakes, ledges, puffs, sprites } = sim
+  const { width, height, flakes, ledges, puffs, sprites, frostSprites } = sim
   ctx.clearRect(0, 0, width, height)
 
+  sim.idleSec += dtSec
+  const isIdleFreezing = sim.idleSec >= 1.2
+  if (isIdleFreezing) {
+    sim.frostLevel = Math.min(1, sim.frostLevel + dtSec / 12)
+  } else {
+    sim.frostLevel = Math.max(0, sim.frostLevel - dtSec * 0.35)
+  }
+
+  const visibleFrostLedges: Array<{ ledge: SnowLedge; viewTop: number }> = []
   const visibleLedges: Array<{ ledge: SnowLedge; viewTop: number }> = []
+
   for (const ledge of ledges) {
     if (!ledge.el.isConnected) continue
+    if (!isIdleFreezing && ledge.frost > 0) {
+      ledge.frost = Math.max(0, ledge.frost - dtSec * 0.30)
+    }
     const viewTop = ledge.docTop - scrollY
+    const viewBottom = viewTop + ledge.height
+    if (viewBottom >= 44 && viewTop <= height + 16) {
+      visibleFrostLedges.push({ ledge, viewTop })
+    }
     if (viewTop >= 44 && viewTop <= height + 8) {
       visibleLedges.push({ ledge, viewTop })
     }
+  }
+
+  for (const item of visibleFrostLedges) {
+    drawLedgeFrost(ctx, item.ledge, item.viewTop, width, height, frostSprites, sim.frostLevel)
   }
 
   for (const item of visibleLedges) {

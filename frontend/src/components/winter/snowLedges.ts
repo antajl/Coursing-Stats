@@ -1,14 +1,24 @@
+export interface LedgeStateCache {
+  heights: Float32Array
+  frost: number
+  variant: 0 | 1
+}
+
 export interface SnowLedge {
   el: Element
   left: number
   width: number
+  height: number
   radius: number
   docTop: number
   heights: Float32Array
+  frostVariant: 0 | 1
+  frost: number
 }
 
 const LEDGE_SELECTOR =
-  '[data-snow-ledge], .cs-glass-card, .home-v2-season-top--compact, .home-v2-season-top--mobile, .home-v2-monolith-shell, .rounded-2xl'
+  '[data-snow-ledge], .cs-glass-card, .home-v2-season-top--compact, .home-v2-season-top--mobile, .home-v2-monolith-shell, .rounded-2xl, .rounded-xl'
+const SKIP_TAGS = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'FOOTER', 'NAV'])
 const BUCKET_PX = 6
 const MAX_DRIFT = 10
 const MAX_LEDGES = 24
@@ -41,7 +51,7 @@ function seedLedgeHeights(count: number): Float32Array {
 }
 
 export function scanSnowLedges(
-  prevByEl: WeakMap<Element, Float32Array>,
+  prevByEl: WeakMap<Element, LedgeStateCache>,
   viewportHeight: number,
 ): SnowLedge[] {
   const root = document.getElementById('main-content')
@@ -54,7 +64,10 @@ export function scanSnowLedges(
 
   const collected: Array<{ ledge: SnowLedge; dist: number }> = []
 
-  for (const el of candidates) {
+  for (let i = 0; i < candidates.length; i++) {
+    const el = candidates[i]
+    if (SKIP_TAGS.has(el.tagName)) continue
+
     let parent = el.parentElement
     let hasAncestorMatch = false
     while (parent && parent !== root) {
@@ -78,21 +91,39 @@ export function scanSnowLedges(
     const width = Math.max(40, rect.width - EDGE_MARGIN * 2)
     const buckets = Math.max(8, Math.floor(width / BUCKET_PX) + 1)
 
-    let heights = prevByEl.get(el)
-    if (!heights || heights.length !== buckets) {
-      heights = seedLedgeHeights(buckets)
-      prevByEl.set(el, heights)
+    let cached = prevByEl.get(el)
+    if (!cached || cached.heights.length !== buckets) {
+      cached = {
+        heights: cached ? cached.heights : seedLedgeHeights(buckets),
+        frost: cached ? cached.frost : 0,
+        variant: cached ? cached.variant : ((i % 2) as 0 | 1),
+      }
+      if (cached.heights.length !== buckets) {
+        cached.heights = seedLedgeHeights(buckets)
+      }
+      prevByEl.set(el, cached)
+    }
+
+    const state = cached
+    const ledge: SnowLedge = {
+      el,
+      left,
+      width,
+      height: rect.height,
+      radius,
+      docTop: rect.top + scrollY,
+      heights: state.heights,
+      frostVariant: state.variant,
+      get frost() {
+        return state.frost
+      },
+      set frost(value: number) {
+        state.frost = value
+      },
     }
 
     collected.push({
-      ledge: {
-        el,
-        left,
-        width,
-        radius,
-        docTop: rect.top + scrollY,
-        heights,
-      },
+      ledge,
       dist: Math.abs(rect.top - viewportMid),
     })
   }
@@ -117,6 +148,8 @@ export function addSnowAtLedge(ledge: SnowLedge, flakeX: number): void {
     const next = heights[idx] + delta * edgeTaper(idx, count)
     heights[idx] = Math.min(MAX_DRIFT, next)
   }
+
+  ledge.frost = Math.min(1, ledge.frost + 0.022)
 }
 
 function traceSmoothedRidge(

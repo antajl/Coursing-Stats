@@ -4,8 +4,10 @@ import { useSeasonalTheme } from '../../lib/seasonalTheme'
 import {
   createFlakes,
   createFlakeSprites,
+  createFrostSprites,
   scanSnowLedges,
   stepAndRenderSnow,
+  type LedgeStateCache,
   type SnowSimulation,
 } from './snowPhysics'
 
@@ -29,7 +31,7 @@ export function WinterSnowCanvas() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const ledgeCache = new WeakMap<Element, Float32Array>()
+    const ledgeCache = new WeakMap<Element, LedgeStateCache>()
     const sim: SnowSimulation = {
       width: window.innerWidth,
       height: window.innerHeight,
@@ -37,6 +39,9 @@ export function WinterSnowCanvas() {
       ledges: [],
       puffs: [],
       sprites: createFlakeSprites(),
+      frostSprites: createFrostSprites(),
+      idleSec: 0,
+      frostLevel: 0,
     }
 
     const syncCanvasSize = () => {
@@ -63,6 +68,8 @@ export function WinterSnowCanvas() {
     const clearLedges = () => {
       sim.ledges = []
       sim.puffs = []
+      sim.idleSec = 0
+      sim.frostLevel = 0
     }
     refreshLedgesRef.current = refreshLedges
     clearLedgesRef.current = clearLedges
@@ -80,6 +87,10 @@ export function WinterSnowCanvas() {
         syncCanvasSize()
         refreshLedges()
       }, 250)
+    }
+
+    const handleUserActivity = () => {
+      sim.idleSec = 0
     }
 
     const mainEl = document.getElementById('main-content')
@@ -121,6 +132,9 @@ export function WinterSnowCanvas() {
     }
 
     window.addEventListener('resize', handleResize, { passive: true })
+    window.addEventListener('keydown', handleUserActivity, { passive: true })
+    window.addEventListener('pointerdown', handleUserActivity, { passive: true })
+    window.addEventListener('input', handleUserActivity, { passive: true })
     document.addEventListener('visibilitychange', handleVisibility)
 
     if (!document.hidden) {
@@ -136,6 +150,9 @@ export function WinterSnowCanvas() {
       if (mutationTimer) window.clearTimeout(mutationTimer)
       observer?.disconnect()
       window.removeEventListener('resize', handleResize)
+      window.removeEventListener('keydown', handleUserActivity)
+      window.removeEventListener('pointerdown', handleUserActivity)
+      window.removeEventListener('input', handleUserActivity)
       document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [isWinter, snowEnabled])

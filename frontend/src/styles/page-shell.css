@@ -15,3 +15,8 @@ body {
     background-color: var(--page-bg);
   }
 }
+
+main#main-content:not(:has(.home-v2)) {
+  position: relative;
+  z-index: 2;
+}

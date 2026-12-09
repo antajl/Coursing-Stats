@@ -80,7 +80,7 @@ main:has(.home-v2) {
   overflow: visible;
   box-sizing: border-box;
   background: transparent;
-  z-index: 1;
+  z-index: auto;
   padding-bottom: 2rem;
 }
 @media (min-width: 1024px) {
