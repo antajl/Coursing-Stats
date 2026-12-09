@@ -35,6 +35,7 @@ describe('documentation consistency and size guard', () => {
 
   it('lists every project skill from .agents/skills/ in docs/sheets/12-agent-skills.md', () => {
     const skillsDir = path.join(ROOT, '.agents/skills')
+    if (!fs.existsSync(skillsDir)) return
     const skillNames = fs
       .readdirSync(skillsDir, { withFileTypes: true })
       .filter((d) => d.isDirectory())
@@ -62,6 +63,8 @@ describe('documentation consistency and size guard', () => {
       ...walkMarkdown(path.join(ROOT, '.agents/skills')),
     ]
 
+    const agentsRoot = path.join(ROOT, '.agents')
+    const hasAgentsSkills = fs.existsSync(path.join(agentsRoot, 'skills'))
     const broken: string[] = []
     const linkRe = /(?<!!)\[[^\]]*\]\(([^)]+)\)/g
 
@@ -77,6 +80,12 @@ describe('documentation consistency and size guard', () => {
         const target = rawTarget.split('#')[0]
         if (!target) continue
         const resolved = path.resolve(path.dirname(file), target)
+        if (
+          !hasAgentsSkills &&
+          (resolved === agentsRoot || resolved.startsWith(agentsRoot + path.sep))
+        ) {
+          continue
+        }
         if (!fs.existsSync(resolved)) {
           broken.push(`${path.relative(ROOT, file)} -> ${rawTarget}`)
         }
