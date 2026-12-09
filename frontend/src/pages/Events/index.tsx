@@ -335,7 +335,7 @@ export default function Events({ urlYear }: EventsProps = {}) {
   if (eventsLoading) {
     return (
       <div className="max-w-full mx-auto pb-2 sm:pb-4">
-        <div className="mb-4">{toolbar}</div>
+        <div className="mb-2.5 sm:mb-4">{toolbar}</div>
         <SkeletonLoader variant="card" count={6} />
       </div>
     )
@@ -343,7 +343,7 @@ export default function Events({ urlYear }: EventsProps = {}) {
 
   return (
     <div className="max-w-full mx-auto">
-      <div className="mb-4">{toolbar}</div>
+      <div className="mb-2.5 sm:mb-4">{toolbar}</div>
 
       {filteredEvents.length === 0 ? (
         <EmptyState

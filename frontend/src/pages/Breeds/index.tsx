@@ -52,7 +52,7 @@ export default function BreedsDirectory() {
   }
 
   return (
-    <div className="max-w-full mx-auto pb-4 sm:pb-6 space-y-3 sm:space-y-4">
+    <div className="max-w-full mx-auto pb-4 sm:pb-6">
       <SEO
         title={seoTitle}
         description={seoDesc}
@@ -96,20 +96,22 @@ export default function BreedsDirectory() {
 
       {activeTab === 'catalog' ? (
         <>
-          <BreedsToolbar
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            selectedGroup={selectedGroup}
-            handleSelectGroup={handleSelectGroup}
-            selectedBreed={selectedBreed}
-            handleSelectBreed={handleSelectBreed}
-            quickBreedBarValue={quickBreedBarValue}
-            groupCounts={groupCounts}
-            sortedGroupKeys={sortedGroupKeys}
-            mobileBreedList={mobileBreedList}
-            breedCandidates={breedCandidates}
-            allBreedKeys={allBreedKeys}
-          />
+          <div className="mb-2.5 sm:mb-4">
+            <BreedsToolbar
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              selectedGroup={selectedGroup}
+              handleSelectGroup={handleSelectGroup}
+              selectedBreed={selectedBreed}
+              handleSelectBreed={handleSelectBreed}
+              quickBreedBarValue={quickBreedBarValue}
+              groupCounts={groupCounts}
+              sortedGroupKeys={sortedGroupKeys}
+              mobileBreedList={mobileBreedList}
+              breedCandidates={breedCandidates}
+              allBreedKeys={allBreedKeys}
+            />
+          </div>
 
           <BreedsList
             sortedBreeds={sortedBreeds}

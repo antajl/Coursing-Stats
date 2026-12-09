@@ -246,7 +246,7 @@ export default function Judges({ urlYear }: JudgesProps = {}) {
           canonicalUrl="https://coursing-stats.ru/competitions/judges/"
         />
       )}
-      <div className="mb-2 sm:mb-4">
+      <div className="mb-2.5 sm:mb-4">
         <JudgesToolbar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}

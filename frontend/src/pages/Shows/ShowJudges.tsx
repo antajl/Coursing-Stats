@@ -358,7 +358,7 @@ export default function ShowJudges({ urlYear }: ShowJudgesProps = {}) {
   }
 
   return (
-    <div className="mx-auto max-w-full space-y-4">
+    <div className="mx-auto max-w-full space-y-2.5 sm:space-y-4">
       <ShowJudgesToolbar
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}

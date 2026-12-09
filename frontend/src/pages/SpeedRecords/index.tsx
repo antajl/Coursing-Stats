@@ -125,7 +125,7 @@ function SpeedRecords() {
         ariaLabel="Разделы Донино"
       />
 
-      <div className="space-y-4">
+      <div className="space-y-2.5 sm:space-y-4">
         <DoninoPageToolbar
           searchQuery={page.searchQuery}
           onSearchChange={page.setSearchQuery}

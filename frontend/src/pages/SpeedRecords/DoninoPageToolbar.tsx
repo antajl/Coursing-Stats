@@ -165,7 +165,7 @@ export default function DoninoPageToolbar({
             </div>
 
             {/* Десктопная панель фильтров (>= 1024px): второй ряд */}
-            <div className="hidden lg:flex items-center gap-2 w-full min-w-0 py-1">
+            <div className="hidden lg:flex items-center gap-2 w-full min-w-0">
               <ToolbarSearch
                 value={searchQuery}
                 onChange={onSearchChange}

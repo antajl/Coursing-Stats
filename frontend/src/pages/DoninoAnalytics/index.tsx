@@ -164,7 +164,7 @@ export default function DoninoAnalytics() {
         ariaLabel="Разделы Донино"
       />
 
-      <div className="space-y-4 sm:space-y-5">
+      <div className="space-y-2.5 sm:space-y-4">
         {/* Universal Top Toolbar with Search, Year, Sex and QuickBreedBar */}
         <DoninoPageToolbar
           searchQuery={page.searchQuery}
