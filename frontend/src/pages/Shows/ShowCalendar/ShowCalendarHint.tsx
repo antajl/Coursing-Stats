@@ -1,4 +1,4 @@
-import { Info, Calendar, FileText, Clock } from 'lucide-react'
+import { Info, Calendar, Clock } from 'lucide-react'
 import ModernDropdown from '../../../components/ui/ModernDropdown'
 
 export function formatUpdateDate(isoDate?: string | null): string {
@@ -57,13 +57,6 @@ export function ShowCalendarModalContent({ updatedAt }: { updatedAt?: string | n
           </p>
         </div>
       </div>
-
-      <div className="border-t border-old-money-200/80 pt-2.5 mt-2.5 text-[10.5px] leading-relaxed text-charcoal-600 flex items-start gap-1.5">
-        <FileText className="h-3.5 w-3.5 text-camel-700 shrink-0 mt-0.5" aria-hidden />
-        <p>
-          <strong className="text-charcoal-800 font-semibold">Примечание:</strong> сведения могут содержать ошибки или быть неполными из-за фрагментарности открытых источников и изменений в расписании организаторами. Проект не является официальным сайтом РКФ.
-        </p>
-      </div>
     </div>
   )
 }
@@ -73,11 +66,41 @@ export const SHOW_CALENDAR_MODAL_CONTENT = <ShowCalendarModalContent />
 interface ShowCalendarHintProps {
   compact?: boolean
   updatedAt?: string | null
+  variant?: 'default' | 'plaque'
 }
 
-export default function ShowCalendarHint({ compact, updatedAt }: ShowCalendarHintProps = {}) {
+export default function ShowCalendarHint({
+  compact,
+  updatedAt,
+  variant = 'default',
+}: ShowCalendarHintProps = {}) {
   const fullDate = formatUpdateDate(updatedAt)
   const shortDate = formatShortUpdateDate(updatedAt)
+
+  if (variant === 'plaque') {
+    return (
+      <ModernDropdown
+        trigger={
+          <button
+            type="button"
+            className="inline-flex h-6 items-center justify-center gap-1 rounded-full border border-camel-300/75 bg-white/80 px-2 text-[11px] font-medium text-camel-800 hover:bg-white hover:border-camel-400 hover:text-camel-950 transition-colors cursor-pointer whitespace-nowrap"
+            aria-label="Об архиве выставок и источниках данных"
+            title={fullDate ? `Об архиве (актуально по: ${fullDate})` : 'Об архиве'}
+          >
+            <Info className="h-3 w-3 text-camel-700 shrink-0" aria-hidden />
+            <span className="hidden sm:inline">
+              Об архиве{shortDate ? ` · ${shortDate}` : ''}
+            </span>
+          </button>
+        }
+        width="340px"
+        portal
+        closeOnScroll
+      >
+        <ShowCalendarModalContent updatedAt={updatedAt} />
+      </ModernDropdown>
+    )
+  }
 
   const trigger = (
     <button

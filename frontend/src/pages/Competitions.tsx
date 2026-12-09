@@ -7,6 +7,7 @@ import LoadingCard from '../components/LoadingCard'
 import { MobileSubNavTabs } from '../components/ui/MobileSubNavTabs'
 import { SectionFooter } from '../components/SectionFooter'
 import { getLastSectionTab, setLastSectionTab } from '../lib/navState'
+import { DISCLAIMERS } from '../lib/disclaimers'
 
 const TopDogs = lazy(() => import('./TopDogs'))
 const Judges = lazy(() => import('./Judges'))
@@ -294,7 +295,7 @@ function Competitions({ defaultTab }: CompetitionsProps) {
 
       <SectionFooter
         source="procoursing"
-        disclaimer="Примечание: спортивная статистика и результаты состязаний систематизированы на основе открытых протоколов организаторов, полевых секретариатов и материалов ProCoursing.ru. Сведения могут содержать ошибки или быть неполными из-за фрагментарности открытых источников и ручного ведения ранних баз организаторами."
+        disclaimer={DISCLAIMERS.competitions}
       />
     </>
   )

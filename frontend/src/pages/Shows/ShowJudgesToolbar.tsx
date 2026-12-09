@@ -6,7 +6,6 @@ import YearDropdown from '../../components/ui/YearDropdown'
 import BreedSearchDropdown from '../../components/ui/BreedSearchDropdown'
 import type { DogsIndexEntry } from '../../lib/competingBreeds'
 import QuickBreedBar, { SHOW_CANDIDATE_BREEDS } from '../TopDogs/QuickBreedBar'
-import ShowJudgesRatingHint from './ShowJudgesRatingHint'
 import ShowJudgeGradeScopeDropdown from './ShowJudgeGradeScopeDropdown'
 import { toolbarPillTriggerClass } from '../../lib/toolbar'
 import { formatBreedName } from '../../lib/breedMapping'
@@ -92,15 +91,9 @@ export function ShowJudgesToolbar({
                 </button>
               }
             />
-
-            {/* Reset Filters and Info button on mobile */}
-            <div className="ml-auto shrink-0 flex items-center gap-1.5">
-
-              <ShowJudgesRatingHint compact />
-            </div>
           </div>
 
-          {/* Десктопная строка (>= 768px): Поиск + Год + Классы + О судействе + Разделитель | + QuickBreedBar edge-to-edge */}
+          {/* Десктопная строка (>= 768px): Поиск + Год + Классы + Разделитель | + QuickBreedBar edge-to-edge */}
           <div className="hidden md:flex md:items-center gap-2 w-full min-w-0">
             <div className="flex items-center gap-1.5 shrink-0">
               <ToolbarSearch
@@ -120,11 +113,6 @@ export function ShowJudgesToolbar({
                 gradeScope={gradeScope}
                 onGradeScopeChange={onGradeScopeChange}
               />
-
-              {/* Info button */}
-              <ShowJudgesRatingHint />
-
-
             </div>
 
             {/* Разделитель между левыми контролами и породами */}

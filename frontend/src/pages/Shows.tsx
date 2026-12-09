@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useEffect, useCallback } from 'react'
 import { Navigate, useSearchParams, useNavigate, useParams, useLocation } from 'react-router-dom'
 import { SEO } from '../components/SEO'
 import { SectionFooter } from '../components/SectionFooter'
+import { DISCLAIMERS } from '../lib/disclaimers'
 import { usePublicCalendarVisible } from '../hooks/useStaticData'
 import LoadingCard from '../components/LoadingCard'
 import SkeletonLoader from '../components/SkeletonLoader'
@@ -245,7 +246,7 @@ function Shows({ defaultTab, urlYear }: ShowsProps) {
 
       <SectionFooter
         source="rkf"
-        disclaimer="Выставочная статистика и результаты рингов РКФ сформированы на основе открытых протоколов и каталогов."
+        disclaimer={DISCLAIMERS.shows}
       />
     </>
   )

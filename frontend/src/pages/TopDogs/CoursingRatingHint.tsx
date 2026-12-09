@@ -1,4 +1,4 @@
-import { Info, Award, Zap, FileText } from 'lucide-react'
+import { Info, Award, Zap } from 'lucide-react'
 import ModernDropdown from '../../components/ui/ModernDropdown'
 import HoverTooltip from '../../components/ui/HoverTooltip'
 
@@ -25,7 +25,7 @@ export const RATING_MODAL_CONTENT = (
   <div className="p-3.5 space-y-3 text-charcoal-800">
     <div className="flex items-center gap-1.5 text-xs font-bold text-charcoal-900 border-b border-old-money-200/80 pb-2">
       <Info className="h-4 w-4 text-camel-700 shrink-0" aria-hidden />
-      <span>Как устроен рейтинг сезона</span>
+      <span>Как устроен рейтинг курсинга</span>
     </div>
 
     <div className="space-y-2.5 text-xs">
@@ -59,13 +59,6 @@ export const RATING_MODAL_CONTENT = (
         </div>
       </div>
     </div>
-
-    <div className="border-t border-old-money-200/80 pt-2.5 mt-2.5 text-[10px] sm:text-[10.5px] leading-relaxed text-charcoal-500 flex items-start gap-1.5">
-      <FileText className="h-3.5 w-3.5 text-camel-700/80 shrink-0 mt-0.5" aria-hidden />
-      <p>
-        <strong className="text-charcoal-700 font-medium">Примечание:</strong> спортивная статистика и результаты состязаний систематизированы на основе открытых протоколов организаторов, полевых секретариатов и материалов ProCoursing.ru. Сведения могут содержать ошибки или быть неполными из-за фрагментарности открытых источников и ручного ведения ранних баз организаторами. Рейтинг является независимым аналитическим расчётом сайта и не является официальным рейтингом РКФ.
-      </p>
-    </div>
   </div>
 )
 
@@ -97,7 +90,7 @@ const TOOLTIP_CONTENT = (
 interface CoursingRatingHintProps {
   embedded?: boolean
   as?: 'button' | 'span'
-  variant?: 'default' | 'unified'
+  variant?: 'default' | 'plaque'
 }
 
 /** Иконка или бейдж ⓘ у заголовка зачёта сезона. */
@@ -108,18 +101,18 @@ export default function CoursingRatingHint({
 }: CoursingRatingHintProps) {
   const Tag = as
 
-  if (variant === 'unified') {
+  if (variant === 'plaque') {
     return (
       <ModernDropdown
         closeOnScroll
         trigger={
           <button
             type="button"
-            className="cs-glass-pill relative inline-flex h-8 w-8 sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-full sm:px-2.5 text-xs font-semibold cursor-pointer before:absolute before:-inset-1.5 before:content-[''] sm:before:hidden"
-            aria-label="О рейтинге и источниках данных"
-            title="О рейтинге и источниках данных"
+            className="inline-flex h-6 items-center justify-center gap-1 rounded-full border border-camel-300/75 bg-white/80 px-2 text-[11px] font-medium text-camel-800 hover:bg-white hover:border-camel-400 hover:text-camel-950 transition-colors cursor-pointer whitespace-nowrap"
+            aria-label="Как рассчитывается рейтинг курсинга"
+            title="Как рассчитывается рейтинг курсинга"
           >
-            <Info className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-camel-700 shrink-0" aria-hidden />
+            <Info className="h-3 w-3 text-camel-700 shrink-0" aria-hidden />
             <span className="hidden sm:inline">О рейтинге</span>
           </button>
         }

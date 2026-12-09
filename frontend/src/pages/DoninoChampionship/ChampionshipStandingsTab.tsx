@@ -4,6 +4,7 @@ import { canonicalBreed, formatBreedName, matchesBreedFilter } from '../../lib/b
 import { matchesDog } from '../../lib/searchEngine'
 import type { ChampionshipStanding, ChampionshipPromotion } from '../../lib/staticData/donino'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
+import LoadMoreButton from '../../components/ui/LoadMoreButton'
 import ChampionshipDogCard from './components/ChampionshipDogCard'
 import ChampionshipAnatomyWidget from './components/ChampionshipAnatomyWidget'
 import ChampionshipPointsRulesWidget from './components/ChampionshipPointsRulesWidget'
@@ -177,10 +178,11 @@ export default function ChampionshipStandingsTab({
   }, [baseFiltered])
 
   const listLength = Math.max(filteredByTime.length, filteredByPoints.length)
-  const { visibleCount, loadMoreRef, hasMore } = useInfiniteScroll(
+  const { visibleCount, hasMore, loadMore } = useInfiniteScroll(
     listLength,
     [selectedLeague, searchQuery, selectedBreed, selectedSex],
-    30
+    30,
+    false
   )
 
   const handleToggleDog = useCallback((dogKey: string) => {
@@ -464,12 +466,7 @@ export default function ChampionshipStandingsTab({
           </div>
 
           {hasMore && (
-            <div
-              ref={loadMoreRef}
-              className="py-4 text-center text-xs font-semibold text-charcoal-400"
-            >
-              Загрузка участников…
-            </div>
+            <LoadMoreButton remaining={listLength - visibleCount} onClick={loadMore} />
           )}
         </div>
 

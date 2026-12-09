@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SEO } from '../../components/SEO'
 import { SectionFooter } from '../../components/SectionFooter'
+import { DISCLAIMERS } from '../../lib/disclaimers'
 import SkeletonLoader from '../../components/SkeletonLoader'
 import { MobileSubNavTabs } from '../../components/ui/MobileSubNavTabs'
 import DoninoPageToolbar from '../SpeedRecords/DoninoPageToolbar'
@@ -230,7 +231,7 @@ export default function DoninoAnalytics() {
 
         <SectionFooter
           source="donino"
-          disclaimer="Аналитика полигона Донино рассчитывается по открытым замерам скорости и протоколам спринта 350 м."
+          disclaimer={DISCLAIMERS.donino}
         />
       </div>
     </>

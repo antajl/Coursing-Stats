@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react'
+import React, { useState, useMemo } from 'react'
 import type { BreedStat, DogStat } from '../types'
 import { JudgeBreedDogRow } from './JudgeBreedDogRow'
 
@@ -21,24 +21,6 @@ export const JudgeBreedDogsList: React.FC<JudgeBreedDogsListProps> = ({
   toggleDogExpand,
 }) => {
   const [visibleCount, setVisibleCount] = useState(INITIAL_DOGS_BATCH)
-  const sentinelRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current
-    if (!sentinel) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisibleCount((prev) => Math.min(prev + BATCH_INCREMENT, matchingDogs.length))
-        }
-      },
-      { rootMargin: '300px' },
-    )
-
-    observer.observe(sentinel)
-    return () => observer.disconnect()
-  }, [matchingDogs.length])
 
   const displayedDogs = useMemo(
     () => matchingDogs.slice(0, visibleCount),
@@ -72,10 +54,8 @@ export const JudgeBreedDogsList: React.FC<JudgeBreedDogsListProps> = ({
         })}
       </div>
 
-      {/* Lazy scroll sentinel and fallback control */}
       {visibleCount < matchingDogs.length && (
         <div
-          ref={sentinelRef}
           className="flex items-center justify-between px-3.5 sm:px-4 py-2.5 bg-cream-100/40 border-t border-old-money-100/60 text-xs text-charcoal-600"
         >
           <span>

@@ -6,7 +6,6 @@ import YearDropdown from '../../components/ui/YearDropdown'
 import ModernDropdown from '../../components/ui/ModernDropdown'
 import DogSexIcon from '../../components/DogSexIcon'
 import QuickBreedBar, { SHOW_CANDIDATE_BREEDS } from '../TopDogs/QuickBreedBar'
-import ShowRatingHint from './ShowRatingHint'
 import type { DogsIndexEntry } from '../../lib/competingBreeds'
 import BreedSearchDropdown from '../../components/ui/BreedSearchDropdown'
 import { formatBreedName } from '../../lib/breedMapping'
@@ -245,13 +244,14 @@ export default function ShowRankingFilters({
                 />
               </div>
 
-              <div className="ml-auto shrink-0 flex items-center gap-1.5">
-
-                {trailing ?? <ShowRatingHint compact />}
-              </div>
+              {trailing && (
+                <div className="ml-auto shrink-0 flex items-center gap-1.5">
+                  {trailing}
+                </div>
+              )}
             </div>
 
-            {/* Десктопная строка (>= 1024px): Поиск + Год + Пол + Возраст + О рейтинге + Разделитель + Порода (QuickBreedBar) */}
+            {/* Десктопная строка (>= 1024px): Поиск + Год + Пол + Возраст + Разделитель + Порода (QuickBreedBar) */}
             <div className="hidden lg:flex lg:items-center gap-2 w-full min-w-0">
               <div className="flex items-center gap-1.5 shrink-0">
                 <ToolbarSearch
@@ -286,10 +286,7 @@ export default function ShowRankingFilters({
                   {renderAgeMenu(setDesktopAgeOpen)}
                 </ModernDropdown>
 
-                {/* Кнопка «О рейтинге» — слева, сразу после выбора года и пола */}
-                {trailing ?? <ShowRatingHint embedded />}
-
-                {/* Сброс фильтров */}
+                {trailing}
 
               </div>
 

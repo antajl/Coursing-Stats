@@ -11,6 +11,7 @@ import { ShowsColumn } from './ShowsColumn'
 import { EmptyDisciplineColumn } from './EmptyDisciplineColumn'
 import { MobileSubNavTabs } from '../../components/ui/MobileSubNavTabs'
 import { SectionFooter } from '../../components/SectionFooter'
+import { DISCLAIMERS } from '../../lib/disclaimers'
 import { DogAchievementsTab } from './DogAchievementsTab'
 import { DogJudgesSection } from './DogJudgesSection'
 import { DogOrganizationsSection } from './DogOrganizationsSection'
@@ -327,7 +328,7 @@ export default function DogProfile() {
       {/* Дисклеймер об источниках спортивных и выставочных результатов */}
       <SectionFooter
         source="multi"
-        disclaimer="Примечание: спортивная статистика и результаты состязаний систематизированы на основе открытых протоколов организаторов, полевых секретариатов и материалов ProCoursing.ru, выставочная история — по материалам РКФ. Сведения могут содержать ошибки или быть неполными из-за фрагментарности открытых источников. Проект является независимым архивом и не является официальным сайтом РКФ."
+        disclaimer={DISCLAIMERS.multi}
       />
     </>
   )

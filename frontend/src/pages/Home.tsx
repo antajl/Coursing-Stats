@@ -201,7 +201,7 @@ export default function Home() {
 
         {/* Content Container */}
         <div
-          className="wrap !pb-2 px-3 sm:px-4 relative z-10 flex flex-col gap-2.5 min-w-0 max-w-full overflow-x-clip"
+          className="wrap !pb-0 px-3 sm:px-4 relative z-10 flex flex-col gap-2.5 min-w-0 max-w-full overflow-x-clip"
           style={{ width: '100%', maxWidth: '100vw', overflowX: 'clip' }}
         >
           {/* Database Statistics */}

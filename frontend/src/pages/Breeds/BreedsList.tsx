@@ -7,6 +7,7 @@ import DoninoColumnPlaque, { DoninoColumnShell } from '../SpeedRecords/DoninoCol
 import BreedSortDropdown, { type BreedSortKey } from './BreedSortDropdown'
 import { formatBreedsCount } from './useBreedsFilterAndSort'
 import { useListReveal } from '../../hooks/useListReveal'
+import LoadMoreButton from '../../components/ui/LoadMoreButton'
 
 export interface BreedsListProps {
   sortedBreeds: BreedHubMeta[]
@@ -15,7 +16,7 @@ export interface BreedsListProps {
   sortKey: BreedSortKey
   setSortKey: (k: BreedSortKey) => void
   plaqueTitle: string
-  loadMoreRef: React.RefObject<HTMLDivElement | null>
+  onLoadMore: () => void
   loading: boolean
 }
 
@@ -26,7 +27,7 @@ export const BreedsList: React.FC<BreedsListProps> = ({
   sortKey,
   setSortKey,
   plaqueTitle,
-  loadMoreRef,
+  onLoadMore,
   loading,
 }) => {
   const listRevealRef = useListReveal(!loading && sortedBreeds.length > 0)
@@ -81,11 +82,11 @@ export const BreedsList: React.FC<BreedsListProps> = ({
         ))}
       </DoninoColumnShell>
 
-      {/* Lazy load trigger */}
       {sortedBreeds.length > visibleCount && (
-        <div ref={loadMoreRef} className="py-3 text-center text-xs text-charcoal-500">
-          Загрузка…
-        </div>
+        <LoadMoreButton
+          remaining={sortedBreeds.length - visibleCount}
+          onClick={onLoadMore}
+        />
       )}
     </div>
   )

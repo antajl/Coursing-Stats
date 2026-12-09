@@ -17,6 +17,7 @@ import ChampionshipStageTab, { prefetchStageData } from './ChampionshipStageTab'
 import ChampionshipRulesTab from './ChampionshipRulesTab'
 import { setLastDoninoPath } from '../../lib/navState'
 import { SectionFooter } from '../../components/SectionFooter'
+import { DISCLAIMERS } from '../../lib/disclaimers'
 
 type MainTab = 'standings' | 'stage1' | 'stage2' | 'stage3' | 'rules'
 
@@ -370,7 +371,7 @@ export default function DoninoChampionship() {
 
       <SectionFooter
         source="donino"
-        disclaimer="Таблицы клубного чемпионата Донино по лигам обновляются по официальным протоколам этапов."
+        disclaimer={DISCLAIMERS.donino}
       />
     </>
   )

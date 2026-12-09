@@ -74,9 +74,37 @@ export const JUDGES_HINT_MODAL_CONTENT = (
 interface JudgesRatingHintProps {
   embedded?: boolean
   compact?: boolean
+  variant?: 'default' | 'plaque'
 }
 
-export default function JudgesRatingHint({ embedded: _embedded, compact }: JudgesRatingHintProps) {
+export default function JudgesRatingHint({
+  embedded: _embedded,
+  compact,
+  variant = 'default',
+}: JudgesRatingHintProps) {
+  if (variant === 'plaque') {
+    return (
+      <ModernDropdown
+        trigger={
+          <button
+            type="button"
+            className="inline-flex h-6 items-center justify-center gap-1 rounded-full border border-camel-300/75 bg-white/80 px-2 text-[11px] font-medium text-camel-800 hover:bg-white hover:border-camel-400 hover:text-camel-950 transition-colors cursor-pointer whitespace-nowrap"
+            aria-label="О судействе соревнований"
+            title="О судействе соревнований"
+          >
+            <Info className="h-3 w-3 text-camel-700 shrink-0" aria-hidden />
+            <span className="hidden sm:inline">О судействе</span>
+          </button>
+        }
+        width="340px"
+        portal
+        closeOnScroll
+      >
+        {() => JUDGES_HINT_MODAL_CONTENT}
+      </ModernDropdown>
+    )
+  }
+
   const isCompact = compact === true
   const isAuto = compact === undefined
 

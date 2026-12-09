@@ -12,7 +12,6 @@ import {
 import LoadingCard from '../../components/LoadingCard'
 import TopDogsFilters from './TopDogsFilters'
 import TopDogsColumns from './TopDogsColumns'
-import CoursingRatingHint from './CoursingRatingHint'
 import { filterCombinedRanking, filterSpeed } from './filterUtils'
 import {
   DEFAULT_ACTIVE_SEASON,
@@ -321,7 +320,7 @@ export default function TopDogs({ urlYear }: TopDogsProps = {}) {
   const showListSkeleton = isInitialLoad && loading
 
   return (
-    <div className="max-w-full mx-auto pb-2 sm:pb-4">
+    <div className="max-w-full mx-auto">
       {!isEmbedded && (
         <SEO
           title="Рейтинг собак: курсинг и бега борзых 2026"
@@ -352,7 +351,6 @@ export default function TopDogs({ urlYear }: TopDogsProps = {}) {
         onResetFilters={handleResetFilters}
         onResetPanelFilters={handleResetPanelFilters}
         dropdownRef={dropdownRef}
-        trailing={<CoursingRatingHint embedded variant="unified" />}
         activeMobileColumn={activeMobileColumn}
         onMobileColumnChange={setSelectedMobileColumn}
         coursingCount={displayedCombined.length}

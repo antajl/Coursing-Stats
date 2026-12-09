@@ -143,30 +143,6 @@
   padding: 14px 16px;
 }
 
-.home-v2-foot {
-  margin-top: 24px;
-  padding-top: 28px;
-  border-top: 1px solid var(--om-200);
-  max-width: none;
-}
-.home-v2-foot .home-v2-disclaimer {
-  margin: 0 auto 10px;
-  max-width: 42rem;
-  text-align: center;
-}
-.home-v2-contact {
-  margin: 0;
-  font-size: 14px;
-  color: var(--char-700);
-  text-align: center;
-}
-.home-v2-contact a {
-  font-weight: 600;
-  color: var(--camel-700);
-  text-decoration: none;
-}
-.home-v2-contact a:hover { text-decoration: underline; }
-
 @media (max-width: 860px) {
   .home-v2-columns,
   .home-v2-events-grid {
@@ -191,10 +167,6 @@
 @media (max-width: 767px) {
   .home-v2-block {
     margin-bottom: 12px;
-  }
-  .home-v2-foot {
-    margin-top: 8px;
-    padding-top: 16px;
   }
 }
 

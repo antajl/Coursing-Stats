@@ -342,7 +342,7 @@ export default function Events({ urlYear }: EventsProps = {}) {
   }
 
   return (
-    <div className="max-w-full mx-auto pb-2 sm:pb-4">
+    <div className="max-w-full mx-auto">
       <div className="mb-4">{toolbar}</div>
 
       {filteredEvents.length === 0 ? (

@@ -3,6 +3,8 @@ import DogCard, { DOG_CARD_HEIGHT_CLASS } from '../../components/DogCard'
 import EmptyState from '../../components/EmptyState'
 import DoninoColumnPlaque, { DoninoColumnShell } from '../SpeedRecords/DoninoColumnPlaque'
 import { ColumnSwipeEdgeTab } from '../../components/ui/ColumnSwipeEdgeTab'
+import LoadMoreButton from '../../components/ui/LoadMoreButton'
+import CoursingRatingHint from './CoursingRatingHint'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
 import { useListReveal } from '../../hooks/useListReveal'
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe'
@@ -60,11 +62,13 @@ export default function TopDogsColumns({
 
   const listLength = Math.max(filteredCombined.length, filteredSpeed.length)
 
-  const { visibleCount, loadMoreRef, hasMore } = useInfiniteScroll(listLength, [
-    filterYear,
-    filteredCombined.length,
-    filteredSpeed.length,
-  ])
+  const { visibleCount, hasMore, loadMore } = useInfiniteScroll(
+    listLength,
+    [filterYear, filteredCombined.length, filteredSpeed.length],
+    30,
+    false
+  )
+  const remaining = Math.max(0, listLength - visibleCount)
 
   const visibleCoursing = filteredCombined.slice(0, visibleCount)
   const visibleSpeed = filteredSpeed.slice(0, visibleCount)
@@ -124,6 +128,8 @@ export default function TopDogsColumns({
         asHeader
         title="Курсинг / БЗМП"
         count={filteredCombined.length}
+        action={<CoursingRatingHint variant="plaque" />}
+        actionPlacement="inline"
         countClassName="pr-24 lg:pr-0"
       />
       <ColumnSwipeEdgeTab
@@ -200,14 +206,7 @@ export default function TopDogsColumns({
         </div>
       </div>
 
-      {hasMore && (
-        <div
-          ref={loadMoreRef}
-          className="py-4 text-center text-sm text-charcoal-500"
-        >
-          Загрузка…
-        </div>
-      )}
+      {hasMore && <LoadMoreButton remaining={remaining} onClick={loadMore} />}
     </div>
   )
 }

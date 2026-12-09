@@ -129,11 +129,11 @@ export default function FavoritesCapsule({ isMobile = false }: FavoritesCapsuleP
 
   const starClass = onAccount
     ? 'h-3.5 w-3.5 shrink-0 fill-current text-charcoal-400'
-    : 'h-3.5 w-3.5 shrink-0 fill-current text-amber-500 animate-favorite-star-pop'
+    : 'h-3.5 w-3.5 shrink-0 fill-current text-camel-500 animate-favorite-star-pop'
 
   const mobileStarClass = onAccount
     ? 'w-5 h-5 shrink-0 fill-current text-charcoal-400'
-    : 'w-5 h-5 shrink-0 fill-current text-amber-500 animate-favorite-star-pop'
+    : 'w-5 h-5 shrink-0 fill-current text-camel-500 animate-favorite-star-pop'
 
   return (
     <div ref={containerRef} className="relative shrink-0 animate-fade-in-scale" key={activeId}>
@@ -208,7 +208,7 @@ export default function FavoritesCapsule({ isMobile = false }: FavoritesCapsuleP
                   to={`/dog/${id}/`}
                   className={`block w-full px-3.5 py-2.5 text-left text-xs transition-colors no-underline ${
                     isCurr
-                      ? 'bg-amber-50/80 font-semibold text-charcoal-900 border-l-2 border-amber-500'
+                      ? 'bg-camel-50/80 font-semibold text-charcoal-900 border-l-2 border-camel-500'
                       : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
                   }`}
                   onClick={() => {
@@ -217,7 +217,7 @@ export default function FavoritesCapsule({ isMobile = false }: FavoritesCapsuleP
                   }}
                 >
                   <div className="flex items-center gap-1.5 font-medium text-charcoal-900">
-                    {isCurr && <Star className="w-3.5 h-3.5 fill-current text-amber-500 shrink-0" aria-hidden />}
+                    {isCurr && <Star className="w-3.5 h-3.5 fill-current text-camel-500 shrink-0" aria-hidden />}
                     <span className="truncate">{label}</span>
                   </div>
                   {b ? <span className="block text-[10px] text-charcoal-500 mt-0.5 truncate">{b}</span> : null}

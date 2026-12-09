@@ -136,7 +136,7 @@ export function DogProfileAwardsBar({
         <div className="space-y-1.5 min-w-0">
           {hasSupreme && (
             <div className="grid grid-cols-[4.75rem_1fr] items-baseline gap-2">
-              <span className="text-[11px] font-semibold text-amber-800 select-none whitespace-nowrap">
+              <span className="text-[11px] font-semibold text-charcoal-700 select-none whitespace-nowrap">
                 Высшие
               </span>
               <div className="flex flex-wrap items-center gap-1.5 min-w-0">

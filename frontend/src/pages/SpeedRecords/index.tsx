@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate, useParams, useLocation, Navigate } from '
 import { SEO } from '../../components/SEO'
 import { JsonLd, doninoDatasetSchema } from '../../components/JsonLd'
 import { SectionFooter } from '../../components/SectionFooter'
+import { DISCLAIMERS } from '../../lib/disclaimers'
 import { useYandexGoal } from '../../components/YandexMetrica'
 import { useSpeedRecordsPage } from './useSpeedRecordsPage'
 import DoninoPageToolbar from './DoninoPageToolbar'
@@ -162,7 +163,7 @@ function SpeedRecords() {
 
         <SectionFooter
           source="donino"
-          disclaimer="Замеры скорости (км/ч) и результаты спринта 350 м публикуются по данным бегового полигона Донино."
+          disclaimer={DISCLAIMERS.donino}
         />
       </div>
     </>

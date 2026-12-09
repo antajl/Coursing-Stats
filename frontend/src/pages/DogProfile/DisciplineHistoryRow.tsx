@@ -32,7 +32,7 @@ export function DisciplineHistoryRow({
         <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
           <span className={`truncate ${titleClassName}`}>{title}</span>
           {subtitle ? (
-            <span className="truncate text-[11px] font-medium text-charcoal-500">
+            <span className="truncate text-[11px] font-medium text-charcoal-600">
               · {subtitle}
             </span>
           ) : null}
@@ -55,7 +55,7 @@ export function DisciplineHistoryRow({
           {date}
         </span>
         {metaSuffix ? (
-          <span className="shrink-0 text-[11px] text-charcoal-500 tabular-nums">
+          <span className="shrink-0 text-[11px] text-charcoal-600 tabular-nums">
             · {metaSuffix}
           </span>
         ) : null}

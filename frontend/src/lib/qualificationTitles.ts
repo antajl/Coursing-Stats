@@ -354,13 +354,13 @@ export function titleBadgeClass(title: string): string {
   // Для официальных чемпионских званий применяем градацию по силе титула
   const rank = dogProfileTitleRank(title)
   if (rank >= 125) {
-    return 'border-2 border-amber-500/90 bg-gradient-to-r from-amber-100/70 via-cream-50 to-amber-50 text-amber-950 font-bold shadow-2xs hover:border-amber-600'
+    return 'border-2 border-camel-700 bg-camel-100 text-camel-950 font-bold shadow-2xs hover:border-camel-800'
   }
   if (rank >= 110) {
-    return 'border-2 border-camel-600 bg-cream-100/90 text-camel-900 font-bold shadow-2xs hover:border-camel-700'
+    return 'border-2 border-camel-500 bg-cream-50 text-camel-900 font-bold shadow-2xs hover:border-camel-600'
   }
   if (rank >= 90) {
-    return 'border border-camel-400/90 bg-cream-50 text-charcoal-800 font-semibold hover:border-camel-500'
+    return 'border border-camel-300 bg-white text-charcoal-800 font-semibold hover:border-camel-400'
   }
   if (rank >= 70) {
     return 'border border-old-money-200 bg-cream-50/70 text-charcoal-600 font-medium hover:border-old-money-300'

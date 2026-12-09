@@ -13,6 +13,7 @@ import { useFavorites } from '../hooks/useFavorites'
 import { SEO } from '../components/SEO'
 import { JsonLd, breadcrumbListSchema, itemPageSchema } from '../components/JsonLd'
 import { SectionFooter } from '../components/SectionFooter'
+import { DISCLAIMERS } from '../lib/disclaimers'
 import { api } from '../services/api'
 import { MobileSubNavTabs } from '../components/ui/MobileSubNavTabs'
 import { computeDoninoAchievements } from './DoninoDogProfile/doninoAchievements'
@@ -272,7 +273,7 @@ export default function DoninoDogProfile() {
           </div>
         )}
 
-        <SectionFooter source="donino" />
+        <SectionFooter source="donino" disclaimer={DISCLAIMERS.donino} />
       </div>
     </>
   )

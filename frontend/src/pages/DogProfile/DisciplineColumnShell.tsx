@@ -233,12 +233,52 @@ export function DisciplineHistoryCard({
           <span className="text-xs font-bold text-camel-800 truncate">
             {displayLabel}
           </span>
-          <span className="text-xs font-semibold text-old-money-600 tabular-nums shrink-0">
+          <span className="text-xs font-semibold text-charcoal-600 tabular-nums shrink-0">
             {historyCountLabel(theme, participations)}
           </span>
         </div>
       ) : null}
       <div className="flex flex-1 flex-col justify-between px-3.5 pt-1">{children}</div>
+    </div>
+  )
+}
+
+export function DisciplineRankSummary({
+  yearRank,
+  allTimeRank,
+  fallbackTitle,
+  fallbackSubtitle,
+  primaryClassName,
+  secondaryClassName,
+}: {
+  yearRank?: number | null
+  allTimeRank?: number | null
+  fallbackTitle: string
+  fallbackSubtitle: string
+  primaryClassName: string
+  secondaryClassName: string
+}) {
+  const has2026 = yearRank != null && yearRank > 0
+  const hasHistory = allTimeRank != null && allTimeRank > 0
+
+  return (
+    <div className="min-w-0 flex-1 leading-tight">
+      <span className={`text-sm font-bold block truncate ${primaryClassName}`}>
+        {has2026
+          ? `№${yearRank} в 2026`
+          : hasHistory
+            ? `№${allTimeRank} за всё время`
+            : fallbackTitle}
+      </span>
+      <span className={`mt-0.5 text-[11px] block truncate ${secondaryClassName}`}>
+        {has2026 && hasHistory
+          ? `№${allTimeRank} за всё время`
+          : hasHistory
+            ? 'исторический зачёт'
+            : has2026
+              ? 'сезонный зачёт'
+              : fallbackSubtitle}
+      </span>
     </div>
   )
 }

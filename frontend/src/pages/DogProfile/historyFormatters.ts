@@ -57,6 +57,9 @@ export function formatCompactShowTitle(raw?: string | null): string {
   } else if (/^монопородная\s+выставка\s+/i.test(text)) {
     text = text.replace(/^монопородная\s+выставка\s+/i, '')
     prefix = 'Моно · '
+  } else if (/^моно(?:\s*[-–—]\s*|\s+)/i.test(text) && !/^моно\s*·/i.test(text)) {
+    text = text.replace(/^моно(?:\s*[-–—]\s*|\s+)/i, '')
+    prefix = 'Моно · '
   } else if (/^выставка\s+клуба\s+/i.test(text)) {
     text = text.replace(/^выставка\s+клуба\s+/i, '')
   }

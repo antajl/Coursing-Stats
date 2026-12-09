@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Medal } from 'lucide-react'
-import MedalTally from '../../components/MedalTally'
+import { MedalBadgeRow } from '../../components/MedalBadge'
 import ProcoursingEventLink from '../../components/ProcoursingEventLink'
 import { procoursingUrlForEventId } from '../../lib/procoursingLinks'
 import { EventQualificationChips } from './EventQualificationChips'
@@ -8,13 +8,13 @@ import { formatScore } from './dogProfileStats'
 import {
   DisciplineColumnShell,
   DisciplineHistoryCard,
+  DisciplineRankSummary,
   DisciplineStatsCard,
   HistoryExpandToggle,
 } from './DisciplineColumnShell'
 import { DisciplineHistoryRow } from './DisciplineHistoryRow'
 import { HistoryPlacement } from './HistoryPlacement'
 import {
-  formatCompetitionsCount,
   formatRuDate,
   formatShortLocation,
 } from './historyFormatters'
@@ -88,8 +88,6 @@ export function CoursingColumn({
 
   const startsCount = coursingEvents.length
   const competitionsCount = startsCount || (typeof coursing.total_starts === 'number' ? coursing.total_starts : 0)
-  const has2026 = rank?.yearBreedRank != null && rank.yearBreedRank > 0
-  const hasHistory = rank?.breedRank != null && rank.breedRank > 0
 
   const isBzmp = coursingEvents.length > 0 && coursingEvents.every((e) => e.competition_kind === 'bzmp' || e.event_type === 'bzmp')
   const columnTitle = isBzmp ? 'БЗМП' : 'Курсинг'
@@ -102,40 +100,30 @@ export function CoursingColumn({
           title={columnTitle}
           rankingUrl={rankingUrl}
         >
-          <div className="flex flex-1 flex-col divide-y divide-old-money-100">
+          <div className="flex flex-1 flex-col divide-y divide-old-money-200/80">
             {/* Верх: Подиум (Рейтинг + Медали) */}
             <Link
               to={rankingUrl}
-              className="group flex items-center justify-between gap-2 bg-forest-50/60 px-3.5 py-2 transition-colors hover:bg-forest-100/70"
+              className="group flex items-center justify-between gap-2 bg-cream-50/70 px-3.5 py-1.5 transition-colors hover:bg-cream-100/70"
               title="Открыть рейтинг породы по курсингу"
             >
-              <div className="min-w-0 flex-1 leading-tight">
-                <span className="text-sm font-bold text-forest-950 block truncate">
-                  {has2026
-                    ? `#${rank.yearBreedRank} в 2026`
-                    : hasHistory
-                      ? `№${rank.breedRank} за всё время`
-                      : 'Состязания'}
-                </span>
-                <span className="text-[11px] text-forest-700/90 block truncate">
-                  {has2026 && hasHistory
-                    ? `№${rank?.breedRank} за всё время`
-                    : hasHistory
-                      ? 'исторический зачёт'
-                      : has2026
-                        ? 'сезонный зачёт'
-                        : 'состязания РКФ'}
-                </span>
-              </div>
+              <DisciplineRankSummary
+                yearRank={rank?.yearBreedRank}
+                allTimeRank={rank?.breedRank}
+                fallbackTitle="Состязания"
+                fallbackSubtitle="состязания РКФ"
+                primaryClassName="text-forest-950"
+                secondaryClassName="text-forest-700"
+              />
 
               <div className="shrink-0 flex items-center leading-tight">
                 {hasCourseMedals ? (
-                  <MedalTally
-                    gold={coursing.gold}
-                    silver={coursing.silver}
-                    bronze={coursing.bronze}
+                  <MedalBadgeRow
+                    gold={coursing.gold || 0}
+                    silver={coursing.silver || 0}
+                    bronze={coursing.bronze || 0}
                     size="sm"
-                    showZero
+                    hideZero
                   />
                 ) : startsCount > 0 ? (
                   <span className="inline-flex items-center gap-1 rounded-md border border-forest-200 bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-charcoal-700">
@@ -154,37 +142,39 @@ export function CoursingColumn({
                 className="group flex flex-1 flex-col items-center justify-center bg-white px-3.5 py-3 text-center transition-colors hover:bg-forest-50/50"
                 title="Открыть протокол лучшего состязания"
               >
-                <span className="text-[11px] font-medium text-charcoal-500">
+                <span className="text-[11px] font-medium text-charcoal-600">
                   Лучший результат
                 </span>
-                <span className="mt-0.5 text-3xl font-bold tabular-nums tracking-tight text-forest-900">
-                  {formatScore(coursing.best_score)}
-                </span>
+                <div className="mt-0.5 flex items-baseline gap-1 text-3xl font-bold tabular-nums tracking-tight text-forest-900">
+                  <span>{formatScore(coursing.best_score)}</span>
+                  <span className="text-sm font-medium text-charcoal-600">б.</span>
+                </div>
               </ProcoursingEventLink>
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center bg-white px-3.5 py-3 text-center">
-                <span className="text-[11px] font-medium text-charcoal-500">
+                <span className="text-[11px] font-medium text-charcoal-600">
                   Лучший результат
                 </span>
-                <span className="mt-0.5 text-3xl font-bold tabular-nums tracking-tight text-forest-900">
-                  {formatScore(coursing.best_score)}
-                </span>
+                <div className="mt-0.5 flex items-baseline gap-1 text-3xl font-bold tabular-nums tracking-tight text-forest-900">
+                  <span>{formatScore(coursing.best_score)}</span>
+                  <span className="text-sm font-medium text-charcoal-600">б.</span>
+                </div>
               </div>
             )}
 
             {/* Низ: Единая двойная строка агрегатных показателей */}
-            <div className="grid grid-cols-2 divide-x divide-old-money-100 bg-cream-50/50 text-center text-xs shrink-0">
+            <div className="grid grid-cols-2 divide-x divide-old-money-200/80 bg-cream-50/70 text-center text-xs shrink-0">
               <div className="px-2 py-2">
-                <div className="text-[11px] font-medium text-charcoal-500">Средняя оценка</div>
+                <div className="text-[11px] font-medium text-charcoal-600">Средняя оценка</div>
                 <div className="mt-0.5 font-bold tabular-nums text-charcoal-800 text-sm">
                   {formatScore(coursing.avg_judge_score ?? coursing.best_judge_score)}
                 </div>
               </div>
 
               <div className="px-2 py-2">
-                <div className="text-[11px] font-medium text-charcoal-500">Состязания</div>
+                <div className="text-[11px] font-medium text-charcoal-600">Всего</div>
                 <div className="mt-0.5 font-bold tabular-nums text-charcoal-800 text-sm">
-                  {formatCompetitionsCount(competitionsCount)}
+                  {competitionsCount}
                 </div>
               </div>
             </div>
@@ -216,7 +206,7 @@ export function CoursingColumn({
                     hasScore ? (
                       <span className="font-mono text-xs font-semibold tabular-nums text-forest-800">
                         {formatScore(event.total_score)}
-                        <span className="text-[10px] font-normal text-charcoal-500"> б.</span>
+                        <span className="text-[10px] font-normal text-charcoal-600"> б.</span>
                       </span>
                     ) : null
                   }

@@ -110,7 +110,8 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
 
   // 1. Italian Greyhound / Левретка / Малая итальянская борзая
   if (
-    canon.includes('ИТАЛЬЯНСКАЯ') ||
+    canon.includes('МАЛАЯ ИТАЛЬЯНСКАЯ') ||
+    canon.includes('ИТАЛЬЯНСКАЯ БОРЗАЯ') ||
     lower.includes('левретк') ||
     lower.includes('italian greyhound') ||
     lower.includes('piccolo')
@@ -154,7 +155,15 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
   }
 
   // 8. Deerhound / Дирхаунд / Шотландская оленья борзая
-  if (canon.includes('ДИРХАУНД') || lower.includes('дирхаунд') || lower.includes('deerhound')) {
+  if (
+    canon.includes('ДИРХАУНД') ||
+    canon.includes('ШОТЛАНДСКАЯ БОРЗАЯ') ||
+    canon.includes('ШОТЛАНДСКАЯ ОЛЕНЬЯ') ||
+    lower.includes('дирхаунд') ||
+    lower.includes('шотландская борзая') ||
+    lower.includes('шотландская оленья') ||
+    lower.includes('deerhound')
+  ) {
     return 'deerhound';
   }
 
@@ -212,7 +221,13 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
   }
 
   // 14. Spanish Galgo / Испанский гальго
-  if (canon.includes('ГАЛЬГО') || lower.includes('гальго') || lower.includes('galgo')) {
+  if (
+    canon.includes('ГАЛЬГО') ||
+    canon.includes('ИСПАНСКАЯ БОРЗАЯ') ||
+    lower.includes('гальго') ||
+    lower.includes('испанская борзая') ||
+    lower.includes('galgo')
+  ) {
     return 'spanishgalgo';
   }
 
@@ -226,8 +241,20 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
     return 'ibizanhound';
   }
 
-  // 16. Canarian Podenco / Поденко канарио
-  if (canon.includes('КАНАРИО') || lower.includes('канарио') || lower.includes('canarian')) {
+  // 16. Canarian Podenco / Поденко канарио (исключая преса канарио)
+  if (
+    !canon.includes('ПРЕСА') &&
+    !lower.includes('преса') &&
+    !lower.includes('presa') &&
+    !lower.includes('мастиф') &&
+    !lower.includes('дог') &&
+    (canon.includes('ПОДЕНКО КАНАРИО') ||
+      canon.includes('КАНАРСКАЯ БОРЗАЯ') ||
+      lower.includes('поденко канарио') ||
+      lower.includes('канарская борзая') ||
+      lower.includes('canarian podenco') ||
+      lower.includes('podenco canario'))
+  ) {
     return 'canarianpodenco';
   }
 
@@ -267,7 +294,13 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
   }
 
   // 19. Sloughi / Слюги (Арабская борзая)
-  if (canon.includes('СЛЮГИ') || lower.includes('слюги') || lower.includes('sloughi')) {
+  if (
+    canon.includes('СЛЮГИ') ||
+    canon.includes('АРАБСКАЯ БОРЗАЯ') ||
+    lower.includes('слюги') ||
+    lower.includes('арабская борзая') ||
+    lower.includes('sloughi')
+  ) {
     return 'sloughi';
   }
 
@@ -326,8 +359,10 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
     canon.includes('ЦВЕРГПИНЧЕР') ||
     lower.includes('цвергпинчер') ||
     lower.includes('миниатюрный пинчер') ||
-    lower.includes('minpin') ||
-    lower.includes('pinscher')
+    lower.includes('карликовый пинчер') ||
+    lower.includes('miniature pinscher') ||
+    lower.includes('zwergpinscher') ||
+    lower.includes('minpin')
   ) {
     return 'minpinscher';
   }
@@ -337,12 +372,17 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
     return 'beagle';
   }
 
-  // 29. Border Collie / Бордер-колли
+  // 29. Border Collie / Бордер-колли (исключая бордер-терьера)
   if (
-    canon.includes('БОРДЕР КОЛЛИ') ||
-    canon.includes('БОРДЕР-КОЛЛИ') ||
-    lower.includes('бордер') ||
-    lower.includes('border collie')
+    !canon.includes('ТЕРЬЕР') &&
+    !lower.includes('терьер') &&
+    !lower.includes('terrier') &&
+    (canon.includes('БОРДЕР КОЛЛИ') ||
+      canon.includes('БОРДЕР-КОЛЛИ') ||
+      lower.includes('бордер колли') ||
+      lower.includes('бордер-колли') ||
+      lower === 'бордер' ||
+      lower.includes('border collie'))
   ) {
     return 'bordercollie';
   }
@@ -425,7 +465,7 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
   if (
     canon.includes('ФРАНЦУЗСКИЙ БУЛЬДОГ') ||
     lower.includes('французский бульдог') ||
-    lower.includes('француз') ||
+    lower === 'француз' ||
     lower.includes('french bulldog')
   ) {
     return 'frenchbulldog';
@@ -441,13 +481,17 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
     return 'cavalierkingcharles';
   }
 
-  // 42. Papillon / Папийон (Континентальный той-спаниель)
+  // 42. Papillon / Папийон (Континентальный той-спаниель, исключая фалена)
   if (
     canon.includes('ПАПИЙОН') ||
     canon.includes('ПАПИЛЬОН') ||
     lower.includes('папийон') ||
     lower.includes('папильон') ||
-    lower.includes('papillon')
+    lower.includes('papillon') ||
+    ((canon.includes('КОНТИНЕНТАЛЬНЫЙ ТОЙ СПАНИЕЛЬ') || lower.includes('континентальный той')) &&
+      !canon.includes('ФАЛЕН') &&
+      !lower.includes('фален') &&
+      !lower.includes('phalene'))
   ) {
     return 'papillon';
   }
@@ -499,14 +543,30 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
     return 'pekingese';
   }
 
-  // 48. Pomeranian / Немецкий шпиц (Померанский)
+  // 48. Pomeranian / Немецкий шпиц (исключая японского, финского, вольфшпица/кеесхонда и норботтеншпица)
   if (
-    canon.includes('ШПИЦ') ||
-    canon.includes('ПОМЕРАНСКИЙ') ||
-    lower.includes('шпиц') ||
-    lower.includes('померан') ||
-    lower.includes('pomeranian') ||
-    lower.includes('spitz')
+    !canon.includes('ЯПОНСКИЙ') &&
+    !lower.includes('японск') &&
+    !lower.includes('japanese') &&
+    !canon.includes('ФИНСКИЙ') &&
+    !lower.includes('финск') &&
+    !lower.includes('finnish') &&
+    !canon.includes('ВОЛЬФШПИЦ') &&
+    !canon.includes('КЕЕСХОНД') &&
+    !lower.includes('вольфшпиц') &&
+    !lower.includes('кеесхонд') &&
+    !lower.includes('wolfspitz') &&
+    !lower.includes('keeshond') &&
+    !canon.includes('КАРЕЛО') &&
+    !lower.includes('карело') &&
+    !canon.includes('НОРБОТТЕН') &&
+    !lower.includes('норботтен') &&
+    (canon.includes('ШПИЦ') ||
+      canon.includes('ПОМЕРАНСКИЙ') ||
+      lower.includes('шпиц') ||
+      lower.includes('померан') ||
+      lower.includes('pomeranian') ||
+      lower.includes('spitz'))
   ) {
     return 'pomeranian';
   }
@@ -535,14 +595,18 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
     return 'canecorso';
   }
 
-  // 51. Yorkshire Terrier / Йоркширский терьер (Йорк)
+  // 51. Yorkshire Terrier / Йоркширский терьер (Йорк, исключая майоркского мастифа/овчарку)
   if (
-    canon.includes('ЙОРКШИРСКИЙ') ||
-    canon.includes('ЙОРК') ||
-    lower.includes('йоркширский') ||
-    lower.includes('йорк') ||
-    lower.includes('yorkshire terrier') ||
-    lower.includes('yorkie')
+    !canon.includes('МАЙОРК') &&
+    !lower.includes('майорк') &&
+    !lower.includes('mallorca') &&
+    !lower.includes('majorca') &&
+    (canon.includes('ЙОРКШИРСКИЙ') ||
+      lower.includes('йоркшир') ||
+      lower === 'йорк' ||
+      lower.startsWith('йорк ') ||
+      lower.includes('yorkshire terrier') ||
+      lower.includes('yorkie'))
   ) {
     return 'yorkshireterrier';
   }
@@ -579,9 +643,7 @@ export const resolveSilhouetteBreed = (breed?: string | null): SilhouetteBreedKe
   // 55. Bernese Mountain Dog / Бернский зенненхунд
   if (
     canon.includes('БЕРНСКИЙ') ||
-    canon.includes('ЗЕННЕНХУНД') ||
     lower.includes('бернский') ||
-    lower.includes('зенненхунд') ||
     lower.includes('bernese')
   ) {
     return 'bernesemountain';

@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import DogSexIcon from '../../../components/DogSexIcon'
@@ -291,33 +291,11 @@ export function ShowJudgeBreedDogsList({
   const INITIAL_BATCH_SIZE = 30
   const BATCH_INCREMENT = 30
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH_SIZE)
-  const sentinelRef = useRef<HTMLDivElement | null>(null)
 
   // Reset page size when breed, scope, or search query changes
   useEffect(() => {
     setVisibleCount(INITIAL_BATCH_SIZE)
   }, [breed, gradeScope, searchQuery])
-
-  // Lazy loading via IntersectionObserver
-  useEffect(() => {
-    const sentinel = sentinelRef.current
-    if (!sentinel) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const first = entries[0]
-        if (first && first.isIntersecting) {
-          setVisibleCount((prev) => Math.min(prev + BATCH_INCREMENT, filteredDogs.length))
-        }
-      },
-      { rootMargin: '300px' },
-    )
-
-    observer.observe(sentinel)
-    return () => {
-      observer.disconnect()
-    }
-  }, [filteredDogs.length])
 
   const displayedDogs = useMemo(() => {
     return filteredDogs.slice(0, visibleCount)
@@ -485,10 +463,8 @@ export function ShowJudgeBreedDogsList({
           })}
         </div>
 
-        {/* Lazy scroll sentinel and fallback control */}
         {visibleCount < filteredDogs.length && (
           <div
-            ref={sentinelRef}
             className="flex items-center justify-between px-3.5 sm:px-4 py-2.5 bg-cream-100/40 border-t border-old-money-100/60 text-xs text-charcoal-600"
           >
             <span>

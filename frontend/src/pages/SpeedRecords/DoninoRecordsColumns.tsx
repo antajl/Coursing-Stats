@@ -4,6 +4,7 @@ import DoninoColumnPlaque, { DoninoColumnShell } from './DoninoColumnPlaque'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe'
 import { ColumnSwipeEdgeTab } from '../../components/ui/ColumnSwipeEdgeTab'
+import LoadMoreButton from '../../components/ui/LoadMoreButton'
 
 interface SpeedRecord {
   id: string | number
@@ -89,7 +90,12 @@ export default function DoninoRecordsColumns({
   )
 
   const listLength = Math.max(speedRecords.length, coursingRecords.length)
-  const { visibleCount, loadMoreRef, hasMore } = useInfiniteScroll(listLength, [resetScrollKey])
+  const { visibleCount, hasMore, loadMore } = useInfiniteScroll(
+    listLength,
+    [resetScrollKey],
+    30,
+    false
+  )
 
   const visibleSpeed = speedRecords.slice(0, visibleCount)
   const visibleCoursing = coursingRecords.slice(0, visibleCount)
@@ -219,12 +225,7 @@ export default function DoninoRecordsColumns({
       </div>
 
       {hasMore && (
-        <div
-          ref={loadMoreRef}
-          className="py-4 text-center text-sm text-charcoal-500"
-        >
-          Загрузка…
-        </div>
+        <LoadMoreButton remaining={listLength - visibleCount} onClick={loadMore} />
       )}
     </div>
   )

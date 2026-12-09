@@ -429,16 +429,20 @@ export default function ShowCalendar({ urlYear }: ShowCalendarProps = {}) {
     return rows
   }, [monthGroups, filteredGroups.length, activeMonth, isGlobalSearch, filterYear])
 
-  const { visibleCount, loadMoreRef, hasMore } = useInfiniteScroll(flatVisible.length, [
-    filterYear,
-    filterMonth,
-    effectiveMonths,
-    filterBreed,
-    filterCity,
-    searchQuery,
-    quickPreset,
+  const { visibleCount, hasMore, loadMore } = useInfiniteScroll(
     flatVisible.length,
-  ])
+    [
+      filterYear,
+      filterMonth,
+      effectiveMonths,
+      filterBreed,
+      filterCity,
+      searchQuery,
+      quickPreset,
+    ],
+    30,
+    false
+  )
 
   const visibleRows = flatVisible.slice(0, visibleCount)
 
@@ -524,7 +528,7 @@ export default function ShowCalendar({ urlYear }: ShowCalendarProps = {}) {
   }
 
   return (
-    <div className="max-w-full mx-auto pb-2 sm:pb-4">
+    <div className="max-w-full mx-auto">
       <div className="mb-2.5 sm:mb-4">{pageToolbar}</div>
       {filteredGroups.length === 0 && isGlobalSearch ? (
         <EmptyState
@@ -546,7 +550,9 @@ export default function ShowCalendar({ urlYear }: ShowCalendarProps = {}) {
             expandedKeys={expandedKeys}
             onToggleExpanded={toggleExpanded}
             hasMore={hasMore}
-            loadMoreRef={loadMoreRef}
+            remaining={flatVisible.length - visibleCount}
+            onLoadMore={loadMore}
+            calendarUpdatedAt={calendarManifest?.fetched_at}
             prevMonthLabel={prevMonthLabel}
             nextMonthLabel={nextMonthLabel}
             onGoPrev={canGoPrev ? handleGoPrev : undefined}

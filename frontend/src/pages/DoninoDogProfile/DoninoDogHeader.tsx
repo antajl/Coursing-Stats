@@ -84,7 +84,7 @@ export default function DoninoDogHeader({
               disabled={loadingFavorite}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 min-h-[44px] sm:min-h-[36px] text-xs font-semibold transition-colors cursor-pointer touch-manipulation disabled:cursor-not-allowed disabled:opacity-50 ${
                 favorite
-                  ? 'border-amber-400 bg-amber-50 text-amber-800 hover:border-amber-500 hover:bg-amber-100'
+                  ? 'border-camel-400 bg-camel-100/70 text-camel-800 hover:border-camel-500 hover:bg-camel-100'
                   : 'border-old-money-200 bg-white text-camel-800 hover:border-camel-400 hover:bg-camel-50'
               }`}
               aria-label={favorite ? 'Удалить из избранного' : 'Добавить в избранное'}
@@ -92,7 +92,7 @@ export default function DoninoDogHeader({
               data-export-ignore
             >
               <StarIcon
-                className={`h-3.5 w-3.5 shrink-0 ${favorite ? 'fill-current' : ''}`}
+                className={`h-3.5 w-3.5 shrink-0 ${favorite ? 'fill-current text-camel-500' : ''}`}
                 strokeWidth={1.75}
                 aria-hidden
               />

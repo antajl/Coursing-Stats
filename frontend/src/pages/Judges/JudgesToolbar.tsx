@@ -6,7 +6,6 @@ import ModernDropdown from '../../components/ui/ModernDropdown'
 import YearDropdown from '../../components/ui/YearDropdown'
 import BreedSearchDropdown from '../../components/ui/BreedSearchDropdown'
 import QuickBreedBar from '../TopDogs/QuickBreedBar'
-import JudgesRatingHint from './JudgesRatingHint'
 import { toolbarPillTriggerClass } from '../../lib/toolbar'
 import { formatBreedName } from '../../lib/breedMapping'
 import type { DogsIndexEntry } from '../../lib/competingBreeds'
@@ -154,14 +153,9 @@ export function JudgesToolbar({
               }
               dogIndex={dogIndex}
             />
-
-            <div className="ml-auto shrink-0 flex items-center gap-1.5">
-
-              <JudgesRatingHint compact />
-            </div>
           </div>
 
-          {/* Десктопная строка (>= 768px): Поиск + Год + Дисциплина + О судействе + Разделитель + Порода (QuickBreedBar) */}
+          {/* Десктопная строка (>= 768px): Поиск + Год + Дисциплина + Разделитель + Порода (QuickBreedBar) */}
           <div className="hidden md:flex md:items-center gap-2 w-full min-w-0">
             <div className="flex items-center gap-1.5 shrink-0">
               <ToolbarSearch
@@ -194,11 +188,6 @@ export function JudgesToolbar({
               >
                 {desktopDisciplineOpen ? renderDisciplineMenuItems(() => setDesktopDisciplineOpen(false)) : null}
               </ModernDropdown>
-
-              {/* Кнопка «О судействе» */}
-              <JudgesRatingHint embedded />
-
-
             </div>
 
             <div className="h-5 w-px bg-old-money-300 shrink-0 mx-0.5" aria-hidden="true" />

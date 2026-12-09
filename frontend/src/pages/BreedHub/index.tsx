@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { SEO } from '../../components/SEO'
 import { JsonLd, itemPageSchema, breadcrumbListSchema, faqPageSchema } from '../../components/JsonLd'
 import { SectionFooter } from '../../components/SectionFooter'
+import { DISCLAIMERS } from '../../lib/disclaimers'
 import { CORE_BREED_HUBS, getBreedHubBySlug } from '../../lib/breed-hubs-data'
 import { useBreedHubData } from './hooks/useBreedHubData'
 import { BreedHubHeader } from './components/BreedHubHeader'
@@ -181,7 +182,7 @@ export default function BreedHub() {
 
       <SectionFooter
         source="multi"
-        disclaimer="Зал славы и сводки по породе объединяют открытые протоколы соревнований, выставок РКФ и замеров Донино."
+        disclaimer={DISCLAIMERS.multi}
       />
     </div>
   )

@@ -191,8 +191,8 @@ export const DogCardRank: FC<{ className?: string }> = function DogCardRank({ cl
     <div
       className={`flex min-h-0 ${
         isEmbedded
-          ? 'min-w-[2.25rem] sm:min-w-[2.5rem] pr-1.5 sm:pr-2 mr-1.5 sm:mr-2'
-          : 'min-w-[2.75rem] sm:min-w-[3rem] pr-2 sm:pr-2.5 mr-2 sm:mr-2.5'
+          ? 'w-[3rem] sm:w-[3.35rem] pr-1.5 sm:pr-2 mr-1.5 sm:mr-2'
+          : 'w-[3.25rem] sm:w-[3.5rem] pr-2 sm:pr-2.5 mr-2 sm:mr-2.5'
       } shrink-0 flex-col items-center justify-center border-r border-old-money-200/40 self-stretch ${className}`}
     >
       <RankBadge rank={rank} delta={delta} />

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useSearchParams, useNavigate, useParams } from 'react-router-dom'
 import ShowJudgeCard, { type GradeScope } from '../../components/ShowJudgeCard'
 import { initialSeasonYearFilter, resolveActiveSeason } from '../../lib/season'
@@ -7,6 +7,9 @@ import EmptyState from '../../components/EmptyState'
 import SkeletonLoader from '../../components/SkeletonLoader'
 import DoninoColumnPlaque, { DoninoColumnShell } from '../SpeedRecords/DoninoColumnPlaque'
 import { useListReveal } from '../../hooks/useListReveal'
+import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
+import LoadMoreButton from '../../components/ui/LoadMoreButton'
+import ShowJudgesRatingHint from './ShowJudgesRatingHint'
 import type { ShowJudge } from '../../lib/staticData'
 import type { DogsIndexEntry } from '../../lib/competingBreeds'
 import {
@@ -100,11 +103,8 @@ export default function ShowJudges({ urlYear }: ShowJudgesProps = {}) {
   const [filterBreed, setFilterBreed] = useState('')
   const [gradeScope, setGradeScope] = useState<GradeScope>('adult')
   const [sortKey, setSortKey] = useState<ShowJudgeSortKey>('exhibitions')
-  const [visibleCount, setVisibleCount] = useState(20)
   const [allowFullLoad, setAllowFullLoad] = useState(false)
   const [userWantsFull, setUserWantsFull] = useState(false)
-  const observerRef = useRef<IntersectionObserver | null>(null)
-  const loadMoreRef = useRef<HTMLDivElement | null>(null)
 
   const {
     data: judgesPage0Result,
@@ -268,30 +268,19 @@ export default function ShowJudges({ urlYear }: ShowJudgesProps = {}) {
 
   const listRevealRef = useListReveal(!page0Loading && sortedJudges.length > 0)
 
-  useEffect(() => {
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0].isIntersecting) return
-        if (visibleCount < sortedJudges.length) {
-          setVisibleCount((prev) => Math.min(prev + 20, sortedJudges.length))
-        }
-        if (judgesPartial && visibleCount >= Math.max(40, page0Judges.length - 40)) {
-          setUserWantsFull(true)
-        }
-      },
-      { threshold: 0.1 },
-    )
+  const { visibleCount, hasMore, loadMore } = useInfiniteScroll(
+    sortedJudges.length,
+    [filterYear, filterBreed, searchQuery, sortKey, gradeScope],
+    30,
+    false
+  )
 
-    if (loadMoreRef.current) {
-      observerRef.current.observe(loadMoreRef.current)
+  const handleLoadMore = useCallback(() => {
+    loadMore()
+    if (judgesPartial && visibleCount + 30 >= Math.max(40, page0Judges.length - 40)) {
+      setUserWantsFull(true)
     }
-
-    return () => {
-      if (observerRef.current) {
-        observerRef.current.disconnect()
-      }
-    }
-  }, [visibleCount, sortedJudges.length, judgesPartial, page0Judges.length])
+  }, [loadMore, judgesPartial, visibleCount, page0Judges.length])
 
   const isYearNonDefault = filterYear !== '' && filterYear !== SHOW_JUDGES_ACTIVE_SEASON
 
@@ -343,6 +332,7 @@ export default function ShowJudges({ urlYear }: ShowJudgesProps = {}) {
           </span>
         </span>
       }
+      inlineAction={<ShowJudgesRatingHint variant="plaque" />}
       actionPlacement="right"
       action={<ShowJudgeSortDropdown value={sortKey} onChange={setSortKey} />}
     />
@@ -368,7 +358,7 @@ export default function ShowJudges({ urlYear }: ShowJudgesProps = {}) {
   }
 
   return (
-    <div className="mx-auto max-w-full space-y-4 pb-2 sm:pb-4">
+    <div className="mx-auto max-w-full space-y-4">
       <ShowJudgesToolbar
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -431,10 +421,8 @@ export default function ShowJudges({ urlYear }: ShowJudgesProps = {}) {
               ))}
             </div>
           </DoninoColumnShell>
-          {sortedJudges.length > visibleCount && (
-            <div ref={loadMoreRef} className="py-3 text-center text-xs text-charcoal-500">
-              Загрузка…
-            </div>
+          {hasMore && (
+            <LoadMoreButton remaining={sortedJudges.length - visibleCount} onClick={handleLoadMore} />
           )}
         </div>
       )}

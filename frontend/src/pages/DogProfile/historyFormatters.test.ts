@@ -31,6 +31,7 @@ describe('historyFormatters', () => {
     expect(formatCompactShowTitle('Монопородная выставка клуба МОО ОЛС "КОНГУР"')).toBe(
       'Моно · МОО ОЛС "КОНГУР"',
     )
+    expect(formatCompactShowTitle('Моно - МОО ОЛС "Конгур"')).toBe('Моно · МОО ОЛС "Конгур"')
     expect(formatCompactShowTitle('Выставка клуба РОО КК "СТОЛИЦА"')).toBe('РОО КК "СТОЛИЦА"')
     expect(formatCompactShowTitle('Выставка клуба "МКОО "ТРЕЙЛ""')).toBe('МКОО "ТРЕЙЛ"')
     expect(formatCompactShowTitle('ЕВРАЗИЯ. Кубок СНГ 2024')).toBe('ЕВРАЗИЯ. Кубок СНГ 2024')

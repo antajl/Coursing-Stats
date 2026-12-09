@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Info, FileText, ChevronDown, Calendar, ChevronRight } from 'lucide-react'
+import { Info, ChevronDown, Calendar, ChevronRight } from 'lucide-react'
 import { toolbarPillTriggerClass } from '../../lib/toolbar'
 import PageToolbar from '../../components/toolbar/PageToolbar'
 import ToolbarSearch from '../../components/toolbar/ToolbarSearch'
@@ -49,15 +49,31 @@ export const ARCHIVE_MODAL_CONTENT = (
         ))}
       </div>
     </div>
-
-    <div className="border-t border-old-money-200/80 pt-2.5 text-[10.5px] leading-relaxed text-charcoal-600 flex items-start gap-1.5">
-      <FileText className="h-3.5 w-3.5 text-camel-700 shrink-0 mt-0.5" aria-hidden />
-      <p>
-        <strong className="text-charcoal-800 font-semibold">Примечание:</strong> сведения могут содержать ошибки или быть неполными из-за фрагментарности открытых источников и ручного ведения ранних баз организаторами. Проект не является официальным сайтом РКФ.
-      </p>
-    </div>
   </div>
 )
+
+export function EventsArchiveHint() {
+  return (
+    <ModernDropdown
+      closeOnScroll
+      trigger={
+        <button
+          type="button"
+          className="inline-flex h-6 items-center justify-center gap-1 rounded-full border border-camel-300/75 bg-white/80 px-2 text-[11px] font-medium text-camel-800 hover:bg-white hover:border-camel-400 hover:text-camel-950 transition-colors cursor-pointer whitespace-nowrap"
+          aria-label="Об открытом архиве и источниках"
+          title="Об архиве"
+        >
+          <Info className="h-3 w-3 text-camel-700 shrink-0" aria-hidden />
+          <span className="hidden sm:inline">Об архиве</span>
+        </button>
+      }
+      width="340px"
+      portal
+    >
+      {() => ARCHIVE_MODAL_CONTENT}
+    </ModernDropdown>
+  )
+}
 
 export type EventsToolbarProps = {
   searchQuery: string
@@ -104,46 +120,6 @@ export default function EventsToolbar({
   const handleDisciplineToggle = (d: string) => {
     onFilterDisciplineChange(filterDiscipline === d ? '' : d)
   }
-
-  const trailing = (
-    <ModernDropdown
-      closeOnScroll
-      trigger={
-        <button
-          type="button"
-          className="cs-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap select-none"
-          aria-label="Об открытом архиве и источниках"
-        >
-          <Info className="h-3.5 w-3.5 text-camel-700 shrink-0" aria-hidden />
-          <span>Об архиве</span>
-        </button>
-      }
-      width="340px"
-      portal
-    >
-      {() => ARCHIVE_MODAL_CONTENT}
-    </ModernDropdown>
-  )
-
-  const trailingMobile = (
-    <ModernDropdown
-      closeOnScroll
-      trigger={
-        <button
-          type="button"
-          className="cs-glass-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer select-none"
-          aria-label="Об архиве и источниках"
-          title="Об архиве"
-        >
-          <Info className="h-3.5 w-3.5 text-camel-700 shrink-0" aria-hidden />
-        </button>
-      }
-      width="320px"
-      portal
-    >
-      {() => ARCHIVE_MODAL_CONTENT}
-    </ModernDropdown>
-  )
 
   const filters = (
     <div className="w-full min-w-0">
@@ -233,8 +209,6 @@ export default function EventsToolbar({
             <span>2027</span>
             <ChevronRight className="h-3.5 w-3.5 text-camel-700 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
-
-          <div className="shrink-0">{trailingMobile}</div>
         </div>
       </div>
 
@@ -256,12 +230,6 @@ export default function EventsToolbar({
             currentSeason={CURRENT_SEASON}
             availableMonthsByYear={availableMonthsByYear}
           />
-
-          {/* Кнопка «Об архиве» — слева, сразу после выбора года и месяца */}
-          <div className="shrink-0">{trailing}</div>
-
-          {/* Сброс фильтров */}
-
         </div>
 
         {/* Разделитель перед выбором типа соревнования */}

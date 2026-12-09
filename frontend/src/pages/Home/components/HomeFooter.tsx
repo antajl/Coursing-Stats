@@ -6,24 +6,52 @@ const DISCLAIMER =
 
 export function HomeFooter() {
   return (
-    <footer className="home-v2-foot" data-home-reveal>
-      <div className="flex flex-wrap items-center justify-center gap-3 text-xs mb-2">
-        <Link to="/breeds/" className="text-charcoal-700 hover:text-camel-800 font-medium hover:underline">
+    <footer
+      className="mt-2.5 border-t border-old-money-200/80 pt-1 pb-1 text-center"
+      data-home-reveal
+    >
+      <nav
+        aria-label="Навигация в подвале"
+        className="flex flex-wrap items-center justify-center gap-x-0.5 gap-y-0"
+      >
+        <Link
+          to="/breeds/"
+          className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-medium text-charcoal-800 transition-colors hover:text-camel-800 hover:underline underline-offset-2"
+        >
           Каталог пород
         </Link>
-        <span className="text-cream-400 select-none">·</span>
-        <Link to="/guide/" className="text-charcoal-700 hover:text-camel-800 font-medium hover:underline">
+        <span className="select-none text-xs text-old-money-400" aria-hidden="true">
+          ·
+        </span>
+        <Link
+          to="/guide/"
+          className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-medium text-charcoal-800 transition-colors hover:text-camel-800 hover:underline underline-offset-2"
+        >
           Справочник и правила
         </Link>
-        <span className="text-cream-400 select-none">·</span>
-        <Link to="/about/" className="text-charcoal-700 hover:text-camel-800 font-medium hover:underline">
+        <span className="select-none text-xs text-old-money-400" aria-hidden="true">
+          ·
+        </span>
+        <Link
+          to="/about/"
+          className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-medium text-charcoal-800 transition-colors hover:text-camel-800 hover:underline underline-offset-2"
+        >
           О проекте
         </Link>
-      </div>
-      <p className="home-v2-disclaimer">{DISCLAIMER}</p>
-      <p className="home-v2-contact">
+      </nav>
+
+      <p className="mx-auto mt-0.5 max-w-[310px] sm:max-w-md text-[11px] leading-[1.45] text-charcoal-600 text-balance">
+        {DISCLAIMER}
+      </p>
+
+      <p className="mt-2.5 text-[11.5px] leading-snug text-charcoal-600">
         Вопросы и правки данных:{' '}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="relative inline-flex items-center font-semibold text-camel-700 transition-colors hover:text-camel-800 hover:underline underline-offset-2 before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']"
+        >
+          {CONTACT_EMAIL}
+        </a>
       </p>
     </footer>
   )

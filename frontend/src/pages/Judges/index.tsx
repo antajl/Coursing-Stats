@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useLocation, useSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { SEO } from '../../components/SEO'
 import { useYandexGoal } from '../../components/YandexMetrica'
@@ -8,6 +8,9 @@ import { useJudges, useCompetingBreeds, useYears } from '../../hooks/useStaticDa
 import EmptyState from '../../components/EmptyState'
 import LoadingCard from '../../components/LoadingCard'
 import { useListReveal } from '../../hooks/useListReveal'
+import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
+import LoadMoreButton from '../../components/ui/LoadMoreButton'
+import JudgesRatingHint from './JudgesRatingHint'
 import { JudgesToolbar, DISCIPLINE_OPTIONS } from './JudgesToolbar'
 import JudgeSortDropdown, { type JudgeSortKey } from './JudgeSortDropdown'
 import DoninoColumnPlaque, { DoninoColumnShell } from '../SpeedRecords/DoninoColumnPlaque'
@@ -76,9 +79,6 @@ export default function Judges({ urlYear }: JudgesProps = {}) {
   const [filterBreed, setFilterBreed] = useState('')
   const [filterDiscipline, setFilterDiscipline] = useState('')
   const [isInitialLoad, setIsInitialLoad] = useState(true)
-  const [visibleCount, setVisibleCount] = useState(20)
-  const observerRef = useRef<IntersectionObserver | null>(null)
-  const loadMoreRef = useRef<HTMLDivElement | null>(null)
 
   // Tracking page view
   useEffect(() => {
@@ -170,27 +170,12 @@ export default function Judges({ urlYear }: JudgesProps = {}) {
 
   const listRevealRef = useListReveal(!loading && sortedJudges.length > 0)
 
-  // Infinite scroll
-  useEffect(() => {
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && visibleCount < sortedJudges.length) {
-          setVisibleCount((prev) => Math.min(prev + 20, sortedJudges.length))
-        }
-      },
-      { threshold: 0.1 }
-    )
-
-    if (loadMoreRef.current) {
-      observerRef.current.observe(loadMoreRef.current)
-    }
-
-    return () => {
-      if (observerRef.current) {
-        observerRef.current.disconnect()
-      }
-    }
-  }, [visibleCount, sortedJudges.length])
+  const { visibleCount, hasMore, loadMore } = useInfiniteScroll(
+    sortedJudges.length,
+    [filterYear, filterBreed, filterDiscipline, searchQuery, sortKey],
+    30,
+    false
+  )
 
   const isYearNonDefault = filterYear !== '' && filterYear !== activeSeason
   const hasActiveFilters = Boolean(isYearNonDefault || filterBreed || filterDiscipline || searchQuery)
@@ -242,6 +227,7 @@ export default function Judges({ urlYear }: JudgesProps = {}) {
           </span>
         </span>
       }
+      inlineAction={<JudgesRatingHint variant="plaque" />}
       actionPlacement="right"
       action={<JudgeSortDropdown value={sortKey} onChange={setSortKey} />}
     />
@@ -252,7 +238,7 @@ export default function Judges({ urlYear }: JudgesProps = {}) {
   }
 
   return (
-    <div className="max-w-full mx-auto pb-2 sm:pb-4">
+    <div className="max-w-full mx-auto">
       {!isEmbedded && (
         <SEO
           title="Судьи"
@@ -298,10 +284,8 @@ export default function Judges({ urlYear }: JudgesProps = {}) {
               </div>
             ))}
           </DoninoColumnShell>
-          {sortedJudges.length > visibleCount && (
-            <div ref={loadMoreRef} className="py-3 text-center text-xs text-charcoal-500">
-              Загрузка…
-            </div>
+          {hasMore && (
+            <LoadMoreButton remaining={sortedJudges.length - visibleCount} onClick={loadMore} />
           )}
         </div>
       )}

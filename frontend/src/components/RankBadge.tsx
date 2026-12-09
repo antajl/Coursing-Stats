@@ -12,7 +12,7 @@ export function DeltaBadge({
   if (delta === 'NEW') {
     return (
       <span
-        className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300/80 leading-none shadow-2xs ${className}`}
+        className={`inline-flex items-center px-1 py-[1px] rounded text-[8.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300/80 leading-none shadow-2xs ${className}`}
         title="Новый участник в сезоне"
       >
         NEW
@@ -23,7 +23,7 @@ export function DeltaBadge({
   if (typeof delta === 'number' && delta > 0) {
     return (
       <span
-        className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300/80 tabular-nums leading-none shadow-2xs ${className}`}
+        className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded text-[8.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300/80 tabular-nums leading-none shadow-2xs ${className}`}
         title={`Поднялся на ${delta} ${delta === 1 ? 'позицию' : 'позиции'}`}
       >
         <TrendingUp className="h-2.5 w-2.5 stroke-[2.5]" />+{delta}
@@ -34,7 +34,7 @@ export function DeltaBadge({
   if (typeof delta === 'number' && delta < 0) {
     return (
       <span
-        className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-800 border border-rose-300/80 tabular-nums leading-none shadow-2xs ${className}`}
+        className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded text-[8.5px] font-bold bg-rose-100 text-rose-800 border border-rose-300/80 tabular-nums leading-none shadow-2xs ${className}`}
         title={`Опустился на ${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'позицию' : 'позиции'}`}
       >
         <TrendingDown className="h-2.5 w-2.5 stroke-[2.5]" />{delta}
@@ -71,15 +71,19 @@ export default function RankBadge({ rank, delta, className = '', hideDelta = fal
   if (rank <= 0) return null
 
   const deltaElement = !hideDelta && delta ? <DeltaBadge delta={delta} className="mt-0.5" /> : null
+  const wrapperClass = hideDelta
+    ? 'flex items-center justify-center min-h-0 min-w-0'
+    : 'grid grid-rows-[1fr_auto_1fr] items-center justify-items-center h-full min-h-[36px] sm:min-h-[38px] min-w-[36px] sm:min-w-[38px]'
 
   // Top 3: image badge
   if (rank <= 3) {
     const badge = RANK_IMAGES[rank as keyof typeof RANK_IMAGES]
     return (
       <div
-        className={`flex flex-col items-center justify-center ${hideDelta ? 'min-h-0 min-w-0' : 'min-h-[36px] sm:min-h-[38px] min-w-[36px] sm:min-w-[38px]'} ${className}`}
+        className={`${wrapperClass} ${className}`}
         aria-label={`Rank ${rank}`}
       >
+        {!hideDelta && <span className="block" aria-hidden />}
         <div className="w-8 h-8 sm:w-8.5 sm:h-8.5">
           <img
             src={badge.src}
@@ -92,7 +96,7 @@ export default function RankBadge({ rank, delta, className = '', hideDelta = fal
             decoding="async"
           />
         </div>
-        {deltaElement}
+        {!hideDelta && <div className="flex items-start justify-center">{deltaElement}</div>}
       </div>
     )
   }
@@ -100,13 +104,14 @@ export default function RankBadge({ rank, delta, className = '', hideDelta = fal
   // Rank 4+: text-based, centered, subtle Old Money rounded badge
   return (
     <div
-      className={`${hideDelta ? 'min-h-0 min-w-0' : 'min-h-[36px] sm:min-h-[38px] min-w-[36px] sm:min-w-[38px]'} flex flex-col items-center justify-center ${className}`}
+      className={`${wrapperClass} ${className}`}
       aria-label={`Rank ${rank}`}
     >
+      {!hideDelta && <span className="block" aria-hidden />}
       <span className="inline-flex items-center justify-center w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-full bg-cream-200/70 border border-old-money-200/60 text-xs font-bold tabular-nums text-charcoal-700 shadow-2xs">
         {rank}
       </span>
-      {deltaElement}
+      {!hideDelta && <div className="flex items-start justify-center">{deltaElement}</div>}
     </div>
   )
 }

@@ -96,7 +96,7 @@ export function useQuickBreedBarWidth({
           const w = entry.contentRect.width
           if (w > 0) {
             cachedWidthByContext.set(getContextKey(), w)
-            setContainerWidth((prev) => (prev !== w ? prev : prev))
+            setContainerWidth((prev) => (prev !== w ? w : prev))
           }
         }
       })

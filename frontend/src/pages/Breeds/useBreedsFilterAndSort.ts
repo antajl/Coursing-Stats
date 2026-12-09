@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
+import { useState, useMemo, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
 import { CORE_BREED_HUBS } from '../../lib/breed-hubs-data'
 import { getBreedFciGroup, FCI_GROUPS } from '../../lib/fciGroups'
 import { useBreedAnnualLeaders, useTopPlacement, useTopSpeed } from '../../hooks/useStaticData'
@@ -34,9 +34,6 @@ export function useBreedsFilterAndSort() {
     return 25
   })
   const [isInitialLoad, setIsInitialLoad] = useState(true)
-
-  const observerRef = useRef<IntersectionObserver | null>(null)
-  const loadMoreRef = useRef<HTMLDivElement | null>(null)
 
   const { data: leadersData, isLoading: leadersLoading } = useBreedAnnualLeaders()
   const { data: topPlacementRes, isLoading: placementLoading } = useTopPlacement('all')
@@ -256,24 +253,10 @@ export function useBreedsFilterAndSort() {
     setVisibleCount(25)
   }, [selectedGroup, selectedBreed, searchQuery, sortKey])
 
-  // Lazy loading IntersectionObserver
-  useEffect(() => {
-    if (isInitialLoad && loading) return
-    const el = loadMoreRef.current
-    if (!el) return
-
-    if (observerRef.current) observerRef.current.disconnect()
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setVisibleCount((prev) => Math.min(prev + 20, sortedBreeds.length))
-        }
-      },
-      { rootMargin: '200px' },
-    )
-    observerRef.current.observe(el)
-    return () => observerRef.current?.disconnect()
-  }, [sortedBreeds.length, loading, isInitialLoad, visibleCount])
+  // Ручная догрузка списка пород
+  const handleLoadMore = useCallback(() => {
+    setVisibleCount((prev) => Math.min(prev + 30, sortedBreeds.length))
+  }, [sortedBreeds.length])
 
   // Автоматическая прокрутка к последней просмотренной породе при возврате назад
   const hasRestoredScrollRef = useRef(false)
@@ -392,7 +375,7 @@ export function useBreedsFilterAndSort() {
     sortedBreeds,
     quickBreedBarValue,
     plaqueTitle,
-    loadMoreRef,
+    handleLoadMore,
     handleSelectGroup,
     handleSelectBreed,
   }

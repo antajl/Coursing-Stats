@@ -12,10 +12,22 @@ const SIZE_STYLES = {
   md: 'w-6 h-6 text-xs',
 }
 
-const VARIANT_STYLES: Record<MedalVariant, { bg: string; text: string }> = {
-  gold: { bg: 'var(--medal-gold-bg)', text: 'var(--medal-gold-text)' },
-  silver: { bg: 'var(--medal-silver-bg)', text: 'var(--medal-silver-text)' },
-  bronze: { bg: 'var(--medal-bronze-bg)', text: 'var(--medal-bronze-text)' },
+const VARIANT_STYLES: Record<MedalVariant, { bg: string; border: string; text: string }> = {
+  gold: {
+    bg: 'var(--medal-gold-bg)',
+    border: 'var(--medal-gold-border)',
+    text: 'var(--medal-gold-text)',
+  },
+  silver: {
+    bg: 'var(--medal-silver-bg)',
+    border: 'var(--medal-silver-border)',
+    text: 'var(--medal-silver-text)',
+  },
+  bronze: {
+    bg: 'var(--medal-bronze-bg)',
+    border: 'var(--medal-bronze-border)',
+    text: 'var(--medal-bronze-text)',
+  },
 }
 
 export default function MedalBadge({ variant, count, size = 'md', className = '' }: MedalBadgeProps) {
@@ -25,16 +37,48 @@ export default function MedalBadge({ variant, count, size = 'md', className = ''
 
   return (
     <div
-      className={`inline-flex items-center justify-center rounded-full font-bold tabular-nums ${sizeClass} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full tabular-nums ${isZero ? 'font-medium' : 'font-bold'} ${sizeClass} ${className}`}
       style={{
-        backgroundColor: isZero ? 'rgba(129, 121, 110, 0.08)' : styles.bg,
-        color: isZero ? 'var(--charcoal-400, #9e9689)' : styles.text,
-        border: 'none',
+        backgroundColor: isZero ? 'transparent' : styles.bg,
+        color: isZero ? 'var(--om-400, #c7b79e)' : styles.text,
+        border: isZero ? 'none' : `1px solid ${styles.border}`,
       }}
       role="img"
       aria-label={`${variant} medal: ${count}`}
     >
-      {count}
+      {isZero ? '–' : count}
+    </div>
+  )
+}
+
+export function MedalBadgeRow({
+  gold = 0,
+  silver = 0,
+  bronze = 0,
+  size = 'sm',
+  hideZero = false,
+  className = '',
+}: {
+  gold?: number
+  silver?: number
+  bronze?: number
+  size?: 'sm' | 'md'
+  hideZero?: boolean
+  className?: string
+}) {
+  const items: Array<{ variant: MedalVariant; count: number }> = [
+    { variant: 'gold', count: gold },
+    { variant: 'silver', count: silver },
+    { variant: 'bronze', count: bronze },
+  ]
+  const visible = hideZero ? items.filter((item) => item.count > 0) : items
+  if (visible.length === 0) return null
+
+  return (
+    <div className={`flex items-center gap-1 ${className}`.trim()}>
+      {visible.map(({ variant, count }) => (
+        <MedalBadge key={variant} variant={variant} count={count} size={size} />
+      ))}
     </div>
   )
 }

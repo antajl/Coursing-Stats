@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Medal } from 'lucide-react'
-import MedalTally from '../../components/MedalTally'
+import { MedalBadgeRow } from '../../components/MedalBadge'
 import ProcoursingEventLink from '../../components/ProcoursingEventLink'
 import { procoursingUrlForEventId } from '../../lib/procoursingLinks'
 import { EventQualificationChips } from './EventQualificationChips'
@@ -8,6 +8,7 @@ import { formatScore } from './dogProfileStats'
 import {
   DisciplineColumnShell,
   DisciplineHistoryCard,
+  DisciplineRankSummary,
   DisciplineStatsCard,
   HistoryExpandToggle,
 } from './DisciplineColumnShell'
@@ -15,7 +16,6 @@ import { DisciplineHistoryRow } from './DisciplineHistoryRow'
 import { HistoryPlacement } from './HistoryPlacement'
 import {
   formatRuDate,
-  formatRunsCount,
   formatShortLocation,
 } from './historyFormatters'
 import type { ProfileHeaderRank } from './DogProfileHeader'
@@ -85,8 +85,6 @@ export function RacingColumn({
     : null
 
   const startsCount = racingEvents.length
-  const has2026 = rank?.yearBreedRank != null && rank.yearBreedRank > 0
-  const hasHistory = rank?.breedRank != null && rank.breedRank > 0
 
   return (
     <DisciplineColumnShell>
@@ -96,40 +94,30 @@ export function RacingColumn({
           title="Рейсинг"
           rankingUrl={rankingUrl}
         >
-          <div className="flex flex-1 flex-col divide-y divide-old-money-100">
+          <div className="flex flex-1 flex-col divide-y divide-old-money-200/80">
             {/* Верх: Подиум (Рейтинг + Медали) */}
             <Link
               to={rankingUrl}
-              className="group flex items-center justify-between gap-2 bg-warm-blue-50/60 px-3.5 py-2 transition-colors hover:bg-warm-blue-100/70"
+              className="group flex items-center justify-between gap-2 bg-cream-50/70 px-3.5 py-1.5 transition-colors hover:bg-cream-100/70"
               title="Открыть рейтинг породы по бегам"
             >
-              <div className="min-w-0 flex-1 leading-tight">
-                <span className="text-sm font-bold text-warm-blue-950 block truncate">
-                  {has2026
-                    ? `#${rank.yearBreedRank} в 2026`
-                    : hasHistory
-                      ? `№${rank.breedRank} за всё время`
-                      : 'Бега'}
-                </span>
-                <span className="text-[11px] text-warm-blue-700/90 block truncate">
-                  {has2026 && hasHistory
-                    ? `№${rank?.breedRank} за всё время`
-                    : hasHistory
-                      ? 'исторический зачёт'
-                      : has2026
-                        ? 'сезонный зачёт'
-                        : 'беговой рейтинг'}
-                </span>
-              </div>
+              <DisciplineRankSummary
+                yearRank={rank?.yearBreedRank}
+                allTimeRank={rank?.breedRank}
+                fallbackTitle="Бега"
+                fallbackSubtitle="беговой рейтинг"
+                primaryClassName="text-warm-blue-950"
+                secondaryClassName="text-warm-blue-700"
+              />
 
               <div className="shrink-0 flex items-center leading-tight">
                 {hasRacingMedals ? (
-                  <MedalTally
-                    gold={racing.gold}
-                    silver={racing.silver}
-                    bronze={racing.bronze}
+                  <MedalBadgeRow
+                    gold={racing.gold || 0}
+                    silver={racing.silver || 0}
+                    bronze={racing.bronze || 0}
                     size="sm"
-                    showZero
+                    hideZero
                   />
                 ) : startsCount > 0 ? (
                   <span className="inline-flex items-center gap-1 rounded-md border border-warm-blue-200 bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-charcoal-700">
@@ -148,39 +136,39 @@ export function RacingColumn({
                 className="group flex flex-1 flex-col items-center justify-center bg-white px-3.5 py-3 text-center transition-colors hover:bg-warm-blue-50/50"
                 title="Открыть протокол лучшего забега"
               >
-                <span className="text-[11px] font-medium text-charcoal-500">
+                <span className="text-[11px] font-medium text-charcoal-600">
                   Лучшая скорость
                 </span>
                 <div className="mt-0.5 flex items-baseline gap-1 text-3xl font-bold tabular-nums tracking-tight text-warm-blue-900">
                   <span>{formatScore(racing.best_speed)}</span>
-                  <span className="text-sm font-normal text-charcoal-500">км/ч</span>
+                  <span className="text-sm font-medium text-charcoal-600">км/ч</span>
                 </div>
               </ProcoursingEventLink>
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center bg-white px-3.5 py-3 text-center">
-                <span className="text-[11px] font-medium text-charcoal-500">
+                <span className="text-[11px] font-medium text-charcoal-600">
                   Лучшая скорость
                 </span>
                 <div className="mt-0.5 flex items-baseline gap-1 text-3xl font-bold tabular-nums tracking-tight text-warm-blue-900">
                   <span>{formatScore(racing.best_speed)}</span>
-                  <span className="text-sm font-normal text-charcoal-500">км/ч</span>
+                  <span className="text-sm font-medium text-charcoal-600">км/ч</span>
                 </div>
               </div>
             )}
 
             {/* Низ: Единая двойная строка агрегатных показателей */}
-            <div className="grid grid-cols-2 divide-x divide-old-money-100 bg-cream-50/50 text-center text-xs shrink-0">
+            <div className="grid grid-cols-2 divide-x divide-old-money-200/80 bg-cream-50/70 text-center text-xs shrink-0">
               <div className="px-2 py-2">
-                <div className="text-[11px] font-medium text-charcoal-500">Средняя скорость</div>
+                <div className="text-[11px] font-medium text-charcoal-600">Средняя скорость</div>
                 <div className="mt-0.5 font-bold tabular-nums text-charcoal-800 text-sm">
                   {formatScore(racing.avg_speed)} км/ч
                 </div>
               </div>
 
               <div className="px-2 py-2">
-                <div className="text-[11px] font-medium text-charcoal-500">Забеги</div>
+                <div className="text-[11px] font-medium text-charcoal-600">Всего</div>
                 <div className="mt-0.5 font-bold tabular-nums text-charcoal-800 text-sm">
-                  {formatRunsCount(startsCount)}
+                  {startsCount}
                 </div>
               </div>
             </div>
@@ -213,7 +201,7 @@ export function RacingColumn({
                     hasSpeed ? (
                       <span className="font-mono text-xs font-semibold tabular-nums text-warm-blue-800">
                         {formatScore(rawSpeed)}
-                        <span className="text-[10px] font-normal text-charcoal-500"> км/ч</span>
+                        <span className="text-[10px] font-normal text-charcoal-600"> км/ч</span>
                       </span>
                     ) : null
                   }

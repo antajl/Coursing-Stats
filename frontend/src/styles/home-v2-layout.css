@@ -56,7 +56,7 @@ main:has(.home-v2) {
    иначе при settle виден один цвет, а после появления body — другой. */
 .home-v2 {
   padding-top: 0;
-  padding-bottom: 80px;
+  padding-bottom: 0;
   width: 100%;
   /* как база .cs-page-shell (--page-bg) — шов фото→контент */
   --home-fade: var(--page-bg);

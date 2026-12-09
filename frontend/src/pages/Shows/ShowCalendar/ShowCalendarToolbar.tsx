@@ -9,7 +9,6 @@ import QuickBreedBar, {
   SHOW_CANDIDATE_BREEDS,
   type QuickBreedItem,
 } from '../../TopDogs/QuickBreedBar'
-import ShowCalendarHint from './ShowCalendarHint'
 import { formatBreedName } from '../../../lib/breedMapping'
 import { toolbarPillTriggerClass } from '../../../lib/toolbar'
 
@@ -64,7 +63,6 @@ export function ShowCalendarToolbar({
   dogIndex,
   onClearQuickPreset,
   availableMonths,
-  calendarUpdatedAt,
 }: ShowCalendarToolbarProps) {
   return (
     <div className="w-full min-w-0">
@@ -127,13 +125,9 @@ export function ShowCalendarToolbar({
             }
           />
         </div>
-
-        <div className="ml-auto shrink-0 flex items-center pr-0.5">
-          <ShowCalendarHint compact updatedAt={calendarUpdatedAt} />
-        </div>
       </div>
 
-      {/* Десктопная строка: Поиск + Год/Месяц + Локация + (i) + Разделитель + QuickBreedBar edge-to-edge */}
+      {/* Десктопная строка: Поиск + Год/Месяц + Локация + Разделитель + QuickBreedBar edge-to-edge */}
       <div className="hidden md:flex md:items-center gap-2 w-full min-w-0">
         <div className="flex items-center gap-1.5 shrink-0">
           <ToolbarSearch
@@ -168,10 +162,6 @@ export function ShowCalendarToolbar({
               onSelect={onScopeChange}
             />
           )}
-
-          <div className="shrink-0">
-            <ShowCalendarHint updatedAt={calendarUpdatedAt} />
-          </div>
         </div>
 
         {/* Разделитель между левыми контролами и породами */}

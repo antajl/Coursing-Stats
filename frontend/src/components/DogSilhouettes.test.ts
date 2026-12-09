@@ -95,6 +95,13 @@ describe('resolveSilhouetteBreed', () => {
     expect(resolveSilhouetteBreed('Стаффордширский бультерьер')).toBe('staffbull');
     expect(resolveSilhouetteBreed('Стаффбуль')).toBe('staffbull');
     expect(resolveSilhouetteBreed('Staffordshire Bull Terrier')).toBe('staffbull');
+
+    // Additional aliases fixed for hubs and RKF varieties
+    expect(resolveSilhouetteBreed('Испанская борзая')).toBe('spanishgalgo');
+    expect(resolveSilhouetteBreed('Арабская борзая')).toBe('sloughi');
+    expect(resolveSilhouetteBreed('Шотландская оленья борзая')).toBe('deerhound');
+    expect(resolveSilhouetteBreed('Континентальный той спаниель')).toBe('papillon');
+    expect(resolveSilhouetteBreed('Dobermann Pinscher')).toBe('dobermann');
   });
 
   it('returns null for breeds that have not been generated yet (leaving empty frame)', () => {
@@ -104,6 +111,28 @@ describe('resolveSilhouetteBreed', () => {
     expect(resolveSilhouetteBreed(null)).toBeNull();
     expect(resolveSilhouetteBreed(undefined)).toBeNull();
     expect(resolveSilhouetteBreed('')).toBeNull();
+  });
+
+  it('does not falsely match unrelated breeds by substring', () => {
+    expect(resolveSilhouetteBreed('Майоркский мастиф')).toBeNull();
+    expect(resolveSilhouetteBreed('Майоркская овчарка к-ш')).toBeNull();
+    expect(resolveSilhouetteBreed('Преса канарио')).toBeNull();
+    expect(resolveSilhouetteBreed('Перро де преса канарио')).toBeNull();
+    expect(resolveSilhouetteBreed('Бордер терьер')).toBeNull();
+    expect(resolveSilhouetteBreed('Border Terrier')).toBeNull();
+    expect(resolveSilhouetteBreed('Французская легавая пиренейского типа')).toBeNull();
+    expect(resolveSilhouetteBreed('Французская водяная собака (барбе)')).toBeNull();
+    expect(resolveSilhouetteBreed('Итальянская ж-ш гончая')).toBeNull();
+    expect(resolveSilhouetteBreed('Итальянская короткошерстная гончая')).toBeNull();
+    expect(resolveSilhouetteBreed('Большой швейцарский зенненхунд')).toBeNull();
+    expect(resolveSilhouetteBreed('Энтлебухер зенненхунд')).toBeNull();
+    expect(resolveSilhouetteBreed('Аппенцеллер зенненхунд')).toBeNull();
+    expect(resolveSilhouetteBreed('Японский шпиц')).toBeNull();
+    expect(resolveSilhouetteBreed('Вольфшпиц (кеесхонд)')).toBeNull();
+    expect(resolveSilhouetteBreed('Финский шпиц')).toBeNull();
+    expect(resolveSilhouetteBreed('Немецкий пинчер')).toBeNull();
+    expect(resolveSilhouetteBreed('German Pinscher')).toBeNull();
+    expect(resolveSilhouetteBreed('Континентальный той спаниель фален')).toBeNull();
   });
 
   it('has a valid static JSON silhouette file for every SilhouetteBreedKey in public/assets/silhouettes', () => {

@@ -163,24 +163,30 @@ export function DogProfileHeader({
         disabled={loadingFavorite}
         className={`relative inline-flex items-center justify-center rounded-xl border transition-colors disabled:opacity-50 min-h-[36px] min-w-[36px] h-9 w-9 sm:h-9.5 sm:w-9.5 cursor-pointer shadow-2xs touch-manipulation before:absolute before:-inset-1.5 before:content-[''] md:before:hidden ${
           favorite
-            ? 'border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100'
+            ? 'border-camel-400 bg-camel-100/70 text-camel-800 hover:bg-camel-100'
             : 'border-old-money-200/90 bg-cream-50/60 text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
         }`}
         aria-label={favorite ? 'Удалить из избранного' : 'Добавить в избранное'}
         title={favorite ? 'Удалить из избранного' : 'Добавить в избранное'}
       >
-        <StarIcon className={`h-4 w-4 shrink-0 ${favorite ? 'fill-current text-amber-500' : 'text-charcoal-500'}`} strokeWidth={1.75} aria-hidden />
+        <StarIcon className={`h-4 w-4 shrink-0 ${favorite ? 'fill-current text-camel-500' : 'text-charcoal-500'}`} strokeWidth={1.75} aria-hidden />
       </button>
 
       <a
         href={`https://t.me/coursing_stats_bot?start=dog_${dog.id}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative inline-flex items-center justify-center rounded-xl border border-old-money-200/90 bg-cream-50/60 text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900 transition-colors min-h-[36px] min-w-[36px] h-9 w-9 sm:h-9.5 sm:w-9.5 cursor-pointer shadow-2xs touch-manipulation before:absolute before:-inset-1.5 before:content-[''] md:before:hidden"
+        className="group relative inline-flex items-center justify-center rounded-xl border border-old-money-200/90 bg-cream-50/60 text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900 transition-colors min-h-[36px] min-w-[36px] h-9 w-9 sm:h-9.5 sm:w-9.5 cursor-pointer shadow-2xs touch-manipulation before:absolute before:-inset-1.5 before:content-[''] md:before:hidden"
         aria-label="Отслеживать собаку в Telegram"
         title="Отслеживать собаку в Telegram: результаты и место в топе"
       >
-        <img src={TELEGRAM_FAVICON} alt="" width={16} height={16} className="h-4 w-4 shrink-0 rounded-full" />
+        <img
+          src={TELEGRAM_FAVICON}
+          alt=""
+          width={16}
+          height={16}
+          className="h-4 w-4 shrink-0 rounded-full grayscale-[0.8] opacity-80 transition-all group-hover:grayscale-0 group-hover:opacity-100"
+        />
       </a>
 
       {passportData && (
@@ -241,7 +247,7 @@ export function DogProfileHeader({
                   </h1>
                 </OwnerCrownName>
                 {secondary ? (
-                  <div className="mt-1 text-sm sm:text-base font-medium text-charcoal-500">
+                  <div className="mt-1 text-sm sm:text-base font-medium text-charcoal-600">
                     {secondary}
                   </div>
                 ) : showRuName ? (
@@ -280,7 +286,7 @@ export function DogProfileHeader({
                     <>
                       <span className="text-old-money-300 select-none">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <DogSexIcon sex={dog.sex} size={13} />
+                        <DogSexIcon sex={dog.sex} size={13} variant="neutral" />
                         <span>{isMale ? 'Кобель' : 'Сука'}</span>
                       </span>
                     </>
@@ -292,7 +298,7 @@ export function DogProfileHeader({
                         href={dog.pedigree_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-camel-700 hover:text-camel-900 hover:underline transition-colors"
+                        className="group inline-flex items-center gap-1 text-charcoal-700 hover:text-camel-800 hover:underline transition-colors"
                       >
                         <img
                           src={BREED_ARCHIVE_FAVICON}
@@ -300,7 +306,7 @@ export function DogProfileHeader({
                           role="presentation"
                           width={13}
                           height={13}
-                          className="h-3 w-3 shrink-0 rounded-sm"
+                          className="h-3 w-3 shrink-0 rounded-sm grayscale-[0.75] opacity-80 transition-all group-hover:grayscale-0 group-hover:opacity-100"
                           loading="lazy"
                           decoding="async"
                         />
