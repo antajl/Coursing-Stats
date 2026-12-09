@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSeasonalTheme } from '../../lib/seasonalTheme'
+import { clearFrostCss, installFrostCss } from './snowFrost'
 import {
+  clearSnowFrostMarks,
   createFlakes,
   createFlakeSprites,
-  createFrostSprites,
   scanSnowLedges,
   stepAndRenderSnow,
   type LedgeStateCache,
@@ -15,6 +16,20 @@ function getTargetFlakeCount(viewportWidth: number): number {
   if (viewportWidth < 768) return 40
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8
   return cores <= 4 ? 52 : 85
+}
+
+function sizeCanvas(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  dpr: number,
+): void {
+  canvas.width = Math.floor(width * dpr)
+  canvas.height = Math.floor(height * dpr)
+  canvas.style.width = `${width}px`
+  canvas.style.height = `${height}px`
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 }
 
 export function WinterSnowCanvas() {
@@ -31,6 +46,7 @@ export function WinterSnowCanvas() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    installFrostCss()
     const ledgeCache = new WeakMap<Element, LedgeStateCache>()
     const sim: SnowSimulation = {
       width: window.innerWidth,
@@ -39,20 +55,17 @@ export function WinterSnowCanvas() {
       ledges: [],
       puffs: [],
       sprites: createFlakeSprites(),
-      frostSprites: createFrostSprites(),
-      idleSec: 0,
-      frostLevel: 0,
+      idleSec: 2,
+      frostLevel: 1,
+      elapsedSec: 0,
+      lastDriftSyncSec: -1,
     }
 
     const syncCanvasSize = () => {
       const width = window.innerWidth
       const height = window.innerHeight
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-      canvas.width = Math.floor(width * dpr)
-      canvas.height = Math.floor(height * dpr)
-      canvas.style.width = `${width}px`
-      canvas.style.height = `${height}px`
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      sizeCanvas(canvas, ctx, width, height, dpr)
       sim.width = width
       sim.height = height
 
@@ -68,8 +81,8 @@ export function WinterSnowCanvas() {
     const clearLedges = () => {
       sim.ledges = []
       sim.puffs = []
-      sim.idleSec = 0
-      sim.frostLevel = 0
+      sim.idleSec = 2
+      sim.frostLevel = 1
     }
     refreshLedgesRef.current = refreshLedges
     clearLedgesRef.current = clearLedges
@@ -131,10 +144,12 @@ export function WinterSnowCanvas() {
       }
     }
 
+    const activityEvents = ['keydown', 'pointerdown', 'input'] as const
+
     window.addEventListener('resize', handleResize, { passive: true })
-    window.addEventListener('keydown', handleUserActivity, { passive: true })
-    window.addEventListener('pointerdown', handleUserActivity, { passive: true })
-    window.addEventListener('input', handleUserActivity, { passive: true })
+    for (const evt of activityEvents) {
+      window.addEventListener(evt, handleUserActivity, { passive: true })
+    }
     document.addEventListener('visibilitychange', handleVisibility)
 
     if (!document.hidden) {
@@ -142,6 +157,8 @@ export function WinterSnowCanvas() {
     }
 
     return () => {
+      clearFrostCss()
+      clearSnowFrostMarks()
       refreshLedgesRef.current = null
       clearLedgesRef.current = null
       if (rafId) window.cancelAnimationFrame(rafId)
@@ -150,9 +167,9 @@ export function WinterSnowCanvas() {
       if (mutationTimer) window.clearTimeout(mutationTimer)
       observer?.disconnect()
       window.removeEventListener('resize', handleResize)
-      window.removeEventListener('keydown', handleUserActivity)
-      window.removeEventListener('pointerdown', handleUserActivity)
-      window.removeEventListener('input', handleUserActivity)
+      for (const evt of activityEvents) {
+        window.removeEventListener(evt, handleUserActivity)
+      }
       document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [isWinter, snowEnabled])

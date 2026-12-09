@@ -217,6 +217,59 @@ html[data-theme='winter'] .home-v2-monolith-shell {
     0 1px 4px 0 rgba(32, 54, 80, 0.03) !important;
 }
 
+html[data-theme='winter'] [data-snow-frost='1'] {
+  --f-a: calc(var(--winter-frost-alpha, 0) * var(--frost-card-alpha, 1));
+  background-image:
+    radial-gradient(
+      ellipse at center,
+      rgba(255, 255, 255, calc(1 - var(--f-a) * 0.45)) 0%,
+      rgba(255, 255, 255, calc(1 - var(--f-a) * 0.68)) 65%,
+      rgba(255, 255, 255, calc(1 - var(--f-a) * 0.94)) 100%
+    ),
+    var(--winter-frost-tl),
+    var(--winter-frost-tr),
+    var(--winter-frost-bl),
+    var(--winter-frost-br),
+    var(--winter-frost-edge-top),
+    var(--winter-frost-edge-bottom),
+    var(--winter-frost-edge-left),
+    var(--winter-frost-edge-right),
+    var(--winter-frost-url) !important;
+  background-position:
+    0 0,
+    top left,
+    top right,
+    bottom left,
+    bottom right,
+    var(--frost-ox, 0px) top,
+    var(--frost-oy, 0px) bottom,
+    left var(--frost-oy, 0px),
+    right var(--frost-ox, 0px),
+    var(--frost-ox, 0px) var(--frost-oy, 0px) !important;
+  background-repeat:
+    no-repeat,
+    no-repeat,
+    no-repeat,
+    no-repeat,
+    no-repeat,
+    repeat-x,
+    repeat-x,
+    repeat-y,
+    repeat-y,
+    repeat !important;
+  background-size:
+    100% 100%,
+    112px 76px,
+    112px 76px,
+    112px 76px,
+    112px 76px,
+    340px 28px,
+    340px 28px,
+    28px 340px,
+    28px 340px,
+    160px 160px !important;
+}
+
 html[data-theme='winter'] .home-v2-season-top--compact .home-v2-stats-cockpit-tab,
 html[data-theme='winter'] .home-v2-season-top--mobile .home-v2-stats-cockpit-tab,
 html[data-theme='winter'] .home-v2-monolith-shell .home-v2-stats-cockpit-tab {

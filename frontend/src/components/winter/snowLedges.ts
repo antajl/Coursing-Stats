@@ -1,7 +1,12 @@
 export interface LedgeStateCache {
   heights: Float32Array
   frost: number
-  variant: 0 | 1
+  variant: 0 | 1 | 2 | 3
+  frostDelay: number
+  frostRate: number
+  edgeOffset: number
+  frostPhase: number
+  frostSpeed: number
 }
 
 export interface SnowLedge {
@@ -12,7 +17,12 @@ export interface SnowLedge {
   radius: number
   docTop: number
   heights: Float32Array
-  frostVariant: 0 | 1
+  frostVariant: 0 | 1 | 2 | 3
+  frostDelay: number
+  frostRate: number
+  edgeOffset: number
+  frostPhase: number
+  frostSpeed: number
   frost: number
 }
 
@@ -92,16 +102,20 @@ export function scanSnowLedges(
     const buckets = Math.max(8, Math.floor(width / BUCKET_PX) + 1)
 
     let cached = prevByEl.get(el)
-    if (!cached || cached.heights.length !== buckets) {
+    if (!cached) {
       cached = {
-        heights: cached ? cached.heights : seedLedgeHeights(buckets),
-        frost: cached ? cached.frost : 0,
-        variant: cached ? cached.variant : ((i % 2) as 0 | 1),
-      }
-      if (cached.heights.length !== buckets) {
-        cached.heights = seedLedgeHeights(buckets)
+        heights: seedLedgeHeights(buckets),
+        frost: 0,
+        variant: (Math.floor(Math.random() * 4) as 0 | 1 | 2 | 3),
+        frostDelay: Math.random() * 0.25,
+        frostRate: 0.72 + Math.random() * 0.56,
+        edgeOffset: Math.floor(Math.random() * 340),
+        frostPhase: Math.random() * Math.PI * 2,
+        frostSpeed: 0.04 + Math.random() * 0.05,
       }
       prevByEl.set(el, cached)
+    } else if (cached.heights.length !== buckets) {
+      cached.heights = seedLedgeHeights(buckets)
     }
 
     const state = cached
@@ -114,6 +128,11 @@ export function scanSnowLedges(
       docTop: rect.top + scrollY,
       heights: state.heights,
       frostVariant: state.variant,
+      frostDelay: state.frostDelay,
+      frostRate: state.frostRate,
+      edgeOffset: state.edgeOffset,
+      frostPhase: state.frostPhase,
+      frostSpeed: state.frostSpeed,
       get frost() {
         return state.frost
       },
@@ -129,7 +148,39 @@ export function scanSnowLedges(
   }
 
   collected.sort((a, b) => a.dist - b.dist)
-  return collected.slice(0, MAX_LEDGES).map((item) => item.ledge)
+  const selected = collected.slice(0, MAX_LEDGES).map((item) => item.ledge)
+  const selectedEls = new Set(selected.map((l) => l.el))
+  const existing = document.querySelectorAll('[data-snow-frost="1"]')
+  for (const el of existing) {
+    if (!selectedEls.has(el)) {
+      el.removeAttribute('data-snow-frost')
+      if (el instanceof HTMLElement) {
+        el.style.removeProperty('--frost-ox')
+        el.style.removeProperty('--frost-oy')
+        el.style.removeProperty('--frost-card-alpha')
+      }
+    }
+  }
+  for (const l of selected) {
+    l.el.setAttribute('data-snow-frost', '1')
+    if (l.el instanceof HTMLElement) {
+      l.el.style.setProperty('--frost-ox', `-${l.edgeOffset}px`)
+      l.el.style.setProperty('--frost-oy', `-${(l.edgeOffset * 3) % 340}px`)
+    }
+  }
+  return selected
+}
+
+export function clearSnowFrostMarks(): void {
+  const existing = document.querySelectorAll('[data-snow-frost="1"]')
+  for (const el of existing) {
+    el.removeAttribute('data-snow-frost')
+    if (el instanceof HTMLElement) {
+      el.style.removeProperty('--frost-ox')
+      el.style.removeProperty('--frost-oy')
+      el.style.removeProperty('--frost-card-alpha')
+    }
+  }
 }
 
 export function addSnowAtLedge(ledge: SnowLedge, flakeX: number): void {
