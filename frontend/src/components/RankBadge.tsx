@@ -12,7 +12,7 @@ export function DeltaBadge({
   if (delta === 'NEW') {
     return (
       <span
-        className={`inline-flex items-center px-1 py-[1px] rounded text-[8.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300/80 leading-none shadow-2xs ${className}`}
+        className={`inline-flex items-center px-1 py-[1px] rounded text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300/80 leading-none shadow-2xs ${className}`}
         title="Новый участник в сезоне"
       >
         NEW
@@ -23,7 +23,7 @@ export function DeltaBadge({
   if (typeof delta === 'number' && delta > 0) {
     return (
       <span
-        className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded text-[8.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300/80 tabular-nums leading-none shadow-2xs ${className}`}
+        className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300/80 tabular-nums leading-none shadow-2xs ${className}`}
         title={`Поднялся на ${delta} ${delta === 1 ? 'позицию' : 'позиции'}`}
       >
         <TrendingUp className="h-2.5 w-2.5 stroke-[2.5]" />+{delta}
@@ -34,7 +34,7 @@ export function DeltaBadge({
   if (typeof delta === 'number' && delta < 0) {
     return (
       <span
-        className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded text-[8.5px] font-bold bg-rose-100 text-rose-800 border border-rose-300/80 tabular-nums leading-none shadow-2xs ${className}`}
+        className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300/80 tabular-nums leading-none shadow-2xs ${className}`}
         title={`Опустился на ${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'позицию' : 'позиции'}`}
       >
         <TrendingDown className="h-2.5 w-2.5 stroke-[2.5]" />{delta}

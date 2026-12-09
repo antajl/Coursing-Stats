@@ -79,7 +79,7 @@ export function renderShowAwardChips({
 
   const visibleGroups = groupShowAwardsByCategory(visibleKeys)
 
-  const textSize = size === 'sm' ? 'text-[10px]' : 'text-[11px]'
+  const textSize = size === 'sm' ? 'text-[11px]' : 'text-xs'
   const pad = 'px-1.5 py-0.5'
   const groupClass = nowrap
     ? 'inline-flex shrink-0 flex-nowrap items-center gap-1'
@@ -182,7 +182,7 @@ export function renderAllDogTitlesSingleLine({
     <div className="flex w-full items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
       {hasComp && (
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-old-money-500">
+          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-old-money-500">
             Спорт:
           </span>
           {sortedComp.map((item) => renderChip(item, 'comp'))}
@@ -195,7 +195,7 @@ export function renderAllDogTitlesSingleLine({
 
       {hasShow && (
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-old-money-500">
+          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-old-money-500">
             Выставки:
           </span>
           {sortedShow.map((item) => renderChip(item, 'show'))}
@@ -276,7 +276,7 @@ export function renderQualificationChips(qualification: string | null | undefine
                 portal
               >
                 <span
-                  className={`inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${categoryBadgeClass(classifyEventTitle(title))}`}
+                  className={`inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${categoryBadgeClass(classifyEventTitle(title))}`}
                   tabIndex={0}
                 >
                   {badge}

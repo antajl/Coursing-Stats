@@ -88,7 +88,7 @@ export default function HomeSeasonTopRow({
         )}
       </div>
       {(!hideBreed && (breedDisplay || sex)) || meta ? (
-        <div className="flex items-center gap-1 text-[10.5px] 2xl:text-xs">
+        <div className="flex items-center gap-1 text-[11px] 2xl:text-xs">
           {!hideBreed && breedDisplay && (
             <span className="text-charcoal-600 font-medium truncate">
               {breedDisplay.primary}
@@ -133,11 +133,11 @@ export default function HomeSeasonTopRow({
 
   const renderBestAwardOrMedals = bestAward ? (
     <div className="flex items-center gap-1 leading-none">
-      <span className="text-[9px] uppercase tracking-wide text-charcoal-500">
+      <span className="text-[11px] normal-case tracking-normal text-charcoal-500">
         лучшая:
       </span>
       <span
-        className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${showAwardBadgeClass(
+        className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold ${showAwardBadgeClass(
           bestAward as any,
         )}`}
       >
@@ -169,7 +169,7 @@ export default function HomeSeasonTopRow({
           {renderMetricLine}
         </div>
 
-        <div className="mr-0 flex min-h-0 w-[7.75rem] shrink-0 flex-col justify-center items-start border-l border-old-money-200/60 pl-2 sm:pl-2.5 pr-0.5">
+        <div className="mr-0 flex min-h-0 w-[6.5rem] sm:w-[7.75rem] shrink-0 flex-col justify-center items-start border-l border-old-money-200/60 pl-2 sm:pl-2.5 pr-0.5">
           <div className="flex flex-col items-start gap-1 sm:gap-1.5">
             <StartsLabel starts={participations} size="md" label="Выставок" />
             {renderBestAwardOrMedals}

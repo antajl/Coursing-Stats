@@ -146,12 +146,12 @@ function DoninoListRecordRow({
             <span className="text-base sm:text-lg font-bold tabular-nums text-camel-700 leading-none">
               {formatDoninoSpeedKmh(speedKmh)}
             </span>
-            <span className="flex flex-col text-[7.5px] sm:text-[8px] font-semibold uppercase tracking-wide text-charcoal-500 leading-[1.1] text-left">
+            <span className="flex flex-col text-[11px] font-medium normal-case text-charcoal-500 leading-[1.05] text-left">
               <span>макс.</span>
               <span>км/ч</span>
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-medium text-old-money-500 tabular-nums leading-tight whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-old-money-500 tabular-nums leading-tight whitespace-nowrap">
             <span>{historyItems.length > 0 ? `${historyItems.length + 1} зам.` : '1 зам.'}</span>
             {trackType && (
               <>
@@ -170,12 +170,12 @@ function DoninoListRecordRow({
             <span className="text-base sm:text-lg font-bold tabular-nums text-camel-700 leading-none">
               {formatTime(timeSeconds ?? 0)}
             </span>
-            <span className="text-[8px] sm:text-[8.5px] font-semibold uppercase tracking-wide text-charcoal-500 leading-none">
+            <span className="text-[11px] font-medium normal-case text-charcoal-500 leading-none">
               сек
             </span>
           </div>
           {coursingSpeedKmh && (
-            <span className="text-[10px] sm:text-[10.5px] font-medium text-old-money-500 tabular-nums leading-tight">
+            <span className="text-[11px] font-medium text-old-money-500 tabular-nums leading-tight">
               {coursingSpeedKmh} км/ч
             </span>
           )}

@@ -83,7 +83,7 @@ export default function HomeStatsPills({ stats, showStats, loading }: HomeStatsP
         >
           <div className="flex items-center justify-between pb-1 mb-1 3xl:pb-1.5 3xl:mb-1.5 border-b border-camel-200/50">
             <span className="text-xs sm:text-[12.5px] 3xl:text-[13px] font-bold uppercase tracking-wider text-camel-800">Спорт</span>
-            <span className="text-[10px] 3xl:text-[11px] text-charcoal-600 font-medium flex items-center gap-0.5">
+            <span className="text-[11px] text-charcoal-600 font-medium flex items-center gap-0.5">
               <span>курсинг & бега</span>
               <ChevronRight className="w-3.5 h-3.5 text-camel-600/70 group-hover:text-camel-800 group-hover:translate-x-0.5 transition-all" aria-hidden />
             </span>
@@ -93,19 +93,19 @@ export default function HomeStatsPills({ stats, showStats, loading }: HomeStatsP
               <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
                 {formatNumber(stats.events)}
               </div>
-              <div className="text-[9.5px] 3xl:text-[10.5px] text-charcoal-500 font-medium uppercase tracking-tight">турниров</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">турниров</div>
             </div>
             <div className="px-1">
               <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
                 {formatNumber(stats.results)}
               </div>
-              <div className="text-[9.5px] 3xl:text-[10.5px] text-charcoal-500 font-medium uppercase tracking-tight">результатов</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">результатов</div>
             </div>
             <div className="px-1">
               <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
                 {formatNumber(stats.dogs)}
               </div>
-              <div className="text-[9.5px] 3xl:text-[10.5px] text-charcoal-500 font-medium uppercase tracking-tight">собак</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">собак</div>
             </div>
           </div>
         </Link>
@@ -120,7 +120,7 @@ export default function HomeStatsPills({ stats, showStats, loading }: HomeStatsP
         >
           <div className="flex items-center justify-between pb-1 mb-1 3xl:pb-1.5 3xl:mb-1.5 border-b border-camel-200/50">
             <span className="text-xs sm:text-[12.5px] 3xl:text-[13px] font-bold uppercase tracking-wider text-camel-800">Выставки</span>
-            <span className="text-[10px] 3xl:text-[11px] text-charcoal-600 font-medium flex items-center gap-0.5">
+            <span className="text-[11px] text-charcoal-600 font-medium flex items-center gap-0.5">
               <span>каталоги & ринги</span>
               <ChevronRight className="w-3.5 h-3.5 text-camel-600/70 group-hover:text-camel-800 group-hover:translate-x-0.5 transition-all" aria-hidden />
             </span>
@@ -130,19 +130,19 @@ export default function HomeStatsPills({ stats, showStats, loading }: HomeStatsP
               <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
                 {formatNumber(showStats.exhibitions)}
               </div>
-              <div className="text-[9.5px] 3xl:text-[10.5px] text-charcoal-500 font-medium uppercase tracking-tight">выставок</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">выставок</div>
             </div>
             <div className="px-1">
               <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
                 {formatNumber(showStats.appearances)}
               </div>
-              <div className="text-[9.5px] 3xl:text-[10.5px] text-charcoal-500 font-medium uppercase tracking-tight">записей</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">записей</div>
             </div>
             <div className="px-1">
               <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
                 {formatNumber(showStats.dogs)}
               </div>
-              <div className="text-[9.5px] 3xl:text-[10.5px] text-charcoal-500 font-medium uppercase tracking-tight">собак</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">собак</div>
             </div>
           </div>
         </Link>

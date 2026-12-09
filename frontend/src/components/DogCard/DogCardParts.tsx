@@ -52,14 +52,14 @@ export const DogCardHeader: FC = function DogCardHeader() {
         ) : null}
       </div>
       {(!hideBreed || showYear) && (
-        <div className="flex items-center gap-1 text-[10.5px] 2xl:text-xs">
+        <div className="flex items-center gap-1 text-[11px] 2xl:text-xs">
           {!hideBreed && (
             <>
               <span className="text-charcoal-600 font-medium truncate">
                 {breedDisplay.primary}
               </span>
               {breedDisplay.variety && (
-                <span className="text-charcoal-400 font-normal shrink-0">
+                <span className="text-charcoal-500 font-normal shrink-0">
                   {breedDisplay.variety}
                 </span>
               )}
@@ -191,7 +191,7 @@ export const DogCardRank: FC<{ className?: string }> = function DogCardRank({ cl
     <div
       className={`flex min-h-0 ${
         isEmbedded
-          ? 'w-[3rem] sm:w-[3.35rem] pr-1.5 sm:pr-2 mr-1.5 sm:mr-2'
+          ? 'w-[2.65rem] sm:w-[3.35rem] pr-1.5 sm:pr-2 mr-1.5 sm:mr-2'
           : 'w-[3.25rem] sm:w-[3.5rem] pr-2 sm:pr-2.5 mr-2 sm:mr-2.5'
       } shrink-0 flex-col items-center justify-center border-r border-old-money-200/40 self-stretch ${className}`}
     >

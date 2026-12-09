@@ -169,7 +169,7 @@ function ShowDogCardInner({
             <div className="flex items-center justify-center h-3.5">
               {dog.overall_rank != null && dog.overall_rank !== rank ? (
                 <span
-                  className="text-[9px] font-medium text-charcoal-400 tabular-nums leading-none tracking-tight"
+                  className="text-[11px] font-medium text-charcoal-500 tabular-nums leading-none tracking-tight"
                   title={`Место в общем зачёте РКФ: ${dog.overall_rank}`}
                 >
                   №{dog.overall_rank}
@@ -199,12 +199,12 @@ function ShowDogCardInner({
                   </h3>
                 </OwnerCrownName>
               </div>
-              <div className="flex items-center gap-1 text-[10px] leading-tight">
+              <div className="flex items-center gap-1 text-[11px] leading-tight">
                 <span className="text-charcoal-600 font-medium truncate">
                   {breedDisplay.primary}
                 </span>
                 {breedDisplay.variety && (
-                  <span className="text-charcoal-400 font-normal shrink-0">
+                  <span className="text-charcoal-500 font-normal shrink-0">
                     {breedDisplay.variety}
                   </span>
                 )}
@@ -233,7 +233,7 @@ function ShowDogCardInner({
               <div className="flex min-h-0 min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-hidden">
                 {completedNormative && (
                   <span
-                    className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold border border-amber-500/80 bg-amber-50 text-amber-900 shrink-0 leading-none shadow-2xs select-none cursor-default"
+                    className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold border border-amber-500/80 bg-amber-50 text-amber-900 shrink-0 leading-none shadow-2xs select-none cursor-default"
                     title={completedNormative.title}
                   >
                     {completedNormative.badge}
@@ -247,19 +247,19 @@ function ShowDogCardInner({
                     nowrap: true,
                   })
                 ) : !completedNormative ? (
-                  <span className="text-[10px] text-charcoal-400">Участник рингов</span>
+                  <span className="text-[11px] text-charcoal-500">Участник рингов</span>
                 ) : null}
               </div>
               <div className="flex items-center justify-end gap-1 text-[11px] font-semibold text-charcoal-700 tabular-nums shrink-0 min-w-[2.25rem]">
                 {isMonoScope ? (
                   <>
                     <span className="tabular-nums text-right font-bold text-camel-700">{monoAwardsCount}</span>
-                    <span className="text-[9px] font-normal text-charcoal-500">титул.</span>
+                    <span className="text-[11px] font-normal text-charcoal-500">титул.</span>
                   </>
                 ) : (
                   <>
                     <span className="tabular-nums text-right font-bold text-camel-700">{dog.total_shows || 0}</span>
-                    <span className="text-[9px] font-normal text-charcoal-500">выст.</span>
+                    <span className="text-[11px] font-normal text-charcoal-500">выст.</span>
                   </>
                 )}
               </div>
@@ -287,12 +287,12 @@ function ShowDogCardInner({
             </div>
 
             {/* Порода собаки под кличкой */}
-            <div className="flex items-center gap-1 text-[10.5px] leading-tight">
+            <div className="flex items-center gap-1 text-[11px] leading-tight">
               <span className="text-charcoal-600 font-medium truncate">
                 {breedDisplay.primary}
               </span>
               {breedDisplay.variety && (
-                <span className="text-charcoal-400 font-normal shrink-0">
+                <span className="text-charcoal-500 font-normal shrink-0">
                   {breedDisplay.variety}
                 </span>
               )}
@@ -320,7 +320,7 @@ function ShowDogCardInner({
             <div className="flex min-h-0 min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-hidden">
               {completedNormative && (
                 <span
-                  className="inline-flex items-center px-1.5 py-0.5 rounded text-[9.5px] font-bold border border-amber-500/80 bg-amber-50 text-amber-900 shrink-0 leading-none shadow-2xs select-none cursor-default"
+                  className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold border border-amber-500/80 bg-amber-50 text-amber-900 shrink-0 leading-none shadow-2xs select-none cursor-default"
                   title={completedNormative.title}
                 >
                   {completedNormative.badge}
@@ -334,7 +334,7 @@ function ShowDogCardInner({
                   nowrap: true,
                 })
               ) : !completedNormative ? (
-                <span className="text-[10px] text-charcoal-400">Участник рингов</span>
+                <span className="text-[11px] text-charcoal-500">Участник рингов</span>
               ) : null}
             </div>
           </div>
@@ -344,7 +344,7 @@ function ShowDogCardInner({
             <span className="text-base sm:text-lg font-bold tabular-nums text-camel-700 leading-none">
               {isMonoScope ? monoAwardsCount : dog.total_shows || 0}
             </span>
-            <span className="text-[8.5px] sm:text-[9px] uppercase tracking-wide text-charcoal-500 font-medium mt-0.5">
+            <span className="text-[11px] normal-case tracking-normal text-charcoal-500 font-medium mt-0.5">
               {isMonoScope ? 'титулов НКП' : 'выставок'}
             </span>
           </div>

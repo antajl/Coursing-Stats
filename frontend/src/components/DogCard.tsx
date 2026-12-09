@@ -57,7 +57,7 @@ const DogCardInner = function DogCard({ dog, type, filterYear, rank, variant = '
   )
 
   const statsColClass = isEmbedded
-    ? 'flex min-h-0 w-[6.75rem] sm:w-[7.5rem] shrink-0 flex-col justify-center items-end text-right border-l border-old-money-200/35 pl-2 sm:pl-2.5 pr-0.5'
+    ? 'flex min-h-0 w-[5.75rem] sm:w-[7.5rem] shrink-0 flex-col justify-center items-end text-right border-l border-old-money-200/35 pl-2 sm:pl-2.5 pr-0.5'
     : 'flex min-h-0 w-[6.5rem] sm:w-[8.5rem] shrink-0 flex-col justify-center items-end text-right border-l border-old-money-200/35 pl-2 sm:pl-2.5'
 
   return (
@@ -95,7 +95,7 @@ const DogCardInner = function DogCard({ dog, type, filterYear, rank, variant = '
                 <strong className="font-bold text-charcoal-900 tabular-nums">
                   {dog.avg_speed ? dog.avg_speed.toFixed(1) : '—'}
                 </strong>
-                <span className="text-[9.5px] sm:text-[10.5px] text-charcoal-500 font-normal">км/ч</span>
+                <span className="text-[11px] text-charcoal-500 font-normal">км/ч</span>
               </div>
             </div>
 
@@ -106,7 +106,7 @@ const DogCardInner = function DogCard({ dog, type, filterYear, rank, variant = '
                   <span className="text-base sm:text-lg font-bold tabular-nums text-camel-700 leading-none">
                     {dog.best_speed ? dog.best_speed.toFixed(1) : '—'}
                   </span>
-                  <span className="flex flex-col text-[7.5px] sm:text-[8px] font-semibold uppercase tracking-wide text-charcoal-500 leading-[1.1]">
+                  <span className="flex flex-col text-[11px] font-medium normal-case text-charcoal-500 leading-[1.05]">
                     <span>макс.</span>
                     <span>км/ч</span>
                   </span>

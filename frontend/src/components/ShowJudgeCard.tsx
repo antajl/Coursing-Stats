@@ -146,7 +146,7 @@ export default function ShowJudgeCard({
             </div>
 
             {/* На мобильных (< md) год, число оценок и стиль судейства */}
-            <div className="flex md:hidden items-center flex-wrap gap-1.5 text-[10.5px] text-charcoal-600 font-medium mt-1">
+            <div className="flex md:hidden items-center flex-wrap gap-1.5 text-[11px] text-charcoal-600 font-medium mt-1">
               <span>{filterYear && filterYear !== 'all' ? `${filterYear} г.` : 'Все года'}</span>
               {evaluatedCount > 0 && (
                 <>
@@ -155,7 +155,7 @@ export default function ShowJudgeCard({
                 </>
               )}
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.25 text-[9.5px] font-medium tracking-tight shrink-0 ml-0.5 ${strictness.badgeClass}`}
+                className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.25 text-[11px] font-medium tracking-tight shrink-0 ml-0.5 ${strictness.badgeClass}`}
                 title={strictness.detail}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${strictness.dotClass}`} />
@@ -169,7 +169,7 @@ export default function ShowJudgeCard({
         <div className="hidden md:flex flex-col justify-center min-w-0 pl-4 lg:pl-5 border-l border-old-money-200/60 text-left">
           <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className={`inline-flex items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-medium tracking-tight shrink-0 ${strictness.badgeClass}`}
+              className={`inline-flex items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-tight shrink-0 ${strictness.badgeClass}`}
               title={strictness.detail}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${strictness.dotClass}`} />
@@ -193,10 +193,10 @@ export default function ShowJudgeCard({
           <div className="hidden sm:flex items-center gap-1.5 sm:gap-2">
             {/* Выставок */}
             <div
-              className="flex flex-col items-center justify-center w-[4.5rem] shrink-0 rounded-lg bg-cream-100/70 border border-old-money-200/50 px-1 py-1 text-center group-hover:bg-white group-hover:border-camel-300 transition-colors"
+              className="flex flex-col items-center justify-center min-w-[4.75rem] shrink-0 rounded-lg bg-cream-100/70 border border-old-money-200/50 px-1.5 py-1 text-center group-hover:bg-white group-hover:border-camel-300 transition-colors"
               title={`${judge.exhibitionsCount} выставок в каталогах РКФ`}
             >
-              <span className="text-[9px] uppercase tracking-wider text-charcoal-500 font-medium">Выставок</span>
+              <span className="text-[11px] normal-case tracking-normal text-charcoal-500 font-medium">Выставок</span>
               <span className="text-sm font-bold tabular-nums text-charcoal-900">
                 {judge.exhibitionsCount}
               </span>
@@ -204,10 +204,10 @@ export default function ShowJudgeCard({
 
             {/* Собак / Щенков */}
             <div
-              className="flex flex-col items-center justify-center w-[4.5rem] shrink-0 rounded-lg bg-cream-100/70 border border-old-money-200/50 px-1 py-1 text-center group-hover:bg-white group-hover:border-camel-300 transition-colors"
+              className="flex flex-col items-center justify-center min-w-[4.75rem] shrink-0 rounded-lg bg-cream-100/70 border border-old-money-200/50 px-1.5 py-1 text-center group-hover:bg-white group-hover:border-camel-300 transition-colors"
               title={`${evaluatedCount.toLocaleString('ru-RU')} в каталогах`}
             >
-              <span className="text-[9px] uppercase tracking-wider text-charcoal-500 font-medium">{dogsLabel}</span>
+              <span className="text-[11px] normal-case tracking-normal text-charcoal-500 font-medium">{dogsLabel}</span>
               <span className="text-sm font-bold tabular-nums text-camel-800">
                 {evaluatedCount.toLocaleString('ru-RU')}
               </span>
@@ -215,10 +215,10 @@ export default function ShowJudgeCard({
 
             {/* Отлично / Оч. персп. */}
             <div
-              className="flex flex-col items-center justify-center w-[4.5rem] shrink-0 rounded-lg bg-cream-100/70 border border-old-money-200/50 px-1 py-1 text-center group-hover:bg-white group-hover:border-camel-300 transition-colors"
+              className="flex flex-col items-center justify-center min-w-[4.75rem] shrink-0 rounded-lg bg-cream-100/70 border border-old-money-200/50 px-1.5 py-1 text-center group-hover:bg-white group-hover:border-camel-300 transition-colors"
               title={strictness.detail}
             >
-              <span className="text-[9px] uppercase tracking-wider text-charcoal-500 font-medium">{rateLabel}</span>
+              <span className="text-[11px] normal-case tracking-normal text-charcoal-500 font-medium">{rateLabel}</span>
               <span className={`text-sm font-bold tabular-nums ${strictness.textClass}`}>
                 {rateValue != null ? `${rateValue.toFixed(0)}%` : '—'}
               </span>
@@ -228,19 +228,19 @@ export default function ShowJudgeCard({
           {/* Мобильный вертикальный стек (< sm) */}
           <div className="flex sm:hidden flex-col items-end justify-center gap-0.5 min-w-[4.5rem]">
             <div className="flex items-center gap-1 text-[11px] leading-tight">
-              <span className="text-[9.5px] text-charcoal-500 font-normal">Выставок:</span>
+              <span className="text-[11px] text-charcoal-500 font-normal">Выставок:</span>
               <strong className="font-bold tabular-nums text-charcoal-900 text-xs">
                 {judge.exhibitionsCount}
               </strong>
             </div>
             <div className="flex items-center gap-1 text-[11px] leading-tight">
-              <span className="text-[9.5px] text-charcoal-500 font-normal">{dogsLabel}:</span>
+              <span className="text-[11px] text-charcoal-500 font-normal">{dogsLabel}:</span>
               <strong className="font-bold tabular-nums text-camel-800 text-xs">
                 {evaluatedCount.toLocaleString('ru-RU')}
               </strong>
             </div>
             <div className="flex items-center gap-1 text-[11px] leading-tight">
-              <span className="text-[9.5px] text-charcoal-500 font-normal">{rateLabel}:</span>
+              <span className="text-[11px] text-charcoal-500 font-normal">{rateLabel}:</span>
               <strong className={`font-bold tabular-nums text-xs ${strictness.textClass}`}>
                 {rateValue != null ? `${rateValue.toFixed(0)}%` : '—'}
               </strong>

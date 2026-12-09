@@ -32,7 +32,7 @@ export function Top3AccentBar({ rank: _rank }: { rank: number }) {
 export function StatBox({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="flex min-w-0 flex-col justify-center rounded-xl bg-cream-100 px-2 py-1.5 text-center">
-      <p className="mb-0.5 truncate text-[9px] uppercase tracking-wide text-charcoal-500">
+      <p className="mb-0.5 truncate text-[11px] normal-case tracking-normal text-charcoal-500">
         {label}
       </p>
       <p className="truncate text-sm font-bold tabular-nums text-camel-700">{value}</p>
@@ -61,7 +61,7 @@ export function CsDetailLine({
 }) {
   return (
     <div
-      className={`flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[9px] leading-tight text-charcoal-500 ${
+      className={`flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[11px] leading-tight text-charcoal-500 ${
         align === 'center' ? 'justify-center' : 'justify-end'
       }`}
     >
@@ -106,7 +106,7 @@ export function StartsLabel({
   return (
     <div
       className={`flex shrink-0 items-center gap-1 sm:gap-1.5 ${
-        isMd ? 'h-5 sm:h-7 text-xs sm:text-sm text-charcoal-600' : 'text-[9px] text-charcoal-500'
+        isMd ? 'h-5 sm:h-7 text-xs sm:text-sm text-charcoal-600' : 'text-[11px] text-charcoal-500'
       }`}
     >
       {label ? (
@@ -114,7 +114,7 @@ export function StartsLabel({
       ) : (
         <>
           <span className="hidden sm:inline">Забегов</span>
-          <span className="sm:hidden text-[10px] text-charcoal-500">Заб.</span>
+          <span className="sm:hidden text-[11px] text-charcoal-500">Заб.</span>
         </>
       )}
       <span
