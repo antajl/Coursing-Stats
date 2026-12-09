@@ -39,7 +39,8 @@ description: Инварианты единого фона сайта, sticky-ш�
 | Фон сайта (`--page-bg`) | Ровный тёплый кремовый `#f5f1e8` | [tokens-zindex.css](../../../frontend/src/styles/tokens-zindex.css), [index.html](../../../frontend/index.html) (`html, body` + `theme-color: #F5F1E8`) |
 | Шов hero на главной | `#f5f1e8` / `var(--page-bg)` | [Home.tsx](../../../frontend/src/pages/Home.tsx), [home-v2-layout.css](../../../frontend/src/styles/home-v2-layout.css) |
 | Шапка `.nav-glass` | `rgba(245, 241, 232, 0.92)` + `blur(14px) saturate(160%)` | [nav.css](../../../frontend/src/styles/nav.css) |
-| Акцентная палитра | Тёплый верблюжий (`--camel-*`), кремовый (`--cream-*`), угольный (`--char-*`) | [tokens-zindex.css](../../../frontend/src/styles/tokens-zindex.css) |
+- Акцентная палитра: Тёплый верблюжий (`--camel-*`), кремовый (`--cream-*`), угольный (`--char-*`) в [tokens-zindex.css](../../../frontend/src/styles/tokens-zindex.css).
+- Physical Glass пилюли: `.cs-glass-pill-active` (`inset 0 1.5px 1px 0 #fff, inset 0 0 0 1px rgba(255, 240, 200, 0.85), 0 3px 14px 0 rgba(120, 80, 30, 0.12), 0 1px 4px 0 rgba(70, 45, 15, 0.05)`) и `.cs-glass-pill` (`inset 0 1px 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(230, 215, 195, 0.65), 0 2px 8px 0 rgba(100, 80, 60, 0.04)`).
 | Сезонные эффекты | Отсутствуют (нет частиц, снежных шапок и зимнего тонирования) | — |
 
 ### Правило переключения на сезонную зимнюю тему
@@ -62,7 +63,7 @@ description: Инварианты единого фона сайта, sticky-ш�
 3. **Сезонные ассеты (Hero и логотипы) и печатные исключения:**
    - Hero-изображения (`background-winter*.webp`) и векторные логотипы ([logo-winter.svg](../../../frontend/public/assets/brand/logo-winter.svg), [logo-badge-winter.svg](../../../frontend/public/assets/brand/logo-badge-winter.svg) с `#3D6894` и `#516478`) отдаются через `useSeasonalTheme()` (`heroImageUrl`, `brandLogoUrl`).
    - Печатные A4-протоколы (`ProtocolPrintView.tsx` с `logo.webp`) и экспортная карточка `DogPassportCard` намеренно сохраняют классическое оформление Old Money.
-4. **Canvas-снегопад и сугробы на блоках (`WinterSnowCanvas`, `snowPhysics.ts`, `snowLedges.ts`):**
+4. **Canvas-снегопад, сугробы и иней на блоках (`WinterSnowCanvas`, `snowPhysics.ts`, `snowLedges.ts`, `snowFrost.ts`):**
    - Кристаллические 6-лучевые спрайты (`SPRITE_ARMS = [2.6, 3.6, 4.6]`, ледяная обводка + белое ядро) с плотностью `40 / 52 / 85` снежинок по ширине экрана и числу ядер.
-   - Сугробы на верхних гранях карточек (`MAX_DRIFT = 10`) обязаны считывать `borderTopLeftRadius` / `borderTopRightRadius` через `getComputedStyle` и огибать скругления блоков (`quadraticCurveTo`), не образуя плоских полос.
-   - При смене маршрута (`pathname` в `WinterSnowCanvas.tsx`) `clearLedgesRef` обязан мгновенно очищать `sim.ledges` и `sim.puffs`, а цикл отрисовки в `snowPhysics.ts` должен отфильтровывать `ledge.el.isConnected === false`, чтобы сугробы с предыдущей страницы не оставались шлейфом на экране.
+   - Сугробы на верхних гранях карточек (`MAX_DRIFT = 10`) и угловой иней (`snowFrost.ts`, при простое пользователя) обязаны считывать `borderTopLeftRadius` / `borderTopRightRadius` через `getComputedStyle` и огибать скругления блоков (`quadraticCurveTo`), не образуя плоских полос.
+   - При смене маршрута (`pathname` в `WinterSnowCanvas.tsx`) `clearLedgesRef` обязан мгновенно очищать `sim.ledges`, `sim.puffs`, `sim.idleSec` и `sim.frostLevel`, а цикл отрисовки в `snowPhysics.ts` должен отфильтровывать `ledge.el.isConnected === false`, чтобы сугробы с предыдущей страницы не оставались шлейфом на экране.

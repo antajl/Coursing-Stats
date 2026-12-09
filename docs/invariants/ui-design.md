@@ -13,37 +13,37 @@ description: Правила интерфейса, дизайн-системы Ol
 
 ## Index
 
-- Old Money Aesthetic Principles & Zero Emoji Standard (L50-L58)
-- Physical Glassmorphism, Shadow Clearance & Corner Radii Hierarchy (L59-L70)
-- QuickBreedBar Edge-to-Edge Alignment, FLIP Motion & Stability (L71-L77)
-- Mobile 120 FPS Touch Swipe, Safari Viewport & Lighthouse Accessibility Standard (L78-L86)
-- Unified Responsive Breakpoints & Touch-Target Expansion (L87-L96)
-- Two-Column Dashboard Horizon Alignment & Home Executive Consoles (L98-L103)
-- Dog Profile Mobile Toolbar, Edge Tabs & Stationary Indicators Invariant (L105-L107)
-- Breed Hub Multi-Discipline Architecture, Hero & Swipe Navigation (L109-L111)
-- Breeds Catalog 4-Column Table, Toolbar Sequence & FCI Groups Invariant (L113-L115)
-- Guide 4-Tab Architecture, Smart Search & Topics Marquee (L117-L119)
-- Dog Silhouette 2D Vector Generation & Optical Fit Standard (L121-L128)
-- Component Decomposition, Toolbar Architecture & Plumbing Standard (L130-L135)
-- Canonical Season Routing, URL Paths & Navigation Subtab Persistence (L137-L142)
-- Dropdown Filters, Sex Filter Uniformity & Clean Breed Slugs (L144-L149)
-- Dog Profile Header, Action Buttons & Stable Fallbacks Invariant (L151-L153)
-- Typography Hierarchy, Clean Info Pages, Skeletons & Stable Scrollbar (L155-L163)
-- Header Navigation, Underline Animation & Mobile Header Buttons (L165-L173)
-- Placement Medal Badges, Compact Event Header & Error Fallback (L175-L179)
-- Component Architecture, File Budget (< 300 Lines) & Decomposition (L181-L189)
-- Unslop & Anti-Slop Interface Polish Standard (L194-L201)
-- Ranking Dog Card Density & Consolidated Metrics Invariant (L203-L208)
-- Canine Card (Dog Passport) & Profile Action Bar Invariants (L210-L212)
-- BreedHub Modular Decomposition & File Budget Standard (L214-L216)
-- Status Badges & Non-Wrapping Text Invariant (L218-L220)
-- Tracker Navigation & Unified Single-Row Toolbar Invariant (L222-L224)
-- Dog Profile Achievements & One-Step-Away Card Invariants (L226-L228)
-- Protocol Builder Production UX, Responsive Cards & Multi-Page PDF (L230-L232)
-- Section Footers, Ranking Cards Consistency & Profile Discovery (L234-L236)
-- Dog Profile Criteria, History & Discipline Plaques (L238-L240)
-- Page Shell, Sticky Navigation & Seasonal Theme Baseline (L242-L244)
-- Domain Forbidden Rules (L246-L256)
+- Old Money Aesthetic Principles & Zero Emoji Standard (L52-L59)
+- Physical Glassmorphism, Shadow Clearance & Corner Radii Hierarchy (L61-L69)
+- QuickBreedBar Edge-to-Edge Alignment, FLIP Motion & Stability (L71-L76)
+- Mobile 120 FPS Touch Swipe, Safari Viewport & Lighthouse Accessibility Standard (L78-L85)
+- Unified Responsive Breakpoints & Touch-Target Expansion (L87-L95)
+- Two-Column Dashboard Horizon Alignment & Home Executive Consoles (L97-L102)
+- Dog Profile Mobile Toolbar, Edge Tabs & Stationary Indicators Invariant (L104-L106)
+- Breed Hub Multi-Discipline Architecture, Hero & Swipe Navigation (L108-L110)
+- Breeds Catalog 4-Column Table, Toolbar Sequence & FCI Groups Invariant (L112-L114)
+- Guide 4-Tab Architecture, Smart Search & Topics Marquee (L116-L118)
+- Dog Silhouette 2D Vector Generation & Optical Fit Standard (L120-L127)
+- Component Decomposition, Toolbar Architecture & Plumbing Standard (L129-L134)
+- Canonical Season Routing, URL Paths & Navigation Subtab Persistence (L136-L141)
+- Dropdown Filters, Sex Filter Uniformity & Clean Breed Slugs (L143-L148)
+- Dog Profile Header, Action Buttons & Stable Fallbacks Invariant (L150-L152)
+- Typography Hierarchy, Clean Info Pages, Skeletons & Stable Scrollbar (L154-L163)
+- Header Navigation, Underline Animation & Mobile Header Buttons (L165-L175)
+- Placement Medal Badges, Compact Event Header & Error Fallback (L177-L181)
+- Component Architecture, File Budget (< 300 Lines) & Decomposition (L183-L185)
+- Unslop & Anti-Slop Interface Polish Standard (L187-L194)
+- Ranking Dog Card Density & Consolidated Metrics Invariant (L196-L201)
+- Canine Card (Dog Passport) & Profile Action Bar Invariants (L203-L205)
+- BreedHub Modular Decomposition & File Budget Standard (L207-L209)
+- Status Badges & Non-Wrapping Text Invariant (L211-L213)
+- Tracker Navigation & Unified Single-Row Toolbar Invariant (L215-L217)
+- Dog Profile Achievements & One-Step-Away Card Invariants (L219-L221)
+- Protocol Builder Production UX, Responsive Cards & Multi-Page PDF (L223-L225)
+- Section Footers, Ranking Cards Consistency & Profile Discovery (L227-L229)
+- Dog Profile Criteria, History & Discipline Plaques (L231-L233)
+- Page Shell, Sticky Navigation & Seasonal Theme Baseline (L235-L237)
+- Domain Forbidden Rules (L239-L249)
 
 ---
 
@@ -54,8 +54,8 @@ description: Правила интерфейса, дизайн-системы Ol
 Интерфейс проекта CoursingStats выдержан в строгой эстетике **Old Money / Quiet Luxury**:
 1. **Цветовая палитра:** Базовые молочные и песочные фоны (`sand-50` / `#FAF8F5`, `sand-100` / `#F5F0E8`), глубокий угольный текст (`charcoal-900` / `#221F1F`, `charcoal-700` / `#4A4238`), благородные верблюжьи акценты (`camel-500` / `#C89D66`, `camel-600` / `#B28247`). Запрещены кислотные или холодные неоновые оттенки (purple, violet, cyan glow).
 2. **Строго ZERO эмодзи:** Никаких эмодзи в интерфейсе (ни в коде, ни в заголовках, ни в кнопках, ни в табах, ни в бейджах, ни в сообщениях об ошибках). Все визуальные акценты создаются исключительно иконками Lucide или типографикой.
-3. **WCAG Контрастность:** Подписи метрик карточек и вторичный текст строго темнее `#685E53` (контраст $\ge 4.5:1$ к фону `sand-100`). Текст активных плашек имеет глубокий контраст `#201202`.
-4. **Интерактивные зоны (Touch Targets):** Любой интерактивный элемент на мобильных устройствах обязан иметь физическую зону нажатия $\ge 44 \times 44\text{px}$ (через `min-h-[44px]` или `before:absolute before:-inset-2`).
+3. **WCAG Контрастность и фокус:** Подписи и вторичный текст держат контраст $\ge 4.5:1$ в обеих темах (`charcoal-500: #65625d`, `--tw-om-500/600` и `--tw-old-money-500/600` в `tokens-zindex.css` и `seasonal-winter.css`). Запрещено глушить `input:focus-visible, textarea:focus-visible` в `index.css`.
+4. **Интерактивные зоны (Touch Targets):** На мобильных физическая зона нажатия строго $\ge 44 \times 44\text{px}$ (через `min-h-[44px]`, `min-width: 44px` или `before:absolute before:-inset-*`).
 5. **Чистая консоль (Zero Console Noise):** При открытии страниц в браузере не должно быть предупреждений React, ошибок гидратации или мусорных `console.log`.
 
 ### Physical Glassmorphism, Shadow Clearance & Corner Radii Hierarchy
@@ -64,9 +64,7 @@ description: Правила интерфейса, дизайн-системы Ol
    - **Одиночные интерактивные элементы (кнопки, плашки фильтров, пилюли поиска, чипы):** Строго капсульные `rounded-full` (`border-radius: 9999px`) в стиле Physical Floating Glass.
    - **Внешние карточки и панели (Hero, колонки, консоли, модалки):** Строго `rounded-2xl` (16px).
    - **Внутренние вложенные блоки:** Строго `rounded-xl` (12px) или `rounded-lg` (8px). Запрещена обратная иерархия.
-2. **Стиль Physical Glass:** Активные плашки (`.cs-glass-pill-active`) и неактивные плашки (`.cs-glass-pill`) оформляются кристальным янтарным телом стекла с тонким кантом `border: 1px solid rgba(195, 168, 128, 0.75)` и мягкой рассеянной многослойной тенью:
-   - Активные: `inset 0 1.5px 1px 0 #fff, inset 0 0 0 1px rgba(255, 240, 200, 0.85), 0 3px 14px 0 rgba(120, 80, 30, 0.12), 0 1px 4px 0 rgba(70, 45, 15, 0.05)`.
-   - Неактивные: `inset 0 1px 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(230, 215, 195, 0.65), 0 2px 8px 0 rgba(100, 80, 60, 0.04)`.
+2. **Стиль Physical Glass:** Активные (`.cs-glass-pill-active`) и неактивные (`.cs-glass-pill`) плашки оформляются кристальным янтарным стеклом с тонким кантом `border: 1px solid rgba(195, 168, 128, 0.75)` и многослойной тенью (точные значения в [ui-shell-and-themes.md](references/ui-shell-and-themes.md)).
 3. **Типографика плашек:** И активные, и неактивные плашки оформляются строго `font-semibold` (`font-weight: 600`). Запрещен `font-bold` для активных плашек.
 4. **Shadow Clearance:** Контейнеры карточек с тенями строго запрещено обрезать свойствами `contain: paint` или жестким `overflow: hidden`, срезающими мягкую тень в прямой угол. Контейнер обязан сохранять прозрачный зазор безопасности $\ge 4\text{px}$ (`p-1` или `px-1 py-1.5`).
 
@@ -92,7 +90,7 @@ description: Правила интерфейса, дизайн-системы Ol
    - **Одноколоночные тулбары** (`EventsToolbar`, `JudgesToolbar`, `ShowJudgesToolbar`, `ChampionshipToolbar`): переключаются на десктопный вид строго с `md:` (`768px+`), не с `sm:` (`640px`).
    - **Двухколоночные рейтинги и их тулбары** (`TopDogsColumns` + `TopDogsFilters`, `ShowRankingColumns` + `ShowRankingFilters`, `DoninoRecordsColumns` + `DoninoPageToolbar`): переключаются на двухколоночный вид и десктопный `QuickBreedBar` синхронно с `lg:` (`1024px+`). На планшетах `768–1023px` используется мобильный свайп колонок и горизонтальная полоса тулбара.
    - **Статичный дашборд главной (`Home.tsx`, `home-v2-layout.css`):** режим заблокированного скролла `home-static-locked` включается строго с `lg:` (`1024px+`). На планшетах `768–1023px` страница прокручивается вертикально, а `HomeStatsPills` выстраивается в 2 колонки (`sm:grid sm:grid-cols-2`).
-2. **Невидимое расширение тач-зон (`>= 44px` на `< md`):** Для компактных пилюль высотой `h-8` (`TOOLBAR_CHIP` в `toolbar.ts`, `ToolbarSearch`, `ColumnSwipeEdgeTab`) на мобильных добавляется невидимая псевдо-зона нажатия `before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] md:before:hidden`, а скролл-контейнеры тулбаров получают `py-1.5`, чтобы не обрезать тач-зону и сохранять визуальную высоту 32px.
+2. **Невидимое расширение тач-зон (`>= 44px` на `< md`):** Компактные триггеры (`TOOLBAR_CHIP` — `before:-inset-y-2`, `ColumnSwipeEdgeTab` и `HomeSubSectionTab` — `before:-inset-y-3`, `(i)`-подсказки `CoursingRatingHint`/`ShowRatingHint`/`JudgesRatingHint`/`ShowJudgesRatingHint`, триггеры сортировки, ссылки подвала) расширяют область нажатия через `before:absolute` при `py-1.5` на скролл-контейнерах и `overflow-x-clip` в `DoninoColumnPlaque.tsx`; `.donino-list-row-screen` задаёт `min-width: 44px`.
 3. **Избранное строго внутри профиля собаки:** Добавление в избранное доступно исключительно в шапке профиля собаки (`DogProfileHeader`, `DoninoDogHeader`). Карточки списочных рейтингов (`ShowDogCard`, `DogCard`, `DoninoListRecordRow`) не отображают кнопку избранного и не резервируют правую полосу отступа (`mr-6`/`mr-7`/`mr-8`).
 4. **Компактные метрики судей на `< sm`:** И в `JudgeStatsOverview` (выставки), и в `JudgeProfileHero` (спорт) крупные иконки `h-10 w-10` скрываются на смартфонах (`hidden sm:flex`) в пользу компактных `h-4 w-4 sm:hidden` в заголовке метрики, с `whitespace-nowrap` для составных единиц (`/ 100 б.`).
 
@@ -159,9 +157,10 @@ description: Правила интерфейса, дизайн-системы Ol
    - **Montserrat (`font-sans`):** Таблицы, навигация, кнопки, бейджи, списки, клички в рейтингах.
    - **Georgia (`font-serif`):** Крупные заголовки `h1`/`h2`, заголовки блоков, логотип бренда.
    - **JetBrains Mono (`font-mono`):** Баллы, секунды, скорости, номера забегов.
-2. **Регистр текста:** Строго `Sentence case`. Сплошной `UPPERCASE` запрещен для кличек собак, судей, турниров и длинных заголовков. Допускается только для мини-бейджей (`text-[10px] tracking-wider uppercase`).
-3. **Чистота страниц «О проекте» и «Справка»:** Запрещены лишние декоративные бейджи над `h1`. Текст описаний оформляется единым кеглем `text-sm leading-relaxed text-charcoal-700` без искусственного выцветания последующих абзацев. Контактные карточки имеют строго 2 строки (категория + значение).
-4. **Скелетоны-близнецы и скроллбар:** Скелетоны загрузки (`SeasonTopSectionSkeleton`) на 100% повторяют размеры и отступы реальных карточек, обеспечивая нулевой CLS. На корневом контейнере активно свойство `scrollbar-gutter: stable`, предотвращающее горизонтальный скачок верстки при переходе между страницами.
+2. **Регистр и минимальный кегль 11px:** Строго `Sentence case`; `UPPERCASE` запрещен для кличек, судей и длинных заголовков. Все функциональные подписи UI (карточки собак/судей, чипы наград, тренд-бейджи, Донино, главная) строго $\ge 11\text{px}$ (`text-[11px]`).
+3. **Чистота «О проекте» и «Справка»:** Без бейджей над `h1`, единый кегль `text-sm leading-relaxed text-charcoal-700`, 2-строчные контактные карточки.
+4. **Скелетоны и скроллбар:** `SeasonTopSectionSkeleton` повторяет размеры карточек (CLS=0); на корневом элементе `scrollbar-gutter: stable`.
+5. **Единый вертикальный ритм вкладок (`10px / 16px`):** На всех основных разделах (`Competitions`, `Shows`, `SpeedRecords`, `DoninoAnalytics`, `Breeds`, `Events`, `Judges`, `ShowJudges`) отступ `MobileSubNavTabs -> фильтры -> контент` равен `10px` на мобильном (`mb-2.5` / `space-y-2.5`) и `16px` на десктопе (`sm:mb-4` / `sm:space-y-4`), без лишних `py-1` на десктопной строке фильтров.
 
 ### Header Navigation, Underline Animation & Mobile Header Buttons
 
@@ -183,28 +182,22 @@ description: Правила интерфейса, дизайн-системы Ol
 
 ### Component Architecture, File Budget (< 300 Lines) & Decomposition
 
-1. **Лимит размера файлов (File Budget):** Исходный код любого React-компонента, страницы, хука или утилитного файла не должен превышать **250–300 строк**.
-2. **Упреждающая декомпозиция:** Если файл приближается к 250 строкам или начинает накапливать несвязанную логику, его необходимо немедленно декомпозировать:
-   - выносить вложенные JSX-блоки в самостоятельные подкомпоненты (`components/`);
-   - выносить логику состояния, эффектов и событий в кастомные хуки (`hooks/use*`);
-   - выносить статические данные, конфигурации, таблицы колонок и маппинги в константы (`constants/`);
-   - выносить форматирование, парсинг и вычисления в чистые функции-утилиты (`utils/`).
-3. **Запрет «файлов-мамонтов»:** Категорически запрещено создавать гигантские многоцелевые файлы («God components» на 500–1000+ строк).
+Любой React-компонент, хук или утилита не должны превышать **250–300 строк** (запрещены «God components»). Крупные блоки заранее выносятся в `components/`, `hooks/use*`, `constants/` и `utils/`.
 
 ### Unslop & Anti-Slop Interface Polish Standard
 
 В интерфейсе исключены любые признаки небрежного AI-кодинга («slop»):
 1. Никаких пурпурных градиентов (`from-purple-500 to-indigo-600`), фоновых цветных пятен (`blob`), неоновых рамок или размытых свечений (`glow`).
 2. Никаких бейджей с искрами («New ✨», «AI-powered», «Smart AI»).
-3. Никаких пульсирующих индикаторов (`animate-pulse`) на статических элементах.
+3. **Никаких пульсирующих, прыгающих и конфликтующих эффектов:** Запрещены `animate-pulse` на статических элементах, `animate-bounce` в кнопках загрузки (`ProtocolDownloadMenu.tsx` использует `Loader2`) и толстая `border-b-2` на элементах с `rounded-t-xl` (`DoninoChampionship` использует inset `after:`-индикатор).
 4. Отступы и паддинги выстроены по строгой 4px/8px модульной сетке Tailwind (`p-2`, `p-4`, `p-6`).
-5. **Авто-роутинг дизайн-инструментов (баланс качества и токенов):** главный стиль проекта — `old-money-design`; глобальные `impeccable` (`critique`/`audit`/`polish`), `unslop` и `stitch` MCP применяются строго внутри палитры Old Money. На одну задачу загружать не более 1–2 дизайн-скиллов; для оценки вида сначала визуальная проверка (`yarn check-page --shot` / `Chrome DevTools`), затем `impeccable`, без вызова `stitch`; `stitch` подключать только для новых экранов/редизайна с нуля; `modern-web-guidance` — только при работе со специфичными современными HTML/CSS/DOM API.
+5. **Авто-роутинг дизайн-инструментов:** главный стиль — `old-money-design`; `impeccable`/`unslop`/`stitch` работают строго в палитре Old Money (максимум 1–2 дизайн-скилла на задачу, подробнее в `AGENTS.md`).
 
 ### Ranking Dog Card Density & Consolidated Metrics Invariant
 
 Карточки участников в списках рейтингов (`ShowDogCard.tsx`, `TopDogsCard.tsx`) оптимизируются по вертикали для максимального обзора без паразитных пустот:
 1. **Высота и паддинги:** `min-h-[4rem] sm:min-h-[4.25rem]`, вертикальный паддинг `py-1 sm:py-1.5`, обеспечивая высокую плотность элементов (от 8 до 10 карточек на первом экране ноутбука);
-2. **Правая колонка метрик:** минималистичный числовой блок `min-w-[5.5rem] sm:min-w-[6.5rem]` с крупным числом (`text-base sm:text-lg font-bold text-camel-700`) и подстрочной подписью (`text-[8.5px] sm:text-[9px] uppercase tracking-wide text-charcoal-500 font-medium`);
+2. **Правая колонка метрик и мобильный баланс:** минималистичный числовой блок (`min-w-[5.5rem] sm:min-w-[6.5rem]` в `ShowDogCard.tsx`, `w-[5.75rem] sm:w-[7.5rem]` в `DogCard.tsx`, `w-[6.5rem] sm:w-[7.75rem]` в `HomeSeasonTopRow.tsx`, чтобы клички на мобильном меньше обрезались) с крупным числом (`text-base sm:text-lg font-bold text-camel-700`) и подстрочной подписью (`text-[11px] normal-case tracking-normal text-charcoal-500 font-medium`);
 3. **Единая лента наград:** все бейджи наград и отметки выполнения нормативов (`ЧНКП ✓`) концентрируются в одной горизонтальной линии `nowrap` слева под породой, исключая фрагментацию титулов по разным углам карточки.
 
 ### Canine Card (Dog Passport) & Profile Action Bar Invariants
