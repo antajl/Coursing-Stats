@@ -21,12 +21,13 @@ export default function NotFound() {
         noIndex
       />
       <div className="fixed inset-0 z-40 overflow-hidden">
+        <h1 className="sr-only">404 — Страница не найдена</h1>
         <picture>
           <source srcSet="/assets/errors/404-dogs-mobile.png" media="(max-width: 768px)" />
           <img
             src="/assets/errors/404-dogs.png"
             alt="Силуэты борзых"
-            className="absolute top-16 left-0 right-0 bottom-0 h-full w-full object-cover"
+            className="absolute top-16 left-0 right-0 bottom-0 w-full h-[calc(100%-4rem)] object-cover"
           />
         </picture>
 
