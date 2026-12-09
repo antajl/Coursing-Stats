@@ -42,7 +42,7 @@ export default function JudgeSortDropdown({
   const trigger = (
     <button
       type="button"
-      className="group inline-flex min-h-[32px] items-center gap-1.5 px-2 py-1 rounded-md text-xs font-semibold text-charcoal-800 hover:text-camel-900 hover:bg-cream-200/50 active:bg-cream-200 transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-camel-500/50"
+      className="relative group inline-flex min-h-[32px] items-center gap-1.5 px-2 py-1 rounded-md text-xs font-semibold text-charcoal-800 hover:text-camel-900 hover:bg-cream-200/50 active:bg-cream-200 transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-camel-500/50 before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] sm:before:hidden"
       aria-label={`Сортировка судей: ${currentOption.label}`}
       title={`Сортировка: ${currentOption.label}`}
     >

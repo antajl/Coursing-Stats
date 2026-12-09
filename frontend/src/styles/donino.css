@@ -72,7 +72,7 @@
   display:flex; align-items:center; justify-content:center;
   border-left:1px solid var(--om-200); padding:0 8px;
   color:var(--om-400); text-decoration:none;
-  min-width:32px;
+  min-width:44px;
   transition:background .15s ease, color .15s ease;
 }
 .donino-list-row-screen:hover{background:var(--camel-100); color:var(--camel-700);}
