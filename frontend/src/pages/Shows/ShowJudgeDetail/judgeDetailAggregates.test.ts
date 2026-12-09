@@ -5,6 +5,7 @@ import {
   formatDate,
   exhibitionYear,
 } from './judgeDetailAggregates'
+import { formatRussianCount } from '../../../lib/judgeUiUtils'
 
 describe('judgeDetailAggregates date utilities', () => {
   it('parses Russian DD.MM.YYYY dates to comparable numbers', () => {
@@ -73,5 +74,16 @@ describe('judgeDetailAggregates date utilities', () => {
     expect(formatDate('')).toBe('—')
     expect(exhibitionYear('31.08.2025')).toBe('2025')
     expect(exhibitionYear('2025-08-31')).toBe('2025')
+  })
+
+  it('formats Russian plural counts cleanly', () => {
+    expect(formatRussianCount(1, 'щенок', 'щенка', 'щенков')).toBe('1 щенок')
+    expect(formatRussianCount(2, 'щенок', 'щенка', 'щенков')).toBe('2 щенка')
+    expect(formatRussianCount(5, 'щенок', 'щенка', 'щенков')).toBe('5 щенков')
+    expect(formatRussianCount(11, 'щенок', 'щенка', 'щенков')).toBe('11 щенков')
+    expect(formatRussianCount(21, 'щенок', 'щенка', 'щенков')).toBe('21 щенок')
+    expect(formatRussianCount(1, 'оценка', 'оценки', 'оценок')).toBe('1 оценка')
+    expect(formatRussianCount(2, 'оценка', 'оценки', 'оценок')).toBe('2 оценки')
+    expect(formatRussianCount(5, 'оценка', 'оценки', 'оценок')).toBe('5 оценок')
   })
 })

@@ -15,6 +15,29 @@ export interface StrictnessBadgeInfo {
 export type StrictnessBadge = StrictnessBadgeInfo
 
 /**
+ * Formats an integer with Russian declension rules (1 щенок, 2 щенка, 5 щенков).
+ */
+export function formatRussianCount(
+  count: number,
+  one: string,
+  few: string,
+  many: string,
+): string {
+  const abs = Math.abs(Math.trunc(count))
+  const mod100 = abs % 100
+  const mod10 = abs % 10
+  const word =
+    mod100 >= 11 && mod100 <= 14
+      ? many
+      : mod10 === 1
+        ? one
+        : mod10 >= 2 && mod10 <= 4
+          ? few
+          : many
+  return `${count.toLocaleString('ru-RU')} ${word}`
+}
+
+/**
  * Converts ALL CAPS judge name (e.g. "ГАВРИЛОВА ЯНА АДОЛЬФОВНА" or "ПРОЗОРОВ Д.А.")
  * into clean Title Case ("Гаврилова Яна Адольфовна", "Прозоров Д.А.").
  * Preserves already mixed-case names.
@@ -143,7 +166,7 @@ export function getPuppyStrictnessBadge(
   ) {
     return {
       label: 'Мало данных',
-      detail: puppyGraded ? `Всего ${puppyGraded} щенков` : 'Недостаточно данных по щенкам',
+      detail: puppyGraded ? `Всего ${formatRussianCount(puppyGraded, 'щенок', 'щенка', 'щенков')}` : 'Недостаточно данных по щенкам',
       tone: 'unknown',
       badgeClass: 'bg-old-money-50/80 text-charcoal-500 border-old-money-200',
       borderClass: 'border-old-money-200',

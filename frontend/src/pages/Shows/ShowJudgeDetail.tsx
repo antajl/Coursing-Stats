@@ -43,6 +43,11 @@ export default function ShowJudgeDetail() {
   const [showAllExhibitions, setShowAllExhibitions] = useState(false)
   const listsRef = useRef<HTMLDivElement>(null)
   const pendingScrollRef = useRef(false)
+  const userChangedScopeRef = useRef(false)
+
+  useEffect(() => {
+    userChangedScopeRef.current = false
+  }, [judgeId])
 
   useEffect(() => {
     if (scopeParam && (scopeParam === 'puppy' || scopeParam === 'all' || scopeParam === 'adult')) {
@@ -51,6 +56,7 @@ export default function ShowJudgeDetail() {
   }, [scopeParam])
 
   const handleGradeScopeChange = (scope: GradeScope) => {
+    userChangedScopeRef.current = true
     setGradeScope(scope)
     const next = new URLSearchParams(searchParams)
     if (scope !== 'adult') {
@@ -208,6 +214,19 @@ export default function ShowJudgeDetail() {
 
   const periodStrictness = useMemo(() => buildStrictness(periodGrades), [periodGrades])
   const periodPuppyStrictness = useMemo(() => buildPuppyStrictness(periodGrades), [periodGrades])
+
+  useEffect(() => {
+    if (
+      !scopeParam &&
+      !userChangedScopeRef.current &&
+      judge &&
+      gradeScope === 'adult' &&
+      periodStrictness.graded === 0 &&
+      periodPuppyStrictness.puppyGraded > 0
+    ) {
+      setGradeScope('puppy')
+    }
+  }, [scopeParam, judge, gradeScope, periodStrictness.graded, periodPuppyStrictness.puppyGraded])
 
   useEffect(() => {
     if (gradeFilter) setListTab('exhibitions')

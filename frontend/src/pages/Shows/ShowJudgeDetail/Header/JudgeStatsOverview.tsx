@@ -1,6 +1,7 @@
 import { Calendar, Layers, CheckCircle2, Award } from 'lucide-react'
 import type { GradeScope } from '../../../../components/ShowJudgeCard'
 import type { StrictnessBadge } from '../../../../lib/judgeUiUtils'
+import { formatRussianCount } from '../../../../lib/judgeUiUtils'
 import type { PeriodStrictness } from './constants'
 
 interface JudgeStatsOverviewProps {
@@ -107,7 +108,7 @@ export function JudgeStatsOverview({
             <span className="text-xs text-charcoal-400 font-normal whitespace-nowrap">отлично</span>
           </div>
           <p className="mt-0.5 text-xs text-charcoal-500 font-medium truncate">
-            {periodStrictness.graded > 0 ? `${periodStrictness.graded.toLocaleString('ru-RU')} оценок` : 'Нет оценок'}
+            {periodStrictness.graded > 0 ? formatRussianCount(periodStrictness.graded, 'оценка', 'оценки', 'оценок') : 'Нет оценок'}
           </p>
         </div>
         <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cream-200/60 text-camel-700 group-hover:bg-camel-200/60 transition-colors">
@@ -146,7 +147,7 @@ export function JudgeStatsOverview({
             <span className="text-xs text-charcoal-400 font-normal whitespace-nowrap">оч. персп.</span>
           </div>
           <p className="mt-0.5 text-xs text-charcoal-500 font-medium truncate">
-            {periodPuppyStrictness.puppyGraded > 0 ? `${periodPuppyStrictness.puppyGraded.toLocaleString('ru-RU')} щенков` : 'Нет щенков'}
+            {periodPuppyStrictness.puppyGraded > 0 ? formatRussianCount(periodPuppyStrictness.puppyGraded, 'щенок', 'щенка', 'щенков') : 'Нет щенков'}
           </p>
         </div>
         <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cream-200/60 text-camel-700 group-hover:bg-camel-200/60 transition-colors">
