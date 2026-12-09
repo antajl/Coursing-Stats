@@ -1,4 +1,4 @@
-import { createFrostSprites, drawLedgeFrost } from './snowFrost'
+import { createFrostSprites, drawLedgeFrost, type FrostVariantData } from './snowFrost'
 import {
   addSnowAtLedge,
   drawLedgeCap,
@@ -38,7 +38,7 @@ export interface SnowSimulation {
   ledges: SnowLedge[]
   puffs: LandingPuff[]
   sprites: HTMLCanvasElement[]
-  frostSprites: HTMLCanvasElement[]
+  frostSprites: FrostVariantData[]
   idleSec: number
   frostLevel: number
 }
