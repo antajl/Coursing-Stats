@@ -28,7 +28,7 @@ export function SectionFooter({
       {source === 'rkf' && <RKFAttribution variant="inline" />}
       {source === 'donino' && <DoninoAttribution variant="inline" />}
       {source === 'procoursing' && (
-        <p className="inline-flex items-center gap-1.5">
+        <p className="inline-flex flex-wrap items-center gap-1.5">
           <span>Источники:</span>
           <a
             href="https://procoursing.ru/"
@@ -51,7 +51,7 @@ export function SectionFooter({
           >
             ProCoursing.ru
           </a>
-          <span className="text-old-money-300" aria-hidden>
+          <span className="text-old-money-400 select-none" aria-hidden="true">
             ·
           </span>
           <a
@@ -62,7 +62,7 @@ export function SectionFooter({
           >
             Портал РКФ
           </a>
-          <span className="text-old-money-300" aria-hidden>
+          <span className="text-old-money-400 select-none" aria-hidden="true">
             ·
           </span>
           <a
@@ -83,11 +83,11 @@ export function SectionFooter({
       ? note
       : (showFeedbackLink ?? Boolean(disclaimer))
         ? (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex flex-wrap items-center gap-1.5">
             <span>Нашли неточность?</span>
             <Link
               to="/about/"
-              className="font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline"
+              className="relative font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline before:absolute before:-inset-x-1.5 before:-inset-y-2 before:content-['']"
             >
               Связаться с проектом
             </Link>
@@ -97,34 +97,31 @@ export function SectionFooter({
 
   const hasMeta = Boolean(source || resolvedNote)
 
+  if (!disclaimer && !hasMeta) {
+    return null
+  }
+
   return (
     <footer
-      className={`mt-8 border-t border-old-money-200/80 pt-4 pb-2 text-left ${className}`.trim()}
+      className={`mt-8 rounded-2xl border border-old-money-200/80 bg-white/70 backdrop-blur-sm shadow-xs overflow-hidden text-left ${className}`.trim()}
     >
-      {disclaimer && hasMeta ? (
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-          <p className="max-w-3xl text-[11px] sm:text-[11.5px] leading-relaxed text-charcoal-600">
+      {hasMeta && (
+        <div
+          className={`flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 px-4 py-2.5 sm:px-5 text-[11.5px] text-charcoal-600 bg-cream-50/75 ${
+            disclaimer ? 'border-b border-old-money-200/70' : ''
+          }`}
+        >
+          <div className="min-w-0">{sourceBlock}</div>
+          {resolvedNote && <div className="shrink-0">{resolvedNote}</div>}
+        </div>
+      )}
+
+      {disclaimer && (
+        <div className="px-4 py-3 sm:px-5 sm:py-3.5">
+          <p className="text-[11px] sm:text-[11.5px] leading-relaxed text-charcoal-600">
             {disclaimer}
           </p>
-          <div className="flex flex-col gap-1.5 text-[11px] text-charcoal-500 lg:items-end lg:text-right shrink-0">
-            {sourceBlock}
-            {resolvedNote && <span>{resolvedNote}</span>}
-          </div>
         </div>
-      ) : (
-        <>
-          {disclaimer && (
-            <p className="max-w-3xl text-[11px] sm:text-[11.5px] leading-relaxed text-charcoal-600">
-              {disclaimer}
-            </p>
-          )}
-          {hasMeta && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-charcoal-500">
-              {sourceBlock}
-              {resolvedNote && <span>{resolvedNote}</span>}
-            </div>
-          )}
-        </>
       )}
     </footer>
   )
