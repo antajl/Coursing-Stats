@@ -43,6 +43,7 @@ description: Правила интерфейса, дизайн-системы Ol
 - Section Footers, Ranking Cards Consistency & Profile Discovery (L227-L229)
 - Dog Profile Criteria, History & Discipline Plaques (L231-L233)
 - Page Shell, Sticky Navigation & Seasonal Theme Baseline (L235-L237)
+- Winter Card Frost & Voronoi Glass Background Invariant (L239-L242)
 - Domain Forbidden Rules (L239-L249)
 
 ---
@@ -235,6 +236,10 @@ description: Правила интерфейса, дизайн-системы Ol
 ### Page Shell, Sticky Navigation & Seasonal Theme Baseline
 
 Единый ровный фон `--page-bg: #f5f1e8` без градиента/grain, `overflow-x: clip` для работы `sticky`-шапки, порталы для `fixed`-элементов вне `backdrop-filter` и эталон базовой темы для отката сезонного зимнего режима. См. [references/ui-shell-and-themes.md](references/ui-shell-and-themes.md).
+
+### Winter Card Frost & Voronoi Glass Background Invariant
+
+Заморозка карточек в зимней теме рендерится строго в `background-image` (`[data-snow-frost='1']`, `seasonal-winter.css`) позади текста, фото и кнопок (без `z-40` наложения и без `mix-blend-multiply`, который гасит белые блики): 4 независимых угла + 4 стороны периметра с нерегулярным инеем + разломы Вороного (`snowFrost.ts`), со сдвигом `--frost-ox`/`--frost-oy`, медленным дрейфом `--frost-card-alpha` (`snowLedges.ts`, `snowPhysics.ts`) и плавным оттаиванием по клику/вводу (`-0.22/с`) и возвратом при простое (`+dt/7`).
 
 ## Domain Forbidden Rules
 
