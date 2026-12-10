@@ -8,7 +8,7 @@ import AppRoutes from './AppRoutes'
 import { FavoritesProvider } from './contexts/FavoritesContext'
 import { ToastProvider } from './components/ToastManager'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import { WinterSnowCanvas } from './components/winter/WinterSnowCanvas'
+import { WinterSnowCanvas, WinterSnowLedgeLayer } from './components/winter/WinterSnowCanvas'
 
 function App() {
   return (
@@ -20,7 +20,6 @@ function App() {
               <Router>
                 <YandexMetrica />
                 <ScrollToHash />
-                <WinterSnowCanvas />
                 <a href="#main-content"
                    className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4
                               focus:z-50 focus:px-4 focus:py-2 focus:bg-camel-600 focus:text-white
@@ -33,8 +32,10 @@ function App() {
                     <main id="main-content" className="w-full md:max-w-7xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8 pt-3 pb-5 md:pt-4 flex-1 print:p-0 print:m-0 print:max-w-none">
                       <AppRoutes />
                     </main>
+                    <WinterSnowLedgeLayer />
                   </div>
                 </div>
+                <WinterSnowCanvas />
               </Router>
             </ErrorBoundary>
           </ToastProvider>

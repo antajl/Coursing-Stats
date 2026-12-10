@@ -1,13 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSeasonalTheme } from '../../lib/seasonalTheme'
 import { clearFrostCss, installFrostCss } from './snowFrost'
 import {
-  clearSnowFrostMarks,
+  clearSnowLedges,
   createFlakes,
   createFlakeSprites,
+  pruneDisconnectedLedges,
   scanSnowLedges,
   stepAndRenderSnow,
+  syncSnowLedgesLayout,
   type LedgeStateCache,
   type SnowSimulation,
 } from './snowPhysics'
@@ -32,9 +34,23 @@ function sizeCanvas(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 }
 
+export function WinterSnowLedgeLayer() {
+  const { isWinter, snowEnabled } = useSeasonalTheme()
+  if (!isWinter || !snowEnabled) return null
+
+  return (
+    <div
+      id="winter-snow-ledge-layer"
+      data-snow-ledge-layer
+      className="pointer-events-none absolute inset-0 z-40 overflow-x-clip print:hidden"
+      aria-hidden="true"
+    />
+  )
+}
+
 export function WinterSnowCanvas() {
   const { isWinter, snowEnabled } = useSeasonalTheme()
-  const { pathname } = useLocation()
+  const { pathname, search, key } = useLocation()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const refreshLedgesRef = useRef<(() => void) | null>(null)
   const clearLedgesRef = useRef<(() => void) | null>(null)
@@ -46,8 +62,10 @@ export function WinterSnowCanvas() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    const ledgeLayer = document.getElementById('winter-snow-ledge-layer')
     installFrostCss()
     const ledgeCache = new WeakMap<Element, LedgeStateCache>()
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     const sim: SnowSimulation = {
       width: window.innerWidth,
       height: window.innerHeight,
@@ -64,7 +82,7 @@ export function WinterSnowCanvas() {
     const syncCanvasSize = () => {
       const width = window.innerWidth
       const height = window.innerHeight
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       sizeCanvas(canvas, ctx, width, height, dpr)
       sim.width = width
       sim.height = height
@@ -76,10 +94,10 @@ export function WinterSnowCanvas() {
     }
 
     const refreshLedges = () => {
-      sim.ledges = scanSnowLedges(ledgeCache, sim.height)
+      sim.ledges = scanSnowLedges(ledgeCache, sim.height, ledgeLayer, dpr)
     }
     const clearLedges = () => {
-      sim.ledges = []
+      clearSnowLedges(sim.ledges, ledgeLayer)
       sim.puffs = []
       sim.idleSec = 2
       sim.frostLevel = 1
@@ -92,7 +110,7 @@ export function WinterSnowCanvas() {
 
     const initialTimer = window.setTimeout(refreshLedges, 400)
     let resizeTimer: number | null = null
-    let mutationTimer: number | null = null
+    let mutationRafId = 0
 
     const handleResize = () => {
       if (resizeTimer) window.clearTimeout(resizeTimer)
@@ -109,14 +127,28 @@ export function WinterSnowCanvas() {
     const mainEl = document.getElementById('main-content')
     const observer = mainEl
       ? new MutationObserver(() => {
-          if (mutationTimer !== null) return
-          mutationTimer = window.setTimeout(() => {
-            mutationTimer = null
+          pruneDisconnectedLedges(sim.ledges)
+          if (mutationRafId) return
+          mutationRafId = window.requestAnimationFrame(() => {
+            mutationRafId = 0
             refreshLedges()
-          }, 250)
+          })
         })
       : null
-    observer?.observe(mainEl!, { childList: true, subtree: true })
+    observer?.observe(mainEl!, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'hidden'],
+    })
+
+    const resizeObserver =
+      mainEl && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            syncSnowLedgesLayout(sim.ledges, ledgeLayer, dpr)
+          })
+        : null
+    resizeObserver?.observe(mainEl!)
 
     let rafId = 0
     let lastTs = performance.now()
@@ -128,7 +160,7 @@ export function WinterSnowCanvas() {
       }
       const dtSec = Math.min(0.05, Math.max(0.008, (now - lastTs) / 1000))
       lastTs = now
-      stepAndRenderSnow(ctx, sim, dtSec, window.scrollY || 0)
+      stepAndRenderSnow(ctx, sim, dtSec, ledgeLayer, dpr)
       rafId = window.requestAnimationFrame(tick)
     }
 
@@ -158,14 +190,15 @@ export function WinterSnowCanvas() {
 
     return () => {
       clearFrostCss()
-      clearSnowFrostMarks()
+      clearLedges()
       refreshLedgesRef.current = null
       clearLedgesRef.current = null
       if (rafId) window.cancelAnimationFrame(rafId)
+      if (mutationRafId) window.cancelAnimationFrame(mutationRafId)
       window.clearTimeout(initialTimer)
       if (resizeTimer) window.clearTimeout(resizeTimer)
-      if (mutationTimer) window.clearTimeout(mutationTimer)
       observer?.disconnect()
+      resizeObserver?.disconnect()
       window.removeEventListener('resize', handleResize)
       for (const evt of activityEvents) {
         window.removeEventListener(evt, handleUserActivity)
@@ -174,9 +207,10 @@ export function WinterSnowCanvas() {
     }
   }, [isWinter, snowEnabled])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isWinter || !snowEnabled) return
     clearLedgesRef.current?.()
+    refreshLedgesRef.current?.()
     const raf = window.requestAnimationFrame(() => refreshLedgesRef.current?.())
     const t1 = window.setTimeout(() => refreshLedgesRef.current?.(), 150)
     const t2 = window.setTimeout(() => refreshLedgesRef.current?.(), 600)
@@ -185,7 +219,7 @@ export function WinterSnowCanvas() {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
     }
-  }, [pathname, isWinter, snowEnabled])
+  }, [pathname, search, key, isWinter, snowEnabled])
 
   if (!isWinter || !snowEnabled) return null
 

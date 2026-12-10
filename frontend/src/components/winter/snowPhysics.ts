@@ -2,13 +2,23 @@ import { syncFrostAlphaCss } from './snowFrost'
 import {
   addSnowAtLedge,
   clearSnowFrostMarks,
-  drawLedgeCap,
+  clearSnowLedges,
+  pruneDisconnectedLedges,
   scanSnowLedges,
+  syncSnowLedgesLayout,
   type LedgeStateCache,
   type SnowLedge,
 } from './snowLedges'
 
-export { clearSnowFrostMarks, scanSnowLedges, type LedgeStateCache, type SnowLedge }
+export {
+  clearSnowFrostMarks,
+  clearSnowLedges,
+  pruneDisconnectedLedges,
+  scanSnowLedges,
+  syncSnowLedgesLayout,
+  type LedgeStateCache,
+  type SnowLedge,
+}
 
 export interface Flake {
   x: number
@@ -26,7 +36,7 @@ export interface Flake {
 
 export interface LandingPuff {
   x: number
-  docY: number
+  ledge: SnowLedge
   life: number
   maxLife: number
   radius: number
@@ -129,10 +139,13 @@ export function stepAndRenderSnow(
   ctx: CanvasRenderingContext2D,
   sim: SnowSimulation,
   dtSec: number,
-  scrollY: number,
+  ledgeLayer: HTMLElement | null,
+  dpr: number,
 ): void {
   const { width, height, flakes, ledges, puffs, sprites } = sim
   ctx.clearRect(0, 0, width, height)
+
+  syncSnowLedgesLayout(ledges, ledgeLayer, dpr)
 
   sim.idleSec += dtSec
   sim.elapsedSec += dtSec
@@ -161,14 +174,11 @@ export function stepAndRenderSnow(
       const cardAlpha = (0.58 + 0.42 * wave).toFixed(2)
       ledge.el.style.setProperty('--frost-card-alpha', cardAlpha)
     }
-    const viewTop = ledge.docTop - scrollY
+    if (ledge.lastClipPath === 'inset(0 100% 0 0)') continue
+    const viewTop = ledge.viewTop
     if (viewTop >= 44 && viewTop <= height + 8) {
       visibleLedges.push({ ledge, viewTop })
     }
-  }
-
-  for (const item of visibleLedges) {
-    drawLedgeCap(ctx, item.ledge, item.viewTop)
   }
 
   for (const flake of flakes) {
@@ -194,7 +204,7 @@ export function stepAndRenderSnow(
         addSnowAtLedge(ledge, flake.x)
         puffs.push({
           x: flake.x,
-          docY: ledge.docTop,
+          ledge,
           life: 0,
           maxLife: 0.3,
           radius: 1.6 + flake.spriteIdx * 0.4,
@@ -224,7 +234,7 @@ export function stepAndRenderSnow(
   for (let i = puffs.length - 1; i >= 0; i--) {
     const puff = puffs[i]
     puff.life += dtSec
-    if (puff.life >= puff.maxLife) {
+    if (puff.life >= puff.maxLife || !puff.ledge.el.isConnected) {
       puffs.splice(i, 1)
       continue
     }
@@ -232,7 +242,7 @@ export function stepAndRenderSnow(
     ctx.globalAlpha = (1 - progress) * 0.32
     ctx.fillStyle = '#ffffff'
     ctx.beginPath()
-    ctx.arc(puff.x, puff.docY - scrollY - 1, puff.radius * (0.7 + progress * 0.8), 0, Math.PI * 2)
+    ctx.arc(puff.x, puff.ledge.viewTop - 1, puff.radius * (0.7 + progress * 0.8), 0, Math.PI * 2)
     ctx.fill()
   }
 
