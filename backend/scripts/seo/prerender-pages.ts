@@ -370,6 +370,13 @@ function loadDoninoChampionshipStages(): DoninoChampionshipStageSummary[] {
   }
 }
 
+const HUB_CANONICAL_OVERRIDES: Record<string, string> = {
+  '/shows': '/shows/ranking/2026/',
+  '/shows/ranking': '/shows/ranking/2026/',
+  '/shows/archive': '/shows/archive/2026/',
+  '/shows/judges': '/shows/judges/2026/',
+}
+
 function prerenderHubs(
   homeSpaHtml: string,
   hubSpaHtml: string,
@@ -380,7 +387,10 @@ function prerenderHubs(
   const breedSpeedRows = loadBreedSpeedRows()
 
   for (const hub of HUB_PAGES) {
-    const canonicalUrl = hub.path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${hub.path.replace(/\/?$/, '/')}`
+    const canonicalPath =
+      HUB_CANONICAL_OVERRIDES[hub.path] ??
+      (hub.path === '/' ? '/' : hub.path.replace(/\/?$/, '/'))
+    const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`
     let bodyHtml = buildHubBodyHtml(hub)
     let jsonLd: Record<string, unknown> | undefined
 
