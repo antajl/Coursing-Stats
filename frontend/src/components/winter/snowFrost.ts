@@ -23,16 +23,14 @@ function mulberry32(seed: number): () => number {
   }
 }
 
-function drawIrregularTwig(
-  ctx: CanvasRenderingContext2D,
-  rand: () => number,
-  startX: number,
-  startY: number,
-  angle: number,
-  length: number,
-  alpha: number,
-  depth = 0,
-): void {
+function createCanvasCtx(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D | null] {
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  return [canvas, canvas.getContext('2d')]
+}
+
+function drawIrregularTwig(ctx: CanvasRenderingContext2D, rand: () => number, startX: number, startY: number, angle: number, length: number, alpha: number, depth = 0): void {
   const segLen = depth === 0 ? 4.2 : 3.2
   const steps = Math.max(2, Math.floor(length / segLen))
   let x = startX
@@ -73,12 +71,8 @@ function drawIrregularTwig(
 }
 
 function buildCornerFrostUrl(seed: number, alignRight: boolean, alignBottom: boolean): string {
-  const w = 112
-  const h = 76
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  const ctx = canvas.getContext('2d')
+  const [w, h] = [112, 76]
+  const [canvas, ctx] = createCanvasCtx(w, h)
   if (!ctx) return ''
 
   const rand = mulberry32(seed)
@@ -125,12 +119,8 @@ function buildCornerFrostUrl(seed: number, alignRight: boolean, alignBottom: boo
 
 function buildEdgeFrostUrl(seed: number, side: 'top' | 'bottom' | 'left' | 'right'): string {
   const isHorizontal = side === 'top' || side === 'bottom'
-  const w = isHorizontal ? 340 : 28
-  const h = isHorizontal ? 28 : 340
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  const ctx = canvas.getContext('2d')
+  const [w, h] = isHorizontal ? [340, 28] : [28, 340]
+  const [canvas, ctx] = createCanvasCtx(w, h)
   if (!ctx) return ''
 
   const rand = mulberry32(seed)
@@ -183,18 +173,11 @@ function buildEdgeFrostUrl(seed: number, side: 'top' | 'bottom' | 'left' | 'righ
 
 function buildVoronoiFrostDataUrl(): string {
   const tile = 160
-  const canvas = document.createElement('canvas')
-  canvas.width = tile
-  canvas.height = tile
-  const ctx = canvas.getContext('2d')
+  const [canvas, ctx] = createCanvasCtx(tile, tile)
   if (!ctx) return ''
 
   const rand = mulberry32(202901)
-  const points = Array.from({ length: 24 }, () => ({
-    x: rand() * tile,
-    y: rand() * tile,
-    shade: rand(),
-  }))
+  const points = Array.from({ length: 24 }, () => ({ x: rand() * tile, y: rand() * tile, shade: rand() }))
 
   const img = ctx.createImageData(tile, tile)
   const data = img.data
@@ -262,6 +245,18 @@ function buildVoronoiFrostDataUrl(): string {
   return canvas.toDataURL('image/png')
 }
 
+const FROST_CSS_KEYS: ReadonlyArray<readonly [string, keyof CachedFrostUrls]> = [
+  ['--winter-frost-url', 'voronoi'],
+  ['--winter-frost-tl', 'tl'],
+  ['--winter-frost-tr', 'tr'],
+  ['--winter-frost-bl', 'bl'],
+  ['--winter-frost-br', 'br'],
+  ['--winter-frost-edge-top', 'edgeTop'],
+  ['--winter-frost-edge-bottom', 'edgeBottom'],
+  ['--winter-frost-edge-left', 'edgeLeft'],
+  ['--winter-frost-edge-right', 'edgeRight'],
+]
+
 export function installFrostCss(): void {
   if (!cachedUrls) {
     cachedUrls = {
@@ -277,15 +272,9 @@ export function installFrostCss(): void {
     }
   }
   const root = document.documentElement.style
-  root.setProperty('--winter-frost-url', `url("${cachedUrls.voronoi}")`)
-  root.setProperty('--winter-frost-tl', `url("${cachedUrls.tl}")`)
-  root.setProperty('--winter-frost-tr', `url("${cachedUrls.tr}")`)
-  root.setProperty('--winter-frost-bl', `url("${cachedUrls.bl}")`)
-  root.setProperty('--winter-frost-br', `url("${cachedUrls.br}")`)
-  root.setProperty('--winter-frost-edge-top', `url("${cachedUrls.edgeTop}")`)
-  root.setProperty('--winter-frost-edge-bottom', `url("${cachedUrls.edgeBottom}")`)
-  root.setProperty('--winter-frost-edge-left', `url("${cachedUrls.edgeLeft}")`)
-  root.setProperty('--winter-frost-edge-right', `url("${cachedUrls.edgeRight}")`)
+  for (const [cssVar, key] of FROST_CSS_KEYS) {
+    root.setProperty(cssVar, `url("${cachedUrls[key]}")`)
+  }
   syncFrostAlphaCss(1)
 }
 
@@ -300,14 +289,6 @@ export function syncFrostAlphaCss(level: number): void {
 export function clearFrostCss(): void {
   lastAppliedAlphaKey = ''
   const root = document.documentElement.style
-  root.removeProperty('--winter-frost-url')
-  root.removeProperty('--winter-frost-tl')
-  root.removeProperty('--winter-frost-tr')
-  root.removeProperty('--winter-frost-bl')
-  root.removeProperty('--winter-frost-br')
-  root.removeProperty('--winter-frost-edge-top')
-  root.removeProperty('--winter-frost-edge-bottom')
-  root.removeProperty('--winter-frost-edge-left')
-  root.removeProperty('--winter-frost-edge-right')
+  for (const [cssVar] of FROST_CSS_KEYS) root.removeProperty(cssVar)
   root.removeProperty('--winter-frost-alpha')
 }

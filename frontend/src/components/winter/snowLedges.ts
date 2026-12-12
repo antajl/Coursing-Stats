@@ -1,13 +1,4 @@
-import {
-  CAP_PAD_TOP,
-  CAP_PAD_X,
-  EDGE_MARGIN,
-  createCapCanvas,
-  ensureCapBuffer,
-  renderLedgeCap,
-  type LedgeStateCache,
-  type SnowLedge,
-} from './snowLedgeCap'
+import { CAP_PAD_TOP, CAP_PAD_X, EDGE_MARGIN, createCapCanvas, ensureCapBuffer, renderLedgeCap, type LedgeStateCache, type SnowLedge } from './snowLedgeCap'
 
 export type { LedgeStateCache, SnowLedge }
 
@@ -48,11 +39,7 @@ function clearElementFrost(el: Element): void {
   }
 }
 
-function computeClipPath(
-  rect: DOMRect,
-  clipRect: DOMRect | null,
-  capWidth: number,
-): string {
+function computeClipPath(rect: DOMRect, clipRect: DOMRect | null, capWidth: number): string {
   if (!clipRect) return ''
   const capLeft = rect.left + EDGE_MARGIN - CAP_PAD_X
   const capRight = capLeft + capWidth
@@ -65,12 +52,7 @@ function computeClipPath(
   return ''
 }
 
-export function scanSnowLedges(
-  prevByEl: WeakMap<Element, LedgeStateCache>,
-  viewportHeight: number,
-  ledgeLayer: HTMLElement | null,
-  dpr = 1,
-): SnowLedge[] {
+export function scanSnowLedges(prevByEl: WeakMap<Element, LedgeStateCache>, viewportHeight: number, ledgeLayer: HTMLElement | null, dpr = 1): SnowLedge[] {
   const root = document.getElementById('main-content')
   if (!root || !ledgeLayer) return []
 
@@ -173,12 +155,8 @@ export function scanSnowLedges(
       edgeOffset: state.edgeOffset,
       frostPhase: state.frostPhase,
       frostSpeed: state.frostSpeed,
-      get frost() {
-        return state.frost
-      },
-      set frost(value: number) {
-        state.frost = value
-      },
+      get frost() { return state.frost },
+      set frost(value: number) { state.frost = value },
     }
 
     ensureCapBuffer(ledge, dpr)
@@ -212,11 +190,7 @@ export function scanSnowLedges(
   return selected
 }
 
-export function syncSnowLedgesLayout(
-  ledges: SnowLedge[],
-  ledgeLayer: HTMLElement | null,
-  dpr: number,
-): void {
+export function syncSnowLedgesLayout(ledges: SnowLedge[], ledgeLayer: HTMLElement | null, dpr: number): void {
   if (!ledgeLayer || ledges.length === 0) return
 
   // Batched DOM reads before any writes to avoid layout thrashing
