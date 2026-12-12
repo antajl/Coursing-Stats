@@ -260,6 +260,11 @@ Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton
 1) Playwright-спеки именуются строго `*.e2e.ts` (`testMatch: /.*\.e2e\.ts$/` в `playwright.config.ts`), чтобы Vitest не запускал браузерные тесты.
 2) `yarn check-page <route>` (`check-page.ts` + `e2e/helpers/pageAudit.ts`) переиспользует `:5173` (или поднимает и гасит Vite), проверяя desktop/mobile, same-origin `4xx/5xx` (игнорируя внешнюю аналитику) и overflow; временные скрины пишутся в `.tmp/ui-verify/` ([ui-verify](../../.agents/skills/ui-verify/SKILL.md)).
 
+### Shows Hub Canonical & Meta Parity Invariant
+
+1) Безгодовые маршруты выставок (`/shows/`, `/shows/ranking/`, `/shows/archive/`, `/shows/judges/`) должны канонизироваться на актуальный сезон (`/shows/<tab>/2026/`) и в `frontend/src/pages/Shows.tsx`, и в `backend/scripts/seo/prerender-pages.ts` (`HUB_CANONICAL_OVERRIDES`), чтобы не создавать каннибализацию.
+2) `title`, `description` и `<h1>` в `Shows.tsx` обязаны динамически соответствовать активной вкладке и году и совпадать с `backend/scripts/seo/entities/hub-seo.ts`, чтобы гидратация React не подменяла метаданные пререндера.
+
 ---
 
 ## Domain Forbidden Rules
