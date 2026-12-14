@@ -267,7 +267,80 @@ export function loadProtocolIds(): string[] {
   }
 }
 
-export function loadExhibitionsByYear(): Record<string, string[]> {
+const SIGNIFICANT_SHOW_RANKS = new Set([
+  'CACIB FCI',
+  'ЧРКФ с особым статусом',
+  'CAC ЧРКФ',
+  'ЧРКФ без CAC',
+])
+
+const CORE_SITE_BREED_RE =
+  /уиппет|борз|рпб|салюк|грейхаунд|левретк|басендж|фараон|поденко|чирнеко|риджбек|афган|волкодав|дирхаунд|гальго|азавак|слюги|тазы|хорт|тайган|whippet|borzoi|saluki|greyhound|basenji|ridgeback|galgo|azawakh|sloughi|afghan/i
+
+export type CalendarShowMeta = {
+  id: string | number
+  rank?: string
+  title?: string
+  has_results?: boolean
+  results_count?: number
+}
+
+/**
+ * B+ SEO filter for exhibitions: keeps all high-rank shows, large shows (>= 100 dogs),
+ * fresh current-season shows (>= 30 dogs), and core sighthound/coursing breed shows.
+ * Non-matching small/archive shows remain accessible on the site and in available-exhibitions.json,
+ * just omitted from sitemaps and static prerender to protect GSC crawl budget.
+ */
+export function isSignificantExhibitionForSeo(
+  entry: CalendarShowMeta,
+  year: number,
+  currentYear: number = Math.max(...SHOW_SEASONS),
+): boolean {
+  const count = Number(entry.results_count || 0)
+  const hasResults = Boolean(entry.has_results) || count > 0
+  if (!hasResults) return false
+
+  const rank = (entry.rank || '').trim()
+  if (SIGNIFICANT_SHOW_RANKS.has(rank) || rank.includes('Победитель клуба года')) {
+    return true
+  }
+  if (count >= 100) return true
+  if (year >= currentYear && count >= 30) return true
+  if (CORE_SITE_BREED_RE.test(entry.title || '')) return true
+
+  return false
+}
+
+function loadSeoSignificantExhibitionIds(): Set<string> | null {
+  const calDir = path.join(ROOT, 'data/v1/shows/calendar')
+  if (!fs.existsSync(calDir)) return null
+  const currentYear = Math.max(...SHOW_SEASONS)
+  const significant = new Set<string>()
+  let loadedAny = false
+
+  for (const file of fs.readdirSync(calDir)) {
+    if (!file.endsWith('.json')) continue
+    const yearMatch = file.match(/^(\d{4})\.json$/)
+    const fileYear = yearMatch ? Number(yearMatch[1]) : 0
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(calDir, file), 'utf8'))
+      const arr: CalendarShowMeta[] = Array.isArray(raw) ? raw : raw.exhibitions || raw.items || []
+      loadedAny = true
+      for (const e of arr) {
+        if (e?.id == null) continue
+        if (isSignificantExhibitionForSeo(e, fileYear, currentYear)) {
+          significant.add(String(e.id))
+        }
+      }
+    } catch {
+      /* ignore malformed calendar file */
+    }
+  }
+
+  return loadedAny ? significant : null
+}
+
+export function loadExhibitionsByYear(options?: { seoOnly?: boolean }): Record<string, string[]> {
   const byYear: Record<string, string[]> = {
     '2026': [],
     '2025': [],
@@ -366,6 +439,15 @@ export function loadExhibitionsByYear(): Record<string, string[]> {
     }
   }
 
+  if (options?.seoOnly) {
+    const allowed = loadSeoSignificantExhibitionIds()
+    if (allowed) {
+      for (const k of Object.keys(byYear)) {
+        byYear[k] = byYear[k].filter((id) => allowed.has(id))
+      }
+    }
+  }
+
   for (const k of Object.keys(byYear)) {
     byYear[k].sort((a, b) => (Number(a) || 0) - (Number(b) || 0))
   }
@@ -373,15 +455,19 @@ export function loadExhibitionsByYear(): Record<string, string[]> {
   return byYear
 }
 
-/** CDN-indexable exhibitions: shows/index.json + numeric type1 protocol files. */
+/** SEO-curated exhibitions (B+ filter) for sitemaps and static prerender. */
 export function loadExhibitionIdsForSitemap(): string[] {
-  const byYear = loadExhibitionsByYear()
+  const byYear = loadExhibitionsByYear({ seoOnly: true })
   const all = Object.values(byYear).flat()
   return all.sort((a, b) => (Number(a) || 0) - (Number(b) || 0))
 }
 
+/** All available exhibitions on CDN/S3 — never filtered so every protocol stays accessible in UI. */
 export function saveAvailableExhibitionsIndex(): string[] {
-  const exhibitionIds = loadExhibitionIdsForSitemap()
+  const byYear = loadExhibitionsByYear({ seoOnly: false })
+  const exhibitionIds = Object.values(byYear)
+    .flat()
+    .sort((a, b) => (Number(a) || 0) - (Number(b) || 0))
   const outDir = path.join(ROOT, 'data/v1/shows/indexes')
   fs.mkdirSync(outDir, { recursive: true })
   const outPath = path.join(outDir, 'available-exhibitions.json')
@@ -444,7 +530,11 @@ export function buildSitemap(db: Database.Database) {
 
   const eventIds = loadEventIdsWithResults()
   const protocolIds = loadProtocolIds()
-  const exhibitionIds = saveAvailableExhibitionsIndex()
+  saveAvailableExhibitionsIndex()
+  const exhibitionsByYear = loadExhibitionsByYear({ seoOnly: true })
+  const exhibitionIds = Object.values(exhibitionsByYear)
+    .flat()
+    .sort((a, b) => (Number(a) || 0) - (Number(b) || 0))
   const showJudgeIds = loadShowJudgeIds()
   const sportJudgeNames = [...judgeNames].sort((a, b) => a.localeCompare(b, 'ru'))
 
@@ -539,7 +629,6 @@ export function buildSitemap(db: Database.Database) {
   fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap-dogs.xml'), renderSitemapXml(dogUrls), 'utf-8')
   fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap-judges.xml'), renderSitemapXml(judgeUrls), 'utf-8')
 
-  const exhibitionsByYear = loadExhibitionsByYear()
   const showsIndexEntries: Array<{ loc: string; lastmod: string }> = []
 
   const showSitemapConfigs: Array<{
