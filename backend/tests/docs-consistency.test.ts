@@ -54,12 +54,10 @@ describe('documentation consistency and size guard', () => {
     const files = [
       path.join(ROOT, 'AGENTS.md'),
       path.join(ROOT, 'docs/MAP.md'),
-      path.join(ROOT, 'docs/README.md'),
       path.join(ROOT, 'docs/ROADMAP.md'),
       path.join(ROOT, 'docs/GLOSSARY.md'),
       ...walkMarkdown(path.join(ROOT, 'docs/invariants')),
       ...walkMarkdown(path.join(ROOT, 'docs/sheets')),
-      ...walkMarkdown(path.join(ROOT, 'docs/specs')),
       ...walkMarkdown(path.join(ROOT, '.agents/skills')),
     ]
 

@@ -101,4 +101,4 @@ Reparse по id из URL `/event/:id`: `npx tsx backend/scripts/import/reparse-c
 
 ## See also
 
-[01-three-domains](01-three-domains.md) · [02-data-pipeline](02-data-pipeline.md) · [06-parsers](06-parsers.md) · [07-frontend](07-frontend.md) · [ROADMAP](../ROADMAP.md) · [COMMUNITY_CHRONICLE_2026.md](../COMMUNITY_CHRONICLE_2026.md) · ADR-014
+[three-domains](../../.agents/skills/three-domains/SKILL.md) · [02-data-pipeline](02-data-pipeline.md) · [06-parsers](06-parsers.md) · [07-frontend](07-frontend.md) · [ROADMAP](../ROADMAP.md) · [COMMUNITY_CHRONICLE_2026.md](../COMMUNITY_CHRONICLE_2026.md) · ADR-014

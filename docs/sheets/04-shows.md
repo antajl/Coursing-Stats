@@ -99,4 +99,4 @@ Local без `data/local/shows/exhibitions-rkf`: **не** форсить пол�
 
 ## See also
 
-[01-three-domains](01-three-domains.md) · [02-data-pipeline](02-data-pipeline.md) · ADR-007, ADR-009, [ADR-014](../decisions/014-cdn-packs-vs-turso.md)
+[three-domains](../../.agents/skills/three-domains/SKILL.md) · [02-data-pipeline](02-data-pipeline.md) · ADR-007, ADR-009, [ADR-014](../decisions/014-cdn-packs-vs-turso.md)

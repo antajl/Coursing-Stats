@@ -7,7 +7,7 @@ description: Правила идентичности собак: связыва�
 # Dog Identity & Linkage Invariants
 
 > Правила идентичности собак: связывание спорт↔выставки, двуязычные имена, дедупликация и защита от собак-сирот.  
-> Читать вместе с [AGENTS.md](../../AGENTS.md) и [docs/sheets/01-three-domains.md](../sheets/01-three-domains.md).
+> Читать вместе с [AGENTS.md](../../AGENTS.md) и [three-domains](../../.agents/skills/three-domains/SKILL.md).
 
 ---
 

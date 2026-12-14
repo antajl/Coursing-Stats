@@ -48,4 +48,4 @@ yarn run publish-gates
 
 ## See also
 
-[02-data-pipeline](02-data-pipeline.md) · [06-parsers](06-parsers.md) · [08-bot](08-bot.md)
+[02-data-pipeline](02-data-pipeline.md) · [06-parsers](06-parsers.md) · [telegram-bot](../../.agents/skills/telegram-bot/SKILL.md)

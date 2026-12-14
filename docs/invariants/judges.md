@@ -7,7 +7,7 @@ description: Правила для судей (спорт и выставки): 
 # Judges Domain Invariants
 
 > Правила для судей (спорт и выставки): профили, форматирование имен, расчет строгости и ленивая пагинация.  
-> Читать вместе с [AGENTS.md](../../AGENTS.md) и [docs/sheets/00-overview.md](../sheets/00-overview.md).
+> Читать вместе с [AGENTS.md](../../AGENTS.md) и [AGENTS.md](../../AGENTS.md).
 
 ---
 

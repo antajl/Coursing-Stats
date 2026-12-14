@@ -33,25 +33,13 @@ verified: 2026-11-08
 | `donino-domain` | Донино: замеры скорости (км/ч) и курсинг 350м (сек) |
 | `sport-show-linkage` | связывание идентичности собак спорт ↔ выставки |
 | `shows-pdf-pipeline` | пайплайн обработки отчетов и дипломов РКФ в PDF |
-| `coursing-stats-dev` | сборка индексов, CDN-only пайплайн, publish-gates |
+| `coursing-stats-dev` | сборка индексов, CDN-only пайплайн, publish-gates, контракты `/data/v1/` |
 | `coursing-stats-parsers` | парсеры procoursing.ru (windows-1251, grand_total) |
-| `bot-add-handler` | добавление команд и клавиатур в Telegram-бота |
-| `bot-deploy` | деплой Telegram-бота в Cloudflare Workers через wrangler |
-| `workers-best-practices` | правила разработки и проверки Cloudflare Workers |
+| `telegram-bot` | Telegram-бот `@coursing_stats_bot`: Grammy, Workers, KV кэш, деплой и `/health` |
 | `old-money-design` | дизайн-система Old Money, цвета, типографика, адаптивность, запрет эмодзи |
-| `unslop` | очистка AI-мусора в UI, авторская доводка интервалов, типографики и деталей |
 | `smart-commit-and-learn` | автономное обучение инвариантам проекта и умные Conventional Commits (без эмодзи) |
-| `code-review` | параллельный аудит стандартов и спецификаций изменений |
-| `accessibility` | аудит и исправление доступности интерфейса по WCAG 2.2 |
-| `react-composition-patterns` | композиция React-компонентов без раздувания boolean-пропов |
-| `react-performance` | 70+ правил оптимизации React 19, ререндеров и бандла (Vercel Labs) |
-| `responsive-design` | адаптивные сетки, container queries и mobile-first брейкпоинты |
-| `systematic-debugging` | научный поиск первопричин багов вместо метода тыка |
-| `secret-leak-scanner` | проверка кода и диффов на утечки токенов Telegram, S3 и ключей |
-| `hyrum-law-guard` | защита контрактов данных /data/v1/ от поломки фронтенда и бота |
-| `dead-code-pruner` | аудит и зачистка неиспользуемых компонентов, экспортов и стилей |
-| `markdown-link-integrity-checker` | валидация целостности внутренних ссылок документации docs/ |
 | `ui-verify` | экономичная верификация UI, визуальная отладка и E2E (`yarn check-page`, `agent-browser`, Playwright) |
+| `coursing-stats-seo` | evidence-first SEO и GEO аудит: мета-теги, Schema.org, sitemap 10K, `llms.txt`, Telegram OG, IndexNow |
 
 ### Global (активируются автоматически)
 
@@ -68,7 +56,7 @@ verified: 2026-11-08
 
 ## Key files
 
-- `.agents/skills/*/SKILL.md` — 26 проектных скиллов
+- `.agents/skills/*/SKILL.md` — 14 проектных скиллов
 - `AGENTS.md` — главная точка входа для любого ИИ-агента
 - `docs/ROADMAP.md` — дорожная карта развития и актуальный фокус
 - `docs/specs/_template.md` — компактный шаблон спеки и pre-implementation чеклист для крупных фич
@@ -86,4 +74,4 @@ verified: 2026-11-08
 
 ## See also
 
-[00-overview](00-overview.md) · [MAP](../MAP.md) · [ROADMAP](../ROADMAP.md)
+[AGENTS.md](../../AGENTS.md) · [MAP](../MAP.md) · [ROADMAP](../ROADMAP.md)

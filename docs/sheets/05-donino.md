@@ -88,4 +88,4 @@ yarn run export-donino
 
 ## See also
 
-[01-three-domains](01-three-domains.md) · skill `donino-domain`
+[three-domains](../../.agents/skills/three-domains/SKILL.md) · skill `donino-domain`

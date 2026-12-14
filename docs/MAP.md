@@ -28,24 +28,19 @@ verified: 2026-10-01
 | Задача | Читать |
 |--------|--------|
 | Дорожная карта и актуальный фокус | [ROADMAP.md](ROADMAP.md) |
-| Шаблон спеки крупной фичи | [specs/_template.md](specs/_template.md) |
-| Старт, запреты, стек | [sheets/00-overview.md](sheets/00-overview.md) |
-| Три домена / identity | [sheets/01-three-domains.md](sheets/01-three-domains.md) |
 | data/v1, build-all-data, CDN packs, empty ranking | [sheets/02-data-pipeline.md](sheets/02-data-pipeline.md) |
 | Соревнования, medals/CS, judges | [sheets/03-competitions.md](sheets/03-competitions.md) |
 | Импорт соревнований, протоколов, собак | [.agents/skills/competition-ingest/SKILL.md](../.agents/skills/competition-ingest/SKILL.md) |
 | Бега борзых, sex, breed_class, кворум | [sheets/13-racing-standards.md](sheets/13-racing-standards.md) |
 | Выставки, RKF, протоколы выставок S3 | [sheets/04-shows.md](sheets/04-shows.md) |
-| Разделение монопородок и всепородных выставок | [SHOW_MONO_ALLBREED_PLAN.md](SHOW_MONO_ALLBREED_PLAN.md) |
 | Донино speed ≠ 350m | [sheets/05-donino.md](sheets/05-donino.md) |
 | Парсеры procoursing | [sheets/06-parsers.md](sheets/06-parsers.md) |
 | Routes, ui-flags, React Query | [sheets/07-frontend.md](sheets/07-frontend.md) |
 | Дизайн-система, UI Kit, десктопные компоненты | [sheets/14-design-system.md](sheets/14-design-system.md) |
 | Шаблоны и вёрстка протоколов (HTML / PDF) | [sheets/16-protocol-template.md](sheets/16-protocol-template.md) |
 | SEO, поисковая аналитика, Mobile-First | [sheets/15-seo-analytics.md](sheets/15-seo-analytics.md) |
-| Telegram bot | [sheets/08-bot.md](sheets/08-bot.md) |
+| Telegram bot | [.agents/skills/telegram-bot/SKILL.md](../.agents/skills/telegram-bot/SKILL.md) |
 | Dev, deploy, CI, secrets | [sheets/09-ops-deploy.md](sheets/09-ops-deploy.md) |
-| Security | [sheets/10-security.md](sheets/10-security.md) |
 | Tests, publish-gates | [sheets/11-testing.md](sheets/11-testing.md) |
 | Cursor skills / rules | [sheets/12-agent-skills.md](sheets/12-agent-skills.md) |
 | История с ProCoursing, обращения сообщества и правовой статус | [COMMUNITY_CHRONICLE_2026.md](COMMUNITY_CHRONICLE_2026.md) |

@@ -164,4 +164,4 @@ yarn run build-all-data
 
 ## See also
 
-[00-overview](00-overview.md) · [02-data-pipeline](02-data-pipeline.md) · [08-bot](08-bot.md) · [10-security](10-security.md) · [ROADMAP](../ROADMAP.md)
+[AGENTS.md](../../AGENTS.md) · [02-data-pipeline](02-data-pipeline.md) · [telegram-bot](../../.agents/skills/telegram-bot/SKILL.md) · [ops-deploy](../invariants/ops-deploy.md) · [ROADMAP](../ROADMAP.md)

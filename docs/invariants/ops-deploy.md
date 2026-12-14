@@ -95,7 +95,7 @@ ON in `data/v1/ui-flags.json` (competitions + shows)
 
 ### Legacy scripts & Drafts
 
-Одноразовые скрипты состязаний (2021–2022), утилиты Turso и Elo удалены ([ADR-015](../decisions/015-legacy-code-cleanup.md)). Ввод ведется строго через `yarn ingest-competition`.
+Одноразовые скрипты состязаний (2021–2022), утилиты Turso и Elo удалены (история в git). Ввод ведется строго через `yarn ingest-competition`.
 
 ### S3 Asset Compression
 
@@ -277,3 +277,4 @@ Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton
 - Нет живых HTTP-запросов в юнит-тестах (только фикстуры/моки).
 - Нет нежатых gzip-ассетов в `/assets/`.
 - Запрещён эпитет «официальный» в отношении CoursingStats, сайта и бота.
+- 152-ФЗ / ст. 1259 ГК РФ: клички собак, титулы и результаты состязаний РКФ — публичные спортивные факты, не ПДн владельцев.
