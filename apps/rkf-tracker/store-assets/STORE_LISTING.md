@@ -40,7 +40,8 @@ CoursingStats • Заявки РКФ — удобный неофициальн�
   `Отображение статусов заявок пользователя из личного кабинета rkf.online и графика состязаний РКФ, а также отправка уведомлений об их изменении.`
 
 - **Privacy Policy URL:**
-  `https://coursing-stats.ru/tracker/privacy/`
+  `https://coursing-stats-tracker-bot.antajltube.workers.dev/privacy`
+  (зеркало на сайте: `https://coursing-stats.ru/tracker/privacy/` — статическая страница, появляется после ближайшего деплоя фронтенда; до деплоя отдаёт SPA-fallback с HTTP 404, поэтому в анкете использовать workers.dev URL)
 
 - **Обоснования разрешений (Permission Justifications):**
   - **`storage`**:
