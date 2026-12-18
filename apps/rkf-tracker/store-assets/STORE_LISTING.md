@@ -67,10 +67,12 @@ CoursingStats • Заявки РКФ — удобный неофициальн�
 ## 3. Графика для загрузки
 
 Все файлы готовы в папке `apps/rkf-tracker/store-assets/`:
+Актуальные маркетинговые скриншоты 1280×800 лежат в корне `store-assets/` (`01–05-*.png`). Pipeline: `scripts/generate-store-screenshots.cjs` рендерит реальный UI в `store-assets/.src-ui/`, затем `scripts/generate-store-marketing.cjs` компонует финальные PNG.
+
 1. `01-applications-hero.png` (`1280×800`)
 2. `02-competitions-calendar.png` (`1280×800`)
-3. `03-notifications-telegram.png` (`1280×800`)
-4. `04-rkf-page-and-print.png` (`1280×800`)
-5. `05-privacy-and-sync.png` (`1280×800`)
+3. `03-settings-privacy.png` (`1280×800`)
+4. `04-print-receipt.png` (`1280×800`)
+5. `05-ready-to-pickup.png` (`1280×800`)
 6. **Small Promo Tile:** `promo-small-440x280.png` (`440×280`)
 7. **Архив расширения:** `dist/coursingstats-tracker.zip`
