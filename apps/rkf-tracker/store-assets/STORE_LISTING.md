@@ -71,8 +71,9 @@ CoursingStats • Заявки РКФ — удобный неофициальн�
 
 1. `01-applications-hero.png` (`1280×800`)
 2. `02-competitions-calendar.png` (`1280×800`)
-3. `03-settings-privacy.png` (`1280×800`)
+3. `03-rkf-informer.png` (`1280×800`)
 4. `04-print-receipt.png` (`1280×800`)
 5. `05-ready-to-pickup.png` (`1280×800`)
 6. **Small Promo Tile:** `promo-small-440x280.png` (`440×280`)
-7. **Архив расширения:** `dist/coursingstats-tracker.zip`
+7. **Promo Image (баннер листинга):** `promo-wide-1400x560.png` (`1400×560`)
+8. **Архив расширения:** `dist/coursingstats-tracker.zip`
