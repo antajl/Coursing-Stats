@@ -6,6 +6,7 @@ import { runBackgroundPolling } from './services/poller.js';
 import { getLiveCompetitions } from './services/calendar-sync.js';
 import { handleAuthLogin, handleAuthTicket, handleApplicationsList, handleSyncState } from './worker-auth.js';
 import { setTokenEncryptionSecret } from './storage/index.js';
+import { privacyPageResponse } from './privacy-page.js';
 
 let cachedBot: ReturnType<typeof createBot> | null = null;
 
@@ -44,6 +45,11 @@ export default {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { headers: corsHeaders });
+    }
+
+    // Public privacy policy (Chrome Web Store requirement) — must return 200 without JS
+    if (url.pathname === '/privacy' || url.pathname === '/privacy/') {
+      return privacyPageResponse();
     }
 
     if (!token) {
