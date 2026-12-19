@@ -16,6 +16,7 @@ type NavDesktopProps = {
   isSpeedRecordsActive: boolean
   isGuideActive: boolean
   isAboutActive: boolean
+  isCalendarActive: boolean
   openMenu?: OpenMenuId
   setMenuOpen?: (id: Exclude<OpenMenuId, null>) => (open: boolean) => void
   onOpenSearch: () => void
@@ -29,6 +30,7 @@ export function NavDesktop({
   isSpeedRecordsActive,
   isGuideActive,
   isAboutActive,
+  isCalendarActive,
   openMenu: _openMenu,
   setMenuOpen: _setMenuOpen,
   onOpenSearch,
@@ -113,6 +115,27 @@ export function NavDesktop({
           <span
             className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
               isCompetitionsActive ? 'w-full' : 'w-0 group-hover:w-full'
+            }`}
+          />
+        </Link>
+
+        {/* Календарь */}
+        <Link
+          to="/calendar/"
+          onClick={() => {
+            if (isCalendarActive && typeof window !== 'undefined') {
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }
+          }}
+          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 lg:px-3.5 lg:text-sm 2xl:px-5 ${
+            isCalendarActive ? 'text-camel-700' : 'text-charcoal-700 hover:text-charcoal-900'
+          }`}
+          title="Календарь спортивных состязаний по годам"
+        >
+          <span className="relative z-10">Календарь</span>
+          <span
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
+              isCalendarActive ? 'w-full' : 'w-0 group-hover:w-full'
             }`}
           />
         </Link>

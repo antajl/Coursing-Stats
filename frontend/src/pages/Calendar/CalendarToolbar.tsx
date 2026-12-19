@@ -46,7 +46,7 @@ export default function CalendarToolbar({
           onClick={() => prevYear != null && onYearChange(prevYear)}
           disabled={prevYear == null}
           aria-label="Предыдущий год"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-camel-300 text-camel-800 hover:bg-camel-50 disabled:opacity-40"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-camel-300 text-camel-800 hover:bg-camel-50 disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden />
         </button>
@@ -54,7 +54,7 @@ export default function CalendarToolbar({
           value={year}
           onChange={(e) => onYearChange(Number(e.target.value))}
           aria-label="Год"
-          className="h-9 rounded-full border border-camel-300 bg-white px-3 text-sm font-semibold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-camel-400"
+          className="h-11 rounded-full border border-camel-300 bg-white px-3 text-sm font-semibold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-camel-400"
         >
           {sortedYears.map((y) => (
             <option key={y} value={y}>{y}</option>
@@ -65,7 +65,7 @@ export default function CalendarToolbar({
           onClick={() => nextYear != null && onYearChange(nextYear)}
           disabled={nextYear == null}
           aria-label="Следующий год"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-camel-300 text-camel-800 hover:bg-camel-50 disabled:opacity-40"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-camel-300 text-camel-800 hover:bg-camel-50 disabled:opacity-40"
         >
           <ChevronRight className="h-4 w-4" aria-hidden />
         </button>
@@ -83,7 +83,7 @@ export default function CalendarToolbar({
               type="button"
               onClick={() => onToggleDiscipline(d.value)}
               aria-pressed={active || allActive}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all ${
+              className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all ${
                 allActive || active ? 'cs-glass-pill-active !text-camel-950' : 'cs-glass-pill'
               }`}
             >
@@ -100,7 +100,7 @@ export default function CalendarToolbar({
         type="button"
         onClick={onToggleFuture}
         aria-pressed={onlyFuture}
-        className={`inline-flex h-9 items-center rounded-full px-3.5 text-xs font-semibold transition-all ${
+        className={`inline-flex h-11 items-center rounded-full px-3.5 text-xs font-semibold transition-all ${
           onlyFuture ? 'cs-glass-pill-active !text-camel-950' : 'cs-glass-pill'
         }`}
       >
@@ -111,7 +111,7 @@ export default function CalendarToolbar({
         type="button"
         onClick={onToggleFavorites}
         aria-pressed={onlyFavorites}
-        className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all ${
+        className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all ${
           onlyFavorites ? 'cs-glass-pill-active !text-camel-950' : 'cs-glass-pill'
         }`}
       >

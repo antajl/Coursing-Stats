@@ -1,0 +1,133 @@
+import { useMemo, useState } from 'react'
+import { SEO } from '../../components/SEO'
+import { JsonLd, breadcrumbListSchema } from '../../components/JsonLd'
+import EmptyState from '../../components/EmptyState'
+import LoadingCard from '../../components/LoadingCard'
+import { useEvents, useYears } from '../../hooks/useApi'
+import type { CalendarEvent } from '../Events/eventListUtils'
+import {
+  buildYearMonths,
+  eventsOnDay,
+  filterCalendarEvents,
+  todayIso,
+} from './calendarUtils'
+import { useCalendarFavorites } from './useCalendarFavorites'
+import CalendarToolbar from './CalendarToolbar'
+import CalendarYearGrid from './CalendarYearGrid'
+import CalendarDayModal from './CalendarDayModal'
+
+export default function CalendarPage() {
+  const currentYear = new Date().getFullYear()
+  const [year, setYear] = useState(currentYear)
+  const [disciplines, setDisciplines] = useState<Set<string>>(new Set())
+  const [onlyFuture, setOnlyFuture] = useState(false)
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [selectedDay, setSelectedDay] = useState<string | null>(null)
+
+  const { data: yearsData } = useYears()
+  const years = useMemo(
+    () =>
+      yearsData?.success && Array.isArray(yearsData.data)
+        ? (yearsData.data as { year: number }[]).map((y: { year: number }) => y.year)
+        : [],
+    [yearsData],
+  )
+
+  const effectiveYear = years.length > 0
+    ? (years.includes(year) ? year : Math.max(...years.filter((y: number) => y <= currentYear), Math.min(...years)))
+    : year
+
+  const { data: eventsData, isLoading } = useEvents(String(effectiveYear))
+  const allEvents: CalendarEvent[] =
+    eventsData?.success && Array.isArray(eventsData.data)
+      ? (eventsData.data as unknown as CalendarEvent[])
+      : []
+
+  const { favorites, toggle } = useCalendarFavorites()
+  const today = todayIso()
+
+  const filteredEvents = useMemo(() => {
+    let events = filterCalendarEvents(allEvents, disciplines, onlyFuture, today)
+    if (onlyFavorites) events = events.filter((e) => favorites.has(e.id))
+    return events
+  }, [allEvents, disciplines, onlyFuture, onlyFavorites, favorites, today])
+
+  const months = useMemo(() => buildYearMonths(effectiveYear, filteredEvents), [effectiveYear, filteredEvents])
+
+  const dayEvents = useMemo(
+    () => (selectedDay ? eventsOnDay(filteredEvents, selectedDay) : []),
+    [selectedDay, filteredEvents],
+  )
+
+  const handleToggleDiscipline = (d: string) => {
+    setDisciplines((prev) => {
+      const next = new Set(prev)
+      if (next.has(d)) next.delete(d)
+      else next.add(d)
+      return next
+    })
+  }
+
+  return (
+    <>
+      <h1 className="sr-only">Календарь спортивных состязаний — курсинг, рейсинг, БЗМП</h1>
+      <SEO
+        title="Календарь соревнований по курсингу — все годы и даты стартов | Курсинг Статс"
+        description="Календарь спортивных состязаний борзых: курсинг, бега за механической приманкой (БЗМП) и рейсинг по годам 2015–2027. Даты, города, клубы и судьи на платформе Курсинг Статс."
+        canonicalUrl="https://coursing-stats.ru/calendar/"
+        keywords="календарь соревнований по курсингу, расписание стартов борзых, БЗМП календарь, рейсинг расписание, состязания РКФ даты"
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            breadcrumbListSchema([
+              { name: 'Главная', url: '/' },
+              { name: 'Календарь', url: '/calendar/' },
+            ]),
+          ],
+        }}
+      />
+
+      <div className="space-y-4">
+        <CalendarToolbar
+          year={effectiveYear}
+          years={years.length > 0 ? years : [effectiveYear]}
+          onYearChange={setYear}
+          disciplines={disciplines}
+          onToggleDiscipline={handleToggleDiscipline}
+          onlyFuture={onlyFuture}
+          onToggleFuture={() => setOnlyFuture((v) => !v)}
+          onlyFavorites={onlyFavorites}
+          onToggleFavorites={() => setOnlyFavorites((v) => !v)}
+          favoritesCount={favorites.size}
+        />
+
+        {isLoading ? (
+          <LoadingCard count={4} />
+        ) : filteredEvents.length === 0 ? (
+          <EmptyState
+            title="Событий не найдено"
+            description="По выбранным фильтрам в этом году нет спортивных состязаний."
+          />
+        ) : (
+          <CalendarYearGrid
+            months={months}
+            events={filteredEvents}
+            onDayClick={setSelectedDay}
+          />
+        )}
+      </div>
+
+      {selectedDay && dayEvents.length > 0 && (
+        <CalendarDayModal
+          iso={selectedDay}
+          events={dayEvents}
+          favorites={favorites}
+          onToggleFavorite={toggle}
+          onClose={() => setSelectedDay(null)}
+        />
+      )}
+    </>
+  )
+}

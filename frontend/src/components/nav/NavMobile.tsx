@@ -9,6 +9,7 @@ import {
   BookOpen,
   Info,
   X,
+  Calendar,
 } from 'lucide-react'
 import { Icons } from '../../lib/icons'
 import FavoritesCapsule from './FavoritesCapsule'
@@ -25,6 +26,7 @@ type NavMobileProps = {
   isSpeedRecordsActive: boolean
   isGuideActive: boolean
   isAboutActive: boolean
+  isCalendarActive: boolean
   mobileMenuOpen: boolean
   onToggleMobileMenu: () => void
   onCloseMobileMenu: () => void
@@ -39,6 +41,7 @@ export function NavMobile({
   isSpeedRecordsActive,
   isGuideActive,
   isAboutActive,
+  isCalendarActive,
   mobileMenuOpen,
   onToggleMobileMenu,
   onCloseMobileMenu,
@@ -204,6 +207,19 @@ export function NavMobile({
                   >
                     <Trophy className={`w-4 h-4 shrink-0 ${isCompetitionsActive ? 'text-camel-700' : 'text-charcoal-500'}`} aria-hidden="true" />
                     <span>Соревнования</span>
+                  </Link>
+
+                  <Link
+                    to="/calendar/"
+                    onClick={onCloseMobileMenu}
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all ${
+                      isCalendarActive
+                        ? 'bg-camel-500/15 text-charcoal-900 border-l-2 border-camel-600 font-bold'
+                        : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
+                    }`}
+                  >
+                    <Calendar className={`w-4 h-4 shrink-0 ${isCalendarActive ? 'text-camel-700' : 'text-charcoal-500'}`} aria-hidden="true" />
+                    <span>Календарь</span>
                   </Link>
 
                   <Link

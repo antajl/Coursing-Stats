@@ -36,6 +36,7 @@ export default function Nav() {
     location.pathname.startsWith('/breed/')
   const isGuideActive = location.pathname === '/guide';
   const isAboutActive = location.pathname === '/about';
+  const isCalendarActive = location.pathname === '/calendar' || location.pathname === '/calendar/';
   const [trackerRefreshing, setTrackerRefreshing] = useState(false);
 
   useEffect(() => {
@@ -129,6 +130,7 @@ export default function Nav() {
         isSpeedRecordsActive={isSpeedRecordsActive}
         isGuideActive={isGuideActive}
         isAboutActive={isAboutActive}
+        isCalendarActive={isCalendarActive}
         openMenu={openMenu}
         setMenuOpen={setMenuOpen}
         onOpenSearch={() => setSearchOpen(true)}
@@ -141,6 +143,7 @@ export default function Nav() {
         isSpeedRecordsActive={isSpeedRecordsActive}
         isGuideActive={isGuideActive}
         isAboutActive={isAboutActive}
+        isCalendarActive={isCalendarActive}
         mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={toggleMobileMenu}
         onCloseMobileMenu={() => setMobileMenuOpen(false)}
