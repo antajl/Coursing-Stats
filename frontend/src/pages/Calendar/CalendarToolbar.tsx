@@ -115,84 +115,6 @@ export default function CalendarToolbar({
 
         <div className="h-5 w-px bg-old-money-300 shrink-0" aria-hidden="true" />
 
-        <button
-          type="button"
-          onClick={onToggleFavorites}
-          aria-pressed={onlyFavorites}
-          className={`${PILL_BASE} ${onlyFavorites ? PILL_ACTIVE : PILL_IDLE}`}
-        >
-          <Star className={`h-3.5 w-3.5 ${onlyFavorites ? 'fill-camel-500 text-camel-600' : ''}`} aria-hidden />
-          <span>Избранное{favoritesCount > 0 ? ` (${favoritesCount})` : ''}</span>
-        </button>
-
-        <ToolbarTip label="Только события с опубликованными результатами">
-          <button
-            type="button"
-            onClick={onToggleResults}
-            aria-pressed={onlyWithResults}
-            className={`${PILL_BASE} ${onlyWithResults ? PILL_ACTIVE : PILL_IDLE}`}
-          >
-            <Trophy className="h-3.5 w-3.5" aria-hidden />
-            <span>С результатами</span>
-          </button>
-        </ToolbarTip>
-
-        <div className="h-5 w-px bg-old-money-300 shrink-0" aria-hidden="true" />
-
-        <ModernDropdown
-          trigger={
-            <button
-              type="button"
-              aria-label="Фильтр по статусу согласования"
-              className={`shrink-0 ${toolbarPillTriggerClass(Boolean(approvalFilter))}`}
-            >
-              <span>{approvalFilter ? activeStatusLabel : 'Статус'}</span>
-              <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
-            </button>
-          }
-          isOpen={statusOpen}
-          onOpenChange={setStatusOpen}
-          width="190px"
-        >
-          {statusOpen ? (
-            <div className="p-1 max-h-60 overflow-y-auto" role="menu">
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  onApprovalFilterChange('')
-                  setStatusOpen(false)
-                }}
-                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
-                  !approvalFilter
-                    ? 'bg-camel-100 text-camel-950 font-semibold'
-                    : 'text-charcoal-700 hover:bg-camel-100'
-                }`}
-              >
-                Все статусы
-              </button>
-              {APPROVAL_OPTIONS.map((o) => (
-                <button
-                  key={o.value}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    onApprovalFilterChange(o.value)
-                    setStatusOpen(false)
-                  }}
-                  className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
-                    approvalFilter === o.value
-                      ? 'bg-camel-100 text-camel-950 font-semibold'
-                      : 'text-charcoal-700 hover:bg-camel-100'
-                  }`}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </ModernDropdown>
-
         <ModernDropdown
           trigger={
             <button
@@ -256,6 +178,84 @@ export default function CalendarToolbar({
             </div>
           ) : null}
         </ModernDropdown>
+
+        <ModernDropdown
+          trigger={
+            <button
+              type="button"
+              aria-label="Фильтр по статусу согласования"
+              className={`shrink-0 ${toolbarPillTriggerClass(Boolean(approvalFilter))}`}
+            >
+              <span>{approvalFilter ? activeStatusLabel : 'Статус'}</span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
+            </button>
+          }
+          isOpen={statusOpen}
+          onOpenChange={setStatusOpen}
+          width="190px"
+        >
+          {statusOpen ? (
+            <div className="p-1 max-h-60 overflow-y-auto" role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onApprovalFilterChange('')
+                  setStatusOpen(false)
+                }}
+                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
+                  !approvalFilter
+                    ? 'bg-camel-100 text-camel-950 font-semibold'
+                    : 'text-charcoal-700 hover:bg-camel-100'
+                }`}
+              >
+                Все статусы
+              </button>
+              {APPROVAL_OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onApprovalFilterChange(o.value)
+                    setStatusOpen(false)
+                  }}
+                  className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
+                    approvalFilter === o.value
+                      ? 'bg-camel-100 text-camel-950 font-semibold'
+                      : 'text-charcoal-700 hover:bg-camel-100'
+                  }`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </ModernDropdown>
+
+        <div className="ml-auto flex items-center gap-1.5">
+          <ToolbarTip label="Только события с опубликованными результатами">
+            <button
+              type="button"
+              onClick={onToggleResults}
+              aria-pressed={onlyWithResults}
+              className={`${PILL_BASE} ${onlyWithResults ? PILL_ACTIVE : PILL_IDLE}`}
+            >
+              <Trophy className="h-3.5 w-3.5" aria-hidden />
+              <span>С результатами</span>
+            </button>
+          </ToolbarTip>
+
+          <button
+            type="button"
+            onClick={onToggleFavorites}
+            aria-pressed={onlyFavorites}
+            className={`${PILL_BASE} ${onlyFavorites ? PILL_ACTIVE : PILL_IDLE}`}
+          >
+            <Star className={`h-3.5 w-3.5 ${onlyFavorites ? 'fill-camel-500 text-camel-600' : ''}`} aria-hidden />
+            <span>Избранное{favoritesCount > 0 ? ` (${favoritesCount})` : ''}</span>
+          </button>
+        </div>
       </div>
     </div>
   )
