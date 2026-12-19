@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
@@ -46,7 +47,7 @@ export default function CalendarDayModal({
 
   const sorted = useMemo(() => [...events].sort(compareEventsAsc), [events])
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-charcoal-950/75 px-0 sm:px-4"
       onClick={onClose}
@@ -114,6 +115,7 @@ export default function CalendarDayModal({
           onClose={() => setSelected(null)}
         />
       )}
-    </div>
+    </div>,
+    document.body,
   )
 }

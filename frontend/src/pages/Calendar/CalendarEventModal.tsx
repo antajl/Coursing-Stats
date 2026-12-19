@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { X, Star, ExternalLink, FileText } from 'lucide-react'
 import type { CalendarEvent } from '../Events/eventListUtils'
@@ -59,7 +60,7 @@ export default function CalendarEventModal({
     event.results_pdf_url && { href: event.results_pdf_url, label: 'Протокол PDF' },
   ].filter(Boolean) as { href: string; label: string }[]
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-charcoal-950/75 px-0 sm:px-4"
       onClick={onClose}
@@ -177,6 +178,7 @@ export default function CalendarEventModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
