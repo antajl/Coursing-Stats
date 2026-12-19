@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { X, Star, ExternalLink, FileText, Check, Clock, Hourglass, Ban } from 'lucide-react'
+import { X, Star, ExternalLink, Check, Clock, Hourglass, Ban } from 'lucide-react'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   DISCIPLINE_BADGE,
@@ -64,7 +64,6 @@ export default function CalendarEventModal({
     event.results_url && { href: event.results_url, label: 'Результаты (внешние)' },
     event.catalog_url && { href: event.catalog_url, label: 'Каталог РКФ' },
     event.rules_url && { href: event.rules_url, label: 'Положение' },
-    event.results_pdf_url && { href: event.results_pdf_url, label: 'Протокол PDF' },
   ].filter(Boolean) as { href: string; label: string }[]
 
   return createPortal(
@@ -160,11 +159,7 @@ export default function CalendarEventModal({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 px-3 py-1.5 text-xs font-semibold text-camel-800 hover:bg-camel-50"
               >
-                {l.href.endsWith('.pdf') ? (
-                  <FileText className="h-3.5 w-3.5" aria-hidden />
-                ) : (
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                )}
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                 {l.label}
               </a>
             ))}
