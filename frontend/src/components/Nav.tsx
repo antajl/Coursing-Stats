@@ -130,7 +130,6 @@ export default function Nav() {
         isSpeedRecordsActive={isSpeedRecordsActive}
         isGuideActive={isGuideActive}
         isAboutActive={isAboutActive}
-        isCalendarActive={isCalendarActive}
         openMenu={openMenu}
         setMenuOpen={setMenuOpen}
         onOpenSearch={() => setSearchOpen(true)}

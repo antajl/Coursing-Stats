@@ -116,11 +116,16 @@ function Competitions({ defaultTab }: CompetitionsProps) {
     if (tabId === 'ranking') void import('./TopDogs')
     else if (tabId === 'archive') void import('./Events')
     else if (tabId === 'judges') void import('./Judges')
+    else if (tabId === 'calendar') void import('./Calendar')
   }
 
   const handleTabChange = useCallback((newTab: string) => {
     if (newTab === 'builder') {
       navigate('/protocol-builder/')
+      return
+    }
+    if (newTab === 'calendar') {
+      navigate('/calendar/')
       return
     }
     if (newTab === activeTab) return
@@ -159,6 +164,7 @@ function Competitions({ defaultTab }: CompetitionsProps) {
     ...(calendarVisible ? [{ id: 'archive', label: 'Архив' }] : []),
     { id: 'judges', label: 'Судьи' },
     { id: 'builder', label: 'Конструктор' },
+    { id: 'calendar', label: 'Календарь' },
   ]
 
   const competitionFaqs = [

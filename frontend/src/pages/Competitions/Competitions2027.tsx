@@ -56,6 +56,7 @@ export default function Competitions2027() {
     { id: 'archive', label: 'Архив' },
     { id: 'judges', label: 'Судьи' },
     { id: 'builder', label: 'Конструктор' },
+    { id: 'calendar', label: 'Календарь' },
   ]
 
   const handleTabChange = (newTab: string) => {
@@ -67,6 +68,8 @@ export default function Competitions2027() {
       navigate('/competitions/judges/')
     } else if (newTab === 'builder') {
       navigate('/protocol-builder/')
+    } else if (newTab === 'calendar') {
+      navigate('/calendar/')
     }
   }
 
@@ -74,6 +77,7 @@ export default function Competitions2027() {
     if (tabId === 'ranking') void import('../TopDogs')
     else if (tabId === 'archive') void import('../Events')
     else if (tabId === 'judges') void import('../Judges')
+    else if (tabId === 'calendar') void import('../Calendar')
   }
 
   const { data: eventsData, isLoading } = useEvents('2027')
