@@ -58,9 +58,13 @@ function DayCell({
         {hasEvents ? (
           <span
             className={`relative flex h-5 w-5 items-center justify-center rounded-full ${ringClass ? `ring-[3px] ${ringClass}` : ''}`}
-            style={{ background: dayPieGradient(dayEvents) }}
+            style={{
+              // Белая «дырка» — радиальный слой поверх conic-градиента на том же
+              // элементе: нет отдельного кружка → нет антиалиасной светлой кромки.
+              background: `radial-gradient(circle closest-side, #ffffff 0 64%, rgba(255,255,255,0) 68%), ${dayPieGradient(dayEvents)}`,
+            }}
           >
-            <span className="absolute inset-[3px] flex h-auto w-auto items-center justify-center rounded-full bg-white text-[10px] font-bold leading-none text-charcoal-900">
+            <span className="text-[10px] font-bold leading-none text-charcoal-900">
               {day.date.getDate()}
             </span>
           </span>
