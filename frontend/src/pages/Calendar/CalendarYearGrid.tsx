@@ -73,7 +73,7 @@ export default function CalendarYearGrid({ months, events, onDayClick }: Calenda
   }, [months, events])
 
   return (
-    <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {months.map((month) => (
         <section
           key={month.monthIndex}
