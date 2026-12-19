@@ -2,21 +2,21 @@ import { useMemo } from 'react'
 import { getEventDiscipline, type CalendarEvent } from '../Events/eventListUtils'
 import { WEEKDAY_HEADERS, type CalendarDay, type CalendarMonth } from './calendarUtils'
 
-const DAY_RING_COLOR: Record<string, string> = {
-  coursing: 'border-forest-400',
-  bzmp: 'border-blue-500',
-  racing: 'border-rose-400',
-  other: 'border-amber-400',
-  mixed: 'border-charcoal-300',
+const DISCIPLINE_HEX: Record<string, string> = {
+  coursing: '#7a9f7d',
+  bzmp: '#3498db',
+  racing: '#fb7185',
+  other: '#fbbf24',
 }
+const DISCIPLINE_ORDER = ['coursing', 'bzmp', 'racing', 'other']
 
-function dayRingColor(events: CalendarEvent[]): string {
-  const disciplines = new Set(events.map(getEventDiscipline))
-  if (disciplines.size === 1) {
-    const d = [...disciplines][0]
-    return DAY_RING_COLOR[d] ?? DAY_RING_COLOR.mixed
-  }
-  return DAY_RING_COLOR.mixed
+function dayPieGradient(events: CalendarEvent[]): string {
+  const present = new Set(events.map(getEventDiscipline))
+  const colors = DISCIPLINE_ORDER.filter((d) => present.has(d)).map((d) => DISCIPLINE_HEX[d])
+  if (colors.length === 0) return DISCIPLINE_HEX.other
+  const step = 100 / colors.length
+  const stops = colors.map((c, i) => `${c} ${i * step}% ${(i + 1) * step}%`)
+  return `conic-gradient(${stops.join(', ')})`
 }
 
 interface CalendarYearGridProps {
@@ -50,14 +50,21 @@ function DayCell({
         hasEvents ? 'cursor-pointer hover:bg-camel-100/70' : 'cursor-default'
       }`}
     >
-      <span
-        className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold leading-none ${
-          hasEvents
-            ? `border-2 text-charcoal-900 ${dayRingColor(dayEvents)}`
-            : `font-medium ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`
-        }`}
-      >
-        {day.date.getDate()}
+      <span className="flex h-5 w-5 items-center justify-center">
+        {hasEvents ? (
+          <span
+            className="flex h-5 w-5 items-center justify-center rounded-full p-[2.5px]"
+            style={{ background: dayPieGradient(dayEvents) }}
+          >
+            <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-[10px] font-bold leading-none text-charcoal-900">
+              {day.date.getDate()}
+            </span>
+          </span>
+        ) : (
+          <span className={`text-[10px] font-medium leading-none ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
+            {day.date.getDate()}
+          </span>
+        )}
       </span>
     </button>
   )
