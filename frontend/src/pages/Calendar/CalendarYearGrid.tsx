@@ -30,7 +30,7 @@ function DayCell({
       disabled={!hasEvents}
       onClick={() => hasEvents && onDayClick(day.iso)}
       aria-label={hasEvents ? `${day.iso}: ${dayEvents.length} соб.` : undefined}
-      className={`flex min-h-[44px] w-full flex-col items-start gap-0 rounded-sm px-0.5 py-0 text-left text-[10px] leading-tight transition-colors lg:min-h-[32px] ${
+      className={`flex min-h-[44px] w-full flex-col items-center gap-0 rounded-sm px-0.5 py-0 text-center text-[10px] leading-tight transition-colors lg:min-h-[32px] ${
         day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''
       } ${
         hasEvents ? 'cursor-pointer bg-camel-100/60 hover:bg-camel-100' : 'cursor-default'
