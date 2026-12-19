@@ -28,6 +28,9 @@ interface CalendarDayModalProps {
   favorites: Set<number>
   onToggleFavorite: (id: number) => void
   onClose: () => void
+  /** Указатель вошёл/вышел из поповера — родитель держит его открытым при hover-режиме */
+  onHoverEnter?: () => void
+  onHoverLeave?: () => void
 }
 
 function formatDayTitle(iso: string): string {
@@ -44,6 +47,8 @@ export default function CalendarDayModal({
   favorites,
   onToggleFavorite,
   onClose,
+  onHoverEnter,
+  onHoverLeave,
 }: CalendarDayModalProps) {
   const [selected, setSelected] = useState<CalendarEvent | null>(null)
   const popRef = useRef<HTMLDivElement>(null)
@@ -79,15 +84,16 @@ export default function CalendarDayModal({
   const sorted = useMemo(() => [...events].sort(compareEventsAsc), [events])
 
   return createPortal(
-    <div className="fixed inset-0 z-[100]" onClick={onClose} role="presentation">
+    <div className="pointer-events-none fixed inset-0 z-[100]" role="presentation">
       <div
         ref={popRef}
         role="dialog"
         aria-modal="true"
         aria-label={formatDayTitle(iso)}
+        onMouseEnter={onHoverEnter}
+        onMouseLeave={onHoverLeave}
         style={pos ? { left: pos.left, top: pos.top } : { left: -9999, top: -9999 }}
-        className="fixed w-80 max-w-[calc(100vw-1rem)] max-h-[70vh] overflow-y-auto rounded-xl border border-old-money-200 bg-white shadow-xl"
-        onClick={(e) => e.stopPropagation()}
+        className="pointer-events-auto fixed w-80 max-w-[calc(100vw-1rem)] max-h-[70vh] overflow-y-auto rounded-xl border border-old-money-200 bg-white shadow-xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-old-money-200 px-4 py-3">
           <div>

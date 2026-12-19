@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { SEO } from '../../components/SEO'
 import { JsonLd, breadcrumbListSchema } from '../../components/JsonLd'
@@ -37,7 +37,72 @@ export default function CalendarPage() {
   const [approvalFilter, setApprovalFilter] = useState<ApprovalBadgeTone | ''>('')
   const [locationFilter, setLocationFilter] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedDay, setSelectedDay] = useState<{ iso: string; x: number; y: number } | null>(null)
+  const [dayPopup, setDayPopup] = useState<{ iso: string; x: number; y: number; pinned: boolean } | null>(null)
+  const popupTimers = useRef<{ open?: number; close?: number }>({})
+  const popoverHovered = useRef(false)
+
+  const clearPopupTimer = (kind: 'open' | 'close') => {
+    const id = popupTimers.current[kind]
+    if (id != null) {
+      window.clearTimeout(id)
+      popupTimers.current[kind] = undefined
+    }
+  }
+
+  const openDayNow = (iso: string, x: number, y: number, pinned: boolean) => {
+    clearPopupTimer('open')
+    clearPopupTimer('close')
+    setDayPopup({ iso, x, y, pinned })
+  }
+
+  const schedulePopupClose = () => {
+    clearPopupTimer('close')
+    popupTimers.current.close = window.setTimeout(() => {
+      setDayPopup((p) => (p && !p.pinned && !popoverHovered.current ? null : p))
+    }, 220)
+  }
+
+  const handleDayHover = (iso: string, x: number, y: number) => {
+    clearPopupTimer('close')
+    clearPopupTimer('open')
+    popupTimers.current.open = window.setTimeout(() => openDayNow(iso, x, y, false), 120)
+  }
+
+  const handleDayLeave = () => {
+    clearPopupTimer('open')
+    schedulePopupClose()
+  }
+
+  const handlePopoverHoverEnter = () => {
+    popoverHovered.current = true
+    clearPopupTimer('open')
+    clearPopupTimer('close')
+  }
+
+  const handlePopoverHoverLeave = () => {
+    popoverHovered.current = false
+    schedulePopupClose()
+  }
+
+  // Клик вне поповера и вне ячеек календаря закрывает его
+  useEffect(() => {
+    if (!dayPopup) return
+    const onPointerDown = (e: PointerEvent) => {
+      const t = e.target as Element | null
+      if (t?.closest?.('[role="dialog"], [data-day-cell]')) return
+      setDayPopup(null)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [dayPopup])
+
+  useEffect(
+    () => () => {
+      clearPopupTimer('open')
+      clearPopupTimer('close')
+    },
+    [],
+  )
 
   const { data: yearsData } = useYears()
   const years = useMemo(
@@ -94,8 +159,8 @@ export default function CalendarPage() {
   const months = useMemo(() => buildYearMonths(effectiveYear, filteredEvents), [effectiveYear, filteredEvents])
 
   const dayEvents = useMemo(
-    () => (selectedDay ? eventsOnDay(filteredEvents, selectedDay.iso) : []),
-    [selectedDay, filteredEvents],
+    () => (dayPopup ? eventsOnDay(filteredEvents, dayPopup.iso) : []),
+    [dayPopup, filteredEvents],
   )
 
   const handleToggleDiscipline = (d: string) => {
@@ -185,20 +250,24 @@ export default function CalendarPage() {
           <CalendarYearGrid
             months={months}
             events={filteredEvents}
-            onDayClick={(iso, x, y) => setSelectedDay({ iso, x, y })}
+            onDayClick={(iso, x, y) => openDayNow(iso, x, y, true)}
+            onDayHover={handleDayHover}
+            onDayLeave={handleDayLeave}
           />
         )}
       </div>
 
-      {selectedDay && dayEvents.length > 0 && (
+      {dayPopup && dayEvents.length > 0 && (
         <CalendarDayModal
-          iso={selectedDay.iso}
-          x={selectedDay.x}
-          y={selectedDay.y}
+          iso={dayPopup.iso}
+          x={dayPopup.x}
+          y={dayPopup.y}
           events={dayEvents}
           favorites={favorites}
           onToggleFavorite={toggle}
-          onClose={() => setSelectedDay(null)}
+          onClose={() => setDayPopup(null)}
+          onHoverEnter={handlePopoverHoverEnter}
+          onHoverLeave={handlePopoverHoverLeave}
         />
       )}
     </>
