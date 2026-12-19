@@ -115,7 +115,7 @@ export function DayCell({
       onMouseLeave={onDayLeave}
       data-day-cell=""
       aria-label={`${day.iso}: ${dayEvents.length} соб.`}
-      className={`${cellCls} cursor-pointer hover:bg-camel-100/70`}
+      className={`${cellCls} cursor-pointer hover:bg-camel-100`}
     >
       {inner}
     </button>

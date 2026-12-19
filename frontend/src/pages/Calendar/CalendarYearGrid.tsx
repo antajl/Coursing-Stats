@@ -57,7 +57,7 @@ export default function CalendarYearGrid({
               ? ({ viewTransitionName: 'active-calendar-surface' } as CSSProperties)
               : undefined
           }
-          className="relative cursor-pointer rounded-xl border border-old-money-200 bg-white px-1 pb-2 pt-1"
+          className="relative cursor-pointer rounded-xl border border-old-money-200 bg-white px-1 pb-2 pt-1 transition-all duration-200 hover:border-camel-300 hover:shadow-md"
           aria-label={month.label}
         >
           <span className="absolute bottom-0 left-3 translate-y-1/2 whitespace-nowrap bg-white px-3 text-[11px] font-bold uppercase leading-none tracking-[0.08em] text-charcoal-400">
