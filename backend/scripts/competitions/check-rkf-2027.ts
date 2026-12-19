@@ -279,6 +279,45 @@ function eventFamily(e: CalendarEvent2027): 'coursing' | 'running' | 'bzmp' {
   return 'running';
 }
 
+const CLUB_LOC_STOPWORDS = new Set([
+  'область', 'обл', 'край', 'республика', 'район', 'р-н', 'город', 'г', 'село', 'с',
+  'деревня', 'д', 'поселок', 'пос', 'округ', 'г о', 'мо', 'россия', 'обл ',
+]);
+
+function contentTokens(text: string | null | undefined): Set<string> {
+  return new Set(
+    normalizeText(text)
+      .split(' ')
+      .map((t) => t.replace(/[^a-zа-я0-9-]/g, ''))
+      .filter((t) => t.length >= 4 && !CLUB_LOC_STOPWORDS.has(t)),
+  );
+}
+
+/** Доля общих контентных токенов от меньшего набора (0..1). */
+function textSimilarity(a: string | null | undefined, b: string | null | undefined): number {
+  const ta = contentTokens(a);
+  const tb = contentTokens(b);
+  if (ta.size === 0 || tb.size === 0) return 0;
+  let inter = 0;
+  for (const t of ta) if (tb.has(t)) inter++;
+  return inter / Math.min(ta.size, tb.size);
+}
+
+/** Токены ранга с нормализацией синонимов ('Чемпионат РКФ' ≡ 'ЧРКФ'). */
+function rankTokens(text: string | null | undefined): Set<string> {
+  const normalized = normalizeText(text)
+    .replace(/чемпионат\s+ркф/g, 'чркф')
+    .replace(/монопородный\s+чемпионат\s+ркф/g, 'пчркф');
+  return new Set(normalized.split(' ').filter((t) => t.length > 0));
+}
+
+function eventRankTokenSets(e: CalendarEvent2027): Set<string>[] {
+  const sets = [rankTokens(e.competition_kind)];
+  const labelRank = (e.rank_label ?? '').split('\n')[0];
+  if (labelRank) sets.push(rankTokens(labelRank));
+  return sets.filter((s) => s.size > 0);
+}
+
 function computeDiff(currentEvents: CalendarEvent2027[], rkfRows: RawRkfRow[]): EventDiff {
   const diff: EventDiff = {
     added: [],
@@ -293,55 +332,46 @@ function computeDiff(currentEvents: CalendarEvent2027[], rkfRows: RawRkfRow[]): 
   const matchedEventIds = new Set<number>();
 
   for (const row of rkfRows) {
-    const normClub = normalizeText(row.club);
-    const normRank = normalizeText(row.rank);
+    const rowRank = rankTokens(row.rank);
+    const rowFamily = sheetFamily(row.sheetName);
 
-    // Try exact match on date_start + club + rank
-    let matched = currentEvents.find(
-      (e) =>
-        !matchedEventIds.has(e.id) &&
-        e.date_start === row.dateStart &&
-        normalizeText(e.host_club) === normClub &&
-        (normalizeText(e.competition_kind) === normRank ||
-          normalizeText(e.title).includes(normRank) ||
-          normRank.includes(normalizeText(e.competition_kind)))
-    );
+    // Кандидаты: то же семейство дисциплин и эквивалентный ранг.
+    // «ЧРКФ» — один ранг для курсинга/БЗМП/бегов, поэтому дисциплина обязательна,
+    // иначе строки разных дисциплин воруют чужие события.
+    const candidates = currentEvents.filter((e) => {
+      if (matchedEventIds.has(e.id) || eventFamily(e) !== rowFamily) return false;
+      if (rowRank.size === 0) return true;
+      // Токены ранга строки должны входить в токены ранга события
+      // ('Чемпионат РКФ (Ярославль)' ⊃ 'ЧРКФ'), но не наоборот:
+      // generic 'ПЧРКФ' не перехватывает 'ПЧРКФ — басенджи'.
+      return eventRankTokenSets(e).some((k) => [...rowRank].every((t) => k.has(t)));
+    });
 
-    // If not found, try match on club + rank/discipline (date might have changed)
-    if (!matched) {
-      matched = currentEvents.find(
-        (e) =>
-          !matchedEventIds.has(e.id) &&
-          normalizeText(e.host_club) === normClub &&
-          (normalizeText(e.competition_kind).includes(normRank) ||
-            normRank.includes(normalizeText(e.competition_kind)))
-      );
-    }
-
-    // Fallback: match by date_start + club
-    if (!matched) {
-      matched = currentEvents.find(
-        (e) => !matchedEventIds.has(e.id) && e.date_start === row.dateStart && normalizeText(e.host_club) === normClub
-      );
-    }
-
-    // Fallback: same date + same rank + same discipline family.
-    // Club names differ between the national file and the results archive
-    // (e.g. 'ОООК КЦ «Элита»' vs 'ОООК «Кинологический центр «Элита»'),
-    // but date+rank+discipline is unique enough to avoid wrong merges.
-    if (!matched) {
-      const family = sheetFamily(row.sheetName);
-      const candidates = currentEvents.filter(
-        (e) =>
-          !matchedEventIds.has(e.id) &&
-          e.date_start === row.dateStart &&
-          normalizeText(e.competition_kind) === normRank &&
-          eventFamily(e) === family
-      );
-      if (candidates.length === 1) {
-        matched = candidates[0];
+    // Правило merge: пересечение дат + та же дисциплина + эквивалентный ранг +
+    // похожая локация. Клуб — только тай-брейк (имена в файле и архиве разные).
+    const rowEnd = row.dateEnd || row.dateStart;
+    let best: { e: CalendarEvent2027; score: number } | null = null;
+    let tie = false;
+    for (const e of candidates) {
+      const eEnd = e.date_end || e.date_start;
+      const overlap = e.date_start <= rowEnd && row.dateStart <= eEnd;
+      const clubSim = textSimilarity(e.host_club, row.club);
+      const locSim = textSimilarity(e.location || e.region, row.location);
+      let score = 0;
+      if (overlap) score += 4;
+      if (locSim >= 0.5) score += 3;
+      else if (locSim >= 0.3) score += 1;
+      if (clubSim >= 0.5) score += 2;
+      const ok = (overlap && locSim >= 0.4) || (!overlap && clubSim >= 0.65 && locSim >= 0.5);
+      if (!ok) continue;
+      if (!best || score > best.score) {
+        best = { e, score };
+        tie = false;
+      } else if (score === best.score) {
+        tie = true;
       }
     }
+    const matched = best && !tie ? best.e : undefined;
 
     if (!matched) {
       diff.added.push(row);
