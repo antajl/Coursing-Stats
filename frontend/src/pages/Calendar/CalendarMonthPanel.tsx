@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { ChevronUp, Star, Check, Clock, Hourglass, Ban } from 'lucide-react'
+import { useMemo, useState, type CSSProperties } from 'react'
+import { ArrowLeft, Star, Check, Clock, Hourglass, Ban } from 'lucide-react'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   DISCIPLINE_BADGE,
@@ -34,7 +34,7 @@ interface CalendarMonthPanelProps {
   onDayClick: (iso: string, x: number, y: number) => void
   onDayHover: (iso: string, x: number, y: number) => void
   onDayLeave: () => void
-  onClose: () => void
+  onBack: () => void
 }
 
 export default function CalendarMonthPanel({
@@ -45,18 +45,22 @@ export default function CalendarMonthPanel({
   onDayClick,
   onDayHover,
   onDayLeave,
-  onClose,
+  onBack,
 }: CalendarMonthPanelProps) {
   const [selected, setSelected] = useState<CalendarEvent | null>(null)
   const sorted = useMemo(() => [...events].sort(compareEventsAsc), [events])
 
   return (
-    <div data-month-panel className="mt-3 border-t border-old-money-200 pt-3" data-testid="month-panel">
-      <div className="mb-3 flex items-center justify-between gap-3">
+    <section
+      aria-label={`${month.label} ${month.year}`}
+      style={{ viewTransitionName: 'active-calendar-surface' } as CSSProperties}
+      className="mx-auto w-full max-w-5xl rounded-2xl border border-old-money-200 bg-white p-4 shadow-sm sm:p-6"
+    >
+      <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold capitalize text-charcoal-900">
+          <h2 className="text-lg font-bold capitalize text-charcoal-900">
             {month.label} {month.year}
-          </h3>
+          </h2>
           <p className="text-xs text-charcoal-500">
             {events.length === 0
               ? 'Нет событий'
@@ -67,17 +71,16 @@ export default function CalendarMonthPanel({
         </div>
         <button
           type="button"
-          onClick={onClose}
-          aria-label="Свернуть месяц"
-          className="inline-flex items-center gap-1 rounded-lg border border-old-money-200 px-2.5 py-1.5 text-xs font-semibold text-charcoal-600 hover:bg-camel-100"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-old-money-200 px-3 py-1.5 text-xs font-semibold text-charcoal-600 hover:bg-camel-100"
         >
-          <ChevronUp className="h-3.5 w-3.5" aria-hidden />
-          Свернуть
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+          К году
         </button>
       </div>
 
-      <div className="flex flex-col gap-4 lg:flex-row">
-        <div className="w-full shrink-0 lg:w-[380px]">
+      <div className="flex flex-col gap-5 lg:flex-row">
+        <div className="w-full shrink-0 lg:w-[400px]">
           <div className="grid grid-cols-7 text-center text-[11px] font-semibold uppercase leading-tight tracking-wide text-charcoal-400">
             {WEEKDAY_HEADERS.map((d) => (
               <span key={d}>{d}</span>
@@ -98,7 +101,7 @@ export default function CalendarMonthPanel({
           </div>
         </div>
 
-        <ul className="min-w-0 flex-1 divide-y divide-old-money-100 overflow-y-auto rounded-lg border border-old-money-100 lg:max-h-[420px]">
+        <ul className="min-w-0 flex-1 divide-y divide-old-money-100 overflow-y-auto rounded-lg border border-old-money-100 lg:max-h-[480px]">
           {sorted.length === 0 && (
             <li className="px-4 py-6 text-center text-sm text-charcoal-400">
               В этом месяце событий нет
@@ -168,6 +171,6 @@ export default function CalendarMonthPanel({
           onClose={() => setSelected(null)}
         />
       )}
-    </div>
+    </section>
   )
 }

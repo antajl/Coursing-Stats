@@ -14,6 +14,7 @@ import {
   eventHasResults,
   eventLocation,
   eventMatchesQuery,
+  eventsInMonth,
   locationMatchesFilter,
   eventsOnDay,
   filterCalendarEvents,
@@ -22,8 +23,10 @@ import {
   type ApprovalBadgeTone,
 } from './calendarUtils'
 import { useCalendarFavorites } from './useCalendarFavorites'
+import { startMorphTransition } from '../../lib/viewTransition'
 import CalendarToolbar from './CalendarToolbar'
 import CalendarYearGrid from './CalendarYearGrid'
+import CalendarMonthPanel from './CalendarMonthPanel'
 import CalendarDayModal from './CalendarDayModal'
 
 export default function CalendarPage() {
@@ -39,6 +42,8 @@ export default function CalendarPage() {
   const [locationFilter, setLocationFilter] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [dayPopup, setDayPopup] = useState<{ iso: string; x: number; y: number; pinned: boolean } | null>(null)
+  const [monthView, setMonthView] = useState<number | null>(null)
+  const [transitionMonth, setTransitionMonth] = useState<number | null>(null)
   const popupTimers = useRef<{ open?: number; close?: number }>({})
   const popoverHovered = useRef(false)
 
@@ -164,6 +169,23 @@ export default function CalendarPage() {
     [dayPopup, filteredEvents],
   )
 
+  const openMonth = (monthIndex: number) => {
+    setTransitionMonth(monthIndex)
+    startMorphTransition(() => setMonthView(monthIndex))
+  }
+
+  const closeMonth = () => {
+    const backTo = transitionMonth
+    startMorphTransition(
+      () => setMonthView(null),
+      () => {
+        if (backTo != null) {
+          document.getElementById(`month-card-${backTo}`)?.scrollIntoView({ block: 'nearest' })
+        }
+      },
+    )
+  }
+
   const handleToggleDiscipline = (d: string) => {
     setDisciplines((prev) => (prev.has(d) ? new Set() : new Set([d])))
   }
@@ -242,6 +264,17 @@ export default function CalendarPage() {
 
         {isLoading ? (
           <LoadingCard count={4} />
+        ) : monthView != null && months[monthView] ? (
+          <CalendarMonthPanel
+            month={months[monthView]}
+            events={eventsInMonth(filteredEvents, months[monthView].year, monthView)}
+            favorites={favorites}
+            onToggleFavorite={toggle}
+            onDayClick={(iso, x, y) => openDayNow(iso, x, y, true)}
+            onDayHover={handleDayHover}
+            onDayLeave={handleDayLeave}
+            onBack={closeMonth}
+          />
         ) : filteredEvents.length === 0 ? (
           <EmptyState
             title="Событий не найдено"
@@ -251,8 +284,8 @@ export default function CalendarPage() {
           <CalendarYearGrid
             months={months}
             events={filteredEvents}
-            favorites={favorites}
-            onToggleFavorite={toggle}
+            transitionMonth={transitionMonth}
+            onOpenMonth={openMonth}
             onDayClick={(iso, x, y) => openDayNow(iso, x, y, true)}
             onDayHover={handleDayHover}
             onDayLeave={handleDayLeave}

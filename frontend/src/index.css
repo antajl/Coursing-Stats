@@ -105,3 +105,40 @@ input[type='number'] {
     display: none !important;
   }
 }
+
+/* Calendar month morph — shared-element View Transition (как в Tabelium) */
+::view-transition-group(active-calendar-surface) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.35, 1);
+  overflow: hidden;
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 28px -6px rgba(45, 30, 15, 0.1);
+}
+
+::view-transition-old(active-calendar-surface) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.35, 1);
+  height: 100%;
+  width: 100%;
+}
+
+::view-transition-new(active-calendar-surface) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.35, 1);
+  height: 100%;
+  width: 100%;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.24s;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
