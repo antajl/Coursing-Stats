@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Star } from 'lucide-react'
+import { X, Star, Check } from 'lucide-react'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   DISCIPLINE_BADGE,
@@ -116,7 +116,8 @@ export default function CalendarDayModal({
                       {badge.label}
                     </span>
                     {event.confirmed === 1 && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-forest-100 px-2 py-0.5 text-[11px] font-semibold text-forest-700">
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-forest-700">
+                        <Check className="h-3 w-3" aria-hidden />
                         Утверждено
                       </span>
                     )}
