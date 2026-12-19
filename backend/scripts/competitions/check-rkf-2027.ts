@@ -502,6 +502,11 @@ async function main() {
     for (const ra of diff.rulesAdded) {
       ra.event.rules_file = ra.newRules;
     }
+    // Remove events dropped from the official RKF plan
+    if (diff.removed.length > 0) {
+      const removedIds = new Set(diff.removed.map((e) => e.id));
+      calendarData.events = calendarData.events.filter((e) => !removedIds.has(e.id));
+    }
 
     // Add new events with incremental IDs
     let maxId = Math.max(...calendarData.events.map((e) => e.id), 1400);
