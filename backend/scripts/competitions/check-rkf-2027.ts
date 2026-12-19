@@ -40,6 +40,9 @@ interface CalendarEvent2027 {
   notes?: string | null;
   rules_url?: string | null;
   rules_file?: string | null;
+  commission_status?: string | null;
+  regulation_status?: string | null;
+  commission_decision?: string | null;
 }
 
 interface CalendarChangelogEntry {
@@ -69,6 +72,9 @@ interface RawRkfRow {
   discipline: string;
   rules?: string | null;
   notes?: string | null;
+  regulation?: string | null;
+  summary?: string | null;
+  decision?: string | null;
   sheetName: string;
 }
 
@@ -79,6 +85,7 @@ interface EventDiff {
   notesChanges: Array<{ event: CalendarEvent2027; oldNotes: string | null; newNotes: string | null }>;
   locationChanges: Array<{ event: CalendarEvent2027; oldLoc: string; newLoc: string }>;
   rulesAdded: Array<{ event: CalendarEvent2027; newRules: string }>;
+  statusChanges: Array<{ event: CalendarEvent2027; diffs: string[]; updates: Record<string, unknown> }>;
 }
 
 const SOURCE_URL = 'https://info.rkf.online/article/fb2b53ca-bdf2-5e35-bea2-2e973592e2d7';
@@ -155,6 +162,26 @@ function normalizeText(text: string): string {
   return text.toLowerCase().replace(/ё/g, 'е').replace(/[«»"']/g, '').replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * confirmed=1 только при явном решении комиссии: «Принята…» в «Сводке»
+ * или «утверждено комиссией» в примечаниях. «Задержана…» и пустой статус → 0.
+ */
+function deriveConfirmed(summary: string | null | undefined, notes: string | null | undefined): number {
+  const s = (summary ?? '').toLowerCase();
+  const n = (notes ?? '').toLowerCase();
+  if (s.includes('задержан') || (!s.includes('принят') && n.includes('задержан'))) return 0;
+  if (s.includes('принят')) return 1;
+  if (n.includes('утвержден')) return 1;
+  return 0;
+}
+
+const STATUS_FIELD_LABELS: Record<string, string> = {
+  confirmed: 'статус подтверждения',
+  commission_status: 'сводка комиссии',
+  regulation_status: 'статус регламента',
+  commission_decision: 'решение комиссии',
+};
+
 function parseRkfWorkbook(buffer: Buffer): RawRkfRow[] {
   const wb = XLSX.read(buffer, { type: 'buffer' });
   const targetSheets = ['Курсинг борзых', 'Бега борзых', 'Бега за механической приманкой'];
@@ -177,6 +204,8 @@ function parseRkfWorkbook(buffer: Buffer): RawRkfRow[] {
       const discRaw = row[5];
       const rulesRaw = row[9];
       const notesRaw = row[10];
+      const summaryRaw = row[11];
+      const decisionRaw = row[12];
 
       if (!dateStartRaw) continue;
 
@@ -188,6 +217,9 @@ function parseRkfWorkbook(buffer: Buffer): RawRkfRow[] {
       const location = String(locRaw || '').trim();
       const rules = rulesRaw ? String(rulesRaw).trim() : null;
       const notes = notesRaw ? String(notesRaw).trim() : null;
+      const regulation = rulesRaw ? String(rulesRaw).trim() : null;
+      const summary = summaryRaw && String(summaryRaw).trim() ? String(summaryRaw).trim() : null;
+      const decision = decisionRaw && String(decisionRaw).trim() ? String(decisionRaw).trim() : null;
 
       // Filter out preliminary qualifications or training runs
       const fullRankDisc = `${rank} ${disc}`.toLowerCase();
@@ -204,6 +236,9 @@ function parseRkfWorkbook(buffer: Buffer): RawRkfRow[] {
         discipline: disc,
         rules,
         notes: notes || null,
+        regulation,
+        summary,
+        decision,
         sheetName,
       });
     }
@@ -220,6 +255,7 @@ function computeDiff(currentEvents: CalendarEvent2027[], rkfRows: RawRkfRow[]): 
     notesChanges: [],
     locationChanges: [],
     rulesAdded: [],
+    statusChanges: [],
   };
 
   const matchedEventIds = new Set<number>();
@@ -302,6 +338,24 @@ function computeDiff(currentEvents: CalendarEvent2027[], rkfRows: RawRkfRow[]): 
         newRules: row.rules,
       });
     }
+
+    // Commission/regulation status fields (cols 9, 11, 12 + derived confirmed)
+    const statusUpdates: Record<string, unknown> = {
+      commission_status: row.summary || null,
+      regulation_status: row.regulation || null,
+      commission_decision: row.decision || null,
+      confirmed: deriveConfirmed(row.summary, row.notes),
+    };
+    const diffs: string[] = [];
+    for (const [key, next] of Object.entries(statusUpdates)) {
+      const prev = (matched as unknown as Record<string, unknown>)[key] ?? null;
+      if (String(prev ?? '') !== String(next ?? '')) {
+        diffs.push(`${STATUS_FIELD_LABELS[key] ?? key}: ${prev ?? '∅'} -> ${next ?? '∅'}`);
+      }
+    }
+    if (diffs.length > 0) {
+      diff.statusChanges.push({ event: matched, diffs, updates: statusUpdates });
+    }
   }
 
   // Events in current 2027.json not matched in RKF
@@ -321,7 +375,8 @@ function hasAnyChanges(diff: EventDiff): boolean {
     diff.dateChanges.length > 0 ||
     diff.notesChanges.length > 0 ||
     diff.locationChanges.length > 0 ||
-    diff.rulesAdded.length > 0
+    diff.rulesAdded.length > 0 ||
+    diff.statusChanges.length > 0
   );
 }
 
@@ -337,6 +392,7 @@ function formatTelegramAlert(diff: EventDiff, totalRows: number): string {
   if (diff.notesChanges.length > 0) summaryItems.push(`• Изменение статуса комиссии: <b>${diff.notesChanges.length}</b>`);
   if (diff.locationChanges.length > 0) summaryItems.push(`• Изменение места: <b>${diff.locationChanges.length}</b>`);
   if (diff.rulesAdded.length > 0) summaryItems.push(`• Опубликован регламент: <b>${diff.rulesAdded.length}</b>`);
+  if (diff.statusChanges.length > 0) summaryItems.push(`• Изменение статусов комиссии: <b>${diff.statusChanges.length}</b>`);
 
   parts.push(summaryItems.join('\n'));
   parts.push('\n<blockquote expandable>');
@@ -360,6 +416,12 @@ function formatTelegramAlert(diff: EventDiff, totalRows: number): string {
   }
   for (const ru of diff.rulesAdded) {
     parts.push(`[РЕГЛАМЕНТ] <b>${ru.event.title}</b>: прикреплен регламент`);
+  }
+  for (const sc of diff.statusChanges.slice(0, 30)) {
+    parts.push(`[СТАТУС] <b>${sc.event.title}</b>: ${sc.diffs.join('; ')}`);
+  }
+  if (diff.statusChanges.length > 30) {
+    parts.push(`…и ещё ${diff.statusChanges.length - 30} событий со сменой статуса`);
   }
 
   parts.push('</blockquote>\n');
@@ -462,6 +524,7 @@ async function main() {
   console.log(`  Notes/Status changes: ${diff.notesChanges.length}`);
   console.log(`  Location changes: ${diff.locationChanges.length}`);
   console.log(`  Rules added: ${diff.rulesAdded.length}`);
+  console.log(`  Commission status changes: ${diff.statusChanges.length}`);
 
   const tgMessage = formatTelegramAlert(diff, rawRows.length);
   console.log('\n--- Telegram Alert Preview ---');
@@ -502,6 +565,10 @@ async function main() {
     for (const ra of diff.rulesAdded) {
       ra.event.rules_file = ra.newRules;
     }
+    // Apply commission/regulation status updates
+    for (const sc of diff.statusChanges) {
+      Object.assign(sc.event, sc.updates);
+    }
     // Remove events dropped from the official RKF plan
     if (diff.removed.length > 0) {
       const removedIds = new Set(diff.removed.map((e) => e.id));
@@ -531,7 +598,10 @@ async function main() {
         location: added.location,
         results_url: null,
         catalog_url: null,
-        confirmed: 1,
+        confirmed: deriveConfirmed(added.summary, added.notes),
+        commission_status: added.summary || null,
+        regulation_status: added.regulation || null,
+        commission_decision: added.decision || null,
         judges: null,
         has_results: false,
         results_file: null,
@@ -560,6 +630,7 @@ async function main() {
     if (diff.notesChanges.length > 0) changeList.push(`Обновлен статус согласования комиссии для ${diff.notesChanges.length} состязаний`);
     if (diff.locationChanges.length > 0) changeList.push(`Уточнены локации для ${diff.locationChanges.length} состязаний`);
     if (diff.rulesAdded.length > 0) changeList.push(`Прикреплены регламенты для ${diff.rulesAdded.length} состязаний`);
+    if (diff.statusChanges.length > 0) changeList.push(`Обновлены статусы комиссии для ${diff.statusChanges.length} состязаний`);
 
     changelog.entries.unshift({
       date: todayIso,

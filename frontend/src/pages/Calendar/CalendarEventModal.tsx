@@ -119,6 +119,15 @@ export default function CalendarEventModal({
           {typeof event.result_count === 'number' && event.result_count > 0 && (
             <InfoRow label="Результатов">{event.result_count}</InfoRow>
           )}
+          {event.commission_status && (
+            <InfoRow label="Статус комиссии">{event.commission_status}</InfoRow>
+          )}
+          {event.commission_decision && (
+            <InfoRow label="Решение комиссии">{event.commission_decision}</InfoRow>
+          )}
+          {event.regulation_status && (
+            <InfoRow label="Регламент">{event.regulation_status}</InfoRow>
+          )}
           {event.notes && <InfoRow label="Заметки">{event.notes}</InfoRow>}
         </div>
 

@@ -23,6 +23,10 @@ export interface CalendarEvent {
   rules_file?: string | null
   notes?: string | null
   region?: string | null
+  confirmed?: number
+  commission_status?: string | null
+  regulation_status?: string | null
+  commission_decision?: string | null
 }
 
 export function getEventDiscipline(event: { event_type?: string | null; competition_kind?: string | null }): string {
