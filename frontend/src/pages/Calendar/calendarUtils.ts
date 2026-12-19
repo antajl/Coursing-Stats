@@ -1,0 +1,134 @@
+import type { CalendarEvent } from '../Events/eventListUtils'
+import { eventMatchesDiscipline, parseDate } from '../Events/eventListUtils'
+
+export interface CalendarDay {
+  date: Date
+  /** Локальная дата YYYY-MM-DD (не toISOString — TZ-safe) */
+  iso: string
+  inMonth: boolean
+  isToday: boolean
+}
+
+export interface CalendarMonth {
+  monthIndex: number
+  label: string
+  weeks: CalendarDay[][]
+}
+
+const WEEKDAY_HEADERS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] as const
+export { WEEKDAY_HEADERS }
+
+export function toLocalIso(d: Date): string {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+export function todayIso(): string {
+  return toLocalIso(new Date())
+}
+
+/** Недели пн–вс, покрывающие месяц; дни соседних месяцев — inMonth=false. */
+export function buildYearMonths(year: number, _events: CalendarEvent[] = []): CalendarMonth[] {
+  const today = todayIso()
+  const months: CalendarMonth[] = []
+
+  for (let monthIndex = 0; monthIndex < 12; monthIndex++) {
+    const first = new Date(year, monthIndex, 1)
+    // getDay(): 0=вс..6=сб → сдвиг к пн=0
+    const startOffset = (first.getDay() + 6) % 7
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate()
+    const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7
+
+    const days: CalendarDay[] = []
+    for (let i = 0; i < totalCells; i++) {
+      const date = new Date(year, monthIndex, 1 - startOffset + i)
+      const iso = toLocalIso(date)
+      days.push({
+        date,
+        iso,
+        inMonth: date.getMonth() === monthIndex,
+        isToday: iso === today,
+      })
+    }
+
+    const weeks: CalendarDay[][] = []
+    for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7))
+
+    const label = new Date(year, monthIndex, 1)
+      .toLocaleDateString('ru-RU', { month: 'long' })
+      .replace(/^./, (c) => c.toUpperCase())
+
+    months.push({ monthIndex, label, weeks })
+  }
+
+  return months
+}
+
+function eventCoversDay(event: CalendarEvent, iso: string): boolean {
+  const start = event.date_start
+  if (!start || start > iso) return false
+  const end = event.date_end || start
+  return iso <= end
+}
+
+/** События, покрывающие день iso (многодневные — на каждом дне диапазона). */
+export function eventsOnDay(events: CalendarEvent[], iso: string): CalendarEvent[] {
+  return events.filter((e) => eventCoversDay(e, iso))
+}
+
+/** Событие считается будущим, если date_start >= сегодня (локальная дата). */
+export function isFutureEvent(event: CalendarEvent, today: string): boolean {
+  return Boolean(event.date_start && event.date_start >= today)
+}
+
+export const FAVORITES_KEY = 'cs-calendar-favorites'
+
+export function loadFavorites(): Set<number> {
+  try {
+    const raw = globalThis.localStorage?.getItem(FAVORITES_KEY)
+    if (!raw) return new Set()
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return new Set()
+    return new Set(parsed.filter((n): n is number => typeof n === 'number'))
+  } catch {
+    return new Set()
+  }
+}
+
+export function saveFavorites(ids: Set<number>): void {
+  try {
+    globalThis.localStorage?.setItem(FAVORITES_KEY, JSON.stringify([...ids]))
+  } catch {
+    // private mode / disabled storage — молча пропускаем
+  }
+}
+
+export function toggleFavorite(ids: Set<number>, id: number): Set<number> {
+  const next = new Set(ids)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  return next
+}
+
+/**
+ * Фильтрация событий календаря.
+ * disciplines — пустой Set = все дисциплины; иначе eventMatchesDiscipline.
+ */
+export function filterCalendarEvents(
+  events: CalendarEvent[],
+  disciplines: ReadonlySet<string>,
+  onlyFuture: boolean,
+  today: string,
+): CalendarEvent[] {
+  return events.filter((e) => {
+    if (disciplines.size > 0 && ![...disciplines].some((d) => eventMatchesDiscipline(e, d))) {
+      return false
+    }
+    if (onlyFuture && !isFutureEvent(e, today)) return false
+    return true
+  })
+}
+
+export { parseDate }
