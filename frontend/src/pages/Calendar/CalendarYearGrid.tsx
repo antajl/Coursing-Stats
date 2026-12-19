@@ -81,9 +81,9 @@ export default function CalendarYearGrid({ months, events, onDayClick }: Calenda
           aria-label={month.label}
         >
           <h3 className="mb-1 text-xs font-bold capitalize text-charcoal-900">{month.label}</h3>
-          <div className="mb-0.5 grid grid-cols-7 text-center text-[9px] font-semibold uppercase tracking-wide text-charcoal-400">
+          <div className="mb-0.5 grid grid-cols-7 text-left text-[9px] font-semibold uppercase tracking-wide text-charcoal-400">
             {WEEKDAY_HEADERS.map((d) => (
-              <span key={d}>{d}</span>
+              <span key={d} className="pl-0.5">{d}</span>
             ))}
           </div>
           <div className="grid grid-cols-7">
