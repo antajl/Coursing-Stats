@@ -108,31 +108,32 @@ input[type='number'] {
 
 /* Calendar month morph — shared-element View Transition (как в Tabelium) */
 ::view-transition-group(active-calendar-surface) {
-  animation-duration: 0.38s;
-  animation-timing-function: cubic-bezier(0.25, 1, 0.35, 1);
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
   overflow: hidden;
   border-radius: 1.25rem;
   box-shadow: 0 10px 28px -6px rgba(45, 30, 15, 0.1);
 }
 
 ::view-transition-old(active-calendar-surface) {
-  animation-duration: 0.28s;
-  animation-timing-function: cubic-bezier(0.25, 1, 0.35, 1);
+  animation-duration: 0.2s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
   height: 100%;
   width: 100%;
 }
 
 ::view-transition-new(active-calendar-surface) {
-  animation-duration: 0.38s;
-  animation-timing-function: cubic-bezier(0.25, 1, 0.35, 1);
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
   height: 100%;
   width: 100%;
 }
 
+/* Фон меняется мгновенно: crossfade двух полноэкранных снапшотов давал фризы
+   на тяжёлой годовой сетке — морфинг карточки сам по себе достаточен. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.24s;
-  animation-timing-function: ease-out;
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
