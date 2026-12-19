@@ -1,9 +1,6 @@
 import { useMemo } from 'react'
 import type { CalendarEvent } from '../Events/eventListUtils'
-import { getEventDiscipline, LEGEND_DOT_COLOR } from '../Events/eventListUtils'
 import { WEEKDAY_HEADERS, type CalendarDay, type CalendarMonth } from './calendarUtils'
-
-const MAX_DOTS = 2
 
 interface CalendarYearGridProps {
   months: CalendarMonth[]
@@ -39,17 +36,9 @@ function DayCell({
       <span className={`${hasEvents ? 'font-bold text-charcoal-900' : 'font-medium'} ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
         {day.date.getDate()}
       </span>
-      {hasEvents && (
-        <span className="flex items-center gap-0.5">
-          {dayEvents.slice(0, MAX_DOTS).map((e) => (
-            <span
-              key={e.id}
-              className={`h-2 w-2 rounded-full ${LEGEND_DOT_COLOR[getEventDiscipline(e)] ?? LEGEND_DOT_COLOR.other}`}
-            />
-          ))}
-          {dayEvents.length > MAX_DOTS && (
-            <span className="text-[9px] font-semibold text-charcoal-500">+{dayEvents.length - MAX_DOTS}</span>
-          )}
+      {hasEvents && dayEvents.length > 1 && (
+        <span className="text-[8px] font-semibold leading-none text-charcoal-400">
+          {dayEvents.length}
         </span>
       )}
     </button>
