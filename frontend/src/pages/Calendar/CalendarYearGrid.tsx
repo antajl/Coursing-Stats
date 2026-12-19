@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { getEventDiscipline, type CalendarEvent } from '../Events/eventListUtils'
-import { WEEKDAY_HEADERS, type CalendarDay, type CalendarMonth } from './calendarUtils'
+import { WEEKDAY_HEADERS, getApprovalBadge, type CalendarDay, type CalendarMonth } from './calendarUtils'
 
 const DISCIPLINE_HEX: Record<string, string> = {
   coursing: '#7a9f7d',
@@ -35,7 +35,7 @@ function DayCell({
   onDayClick: (iso: string, x: number, y: number) => void
 }) {
   const hasEvents = dayEvents.length > 0
-  const hasApproved = dayEvents.some((e) => e.confirmed === 1)
+  const hasApproved = dayEvents.some((e) => getApprovalBadge(e)?.tone === 'approved')
   if (!day.inMonth) {
     return <div className="min-h-[44px] w-full lg:min-h-[24px]" aria-hidden="true" />
   }
