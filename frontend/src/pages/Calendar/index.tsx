@@ -64,12 +64,7 @@ export default function CalendarPage() {
   )
 
   const handleToggleDiscipline = (d: string) => {
-    setDisciplines((prev) => {
-      const next = new Set(prev)
-      if (next.has(d)) next.delete(d)
-      else next.add(d)
-      return next
-    })
+    setDisciplines((prev) => (prev.has(d) ? new Set() : new Set([d])))
   }
 
   const sectionTabs = [

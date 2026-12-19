@@ -57,7 +57,7 @@ export default function CalendarToolbar({
 
         <div className="flex items-center gap-1.5 overflow-visible py-1 -my-1">
           {DISCIPLINE_OPTIONS.map((d) => {
-            const active = disciplines.size === 0 || disciplines.has(d.value)
+            const active = disciplines.has(d.value)
             return (
               <ToolbarTip key={d.value} label={d.tip}>
                 <button
