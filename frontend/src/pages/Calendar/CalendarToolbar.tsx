@@ -7,7 +7,7 @@ import ToolbarTip from '../../components/toolbar/ToolbarTip'
 import YearDropdown from '../../components/ui/YearDropdown'
 import ModernDropdown from '../../components/ui/ModernDropdown'
 import { toolbarPillTriggerClass } from '../../lib/toolbar'
-import type { ApprovalBadgeTone } from './calendarUtils'
+import { locationClusterKey, type ApprovalBadgeTone } from './calendarUtils'
 
 const APPROVAL_OPTIONS: { value: ApprovalBadgeTone; label: string }[] = [
   { value: 'approved', label: 'Утверждено' },
@@ -71,6 +71,7 @@ export default function CalendarToolbar({
   const [statusOpen, setStatusOpen] = useState(false)
   const [locationOpen, setLocationOpen] = useState(false)
   const activeStatusLabel = APPROVAL_OPTIONS.find((o) => o.value === approvalFilter)?.label
+  const locationFilterCluster = locationFilter ? locationClusterKey(locationFilter) : ''
   const locationGroups = useMemo(() => {
     const groups = new Map<string, string[]>()
     for (const loc of locations) {
@@ -176,7 +177,8 @@ export default function CalendarToolbar({
                           setLocationOpen(false)
                         }}
                         className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
-                          locationFilter === loc
+                          locationFilter === loc ||
+                          (locationFilterCluster !== '' && locationClusterKey(loc) === locationFilterCluster)
                             ? 'bg-camel-100 text-camel-950 font-semibold'
                             : 'text-charcoal-700 hover:bg-camel-100'
                         }`}

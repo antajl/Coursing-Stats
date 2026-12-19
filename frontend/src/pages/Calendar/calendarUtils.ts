@@ -143,6 +143,53 @@ export function calendarLocations(events: CalendarEvent[]): string[] {
   return [...set].sort((a, b) => a.localeCompare(b, 'ru'))
 }
 
+/**
+ * Локации в данных — вольные строки («Московская область, Раменское»,
+ * «Москва, Раменское», «…Раменский р-н, д. Донино»). Кластеры склеивают
+ * разные написания одного места: фильтр по любой строке кластера матчит
+ * все его локации, а в дропдауне подсвечиваются все её пункты.
+ * Названия в списке не объединяются — кластеры только для матчинга.
+ */
+const LOCATION_KEY_ALIASES: Record<string, string> = {
+  // Раменское (в т.ч. «Москва, Раменское») и д. Донино — Раменский район МО
+  'донино': 'раменское',
+  'раменский ипподром': 'раменское',
+  // Высокая Гора (пгт) и Высокогорский район — одна площадка в Татарстане
+  'высокогорский': 'высокая гора',
+}
+
+const PLACE_PREFIX_RE =
+  /^(?:г\.|д\.|с\.|п\.|пгт\.|к\.|пос\.|им\.|ст\.|х\.|с\.п\.|г\.о\.|р-н\.|б\/о|бо|база отдыха|муниципальный округ|городской округ|сельское поселение|сельсовет|волость)\s+/i
+const PLACE_SUFFIX_RE =
+  /\s+(?:г\.о\.?|р-н\.?|район|округ|с\.п\.?|городской округ|муниципальный округ|сельское поселение|сельсовет|волость)$/i
+
+/** «Место» локации без региона и типов населённых пунктов — ключ сравнения. */
+export function locationPlaceKey(loc: string): string {
+  const parts = loc.split(',').map((s) => s.trim()).filter(Boolean)
+  let place = (parts[parts.length - 1] || loc).replace(/[«»"']/g, '').trim()
+  let prev = ''
+  while (prev !== place) {
+    prev = place
+    place = place.replace(PLACE_PREFIX_RE, '').trim()
+  }
+  place = place.replace(PLACE_SUFFIX_RE, '').trim()
+  return place.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ')
+}
+
+/** Кластерный ключ локации: нормализованное место + алиасы эквивалентных мест. */
+export function locationClusterKey(loc: string): string {
+  const key = locationPlaceKey(loc)
+  return LOCATION_KEY_ALIASES[key] ?? key
+}
+
+/** Локация события подходит под фильтр: точная строка или тот же кластер. */
+export function locationMatchesFilter(eventLoc: string, filter: string): boolean {
+  if (!filter) return true
+  if (eventLoc === filter) return true
+  const a = locationClusterKey(eventLoc)
+  return a !== '' && a === locationClusterKey(filter)
+}
+
 export function eventHasResults(event: CalendarEvent): boolean {
   return Boolean(event.has_results || event.results_file || (event.result_count ?? 0) > 0)
 }

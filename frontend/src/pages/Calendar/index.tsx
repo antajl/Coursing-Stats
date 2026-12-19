@@ -14,6 +14,7 @@ import {
   eventHasResults,
   eventLocation,
   eventMatchesQuery,
+  locationMatchesFilter,
   eventsOnDay,
   filterCalendarEvents,
   getApprovalBadge,
@@ -146,7 +147,7 @@ export default function CalendarPage() {
       events = events.filter((e) => getApprovalBadge(e)?.tone === approvalFilter)
     }
     if (locationFilter) {
-      events = events.filter((e) => eventLocation(e) === locationFilter)
+      events = events.filter((e) => locationMatchesFilter(eventLocation(e), locationFilter))
     }
     if (searchQuery.trim()) {
       events = events.filter((e) => eventMatchesQuery(e, searchQuery))

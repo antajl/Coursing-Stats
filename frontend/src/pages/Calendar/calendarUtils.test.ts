@@ -6,6 +6,8 @@ import {
   isFutureEvent,
   filterCalendarEvents,
   eventMatchesQuery,
+  locationClusterKey,
+  locationMatchesFilter,
   loadFavorites,
   saveFavorites,
   toggleFavorite,
@@ -175,6 +177,38 @@ describe('filterCalendarEvents', () => {
   it('onlyFuture + дисциплина вместе', () => {
     const res = filterCalendarEvents(events, new Set(['coursing']), true, '2026-06-01')
     expect(res.map((e) => e.id)).toEqual([3])
+  })
+})
+
+describe('location clusters', () => {
+  it('склеивает варианты написания одного места', () => {
+    expect(locationClusterKey('Пермский край, г. Пермь')).toBe(locationClusterKey('Пермский край, Пермь'))
+    expect(locationClusterKey('Санкт-Петербург')).toBe(locationClusterKey('г. Санкт-Петербург'))
+    expect(locationClusterKey('Ярославская область, г. Ярославль')).toBe(
+      locationClusterKey('Ярославская область, Ярославль'),
+    )
+  })
+
+  it('Раменское и Донино — один кластер (Раменский район МО)', () => {
+    const cluster = locationClusterKey('Московская область, Раменское')
+    for (const loc of [
+      'Москва, Раменское',
+      'Московская область, г. Раменское, Раменский ипподром',
+      'Московская область, д. Донино',
+      'Московская область, Раменский р-н, д. Донино',
+    ]) {
+      expect(locationClusterKey(loc)).toBe(cluster)
+    }
+  })
+
+  it('locationMatchesFilter матчит кластер и не матчит чужие места', () => {
+    const filter = 'Московская область, Раменское'
+    expect(locationMatchesFilter('Москва, Раменское', filter)).toBe(true)
+    expect(locationMatchesFilter('Московская область, Раменский р-н, д. Донино', filter)).toBe(true)
+    expect(locationMatchesFilter('Московская область, д. Леоново', filter)).toBe(false)
+    expect(locationMatchesFilter('Пермский край, Пермь', filter)).toBe(false)
+    expect(locationMatchesFilter('', filter)).toBe(false)
+    expect(locationMatchesFilter('Москва, Раменское', '')).toBe(true)
   })
 })
 
