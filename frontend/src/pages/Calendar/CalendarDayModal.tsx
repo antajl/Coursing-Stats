@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { X, Star } from 'lucide-react'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   DISCIPLINE_BADGE,
@@ -13,6 +13,9 @@ import CalendarEventModal from './CalendarEventModal'
 
 interface CalendarDayModalProps {
   iso: string
+  /** Координаты клика (clientX/Y) — поповер открывается возле курсора */
+  x: number
+  y: number
   events: CalendarEvent[]
   favorites: Set<number>
   onToggleFavorite: (id: number) => void
@@ -27,12 +30,16 @@ function formatDayTitle(iso: string): string {
 
 export default function CalendarDayModal({
   iso,
+  x,
+  y,
   events,
   favorites,
   onToggleFavorite,
   onClose,
 }: CalendarDayModalProps) {
   const [selected, setSelected] = useState<CalendarEvent | null>(null)
+  const popRef = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -45,24 +52,38 @@ export default function CalendarDayModal({
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose, selected])
 
+  // Позиционируем поповер возле точки клика с клампом в viewport
+  useLayoutEffect(() => {
+    const el = popRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    let left = x + 14
+    let top = y + 14
+    if (left + rect.width > vw - 8) left = x - rect.width - 14
+    if (top + rect.height > vh - 8) top = y - rect.height - 14
+    left = Math.max(8, Math.min(left, vw - rect.width - 8))
+    top = Math.max(8, Math.min(top, vh - rect.height - 8))
+    setPos({ left, top })
+  }, [x, y, events.length])
+
   const sorted = useMemo(() => [...events].sort(compareEventsAsc), [events])
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-charcoal-950/75 px-0 sm:px-4"
-      onClick={onClose}
-      role="presentation"
-    >
+    <div className="fixed inset-0 z-[100]" onClick={onClose} role="presentation">
       <div
+        ref={popRef}
         role="dialog"
         aria-modal="true"
         aria-label={formatDayTitle(iso)}
-        className="w-full sm:max-w-md max-h-[80vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white shadow-xl"
+        style={pos ? { left: pos.left, top: pos.top } : { left: -9999, top: -9999 }}
+        className="fixed w-80 max-w-[calc(100vw-1rem)] max-h-[70vh] overflow-y-auto rounded-xl border border-old-money-200 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-old-money-200 px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-old-money-200 px-4 py-3">
           <div>
-            <h2 className="text-lg font-bold capitalize text-charcoal-900">
+            <h2 className="text-base font-bold capitalize text-charcoal-900">
               {formatDayTitle(iso)}
             </h2>
             <p className="mt-0.5 text-xs text-charcoal-500">
@@ -73,33 +94,52 @@ export default function CalendarDayModal({
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="shrink-0 rounded-full p-2 text-charcoal-500 hover:bg-camel-100 hover:text-charcoal-800"
+            className="shrink-0 rounded-full p-1.5 text-charcoal-500 hover:bg-camel-100 hover:text-charcoal-800"
           >
-            <X className="h-5 w-5" aria-hidden />
+            <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
 
         <ul className="divide-y divide-old-money-100">
           {sorted.map((event) => {
             const badge = DISCIPLINE_BADGE[getEventDiscipline(event)] ?? DISCIPLINE_BADGE.other
+            const isFav = favorites.has(event.id)
             return (
-              <li key={event.id}>
+              <li key={event.id} className="group relative">
                 <button
                   type="button"
                   onClick={() => setSelected(event)}
-                  className="flex w-full items-start gap-3 px-5 py-3.5 text-left transition-colors hover:bg-camel-50"
+                  className="block w-full px-4 py-3 pl-4 pr-9 text-left transition-colors hover:bg-camel-50"
                 >
-                  <span className={`mt-1 inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.bg} ${badge.text}`}>
-                    {badge.label}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold leading-snug text-charcoal-900">
-                      {getEventHeadline(event)}
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.bg} ${badge.text}`}>
+                      {badge.label}
                     </span>
-                    <span className="mt-0.5 block text-xs text-charcoal-500">
-                      {formatDateRange(event.date_start, event.date_end)}
-                    </span>
+                    {event.confirmed === 1 && (
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-forest-100 px-2 py-0.5 text-[11px] font-semibold text-forest-700">
+                        Утверждено
+                      </span>
+                    )}
                   </span>
+                  <span className="mt-1 block text-sm font-semibold leading-snug text-charcoal-900">
+                    {getEventHeadline(event)}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-charcoal-500">
+                    {formatDateRange(event.date_start, event.date_end)}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleFavorite(event.id)}
+                  aria-label={isFav ? 'Убрать из избранного' : 'В избранное'}
+                  aria-pressed={isFav}
+                  className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 transition-opacity ${
+                    isFav
+                      ? 'text-camel-600 opacity-100'
+                      : 'text-charcoal-300 opacity-100 hover:bg-camel-100 hover:text-camel-600 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100'
+                  }`}
+                >
+                  <Star className={`h-4 w-4 ${isFav ? 'fill-camel-500 text-camel-600' : ''}`} aria-hidden />
                 </button>
               </li>
             )

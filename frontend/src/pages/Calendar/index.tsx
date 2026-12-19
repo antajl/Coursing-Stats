@@ -27,7 +27,7 @@ export default function CalendarPage() {
   const requestedYear = yearParam && /^\d{4}$/.test(yearParam) ? Number(yearParam) : null
   const [disciplines, setDisciplines] = useState<Set<string>>(new Set())
   const [onlyFavorites, setOnlyFavorites] = useState(false)
-  const [selectedDay, setSelectedDay] = useState<string | null>(null)
+  const [selectedDay, setSelectedDay] = useState<{ iso: string; x: number; y: number } | null>(null)
 
   const { data: yearsData } = useYears()
   const years = useMemo(
@@ -72,7 +72,7 @@ export default function CalendarPage() {
   const months = useMemo(() => buildYearMonths(effectiveYear, filteredEvents), [effectiveYear, filteredEvents])
 
   const dayEvents = useMemo(
-    () => (selectedDay ? eventsOnDay(filteredEvents, selectedDay) : []),
+    () => (selectedDay ? eventsOnDay(filteredEvents, selectedDay.iso) : []),
     [selectedDay, filteredEvents],
   )
 
@@ -154,14 +154,16 @@ export default function CalendarPage() {
           <CalendarYearGrid
             months={months}
             events={filteredEvents}
-            onDayClick={setSelectedDay}
+            onDayClick={(iso, x, y) => setSelectedDay({ iso, x, y })}
           />
         )}
       </div>
 
       {selectedDay && dayEvents.length > 0 && (
         <CalendarDayModal
-          iso={selectedDay}
+          iso={selectedDay.iso}
+          x={selectedDay.x}
+          y={selectedDay.y}
           events={dayEvents}
           favorites={favorites}
           onToggleFavorite={toggle}

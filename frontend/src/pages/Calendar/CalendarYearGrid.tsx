@@ -22,7 +22,7 @@ function dayPieGradient(events: CalendarEvent[]): string {
 interface CalendarYearGridProps {
   months: CalendarMonth[]
   events: CalendarEvent[]
-  onDayClick: (iso: string) => void
+  onDayClick: (iso: string, x: number, y: number) => void
 }
 
 function DayCell({
@@ -32,7 +32,7 @@ function DayCell({
 }: {
   day: CalendarDay
   dayEvents: CalendarEvent[]
-  onDayClick: (iso: string) => void
+  onDayClick: (iso: string, x: number, y: number) => void
 }) {
   const hasEvents = dayEvents.length > 0
   if (!day.inMonth) {
@@ -42,7 +42,7 @@ function DayCell({
     <button
       type="button"
       disabled={!hasEvents}
-      onClick={() => hasEvents && onDayClick(day.iso)}
+      onClick={(e) => hasEvents && onDayClick(day.iso, e.clientX, e.clientY)}
       aria-label={hasEvents ? `${day.iso}: ${dayEvents.length} соб.` : undefined}
       className={`flex min-h-[44px] w-full flex-col items-center gap-0 rounded-sm px-0.5 py-0 text-center text-[10px] leading-tight transition-colors lg:min-h-[24px] ${
         day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''

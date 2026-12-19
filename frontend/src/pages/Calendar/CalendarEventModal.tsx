@@ -84,6 +84,11 @@ export default function CalendarEventModal({
                   Отменено
                 </span>
               )}
+              {event.confirmed === 1 && (
+                <span className="inline-flex items-center rounded-full bg-forest-100 px-2.5 py-0.5 text-xs font-semibold text-forest-700">
+                  Утверждено
+                </span>
+              )}
               {!future && hasResults && (
                 <span className="inline-flex items-center rounded-full bg-forest-100 px-2.5 py-0.5 text-xs font-semibold text-forest-700">
                   Есть результаты
