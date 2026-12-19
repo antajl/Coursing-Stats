@@ -50,17 +50,15 @@ function DayCell({
         hasEvents ? 'cursor-pointer hover:bg-camel-100/70' : 'cursor-default'
       }`}
     >
-      {hasEvents ? (
-        <span
-          className={`flex h-5 w-5 items-center justify-center rounded-full border-2 font-bold text-charcoal-900 ${dayRingColor(dayEvents)}`}
-        >
-          {day.date.getDate()}
-        </span>
-      ) : (
-        <span className={`font-medium ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
-          {day.date.getDate()}
-        </span>
-      )}
+      <span
+        className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold leading-none ${
+          hasEvents
+            ? `border-2 text-charcoal-900 ${dayRingColor(dayEvents)}`
+            : `font-medium ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`
+        }`}
+      >
+        {day.date.getDate()}
+      </span>
       {hasEvents && dayEvents.length > 1 && (
         <span className="text-[8px] font-semibold leading-none text-charcoal-400">
           {dayEvents.length}
