@@ -7,6 +7,7 @@ export interface CalendarDay {
   iso: string
   inMonth: boolean
   isToday: boolean
+  isPast: boolean
 }
 
 export interface CalendarMonth {
@@ -50,6 +51,7 @@ export function buildYearMonths(year: number, _events: CalendarEvent[] = []): Ca
         iso,
         inMonth: date.getMonth() === monthIndex,
         isToday: iso === today,
+        isPast: iso < today,
       })
     }
 

@@ -50,7 +50,7 @@ function DayCell({
         hasEvents ? 'cursor-pointer hover:bg-camel-100/70' : 'cursor-default'
       }`}
     >
-      <span className="flex h-5 w-5 items-center justify-center">
+      <span className={`flex h-5 w-5 items-center justify-center ${day.isPast && hasEvents ? 'opacity-50' : ''}`}>
         {hasEvents ? (
           <span
             className="flex h-5 w-5 items-center justify-center rounded-full p-[2.5px]"
@@ -61,7 +61,7 @@ function DayCell({
             </span>
           </span>
         ) : (
-          <span className={`text-[10px] font-medium leading-none ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
+          <span className={`text-[10px] font-medium leading-none ${day.isPast ? 'text-charcoal-300' : day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
             {day.date.getDate()}
           </span>
         )}
