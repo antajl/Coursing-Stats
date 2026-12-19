@@ -12,7 +12,8 @@ const DISCIPLINE_ORDER = ['coursing', 'bzmp', 'racing', 'other']
 
 const DONUT_R = 8
 const DONUT_C = 2 * Math.PI * DONUT_R
-const DONUT_OV_DEG = 3 // каждый сектор начинается на ~3° раньше — перекрытие швов
+const DONUT_OV_DEG = 3 // каждый сектор расширен на ~3° в обе стороны — швы перекрыты
+const APPROVAL_RING = { approved: '#3a3a3a', delayed: '#e11d48' } as const
 
 function dayDonutColors(events: CalendarEvent[]): string[] {
   const present = new Set(events.map(getEventDiscipline))
@@ -20,21 +21,21 @@ function dayDonutColors(events: CalendarEvent[]): string[] {
   return colors.length > 0 ? colors : [DISCIPLINE_HEX.other]
 }
 
-/** SVG-донат: сегменты с overlap (без hairline conic-gradient) + белый центр с нахлёстом. */
-function DayDonut({ events }: { events: CalendarEvent[] }) {
+/** SVG-донат: сегменты с overlap в обе стороны (без hairline) + прозрачный центр. */
+function DayDonut({ events, ringColor }: { events: CalendarEvent[]; ringColor?: string }) {
   const colors = dayDonutColors(events)
   const n = colors.length
   const step = 360 / n
   const ov = DONUT_OV_DEG
+  const arcDeg = step + 2 * ov
+  const arc = Math.min((arcDeg / 360) * DONUT_C, DONUT_C)
   return (
-    <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true">
+    <svg viewBox="-2 -2 24 24" className="h-5 w-5" aria-hidden="true">
+      {ringColor ? (
+        <circle cx="10" cy="10" r="10.55" fill="none" stroke={ringColor} strokeWidth="2" />
+      ) : null}
       {colors.map((c, i) => {
-        // Каждый сектор продлевается вперёд на ov (следующий перекрывает шов),
-        // последний — ровно до 360°, первый — ещё и назад: все видимые доли равны.
-        const startDeg = i === 0 ? -ov : i * step
-        const endDeg = i === n - 1 ? n * step : (i + 1) * step + ov
-        const arcDeg = endDeg - startDeg
-        const arc = (arcDeg / 360) * DONUT_C
+        const startDeg = i * step - ov
         const start = ((startDeg % 360) + 360) % 360
         const offset = DONUT_C * (1 - start / 360)
         return (
@@ -45,13 +46,12 @@ function DayDonut({ events }: { events: CalendarEvent[] }) {
             r={DONUT_R}
             fill="none"
             stroke={c}
-            strokeWidth="4"
-            strokeDasharray={`${arc} ${DONUT_C - arc}`}
-            strokeDashoffset={offset}
+            strokeWidth="3.4"
+            strokeDasharray={n === 1 ? undefined : `${arc} ${DONUT_C - arc}`}
+            strokeDashoffset={n === 1 ? undefined : offset}
           />
         )
       })}
-      <circle cx="10" cy="10" r="6.3" fill="#ffffff" />
     </svg>
   )
 }
@@ -73,9 +73,11 @@ function DayCell({
 }) {
   const hasEvents = dayEvents.length > 0
   const tones = dayEvents.map((e) => getApprovalBadge(e)?.tone)
-  const hasApproved = tones.includes('approved')
-  const hasDelayed = tones.includes('delayed')
-  const ringClass = hasDelayed ? 'ring-rose-600' : hasApproved ? 'ring-charcoal-800' : ''
+  const ringColor = tones.includes('delayed')
+    ? APPROVAL_RING.delayed
+    : tones.includes('approved')
+      ? APPROVAL_RING.approved
+      : undefined
   if (!day.inMonth) {
     return <div className="min-h-[44px] w-full lg:min-h-[24px]" aria-hidden="true" />
   }
@@ -93,10 +95,8 @@ function DayCell({
     >
       <span className={`flex h-5 w-5 items-center justify-center ${day.isPast && hasEvents ? 'opacity-50' : ''}`}>
         {hasEvents ? (
-          <span
-            className={`relative flex h-5 w-5 items-center justify-center rounded-full ${ringClass ? `ring-[3px] ${ringClass}` : ''}`}
-          >
-            <DayDonut events={dayEvents} />
+          <span className="relative flex h-5 w-5 items-center justify-center">
+            <DayDonut events={dayEvents} ringColor={ringColor} />
             <span className="absolute text-[10px] font-bold leading-none text-charcoal-900">
               {day.date.getDate()}
             </span>
