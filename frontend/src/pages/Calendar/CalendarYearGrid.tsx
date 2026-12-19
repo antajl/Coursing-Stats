@@ -33,7 +33,7 @@ function DayCell({
       className={`flex min-h-[44px] w-full flex-col items-center gap-0 rounded-sm px-0.5 py-0 text-center text-[10px] leading-tight transition-colors lg:min-h-[24px] ${
         day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''
       } ${
-        hasEvents ? 'cursor-pointer bg-camel-100/60 hover:bg-camel-100' : 'cursor-default'
+        hasEvents ? 'cursor-pointer hover:bg-camel-100/70' : 'cursor-default'
       }`}
     >
       <span className={`${hasEvents ? 'font-bold text-charcoal-900' : 'font-medium'} ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
