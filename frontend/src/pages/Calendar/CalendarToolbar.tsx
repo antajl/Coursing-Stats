@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight, Star } from 'lucide-react'
+import { Star } from 'lucide-react'
 import { DISCIPLINE_OPTIONS } from '../Events/EventsToolbar'
 import PageToolbar from '../../components/toolbar/PageToolbar'
 import ToolbarTip from '../../components/toolbar/ToolbarTip'
+import YearDropdown from '../../components/ui/YearDropdown'
 
 const DISCIPLINE_DOT: Record<string, string> = {
   coursing: 'bg-forest-500',
@@ -36,43 +37,20 @@ export default function CalendarToolbar({
   onToggleFavorites,
   favoritesCount,
 }: CalendarToolbarProps) {
-  const sortedYears = [...years].sort((a, b) => b - a)
-  const yearIndex = sortedYears.indexOf(year)
-  const pastYear = yearIndex >= 0 && yearIndex < sortedYears.length - 1 ? sortedYears[yearIndex + 1] : null
-  const futureYear = yearIndex > 0 ? sortedYears[yearIndex - 1] : null
+  const sortedYears = [...years].sort((a, b) => a - b)
 
   const filters = (
     <div className="w-full min-w-0">
       <div className="flex flex-wrap items-center gap-1.5 md:gap-2 w-full min-w-0">
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => pastYear != null && onYearChange(pastYear)}
-            disabled={pastYear == null}
-            aria-label="Предыдущий год"
-            className="inline-flex h-11 w-11 md:h-8 md:w-8 items-center justify-center rounded-full cs-glass-pill text-charcoal-700 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-default"
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden />
-          </button>
-          <select
-            value={year}
-            onChange={(e) => onYearChange(Number(e.target.value))}
-            aria-label="Год"
-            className="h-11 md:h-8 rounded-full border border-old-money-300 bg-white px-2.5 text-xs font-semibold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-camel-400 cursor-pointer"
-          >
-            {sortedYears.map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => futureYear != null && onYearChange(futureYear)}
-            disabled={futureYear == null}
-            aria-label="Следующий год"
-            className="inline-flex h-11 w-11 md:h-8 md:w-8 items-center justify-center rounded-full cs-glass-pill text-charcoal-700 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-default"
-          >
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </button>
+        <div className="shrink-0">
+          <YearDropdown
+            years={sortedYears}
+            selectedYear={String(year)}
+            onSelectYear={(y) => y && onYearChange(Number(y))}
+            showAllYears={false}
+            subtitle="Выберите год:"
+            width="240px"
+          />
         </div>
 
         <div className="h-5 w-px bg-old-money-300 shrink-0" aria-hidden="true" />
