@@ -59,11 +59,6 @@ function DayCell({
       >
         {day.date.getDate()}
       </span>
-      {hasEvents && dayEvents.length > 1 && (
-        <span className="text-[8px] font-semibold leading-none text-charcoal-400">
-          {dayEvents.length}
-        </span>
-      )}
     </button>
   )
 }
