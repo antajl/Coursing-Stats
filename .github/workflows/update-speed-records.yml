@@ -42,6 +42,10 @@ jobs:
         continue-on-error: true
         run: npx tsx backend/scripts/competitions/check-rkf-2027.ts --apply
 
+      - name: Check & sync RKF 2026 calendar statuses
+        continue-on-error: true
+        run: npx tsx backend/scripts/competitions/check-rkf-2027.ts --year 2026 --merge --apply
+
       - name: Validate Donino data integrity
         run: npx vitest run backend/tests/donino-records.test.ts
 
@@ -50,7 +54,7 @@ jobs:
         run: |
           git config --local user.email "antajl@yandex.ru"
           git config --local user.name "antajl"
-          for f in data/v1/donino/speed_records.json data/v1/donino/coursing_records.json data/v1/calendar/2027.json data/v1/calendar/2027-changelog.json; do
+          for f in data/v1/donino/speed_records.json data/v1/donino/coursing_records.json data/v1/calendar/2027.json data/v1/calendar/2027-changelog.json data/v1/calendar/2026.json data/v1/calendar/2026-changelog.json; do
             if [ -f "$f" ]; then
               git add "$f"
             fi
@@ -68,7 +72,7 @@ jobs:
       - name: Deploy updated records to S3 CDN
         if: steps.commit_data.outputs.has_changes == 'true'
         run: |
-          CHANGED=$(git diff-tree --no-commit-id --name-only -r HEAD -- data/v1/donino/ data/v1/calendar/2027.json data/v1/calendar/2027-changelog.json)
+          CHANGED=$(git diff-tree --no-commit-id --name-only -r HEAD -- data/v1/donino/ data/v1/calendar/2027.json data/v1/calendar/2027-changelog.json data/v1/calendar/2026.json data/v1/calendar/2026-changelog.json)
           for file in $CHANGED; do
             if [ -f "$file" ]; then
               echo "Uploading changed record file (gzip): $file"

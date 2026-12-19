@@ -43,7 +43,10 @@ interface CalendarEvent2027 {
   commission_status?: string | null;
   regulation_status?: string | null;
   commission_decision?: string | null;
+  approval_status?: ApprovalStatus | null;
 }
+
+type ApprovalStatus = 'APPROVED' | 'PENDING' | 'DELAYED' | 'REJECTED' | 'CANCELLED';
 
 interface CalendarChangelogEntry {
   date: string;
@@ -90,8 +93,8 @@ interface EventDiff {
 
 const SOURCE_URL = 'https://info.rkf.online/article/fb2b53ca-bdf2-5e35-bea2-2e973592e2d7';
 
-export async function resolveLatest2027AttachmentUrl(sourceUrl: string = SOURCE_URL): Promise<string> {
-  console.log(`[check-rkf-2027] Resolving latest 2027 attachment URL from ${sourceUrl}...`);
+export async function resolveLatestAttachmentUrl(sourceUrl: string = SOURCE_URL, year: number = 2027): Promise<string> {
+  console.log(`[check-rkf-2027] Resolving latest ${year} attachment URL from ${sourceUrl}...`);
   const res = await fetch(sourceUrl, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) CoursingStatsBot/1.0 (+https://coursing-stats.ru)',
@@ -104,25 +107,25 @@ export async function resolveLatest2027AttachmentUrl(sourceUrl: string = SOURCE_
 
   const html = await res.text();
 
-  // Pattern 1: header file icon title "Utility_National_2027*.xlsx"
-  const titleMatch = html.match(/href=["'](\/attachment\/[a-f0-9\-]+)["'][^>]*title=["'][^"']*Utility_National_2027/i);
+  // Pattern 1: header file icon title "Utility_National_{year}*.xlsx"
+  const titleMatch = html.match(new RegExp(`href=["'](/attachment/[a-f0-9\\-]+)["'][^>]*title=["'][^"']*Utility_National_${year}`, 'i'));
   if (titleMatch) {
     return `https://info.rkf.online${titleMatch[1]}`;
   }
 
-  // Pattern 2: section 2027 link "Национальные сертификатные состязания"
-  const secMatch = html.match(/<strong>2027<\/strong>[\s\S]*?href=["'](https?:\/\/info\.rkf\.online\/attachment\/[a-f0-9\-]+)["'][^>]*>Национальные сертификатные состязания/i);
+  // Pattern 2: section {year} link "Национальные сертификатные состязания"
+  const secMatch = html.match(new RegExp(`<strong>${year}</strong>[\\s\\S]*?href=["'](https?:\\/\\/info\\.rkf\\.online\\/attachment\\/[a-f0-9\\-]+)["'][^>]*>Национальные сертификатные состязания`, 'i'));
   if (secMatch) {
     return secMatch[1];
   }
 
-  // Pattern 3: any attachment right after 2027 header
-  const any2027Match = html.match(/<strong>2027<\/strong>[\s\S]*?href=["'](\/attachment\/[a-f0-9\-]+)["']/i);
-  if (any2027Match) {
-    return `https://info.rkf.online${any2027Match[1]}`;
+  // Pattern 3: any attachment right after {year} header
+  const anyYearMatch = html.match(new RegExp(`<strong>${year}</strong>[\\s\\S]*?href=["'](/attachment/[a-f0-9\\-]+)["']`, 'i'));
+  if (anyYearMatch) {
+    return `https://info.rkf.online${anyYearMatch[1]}`;
   }
 
-  throw new Error('Failed to resolve 2027 schedule attachment link from RKF article.');
+  throw new Error(`Failed to resolve ${year} schedule attachment link from RKF article.`);
 }
 
 const MONTH_NAMES: Record<string, string> = {
@@ -162,25 +165,35 @@ function normalizeText(text: string): string {
   return text.toLowerCase().replace(/ё/g, 'е').replace(/[«»"']/g, '').replace(/\s+/g, ' ').trim();
 }
 
-/**
- * confirmed=1 только при явном решении комиссии: «Принята…» в «Сводке»
- * или «утверждено комиссией» в примечаниях. «Задержана…» и пустой статус → 0.
- */
-function deriveConfirmed(summary: string | null | undefined, notes: string | null | undefined): number {
-  const s = (summary ?? '').toLowerCase();
-  const n = (notes ?? '').toLowerCase();
-  if (s.includes('задержан') || (!s.includes('принят') && n.includes('задержан'))) return 0;
-  if (s.includes('принят')) return 1;
-  if (n.includes('утвержден')) return 1;
-  return 0;
-}
-
 const STATUS_FIELD_LABELS: Record<string, string> = {
   confirmed: 'статус подтверждения',
+  approval_status: 'статус согласования',
   commission_status: 'сводка комиссии',
   regulation_status: 'статус регламента',
   commission_decision: 'решение комиссии',
 };
+
+/** Порт resolveApprovalStatus из apps/rkf-tracker/shared/parser.js (+ notes для «утверждено комиссией»). */
+function resolveApprovalStatus(
+  regulation: string | null | undefined,
+  summary: string | null | undefined,
+  decision: string | null | undefined,
+  notes: string | null | undefined,
+): ApprovalStatus {
+  const text = `${regulation ?? ''} ${summary ?? ''} ${decision ?? ''} ${notes ?? ''}`.toLowerCase();
+  if (text.includes('отклон') || text.includes('отказ')) return 'REJECTED';
+  if (text.includes('отмен')) return 'CANCELLED';
+  if (text.includes('задержан')) return 'DELAYED';
+  if (
+    text.includes('утвержден') ||
+    text.includes('принят') ||
+    text.includes('в графике') ||
+    text.includes('согласован')
+  ) {
+    return 'APPROVED';
+  }
+  return 'PENDING';
+}
 
 function parseRkfWorkbook(buffer: Buffer): RawRkfRow[] {
   const wb = XLSX.read(buffer, { type: 'buffer' });
@@ -247,6 +260,19 @@ function parseRkfWorkbook(buffer: Buffer): RawRkfRow[] {
   return rows;
 }
 
+function sheetFamily(sheetName: string): 'coursing' | 'running' | 'bzmp' {
+  if (sheetName === 'Курсинг борзых') return 'coursing';
+  if (sheetName === 'Бега за механической приманкой') return 'bzmp';
+  return 'running';
+}
+
+function eventFamily(e: CalendarEvent2027): 'coursing' | 'running' | 'bzmp' {
+  const text = normalizeText(`${e.title} ${e.competition_type} ${e.competition_kind} ${e.rank_label}`);
+  if (text.includes('курсинг')) return 'coursing';
+  if (text.includes('механическ') || text.includes('бзмп')) return 'bzmp';
+  return 'running';
+}
+
 function computeDiff(currentEvents: CalendarEvent2027[], rkfRows: RawRkfRow[]): EventDiff {
   const diff: EventDiff = {
     added: [],
@@ -291,6 +317,24 @@ function computeDiff(currentEvents: CalendarEvent2027[], rkfRows: RawRkfRow[]): 
       matched = currentEvents.find(
         (e) => !matchedEventIds.has(e.id) && e.date_start === row.dateStart && normalizeText(e.host_club) === normClub
       );
+    }
+
+    // Fallback: same date + same rank + same discipline family.
+    // Club names differ between the national file and the results archive
+    // (e.g. 'ОООК КЦ «Элита»' vs 'ОООК «Кинологический центр «Элита»'),
+    // but date+rank+discipline is unique enough to avoid wrong merges.
+    if (!matched) {
+      const family = sheetFamily(row.sheetName);
+      const candidates = currentEvents.filter(
+        (e) =>
+          !matchedEventIds.has(e.id) &&
+          e.date_start === row.dateStart &&
+          normalizeText(e.competition_kind) === normRank &&
+          eventFamily(e) === family
+      );
+      if (candidates.length === 1) {
+        matched = candidates[0];
+      }
     }
 
     if (!matched) {
@@ -340,11 +384,13 @@ function computeDiff(currentEvents: CalendarEvent2027[], rkfRows: RawRkfRow[]): 
     }
 
     // Commission/regulation status fields (cols 9, 11, 12 + derived confirmed)
+    const approvalStatus = resolveApprovalStatus(row.regulation, row.summary, row.decision, row.notes);
     const statusUpdates: Record<string, unknown> = {
+      approval_status: approvalStatus,
       commission_status: row.summary || null,
       regulation_status: row.regulation || null,
       commission_decision: row.decision || null,
-      confirmed: deriveConfirmed(row.summary, row.notes),
+      confirmed: approvalStatus === 'APPROVED' ? 1 : 0,
     };
     const diffs: string[] = [];
     for (const [key, next] of Object.entries(statusUpdates)) {
@@ -380,9 +426,9 @@ function hasAnyChanges(diff: EventDiff): boolean {
   );
 }
 
-function formatTelegramAlert(diff: EventDiff, totalRows: number): string {
+function formatTelegramAlert(diff: EventDiff, totalRows: number, year: number): string {
   const parts: string[] = [];
-  parts.push('<b>Обновление календарного плана РКФ 2027</b>\n');
+  parts.push(`<b>Обновление календарного плана РКФ ${year}</b>\n`);
   parts.push(`В официальном файле РКФ обнаружены изменения (всего стартов в плане: <b>${totalRows}</b>):`);
 
   const summaryItems: string[] = [];
@@ -425,7 +471,7 @@ function formatTelegramAlert(diff: EventDiff, totalRows: number): string {
   }
 
   parts.push('</blockquote>\n');
-  parts.push('Для применения запустите: <code>yarn check-rkf-2027 --apply</code>');
+  parts.push(`Для применения запустите: <code>yarn check-rkf-2027 --apply</code>`);
   return parts.join('\n');
 }
 
@@ -458,20 +504,40 @@ async function sendTelegramMessage(token: string, chatId: string, text: string):
 async function main() {
   const isForce = process.argv.includes('--force');
   const isApply = process.argv.includes('--apply');
+  const enrichOnly = process.argv.includes('--enrich-only') || process.argv.includes('--merge');
+  const yearArg = process.argv.find((a) => a.startsWith('--year='))?.split('=')[1]
+    ?? (process.argv.includes('--year') ? process.argv[process.argv.indexOf('--year') + 1] : undefined);
+  const YEAR = yearArg ? Number(yearArg) : 2027;
+  if (!Number.isInteger(YEAR) || YEAR < 2000 || YEAR > 2100) {
+    throw new Error(`Invalid --year value: ${yearArg}`);
+  }
 
-  const changelogPath = path.join(process.cwd(), 'data/v1/calendar/2027-changelog.json');
-  const calendarPath = path.join(process.cwd(), 'data/v1/calendar/2027.json');
-  const frontendChangelogPath = path.join(process.cwd(), 'frontend/public/data/v1/calendar/2027-changelog.json');
-  const frontendCalendarPath = path.join(process.cwd(), 'frontend/public/data/v1/calendar/2027.json');
+  const changelogPath = path.join(process.cwd(), `data/v1/calendar/${YEAR}-changelog.json`);
+  const calendarPath = path.join(process.cwd(), `data/v1/calendar/${YEAR}.json`);
+  const frontendChangelogPath = path.join(process.cwd(), `frontend/public/data/v1/calendar/${YEAR}-changelog.json`);
+  const frontendCalendarPath = path.join(process.cwd(), `frontend/public/data/v1/calendar/${YEAR}.json`);
 
-  if (!fs.existsSync(changelogPath) || !fs.existsSync(calendarPath)) {
-    throw new Error('Required calendar or changelog files not found.');
+  if (!fs.existsSync(calendarPath)) {
+    throw new Error(`Required calendar file not found: ${calendarPath}`);
+  }
+  if (!fs.existsSync(changelogPath)) {
+    const skeleton: CalendarChangelog = {
+      schema: 'coursing-stats/calendar-changelog-v1',
+      season: YEAR,
+      source_url: SOURCE_URL,
+      attachment_url: '',
+      last_checked_at: '',
+      source_sha256: '',
+      entries: [],
+    };
+    fs.writeFileSync(changelogPath, JSON.stringify(skeleton, null, 2), 'utf-8');
+    console.log(`[check-rkf-2027] Created missing changelog: ${changelogPath}`);
   }
 
   const changelog: CalendarChangelog = JSON.parse(fs.readFileSync(changelogPath, 'utf-8'));
   const calendarData: { events: CalendarEvent2027[] } = JSON.parse(fs.readFileSync(calendarPath, 'utf-8'));
 
-  const attachmentUrl = await resolveLatest2027AttachmentUrl(SOURCE_URL);
+  const attachmentUrl = await resolveLatestAttachmentUrl(SOURCE_URL, YEAR);
   console.log(`[check-rkf-2027] Fetching RKF attachment: ${attachmentUrl}`);
   const res = await fetch(attachmentUrl, {
     headers: {
@@ -500,6 +566,17 @@ async function main() {
   console.log(`[check-rkf-2027] Parsed ${rawRows.length} competition rows from RKF workbook.`);
 
   const diff = computeDiff(calendarData.events, rawRows);
+  if (enrichOnly) {
+    // Прошлые годы: национальный файл — подмножество календаря.
+    // Добавляем недостающие события плана и обновляем статусы комиссии,
+    // но НИКОГДА не удаляем и не перезаписываем существующие события
+    // (они могут содержать данные архива результатов).
+    diff.removed.length = 0;
+    diff.dateChanges.length = 0;
+    diff.notesChanges.length = 0;
+    diff.locationChanges.length = 0;
+    diff.rulesAdded.length = 0;
+  }
   const hasDiffs = hasAnyChanges(diff);
 
   if (!hasDiffs) {
@@ -517,7 +594,7 @@ async function main() {
     return;
   }
 
-  console.log('[check-rkf-2027] Found differences in 2027 calendar:');
+  console.log(`[check-rkf-2027] Found differences in ${YEAR} calendar:`);
   console.log(`  Added: ${diff.added.length}`);
   console.log(`  Removed: ${diff.removed.length}`);
   console.log(`  Date changes: ${diff.dateChanges.length}`);
@@ -526,7 +603,7 @@ async function main() {
   console.log(`  Rules added: ${diff.rulesAdded.length}`);
   console.log(`  Commission status changes: ${diff.statusChanges.length}`);
 
-  const tgMessage = formatTelegramAlert(diff, rawRows.length);
+  const tgMessage = formatTelegramAlert(diff, rawRows.length, YEAR);
   console.log('\n--- Telegram Alert Preview ---');
   console.log(tgMessage);
   console.log('------------------------------\n');
@@ -583,7 +660,7 @@ async function main() {
       const m = added.dateStart.split('-')[1] || '01';
       const newEvent: CalendarEvent2027 = {
         id: maxId,
-        year: 2027,
+        year: YEAR,
         month: MONTH_NAMES[m] || '01-январь',
         date_start: added.dateStart,
         date_end: added.dateEnd,
@@ -598,7 +675,8 @@ async function main() {
         location: added.location,
         results_url: null,
         catalog_url: null,
-        confirmed: deriveConfirmed(added.summary, added.notes),
+        confirmed: resolveApprovalStatus(added.regulation, added.summary, added.decision, added.notes) === 'APPROVED' ? 1 : 0,
+        approval_status: resolveApprovalStatus(added.regulation, added.summary, added.decision, added.notes),
         commission_status: added.summary || null,
         regulation_status: added.regulation || null,
         commission_decision: added.decision || null,
@@ -635,7 +713,7 @@ async function main() {
     changelog.entries.unshift({
       date: todayIso,
       version: newVersion,
-      title: `Обновление утвержденного плана РКФ (${todayIso})`,
+      title: `Обновление утвержденного плана РКФ ${YEAR} (${todayIso})`,
       summary: `Синхронизация с официальным реестром РКФ. Изменений: ${changeList.length}.`,
       changes: changeList,
     });
