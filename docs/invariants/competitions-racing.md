@@ -34,7 +34,7 @@ description: Правила спортивных соревнований: пр�
 - Two sport ratings (L123-L126)
 - Elo removed (L127-L130)
 - Sport Title 3-Tier Hierarchy (L131-L134)
-- Future Competitions Calendar Invariant (L135-L141)
+- Future Competitions Calendar Invariant (L135-L148)
 - Mobile Competition Protocol & Seamless Group Density (L142-L145)
 - Mobile Protocol Awards & Certificate Visibility (L146-L149)
 - Protocol toolbar & documents (L150-L153)
@@ -139,6 +139,12 @@ medals ≠ CS points — never merge
 
 #### RKF Calendar Attachment Dynamic Resolution
 Файлы утвержденного плана состязаний на портале `info.rkf.online` (статья `https://info.rkf.online/article/fb2b53ca-bdf2-5e35-bea2-2e973592e2d7`) перевыкладываются спорткомитетом РКФ с удалением старого UUID аттачмента (старый файл возвращает HTTP 404). Запрещено жестко хардкодить прямой URL аттачмента в скриптах мониторинга: URL обязан динамически извлекаться перед скачиванием (`resolveLatest2027AttachmentUrl` в `check-rkf-2027.ts`) по постоянному URL статьи РКФ, сопоставляя паттерн заголовка `Utility_National_2027` и блок `<strong>2027</strong>`.
+
+#### Sport Calendar Page (`/calendar`) & RKF Sync Apply Contract
+
+1. **Страница `/calendar`** (`frontend/src/pages/Calendar/`, lazy-чанк): годовая сетка 12 мини-месяцев по `data/v1/calendar/{year}.json` через `useEvents(year)` + `useYears()` (годы из `indexes/years.json`, диапазон 2015–2027). Прошлые события ведут на `/event/:id`, будущие — модалка деталей + избранное в `localStorage` (`cs-calendar-favorites`, `useCalendarFavorites.ts`).
+2. **UI-конвенции страницы:** сквозные вкладки `MobileSubNavTabs` с `activeTab="calendar"` (остальные ведут на `/competitions/{tab}/2026/`, «Конструктор» → `/protocol-builder/`); тулбар строго через `PageToolbar bare` + `YearDropdown` (без «Все года», годы по возрастанию) и пилюли дисциплин в single-select семантике архива (пустой фильтр = все дисциплины; `other` — обычная опция); обе модалки (`CalendarDayModal`, `CalendarEventModal`) рендерятся через `createPortal(..., document.body)` — иначе их перекрывают зимние snow-слои (см. ui-design → Page Shell). День-модалка показывает все события, покрывающие дату (многодневные дублируются на каждом дне диапазона).
+3. **`check-rkf-2027.ts --apply` — полный контракт синка:** применяет добавленные/удалённые/изменённые (даты, локации, регламент, статус) события из официального XLSX РКФ, пересчитывает `2027.json` + `2027-changelog.json` (версия +0.1, `source_sha256`, `attachment_url`) и зеркалит в `frontend/public/data/v1/calendar/`. Удалённые из плана РКФ события обязаны физически удаляться из `events[]` (а не только отражаться в changelog); ежедневный прогон — GitHub Action `update-speed-records.yml` (2 раза в день, Telegram-алерт при настроенных `TELEGRAM_BOT_TOKEN`/`TELEGRAM_ADMIN_CHAT_ID`).
 
 ### Mobile Competition Protocol & Seamless Group Density
 
