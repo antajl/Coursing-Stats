@@ -32,7 +32,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1403,
@@ -61,7 +62,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1401,
@@ -90,7 +92,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1404,
@@ -119,7 +122,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1438,
@@ -148,7 +152,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1405,
@@ -177,7 +182,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1445,
@@ -208,7 +214,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1447,
@@ -239,7 +246,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1451,
@@ -270,7 +278,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1462,
@@ -301,7 +310,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1464,
@@ -332,7 +342,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1424,
@@ -361,7 +372,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1425,
@@ -390,7 +402,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1461,
@@ -421,7 +434,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1444,
@@ -452,7 +466,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1406,
@@ -481,7 +496,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1443,
@@ -512,7 +528,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1439,
@@ -538,7 +555,11 @@
       "result_count": 0,
       "participants_count": 0,
       "results_pdf_url": null,
-      "notes": "утверждено комиссией"
+      "notes": "утверждено комиссией",
+      "approval_status": "APPROVED",
+      "commission_status": null,
+      "regulation_status": null,
+      "commission_decision": null
     },
     {
       "id": 1442,
@@ -564,7 +585,11 @@
       "result_count": 0,
       "participants_count": 0,
       "results_pdf_url": null,
-      "notes": "утверждено комисией"
+      "notes": "утверждено комисией",
+      "approval_status": "APPROVED",
+      "commission_status": null,
+      "regulation_status": null,
+      "commission_decision": null
     },
     {
       "id": 1432,
@@ -593,7 +618,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1431,
@@ -622,7 +648,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1434,
@@ -651,7 +678,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1433,
@@ -680,7 +708,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1430,
@@ -709,7 +738,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1427,
@@ -738,7 +768,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1426,
@@ -767,7 +798,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1429,
@@ -796,7 +828,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1428,
@@ -825,7 +858,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1449,
@@ -856,7 +890,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1450,
@@ -887,7 +922,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1452,
@@ -918,7 +954,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1453,
@@ -949,7 +986,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1454,
@@ -980,7 +1018,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1455,
@@ -1011,7 +1050,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1456,
@@ -1042,7 +1082,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1457,
@@ -1073,7 +1114,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1458,
@@ -1104,7 +1146,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1446,
@@ -1135,7 +1178,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1440,
@@ -1164,7 +1208,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1407,
@@ -1193,7 +1238,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1435,
@@ -1219,7 +1265,11 @@
       "result_count": 0,
       "participants_count": 0,
       "results_pdf_url": null,
-      "notes": "утверждено комиссией, изменение дат"
+      "notes": "утверждено комиссией, изменение дат",
+      "approval_status": "APPROVED",
+      "commission_status": null,
+      "regulation_status": null,
+      "commission_decision": null
     },
     {
       "id": 1459,
@@ -1250,7 +1300,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1463,
@@ -1281,7 +1332,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1436,
@@ -1307,7 +1359,11 @@
       "result_count": 0,
       "participants_count": 0,
       "results_pdf_url": null,
-      "notes": "утверждено комиссией"
+      "notes": "утверждено комиссией",
+      "approval_status": "APPROVED",
+      "commission_status": null,
+      "regulation_status": null,
+      "commission_decision": null
     },
     {
       "id": 1408,
@@ -1336,7 +1392,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1437,
@@ -1365,7 +1422,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1460,
@@ -1396,7 +1454,8 @@
       "rules_url": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1448,
@@ -1424,7 +1483,11 @@
       "results_pdf_url": null,
       "notes": "утверждено комиссией",
       "rules_file": null,
-      "rules_url": null
+      "rules_url": null,
+      "approval_status": "APPROVED",
+      "commission_status": null,
+      "regulation_status": null,
+      "commission_decision": null
     },
     {
       "id": 1441,
@@ -1453,7 +1516,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1409,
@@ -1482,7 +1546,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1417,
@@ -1508,7 +1573,11 @@
       "result_count": 0,
       "participants_count": 0,
       "results_pdf_url": null,
-      "notes": "утверждено комисией"
+      "notes": "утверждено комисией",
+      "approval_status": "APPROVED",
+      "commission_status": null,
+      "regulation_status": null,
+      "commission_decision": null
     },
     {
       "id": 1423,
@@ -1537,7 +1606,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1422,
@@ -1566,7 +1636,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     },
     {
       "id": 1421,
@@ -1595,7 +1666,8 @@
       "notes": null,
       "commission_status": null,
       "regulation_status": null,
-      "commission_decision": null
+      "commission_decision": null,
+      "approval_status": "PENDING"
     }
   ]
 }
