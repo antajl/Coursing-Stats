@@ -1,15 +1,20 @@
-import { useMemo, useState, type CSSProperties } from 'react'
-import { ArrowLeft, Star, Check, Clock, Hourglass, Ban } from 'lucide-react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, Star, Check, Clock, Hourglass, Ban, ChevronDown, ExternalLink } from 'lucide-react'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   DISCIPLINE_BADGE,
   compareEventsAsc,
+  formatCompetitionJudgesWithRoles,
   formatDateRange,
   getEventDiscipline,
   getEventHeadline,
+  getEventMeta,
+  isEventCancelled,
 } from '../Events/eventListUtils'
 import {
   WEEKDAY_HEADERS,
+  eventHasResults,
   eventLocation,
   eventsOnDay,
   getApprovalBadge,
@@ -17,7 +22,6 @@ import {
   type CalendarMonth,
 } from './calendarUtils'
 import { DayCell } from './CalendarDayCell'
-import CalendarEventModal from './CalendarEventModal'
 
 const APPROVAL_STYLE: Record<ApprovalBadgeTone, { text: string; icon: typeof Check }> = {
   approved: { text: 'text-forest-700', icon: Check },
@@ -40,6 +44,77 @@ function formatDayTitle(iso: string): string {
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' })
 }
 
+function InfoRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex gap-3 text-sm">
+      <span className="w-32 shrink-0 text-charcoal-500">{label}</span>
+      <span className="min-w-0 text-charcoal-800">{children}</span>
+    </div>
+  )
+}
+
+/** Инлайн-детали события (спойлер) — тот же набор полей, что в CalendarEventModal. */
+function EventDetails({ event }: { event: CalendarEvent }) {
+  const judgesText = formatCompetitionJudgesWithRoles(event.judges)
+  const meta = getEventMeta(event)
+  const extLinks = [
+    event.results_url && { href: event.results_url, label: 'Результаты (внешние)' },
+    event.catalog_url && { href: event.catalog_url, label: 'Каталог РКФ' },
+    event.rules_url && { href: event.rules_url, label: 'Положение' },
+  ].filter(Boolean) as { href: string; label: string }[]
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <InfoRow label="Даты">{formatDateRange(event.date_start, event.date_end)}</InfoRow>
+        {meta && <InfoRow label="Место">{meta}</InfoRow>}
+        {event.region && event.region !== meta && <InfoRow label="Регион">{event.region}</InfoRow>}
+        {judgesText && <InfoRow label="Судьи">{judgesText}</InfoRow>}
+        {typeof event.participants_count === 'number' && event.participants_count > 0 && (
+          <InfoRow label="Участники">{event.participants_count}</InfoRow>
+        )}
+        {typeof event.result_count === 'number' && event.result_count > 0 && (
+          <InfoRow label="Результатов">{event.result_count}</InfoRow>
+        )}
+        {event.commission_status && <InfoRow label="Статус комиссии">{event.commission_status}</InfoRow>}
+        {event.commission_decision && <InfoRow label="Решение комиссии">{event.commission_decision}</InfoRow>}
+        {event.regulation_status && <InfoRow label="Регламент">{event.regulation_status}</InfoRow>}
+        {event.notes && <InfoRow label="Заметки">{event.notes}</InfoRow>}
+      </div>
+
+      {(extLinks.length > 0 || eventHasResults(event)) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {eventHasResults(event) && (
+            <Link
+              to={`/event/${event.id}/`}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-forest-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-forest-800"
+            >
+              Результаты
+            </Link>
+          )}
+          {extLinks.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-camel-300 px-3 py-1.5 text-xs font-semibold text-camel-800 hover:bg-camel-50"
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+              {l.label}
+            </a>
+          ))}
+        </div>
+      )}
+      {isEventCancelled(event) && (
+        <span className="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+          Отменено
+        </span>
+      )}
+    </div>
+  )
+}
+
 export default function CalendarMonthPanel({
   month,
   events,
@@ -47,7 +122,7 @@ export default function CalendarMonthPanel({
   onToggleFavorite,
   onBack,
 }: CalendarMonthPanelProps) {
-  const [selected, setSelected] = useState<CalendarEvent | null>(null)
+  const [expandedId, setExpandedId] = useState<number | null>(null)
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const sorted = useMemo(() => [...events].sort(compareEventsAsc), [events])
   const listEvents = useMemo(
@@ -137,7 +212,8 @@ export default function CalendarMonthPanel({
               <li key={event.id} className="group relative">
                 <button
                   type="button"
-                  onClick={() => setSelected(event)}
+                  onClick={() => setExpandedId((cur) => (cur === event.id ? null : event.id))}
+                  aria-expanded={expandedId === event.id}
                   className="block w-full px-4 py-2.5 pr-9 text-left transition-colors hover:bg-camel-50"
                 >
                   <span className="flex flex-wrap items-center gap-1.5">
@@ -164,7 +240,16 @@ export default function CalendarMonthPanel({
                   {place && (
                     <span className="mt-0.5 block truncate text-xs text-charcoal-500">{place}</span>
                   )}
+                  <ChevronDown
+                    className={`absolute right-9 top-1/2 h-4 w-4 -translate-y-1/2 text-charcoal-400 transition-transform ${expandedId === event.id ? 'rotate-180' : ''}`}
+                    aria-hidden
+                  />
                 </button>
+                {expandedId === event.id && (
+                  <div className="border-t border-old-money-100 bg-camel-50/60 px-4 py-3">
+                    <EventDetails event={event} />
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => onToggleFavorite(event.id)}
@@ -185,14 +270,6 @@ export default function CalendarMonthPanel({
         </div>
       </div>
 
-      {selected && (
-        <CalendarEventModal
-          event={selected}
-          isFavorite={favorites.has(selected.id)}
-          onToggleFavorite={onToggleFavorite}
-          onClose={() => setSelected(null)}
-        />
-      )}
     </section>
   )
 }
