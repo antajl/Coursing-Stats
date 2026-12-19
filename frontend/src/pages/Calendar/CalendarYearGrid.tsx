@@ -10,13 +10,50 @@ const DISCIPLINE_HEX: Record<string, string> = {
 }
 const DISCIPLINE_ORDER = ['coursing', 'bzmp', 'racing', 'other']
 
-function dayPieGradient(events: CalendarEvent[]): string {
+const DONUT_R = 8
+const DONUT_C = 2 * Math.PI * DONUT_R
+const DONUT_OV_DEG = 3 // каждый сектор начинается на ~3° раньше — перекрытие швов
+
+function dayDonutColors(events: CalendarEvent[]): string[] {
   const present = new Set(events.map(getEventDiscipline))
   const colors = DISCIPLINE_ORDER.filter((d) => present.has(d)).map((d) => DISCIPLINE_HEX[d])
-  if (colors.length === 0) return DISCIPLINE_HEX.other
-  const step = 100 / colors.length
-  const stops = colors.map((c, i) => `${c} ${i * step}% ${(i + 1) * step}%`)
-  return `conic-gradient(${stops.join(', ')})`
+  return colors.length > 0 ? colors : [DISCIPLINE_HEX.other]
+}
+
+/** SVG-донат: сегменты с overlap (без hairline conic-gradient) + белый центр с нахлёстом. */
+function DayDonut({ events }: { events: CalendarEvent[] }) {
+  const colors = dayDonutColors(events)
+  const n = colors.length
+  const step = 360 / n
+  const ov = DONUT_OV_DEG
+  return (
+    <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true">
+      {colors.map((c, i) => {
+        // Каждый сектор продлевается вперёд на ov (следующий перекрывает шов),
+        // последний — ровно до 360°, первый — ещё и назад: все видимые доли равны.
+        const startDeg = i === 0 ? -ov : i * step
+        const endDeg = i === n - 1 ? n * step : (i + 1) * step + ov
+        const arcDeg = endDeg - startDeg
+        const arc = (arcDeg / 360) * DONUT_C
+        const start = ((startDeg % 360) + 360) % 360
+        const offset = DONUT_C * (1 - start / 360)
+        return (
+          <circle
+            key={i}
+            cx="10"
+            cy="10"
+            r={DONUT_R}
+            fill="none"
+            stroke={c}
+            strokeWidth="4"
+            strokeDasharray={`${arc} ${DONUT_C - arc}`}
+            strokeDashoffset={offset}
+          />
+        )
+      })}
+      <circle cx="10" cy="10" r="6.3" fill="#ffffff" />
+    </svg>
+  )
 }
 
 interface CalendarYearGridProps {
@@ -58,13 +95,9 @@ function DayCell({
         {hasEvents ? (
           <span
             className={`relative flex h-5 w-5 items-center justify-center rounded-full ${ringClass ? `ring-[3px] ${ringClass}` : ''}`}
-            style={{
-              // Белая «дырка» — радиальный слой поверх conic-градиента на том же
-              // элементе: нет отдельного кружка → нет антиалиасной светлой кромки.
-              background: `radial-gradient(circle closest-side, #ffffff 0 64%, rgba(255,255,255,0) 68%), ${dayPieGradient(dayEvents)}`,
-            }}
           >
-            <span className="text-[10px] font-bold leading-none text-charcoal-900">
+            <DayDonut events={dayEvents} />
+            <span className="absolute text-[10px] font-bold leading-none text-charcoal-900">
               {day.date.getDate()}
             </span>
           </span>
