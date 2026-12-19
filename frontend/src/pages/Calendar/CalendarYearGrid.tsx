@@ -1,6 +1,23 @@
 import { useMemo } from 'react'
-import type { CalendarEvent } from '../Events/eventListUtils'
+import { getEventDiscipline, type CalendarEvent } from '../Events/eventListUtils'
 import { WEEKDAY_HEADERS, type CalendarDay, type CalendarMonth } from './calendarUtils'
+
+const DAY_RING_COLOR: Record<string, string> = {
+  coursing: 'border-forest-400',
+  bzmp: 'border-blue-500',
+  racing: 'border-rose-400',
+  other: 'border-amber-400',
+  mixed: 'border-charcoal-300',
+}
+
+function dayRingColor(events: CalendarEvent[]): string {
+  const disciplines = new Set(events.map(getEventDiscipline))
+  if (disciplines.size === 1) {
+    const d = [...disciplines][0]
+    return DAY_RING_COLOR[d] ?? DAY_RING_COLOR.mixed
+  }
+  return DAY_RING_COLOR.mixed
+}
 
 interface CalendarYearGridProps {
   months: CalendarMonth[]
@@ -33,9 +50,17 @@ function DayCell({
         hasEvents ? 'cursor-pointer hover:bg-camel-100/70' : 'cursor-default'
       }`}
     >
-      <span className={`${hasEvents ? 'font-bold text-charcoal-900' : 'font-medium'} ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
-        {day.date.getDate()}
-      </span>
+      {hasEvents ? (
+        <span
+          className={`flex h-5 w-5 items-center justify-center rounded-full border-2 font-bold text-charcoal-900 ${dayRingColor(dayEvents)}`}
+        >
+          {day.date.getDate()}
+        </span>
+      ) : (
+        <span className={`font-medium ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
+          {day.date.getDate()}
+        </span>
+      )}
       {hasEvents && dayEvents.length > 1 && (
         <span className="text-[8px] font-semibold leading-none text-charcoal-400">
           {dayEvents.length}
