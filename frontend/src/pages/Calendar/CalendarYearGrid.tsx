@@ -35,6 +35,7 @@ function DayCell({
   onDayClick: (iso: string, x: number, y: number) => void
 }) {
   const hasEvents = dayEvents.length > 0
+  const hasApproved = dayEvents.some((e) => e.confirmed === 1)
   if (!day.inMonth) {
     return <div className="min-h-[44px] w-full lg:min-h-[24px]" aria-hidden="true" />
   }
@@ -53,7 +54,7 @@ function DayCell({
       <span className={`flex h-5 w-5 items-center justify-center ${day.isPast && hasEvents ? 'opacity-50' : ''}`}>
         {hasEvents ? (
           <span
-            className="flex h-5 w-5 items-center justify-center rounded-full p-[2.5px]"
+            className={`flex h-5 w-5 items-center justify-center rounded-full p-[2.5px] ${hasApproved ? 'ring-2 ring-forest-600' : ''}`}
             style={{ background: dayPieGradient(dayEvents) }}
           >
             <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-[10px] font-bold leading-none text-charcoal-900">
