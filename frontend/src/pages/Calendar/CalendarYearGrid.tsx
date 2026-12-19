@@ -57,10 +57,10 @@ function DayCell({
       <span className={`flex h-5 w-5 items-center justify-center ${day.isPast && hasEvents ? 'opacity-50' : ''}`}>
         {hasEvents ? (
           <span
-            className={`flex h-5 w-5 items-center justify-center rounded-full p-[2.5px] ${ringClass ? `ring-[3px] ${ringClass}` : ''}`}
+            className={`relative flex h-5 w-5 items-center justify-center rounded-full ${ringClass ? `ring-[3px] ${ringClass}` : ''}`}
             style={{ background: dayPieGradient(dayEvents) }}
           >
-            <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-[10px] font-bold leading-none text-charcoal-900">
+            <span className="absolute inset-[3px] flex h-auto w-auto items-center justify-center rounded-full bg-white text-[10px] font-bold leading-none text-charcoal-900">
               {day.date.getDate()}
             </span>
           </span>
