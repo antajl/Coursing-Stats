@@ -61,11 +61,11 @@ export function formatPeriodLabel(
  * Sorts years strictly chronologically (ascending, earliest first: 2015 -> 2026).
  * Ensures deduplication and ignores invalid/non-numeric values.
  */
-export function sortYearsChronologically(years: (string | number)[]): string[] {
+export function sortYearsChronologically(years: (string | number)[], maxYear = 2026): string[] {
   const numeric = years
     .map(String)
     .map((y) => y.trim())
-    .filter((y) => y && !isNaN(Number(y)) && Number(y) <= 2026)
+    .filter((y) => y && !isNaN(Number(y)) && Number(y) <= maxYear)
   const unique = Array.from(new Set(numeric))
   return unique.sort((a, b) => Number(a) - Number(b))
 }

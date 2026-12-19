@@ -50,6 +50,7 @@ export default function CalendarToolbar({
             showAllYears={false}
             subtitle="Выберите год:"
             width="240px"
+            maxYear={2100}
           />
         </div>
 

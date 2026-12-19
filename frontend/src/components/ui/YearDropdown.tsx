@@ -32,6 +32,8 @@ export interface YearDropdownProps {
   showAllYears?: boolean
   /** Sort order of years in grid: 'asc' (2015->2026, default like in Archive) or 'desc' (2026->2015) */
   sortOrder?: 'asc' | 'desc'
+  /** Upper bound for listed years (default 2026 — seasons with results). Pass higher for future-data pages like /calendar */
+  maxYear?: number
   /** Controlled open state */
   isOpen?: boolean
   /** Controlled open change handler */
@@ -52,6 +54,7 @@ export default function YearDropdown({
   subtitle = 'Выберите сезон:',
   showAllYears = true,
   sortOrder = 'asc',
+  maxYear,
   isOpen: controlledIsOpen,
   onOpenChange: controlledOnOpenChange,
 }: YearDropdownProps) {
@@ -74,10 +77,10 @@ export default function YearDropdown({
 
   // Chronological list of years (2015 -> 2026 by default)
   const displayYears = useMemo(() => {
-    const list = sortYearsChronologically(years)
+    const list = sortYearsChronologically(years, maxYear ?? 2026)
     const sorted = sortOrder === 'desc' ? [...list].reverse() : list
     return sorted.length > 0 ? sorted : [currentSeason || '2026']
-  }, [years, sortOrder, currentSeason])
+  }, [years, sortOrder, currentSeason, maxYear])
 
   const isNonDefault =
     Boolean(selectedYear) && selectedYear !== currentSeason
