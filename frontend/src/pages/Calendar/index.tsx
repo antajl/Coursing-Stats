@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { SEO } from '../../components/SEO'
 import { JsonLd, breadcrumbListSchema } from '../../components/JsonLd'
@@ -55,11 +55,11 @@ export default function CalendarPage() {
     }
   }
 
-  const openDayNow = (iso: string, x: number, y: number, pinned: boolean) => {
+  const openDayNow = useCallback((iso: string, x: number, y: number, pinned: boolean) => {
     clearPopupTimer('open')
     clearPopupTimer('close')
     setDayPopup({ iso, x, y, pinned })
-  }
+  }, [])
 
   const schedulePopupClose = () => {
     clearPopupTimer('close')
@@ -68,16 +68,16 @@ export default function CalendarPage() {
     }, 220)
   }
 
-  const handleDayHover = (iso: string, x: number, y: number) => {
+  const handleDayHover = useCallback((iso: string, x: number, y: number) => {
     clearPopupTimer('close')
     clearPopupTimer('open')
     popupTimers.current.open = window.setTimeout(() => openDayNow(iso, x, y, false), 120)
-  }
+  }, [openDayNow])
 
-  const handleDayLeave = () => {
+  const handleDayLeave = useCallback(() => {
     clearPopupTimer('open')
     schedulePopupClose()
-  }
+  }, [])
 
   const handlePopoverHoverEnter = () => {
     popoverHovered.current = true
@@ -144,35 +144,61 @@ export default function CalendarPage() {
   const { favorites, toggle } = useCalendarFavorites()
   const today = todayIso()
 
+  // Поиск дебаунсится: каждая буква иначе перезапускает дорогой rerender сетки.
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedSearch(searchQuery), 200)
+    return () => window.clearTimeout(t)
+  }, [searchQuery])
+
+  // Фильтры применяются к сетке (~500 ячеек) с низким приоритетом: каждый
+  // keystroke/переключение иначе давал серию longtask'ов и фризы.
+  const deferred = useDeferredValue({
+    disciplines,
+    onlyFavorites,
+    onlyWithResults,
+    approvalFilter,
+    locationFilter,
+    searchQuery: debouncedSearch,
+    favorites,
+  })
+
   const filteredEvents = useMemo(() => {
-    let events = filterCalendarEvents(allEvents, disciplines, false, today)
-    if (onlyFavorites) events = events.filter((e) => favorites.has(e.id))
-    if (onlyWithResults) events = events.filter(eventHasResults)
-    if (approvalFilter) {
-      events = events.filter((e) => getApprovalBadge(e)?.tone === approvalFilter)
+    let events = filterCalendarEvents(allEvents, deferred.disciplines, false, today)
+    if (deferred.onlyFavorites) events = events.filter((e) => deferred.favorites.has(e.id))
+    if (deferred.onlyWithResults) events = events.filter(eventHasResults)
+    if (deferred.approvalFilter) {
+      events = events.filter((e) => getApprovalBadge(e)?.tone === deferred.approvalFilter)
     }
-    if (locationFilter) {
-      events = events.filter((e) => locationMatchesFilter(eventLocation(e), locationFilter))
+    if (deferred.locationFilter) {
+      events = events.filter((e) => locationMatchesFilter(eventLocation(e), deferred.locationFilter))
     }
-    if (searchQuery.trim()) {
-      events = events.filter((e) => eventMatchesQuery(e, searchQuery))
+    if (deferred.searchQuery.trim()) {
+      events = events.filter((e) => eventMatchesQuery(e, deferred.searchQuery))
     }
     return events
-  }, [allEvents, disciplines, onlyFavorites, onlyWithResults, approvalFilter, locationFilter, searchQuery, favorites, today])
+  }, [allEvents, deferred, today])
 
   const locations = useMemo(() => calendarLocations(allEvents), [allEvents])
 
-  const months = useMemo(() => buildYearMonths(effectiveYear, filteredEvents), [effectiveYear, filteredEvents])
+  // buildYearMonths не зависит от событий — мемоизируем только по году/дате,
+  // иначе каждая фильтрация пересоздавала ~370 CalendarDay и весь grid.
+  const months = useMemo(() => buildYearMonths(effectiveYear), [effectiveYear, today])
 
   const dayEvents = useMemo(
     () => (dayPopup ? eventsOnDay(filteredEvents, dayPopup.iso) : []),
     [dayPopup, filteredEvents],
   )
 
-  const openMonth = (monthIndex: number) => {
+  const openMonth = useCallback((monthIndex: number) => {
     setTransitionMonth(monthIndex)
     startMorphTransition(() => setMonthView(monthIndex))
-  }
+  }, [])
+
+  const handleDayClick = useCallback(
+    (iso: string, x: number, y: number) => openDayNow(iso, x, y, true),
+    [openDayNow],
+  )
 
   const closeMonth = () => {
     const backTo = transitionMonth
@@ -283,7 +309,7 @@ export default function CalendarPage() {
             events={filteredEvents}
             transitionMonth={transitionMonth}
             onOpenMonth={openMonth}
-            onDayClick={(iso, x, y) => openDayNow(iso, x, y, true)}
+            onDayClick={handleDayClick}
             onDayHover={handleDayHover}
             onDayLeave={handleDayLeave}
           />
