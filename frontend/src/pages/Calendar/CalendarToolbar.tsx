@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronDown, Star, Trophy } from 'lucide-react'
 import { DISCIPLINE_OPTIONS } from '../Events/EventsToolbar'
 import PageToolbar from '../../components/toolbar/PageToolbar'
@@ -66,6 +66,16 @@ export default function CalendarToolbar({
   const [statusOpen, setStatusOpen] = useState(false)
   const [locationOpen, setLocationOpen] = useState(false)
   const activeStatusLabel = APPROVAL_OPTIONS.find((o) => o.value === approvalFilter)?.label
+  const locationGroups = useMemo(() => {
+    const groups = new Map<string, string[]>()
+    for (const loc of locations) {
+      const region = loc.split(',')[0].trim() || loc
+      const list = groups.get(region)
+      if (list) list.push(loc)
+      else groups.set(region, [loc])
+    }
+    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, 'ru'))
+  }, [locations])
 
   const filters = (
     <div className="w-full min-w-0">
@@ -215,23 +225,33 @@ export default function CalendarToolbar({
               >
                 Все локации
               </button>
-              {locations.map((loc) => (
-                <button
-                  key={loc}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    onLocationFilterChange(loc)
-                    setLocationOpen(false)
-                  }}
-                  className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
-                    locationFilter === loc
-                      ? 'bg-camel-100 text-camel-950 font-semibold'
-                      : 'text-charcoal-700 hover:bg-camel-100'
-                  }`}
-                >
-                  {loc}
-                </button>
+              {locationGroups.map(([region, locs]) => (
+                <div key={region}>
+                  <div className="px-3 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wide text-charcoal-400">
+                    {region}
+                  </div>
+                  {locs.map((loc) => {
+                    const place = loc.startsWith(`${region},`) ? loc.slice(region.length + 1).trim() : loc
+                    return (
+                      <button
+                        key={loc}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          onLocationFilterChange(loc)
+                          setLocationOpen(false)
+                        }}
+                        className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
+                          locationFilter === loc
+                            ? 'bg-camel-100 text-camel-950 font-semibold'
+                            : 'text-charcoal-700 hover:bg-camel-100'
+                        }`}
+                      >
+                        {place}
+                      </button>
+                    )
+                  })}
+                </div>
               ))}
             </div>
           ) : null}
