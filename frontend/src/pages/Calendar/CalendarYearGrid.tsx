@@ -22,7 +22,7 @@ function DayCell({
 }) {
   const hasEvents = dayEvents.length > 0
   if (!day.inMonth) {
-    return <div className="min-h-[44px] w-full" aria-hidden="true" />
+    return <div className="min-h-[44px] w-full lg:min-h-[32px]" aria-hidden="true" />
   }
   return (
     <button
@@ -30,13 +30,13 @@ function DayCell({
       disabled={!hasEvents}
       onClick={() => hasEvents && onDayClick(day.iso)}
       aria-label={hasEvents ? `${day.iso}: ${dayEvents.length} соб.` : undefined}
-      className={`flex min-h-[44px] w-full flex-col items-start gap-0.5 rounded-md px-1 py-0.5 text-left text-[11px] leading-tight transition-colors ${
+      className={`flex min-h-[44px] w-full flex-col items-start gap-0 rounded-sm px-0.5 py-0 text-left text-[10px] leading-tight transition-colors lg:min-h-[32px] ${
         day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''
       } ${
-        hasEvents ? 'cursor-pointer hover:bg-camel-100/70' : 'cursor-default'
+        hasEvents ? 'cursor-pointer bg-camel-100/60 hover:bg-camel-100' : 'cursor-default'
       }`}
     >
-      <span className={`font-medium ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
+      <span className={`${hasEvents ? 'font-bold text-charcoal-900' : 'font-medium'} ${day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
         {day.date.getDate()}
       </span>
       {hasEvents && (
@@ -44,7 +44,7 @@ function DayCell({
           {dayEvents.slice(0, MAX_DOTS).map((e) => (
             <span
               key={e.id}
-              className={`h-1.5 w-1.5 rounded-full ${LEGEND_DOT_COLOR[getEventDiscipline(e)] ?? LEGEND_DOT_COLOR.other}`}
+              className={`h-2 w-2 rounded-full ${LEGEND_DOT_COLOR[getEventDiscipline(e)] ?? LEGEND_DOT_COLOR.other}`}
             />
           ))}
           {dayEvents.length > MAX_DOTS && (
@@ -73,15 +73,15 @@ export default function CalendarYearGrid({ months, events, onDayClick }: Calenda
   }, [months, events])
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {months.map((month) => (
         <section
           key={month.monthIndex}
-          className="rounded-xl border border-old-money-200 bg-white p-3 shadow-sm"
+          className="rounded-xl border border-old-money-200 bg-white p-2 shadow-sm"
           aria-label={month.label}
         >
-          <h3 className="mb-2 text-sm font-bold capitalize text-charcoal-900">{month.label}</h3>
-          <div className="mb-1 grid grid-cols-7 text-center text-[10px] font-semibold uppercase tracking-wide text-charcoal-400">
+          <h3 className="mb-1 text-xs font-bold capitalize text-charcoal-900">{month.label}</h3>
+          <div className="mb-0.5 grid grid-cols-7 text-center text-[9px] font-semibold uppercase tracking-wide text-charcoal-400">
             {WEEKDAY_HEADERS.map((d) => (
               <span key={d}>{d}</span>
             ))}
