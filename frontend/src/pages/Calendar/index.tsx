@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { SEO } from '../../components/SEO'
 import { JsonLd, breadcrumbListSchema } from '../../components/JsonLd'
 import EmptyState from '../../components/EmptyState'
 import LoadingCard from '../../components/LoadingCard'
+import { MobileSubNavTabs } from '../../components/ui/MobileSubNavTabs'
+import { usePublicCalendarVisible } from '../../hooks/useStaticData'
 import { useEvents, useYears } from '../../hooks/useApi'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
@@ -17,6 +20,8 @@ import CalendarYearGrid from './CalendarYearGrid'
 import CalendarDayModal from './CalendarDayModal'
 
 export default function CalendarPage() {
+  const navigate = useNavigate()
+  const calendarVisible = usePublicCalendarVisible('competitions')
   const currentYear = new Date().getFullYear()
   const [year, setYear] = useState(currentYear)
   const [disciplines, setDisciplines] = useState<Set<string>>(new Set())
@@ -67,8 +72,38 @@ export default function CalendarPage() {
     })
   }
 
+  const sectionTabs = [
+    { id: 'ranking', label: 'Рейтинг' },
+    ...(calendarVisible ? [{ id: 'archive', label: 'Архив' }] : []),
+    { id: 'judges', label: 'Судьи' },
+    { id: 'builder', label: 'Конструктор' },
+    { id: 'calendar', label: 'Календарь' },
+  ]
+
+  const handleSectionTab = (tab: string) => {
+    if (tab === 'calendar') return
+    if (tab === 'builder') {
+      navigate('/protocol-builder/')
+      return
+    }
+    navigate(`/competitions/${tab}/2026/`)
+  }
+
+  const prefetchSectionTab = (tab: string) => {
+    if (tab === 'ranking') void import('../TopDogs')
+    else if (tab === 'archive') void import('../Events')
+    else if (tab === 'judges') void import('../Judges')
+  }
+
   return (
     <>
+      <MobileSubNavTabs
+        tabs={sectionTabs}
+        activeTab="calendar"
+        onChange={handleSectionTab}
+        onHoverTab={prefetchSectionTab}
+        ariaLabel="Разделы соревнований"
+      />
       <h1 className="sr-only">Календарь спортивных состязаний — курсинг, рейсинг, БЗМП</h1>
       <SEO
         title="Календарь соревнований по курсингу — все годы и даты стартов | Курсинг Статс"
