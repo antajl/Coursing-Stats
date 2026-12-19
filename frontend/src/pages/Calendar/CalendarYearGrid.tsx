@@ -10,7 +10,7 @@ const DISCIPLINE_HEX: Record<string, string> = {
 }
 const DISCIPLINE_ORDER = ['coursing', 'bzmp', 'racing', 'other']
 
-const DONUT_R = 8
+const DONUT_R = 8.4
 const DONUT_C = 2 * Math.PI * DONUT_R
 const DONUT_OV_DEG = 3 // каждый сектор расширен на ~3° в обе стороны — швы перекрыты
 const APPROVAL_RING = { approved: '#3a3a3a', delayed: '#e11d48' } as const
@@ -30,9 +30,9 @@ function DayDonut({ events, ringColor }: { events: CalendarEvent[]; ringColor?: 
   const arcDeg = step + 2 * ov
   const arc = Math.min((arcDeg / 360) * DONUT_C, DONUT_C)
   return (
-    <svg viewBox="-2 -2 24 24" className="h-5 w-5" aria-hidden="true">
+    <svg viewBox="-3 -3 26 26" className="h-6 w-6" aria-hidden="true">
       {ringColor ? (
-        <circle cx="10" cy="10" r="10.55" fill="none" stroke={ringColor} strokeWidth="2" />
+        <circle cx="10" cy="10" r="11.3" fill="none" stroke={ringColor} strokeWidth="2.6" />
       ) : null}
       {colors.map((c, i) => {
         const startDeg = i * step - ov
@@ -46,7 +46,7 @@ function DayDonut({ events, ringColor }: { events: CalendarEvent[]; ringColor?: 
             r={DONUT_R}
             fill="none"
             stroke={c}
-            strokeWidth="3.4"
+            strokeWidth="3.2"
             strokeDasharray={n === 1 ? undefined : `${arc} ${DONUT_C - arc}`}
             strokeDashoffset={n === 1 ? undefined : offset}
           />
@@ -87,22 +87,22 @@ function DayCell({
       disabled={!hasEvents}
       onClick={(e) => hasEvents && onDayClick(day.iso, e.clientX, e.clientY)}
       aria-label={hasEvents ? `${day.iso}: ${dayEvents.length} соб.` : undefined}
-      className={`flex min-h-[44px] w-full flex-col items-center gap-0 rounded-sm px-0.5 py-0 text-center text-[10px] leading-tight transition-colors lg:min-h-[24px] ${
+      className={`flex min-h-[44px] w-full flex-col items-center gap-0 rounded-sm px-0 py-0 text-center text-[11px] leading-tight transition-colors lg:min-h-[25px] ${
         day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''
       } ${
         hasEvents ? 'cursor-pointer hover:bg-camel-100/70' : 'cursor-default'
       }`}
     >
-      <span className={`flex h-5 w-5 items-center justify-center ${day.isPast && hasEvents ? 'opacity-50' : ''}`}>
+      <span className={`flex h-6 w-6 items-center justify-center ${day.isPast && hasEvents ? 'opacity-50' : ''}`}>
         {hasEvents ? (
-          <span className="relative flex h-5 w-5 items-center justify-center">
+          <span className="relative flex h-6 w-6 items-center justify-center">
             <DayDonut events={dayEvents} ringColor={ringColor} />
-            <span className="absolute text-[10px] font-bold leading-none text-charcoal-900">
+            <span className="absolute text-[11px] font-bold leading-none text-charcoal-900">
               {day.date.getDate()}
             </span>
           </span>
         ) : (
-          <span className={`text-[10px] font-medium leading-none ${day.isPast ? 'text-charcoal-300' : day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
+          <span className={`text-[11px] font-medium leading-none ${day.isPast ? 'text-charcoal-300' : day.isToday ? 'text-camel-800' : 'text-charcoal-700'}`}>
             {day.date.getDate()}
           </span>
         )}
@@ -128,15 +128,15 @@ export default function CalendarYearGrid({ months, events, onDayClick }: Calenda
   }, [months, events])
 
   return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {months.map((month) => (
         <section
           key={month.monthIndex}
-          className="rounded-xl border border-old-money-200 bg-white p-2 shadow-sm"
+          className="rounded-xl border border-old-money-200 bg-white p-1.5 shadow-sm"
           aria-label={month.label}
         >
-          <h3 className="mb-1 text-xs font-bold capitalize text-charcoal-900">{month.label}</h3>
-          <div className="mb-0.5 grid grid-cols-7 text-center text-[9px] font-semibold uppercase tracking-wide text-charcoal-400">
+          <h3 className="mb-0.5 text-sm font-bold capitalize leading-tight text-charcoal-900">{month.label}</h3>
+          <div className="mb-0.5 grid grid-cols-7 text-center text-[10px] font-semibold uppercase tracking-wide text-charcoal-400">
             {WEEKDAY_HEADERS.map((d) => (
               <span key={d}>{d}</span>
             ))}
