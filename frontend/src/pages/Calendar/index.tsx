@@ -20,7 +20,6 @@ export default function CalendarPage() {
   const currentYear = new Date().getFullYear()
   const [year, setYear] = useState(currentYear)
   const [disciplines, setDisciplines] = useState<Set<string>>(new Set())
-  const [onlyFuture, setOnlyFuture] = useState(false)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
 
@@ -47,10 +46,10 @@ export default function CalendarPage() {
   const today = todayIso()
 
   const filteredEvents = useMemo(() => {
-    let events = filterCalendarEvents(allEvents, disciplines, onlyFuture, today)
+    let events = filterCalendarEvents(allEvents, disciplines, false, today)
     if (onlyFavorites) events = events.filter((e) => favorites.has(e.id))
     return events
-  }, [allEvents, disciplines, onlyFuture, onlyFavorites, favorites, today])
+  }, [allEvents, disciplines, onlyFavorites, favorites, today])
 
   const months = useMemo(() => buildYearMonths(effectiveYear, filteredEvents), [effectiveYear, filteredEvents])
 
@@ -96,8 +95,6 @@ export default function CalendarPage() {
           onYearChange={setYear}
           disciplines={disciplines}
           onToggleDiscipline={handleToggleDiscipline}
-          onlyFuture={onlyFuture}
-          onToggleFuture={() => setOnlyFuture((v) => !v)}
           onlyFavorites={onlyFavorites}
           onToggleFavorites={() => setOnlyFavorites((v) => !v)}
           favoritesCount={favorites.size}

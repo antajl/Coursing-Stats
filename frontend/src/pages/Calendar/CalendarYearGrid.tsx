@@ -21,6 +21,9 @@ function DayCell({
   onDayClick: (iso: string) => void
 }) {
   const hasEvents = dayEvents.length > 0
+  if (!day.inMonth) {
+    return <div className="min-h-[44px] w-full" aria-hidden="true" />
+  }
   return (
     <button
       type="button"
@@ -28,8 +31,8 @@ function DayCell({
       onClick={() => hasEvents && onDayClick(day.iso)}
       aria-label={hasEvents ? `${day.iso}: ${dayEvents.length} соб.` : undefined}
       className={`flex min-h-[44px] w-full flex-col items-start gap-0.5 rounded-md px-1 py-0.5 text-left text-[11px] leading-tight transition-colors ${
-        !day.inMonth ? 'opacity-35' : ''
-      } ${day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''} ${
+        day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''
+      } ${
         hasEvents ? 'cursor-pointer hover:bg-camel-100/70' : 'cursor-default'
       }`}
     >

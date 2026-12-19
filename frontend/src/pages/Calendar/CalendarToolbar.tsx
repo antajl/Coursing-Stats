@@ -14,8 +14,6 @@ interface CalendarToolbarProps {
   onYearChange: (year: number) => void
   disciplines: ReadonlySet<string>
   onToggleDiscipline: (d: string) => void
-  onlyFuture: boolean
-  onToggleFuture: () => void
   onlyFavorites: boolean
   onToggleFavorites: () => void
   favoritesCount: number
@@ -27,24 +25,22 @@ export default function CalendarToolbar({
   onYearChange,
   disciplines,
   onToggleDiscipline,
-  onlyFuture,
-  onToggleFuture,
   onlyFavorites,
   onToggleFavorites,
   favoritesCount,
 }: CalendarToolbarProps) {
   const sortedYears = [...years].sort((a, b) => b - a)
   const yearIndex = sortedYears.indexOf(year)
-  const prevYear = yearIndex > 0 ? sortedYears[yearIndex - 1] : null
-  const nextYear = yearIndex >= 0 && yearIndex < sortedYears.length - 1 ? sortedYears[yearIndex + 1] : null
+  const pastYear = yearIndex >= 0 && yearIndex < sortedYears.length - 1 ? sortedYears[yearIndex + 1] : null
+  const futureYear = yearIndex > 0 ? sortedYears[yearIndex - 1] : null
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex items-center gap-1">
         <button
           type="button"
-          onClick={() => prevYear != null && onYearChange(prevYear)}
-          disabled={prevYear == null}
+          onClick={() => pastYear != null && onYearChange(pastYear)}
+          disabled={pastYear == null}
           aria-label="Предыдущий год"
           className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-camel-300 text-camel-800 hover:bg-camel-50 disabled:opacity-40"
         >
@@ -62,8 +58,8 @@ export default function CalendarToolbar({
         </select>
         <button
           type="button"
-          onClick={() => nextYear != null && onYearChange(nextYear)}
-          disabled={nextYear == null}
+          onClick={() => futureYear != null && onYearChange(futureYear)}
+          disabled={futureYear == null}
           aria-label="Следующий год"
           className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-camel-300 text-camel-800 hover:bg-camel-50 disabled:opacity-40"
         >
@@ -95,17 +91,6 @@ export default function CalendarToolbar({
       </div>
 
       <div className="h-5 w-px bg-old-money-300" aria-hidden="true" />
-
-      <button
-        type="button"
-        onClick={onToggleFuture}
-        aria-pressed={onlyFuture}
-        className={`inline-flex h-11 items-center rounded-full px-3.5 text-xs font-semibold transition-all ${
-          onlyFuture ? 'cs-glass-pill-active !text-camel-950' : 'cs-glass-pill'
-        }`}
-      >
-        Только будущие
-      </button>
 
       <button
         type="button"
