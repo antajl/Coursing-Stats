@@ -40,6 +40,9 @@ interface CalendarToolbarProps {
   onToggleResults: () => void
   approvalFilter: ApprovalBadgeTone | ''
   onApprovalFilterChange: (v: ApprovalBadgeTone | '') => void
+  locations: string[]
+  locationFilter: string
+  onLocationFilterChange: (v: string) => void
 }
 
 export default function CalendarToolbar({
@@ -55,9 +58,13 @@ export default function CalendarToolbar({
   onToggleResults,
   approvalFilter,
   onApprovalFilterChange,
+  locations,
+  locationFilter,
+  onLocationFilterChange,
 }: CalendarToolbarProps) {
   const sortedYears = [...years].sort((a, b) => a - b)
   const [statusOpen, setStatusOpen] = useState(false)
+  const [locationOpen, setLocationOpen] = useState(false)
   const activeStatusLabel = APPROVAL_OPTIONS.find((o) => o.value === approvalFilter)?.label
 
   const filters = (
@@ -170,6 +177,60 @@ export default function CalendarToolbar({
                   }`}
                 >
                   {o.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </ModernDropdown>
+
+        <ModernDropdown
+          trigger={
+            <button
+              type="button"
+              aria-label="Фильтр по локации"
+              className={`shrink-0 ${toolbarPillTriggerClass(Boolean(locationFilter))}`}
+            >
+              <span className="max-w-[160px] truncate">{locationFilter || 'Локация'}</span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
+            </button>
+          }
+          isOpen={locationOpen}
+          onOpenChange={setLocationOpen}
+          width="240px"
+        >
+          {locationOpen ? (
+            <div className="p-1 max-h-60 overflow-y-auto" role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onLocationFilterChange('')
+                  setLocationOpen(false)
+                }}
+                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
+                  !locationFilter
+                    ? 'bg-camel-100 text-camel-950 font-semibold'
+                    : 'text-charcoal-700 hover:bg-camel-100'
+                }`}
+              >
+                Все локации
+              </button>
+              {locations.map((loc) => (
+                <button
+                  key={loc}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onLocationFilterChange(loc)
+                    setLocationOpen(false)
+                  }}
+                  className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
+                    locationFilter === loc
+                      ? 'bg-camel-100 text-camel-950 font-semibold'
+                      : 'text-charcoal-700 hover:bg-camel-100'
+                  }`}
+                >
+                  {loc}
                 </button>
               ))}
             </div>

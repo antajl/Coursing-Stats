@@ -10,7 +10,9 @@ import { useEvents, useYears } from '../../hooks/useApi'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   buildYearMonths,
+  calendarLocations,
   eventHasResults,
+  eventLocation,
   eventsOnDay,
   filterCalendarEvents,
   getApprovalBadge,
@@ -32,6 +34,7 @@ export default function CalendarPage() {
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [onlyWithResults, setOnlyWithResults] = useState(false)
   const [approvalFilter, setApprovalFilter] = useState<ApprovalBadgeTone | ''>('')
+  const [locationFilter, setLocationFilter] = useState('')
   const [selectedDay, setSelectedDay] = useState<{ iso: string; x: number; y: number } | null>(null)
 
   const { data: yearsData } = useYears()
@@ -75,8 +78,13 @@ export default function CalendarPage() {
     if (approvalFilter) {
       events = events.filter((e) => getApprovalBadge(e)?.tone === approvalFilter)
     }
+    if (locationFilter) {
+      events = events.filter((e) => eventLocation(e) === locationFilter)
+    }
     return events
-  }, [allEvents, disciplines, onlyFavorites, onlyWithResults, approvalFilter, favorites, today])
+  }, [allEvents, disciplines, onlyFavorites, onlyWithResults, approvalFilter, locationFilter, favorites, today])
+
+  const locations = useMemo(() => calendarLocations(allEvents), [allEvents])
 
   const months = useMemo(() => buildYearMonths(effectiveYear, filteredEvents), [effectiveYear, filteredEvents])
 
@@ -154,6 +162,9 @@ export default function CalendarPage() {
           onToggleResults={() => setOnlyWithResults((v) => !v)}
           approvalFilter={approvalFilter}
           onApprovalFilterChange={setApprovalFilter}
+          locations={locations}
+          locationFilter={locationFilter}
+          onLocationFilterChange={setLocationFilter}
         />
 
         {isLoading ? (

@@ -108,6 +108,20 @@ export function getApprovalBadge(event: CalendarEvent): { label: string; tone: A
 }
 
 /** У события есть результаты (архивный импорт или внешняя ссылка). */
+export function eventLocation(event: CalendarEvent): string {
+  return (event.location ?? '').trim()
+}
+
+/** Уникальные локации событий (полная строка «регион, город»), по алфавиту. */
+export function calendarLocations(events: CalendarEvent[]): string[] {
+  const set = new Set<string>()
+  for (const e of events) {
+    const loc = eventLocation(e)
+    if (loc) set.add(loc)
+  }
+  return [...set].sort((a, b) => a.localeCompare(b, 'ru'))
+}
+
 export function eventHasResults(event: CalendarEvent): boolean {
   return Boolean(event.has_results || event.results_file || (event.result_count ?? 0) > 0)
 }
