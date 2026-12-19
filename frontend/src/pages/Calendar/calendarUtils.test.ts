@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach, vi } from 'vitest'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   buildYearMonths,
+  eventsInMonth,
   eventsOnDay,
   isFutureEvent,
   filterCalendarEvents,
@@ -209,6 +210,20 @@ describe('location clusters', () => {
     expect(locationMatchesFilter('Пермский край, Пермь', filter)).toBe(false)
     expect(locationMatchesFilter('', filter)).toBe(false)
     expect(locationMatchesFilter('Москва, Раменское', '')).toBe(true)
+  })
+})
+
+describe('eventsInMonth', () => {
+  const events = [
+    ev({ id: 1, date_start: '2026-04-10' }),
+    ev({ id: 2, date_start: '2026-04-30', date_end: '2026-05-02' }),
+    ev({ id: 3, date_start: '2026-05-15' }),
+    ev({ id: 4, date_start: '2026-03-31', date_end: '2026-04-01' }),
+  ]
+
+  it('события месяца + пересекающие границу', () => {
+    expect(eventsInMonth(events, 2026, 3).map((e) => e.id).sort()).toEqual([1, 2, 4])
+    expect(eventsInMonth(events, 2026, 4).map((e) => e.id).sort()).toEqual([2, 3])
   })
 })
 

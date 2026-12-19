@@ -11,6 +11,7 @@ export interface CalendarDay {
 }
 
 export interface CalendarMonth {
+  year: number
   monthIndex: number
   label: string
   weeks: CalendarDay[][]
@@ -62,7 +63,7 @@ export function buildYearMonths(year: number, _events: CalendarEvent[] = []): Ca
       .toLocaleDateString('ru-RU', { month: 'long' })
       .replace(/^./, (c) => c.toUpperCase())
 
-    months.push({ monthIndex, label, weeks })
+    months.push({ year, monthIndex, label, weeks })
   }
 
   return months
@@ -188,6 +189,18 @@ export function locationMatchesFilter(eventLoc: string, filter: string): boolean
   if (eventLoc === filter) return true
   const a = locationClusterKey(eventLoc)
   return a !== '' && a === locationClusterKey(filter)
+}
+
+/** События, пересекающиеся с месяцем (многодневные попадают в каждый месяц диапазона). */
+export function eventsInMonth(events: CalendarEvent[], year: number, monthIndex: number): CalendarEvent[] {
+  const mm = String(monthIndex + 1).padStart(2, '0')
+  const first = `${year}-${mm}-01`
+  const lastDay = new Date(year, monthIndex + 1, 0).getDate()
+  const last = `${year}-${mm}-${String(lastDay).padStart(2, '0')}`
+  return events.filter((e) => {
+    if (!e.date_start || e.date_start > last) return false
+    return (e.date_end || e.date_start) >= first
+  })
 }
 
 export function eventHasResults(event: CalendarEvent): boolean {

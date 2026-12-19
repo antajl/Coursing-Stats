@@ -251,6 +251,8 @@ export default function CalendarPage() {
           <CalendarYearGrid
             months={months}
             events={filteredEvents}
+            favorites={favorites}
+            onToggleFavorite={toggle}
             onDayClick={(iso, x, y) => openDayNow(iso, x, y, true)}
             onDayHover={handleDayHover}
             onDayLeave={handleDayLeave}
