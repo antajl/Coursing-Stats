@@ -112,6 +112,27 @@ export function eventLocation(event: CalendarEvent): string {
   return (event.location ?? '').trim()
 }
 
+/** Текстовый поиск по событию: название, клуб, локация, ранг, судьи. */
+export function eventMatchesQuery(event: CalendarEvent, query: string): boolean {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  const judges = Array.isArray(event.judges) ? event.judges.join(' ') : (event.judges ?? '')
+  const hay = [
+    event.title,
+    event.full_title,
+    event.host_club,
+    event.location,
+    event.region,
+    event.rank_label,
+    event.competition_type,
+    judges,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+  return hay.includes(q)
+}
+
 /** Уникальные локации событий (полная строка «регион, город»), по алфавиту. */
 export function calendarLocations(events: CalendarEvent[]): string[] {
   const set = new Set<string>()

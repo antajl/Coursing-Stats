@@ -5,6 +5,7 @@ import {
   eventsOnDay,
   isFutureEvent,
   filterCalendarEvents,
+  eventMatchesQuery,
   loadFavorites,
   saveFavorites,
   toggleFavorite,
@@ -174,5 +175,30 @@ describe('filterCalendarEvents', () => {
   it('onlyFuture + дисциплина вместе', () => {
     const res = filterCalendarEvents(events, new Set(['coursing']), true, '2026-06-01')
     expect(res.map((e) => e.id)).toEqual([3])
+  })
+})
+
+describe('eventMatchesQuery', () => {
+  it('пустой запрос — всё совпадает', () => {
+    expect(eventMatchesQuery(ev({ id: 1 }), '  ')).toBe(true)
+  })
+
+  it('ищет по названию, клубу, локации и судьям без учёта регистра', () => {
+    const e = ev({
+      id: 1,
+      title: 'Чемпионат РКФ по курсингу',
+      host_club: 'Кинологический центр «Элита»',
+      location: 'Московская область, Раменское',
+      judges: ['Иванов И.И.', 'Петрова А.С.'],
+    })
+    expect(eventMatchesQuery(e, 'элита')).toBe(true)
+    expect(eventMatchesQuery(e, 'раменское')).toBe(true)
+    expect(eventMatchesQuery(e, 'иванов')).toBe(true)
+    expect(eventMatchesQuery(e, 'чрф')).toBe(false)
+  })
+
+  it('judges строкой тоже ищется', () => {
+    const e = ev({ id: 1, judges: 'Сидоров С.С.' })
+    expect(eventMatchesQuery(e, 'сидоров')).toBe(true)
   })
 })

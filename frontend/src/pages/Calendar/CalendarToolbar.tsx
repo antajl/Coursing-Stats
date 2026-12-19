@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, Star, Trophy } from 'lucide-react'
 import { DISCIPLINE_OPTIONS } from '../Events/EventsToolbar'
 import PageToolbar from '../../components/toolbar/PageToolbar'
+import ToolbarSearch from '../../components/toolbar/ToolbarSearch'
 import ToolbarTip from '../../components/toolbar/ToolbarTip'
 import YearDropdown from '../../components/ui/YearDropdown'
 import ModernDropdown from '../../components/ui/ModernDropdown'
@@ -43,6 +44,8 @@ interface CalendarToolbarProps {
   locations: string[]
   locationFilter: string
   onLocationFilterChange: (v: string) => void
+  searchQuery: string
+  onSearchChange: (v: string) => void
 }
 
 export default function CalendarToolbar({
@@ -61,6 +64,8 @@ export default function CalendarToolbar({
   locations,
   locationFilter,
   onLocationFilterChange,
+  searchQuery,
+  onSearchChange,
 }: CalendarToolbarProps) {
   const sortedYears = [...years].sort((a, b) => a - b)
   const [statusOpen, setStatusOpen] = useState(false)
@@ -80,6 +85,13 @@ export default function CalendarToolbar({
   const filters = (
     <div className="w-full min-w-0">
       <div className="flex flex-wrap items-center gap-1.5 md:gap-2 w-full min-w-0">
+        <ToolbarSearch
+          value={searchQuery}
+          onChange={onSearchChange}
+          placeholder="Событие, клуб, город…"
+          width="220px"
+        />
+
         <div className="shrink-0">
           <YearDropdown
             years={sortedYears}

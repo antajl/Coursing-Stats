@@ -13,6 +13,7 @@ import {
   calendarLocations,
   eventHasResults,
   eventLocation,
+  eventMatchesQuery,
   eventsOnDay,
   filterCalendarEvents,
   getApprovalBadge,
@@ -35,6 +36,7 @@ export default function CalendarPage() {
   const [onlyWithResults, setOnlyWithResults] = useState(false)
   const [approvalFilter, setApprovalFilter] = useState<ApprovalBadgeTone | ''>('')
   const [locationFilter, setLocationFilter] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
   const [selectedDay, setSelectedDay] = useState<{ iso: string; x: number; y: number } | null>(null)
 
   const { data: yearsData } = useYears()
@@ -81,8 +83,11 @@ export default function CalendarPage() {
     if (locationFilter) {
       events = events.filter((e) => eventLocation(e) === locationFilter)
     }
+    if (searchQuery.trim()) {
+      events = events.filter((e) => eventMatchesQuery(e, searchQuery))
+    }
     return events
-  }, [allEvents, disciplines, onlyFavorites, onlyWithResults, approvalFilter, locationFilter, favorites, today])
+  }, [allEvents, disciplines, onlyFavorites, onlyWithResults, approvalFilter, locationFilter, searchQuery, favorites, today])
 
   const locations = useMemo(() => calendarLocations(allEvents), [allEvents])
 
@@ -165,6 +170,8 @@ export default function CalendarPage() {
           locations={locations}
           locationFilter={locationFilter}
           onLocationFilterChange={setLocationFilter}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
         />
 
         {isLoading ? (
