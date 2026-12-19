@@ -137,14 +137,14 @@ export default function CalendarYearGrid({ months, events, onDayClick, onDayHove
   }, [months, events])
 
   return (
-    <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-x-1 gap-y-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {months.map((month) => (
         <section
           key={month.monthIndex}
-          className="relative mt-4 rounded-xl border border-old-money-200 bg-white p-1 shadow-sm"
+          className="relative rounded-xl border border-old-money-200 bg-white px-1 pb-2 pt-1 shadow-sm"
           aria-label={month.label}
         >
-          <span className="absolute left-3 top-0 -translate-y-[calc(100%+2px)] inline-flex items-center rounded-full border border-old-money-200 bg-white px-2.5 py-0.5 text-[12px] font-bold capitalize leading-tight text-charcoal-900">
+          <span className="absolute bottom-0 left-3 translate-y-1/2 inline-flex items-center rounded-full border border-old-money-200 bg-white px-2.5 py-0.5 text-[12px] font-bold capitalize leading-tight text-charcoal-900">
             {month.label}
           </span>
           <div className="grid grid-cols-7 text-center text-xs font-semibold uppercase leading-tight tracking-wide text-charcoal-400">
