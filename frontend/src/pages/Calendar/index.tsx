@@ -270,9 +270,6 @@ export default function CalendarPage() {
             events={eventsInMonth(filteredEvents, months[monthView].year, monthView)}
             favorites={favorites}
             onToggleFavorite={toggle}
-            onDayClick={(iso, x, y) => openDayNow(iso, x, y, true)}
-            onDayHover={handleDayHover}
-            onDayLeave={handleDayLeave}
             onBack={closeMonth}
           />
         ) : filteredEvents.length === 0 ? (

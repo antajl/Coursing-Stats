@@ -60,6 +60,7 @@ export function DayCell({
   day,
   dayEvents,
   large,
+  selected,
   onDayClick,
   onDayHover,
   onDayLeave,
@@ -67,9 +68,10 @@ export function DayCell({
   day: CalendarDay
   dayEvents: CalendarEvent[]
   large?: boolean
+  selected?: boolean
   onDayClick: (iso: string, x: number, y: number) => void
-  onDayHover: (iso: string, x: number, y: number) => void
-  onDayLeave: () => void
+  onDayHover?: (iso: string, x: number, y: number) => void
+  onDayLeave?: () => void
 }) {
   const hasEvents = dayEvents.length > 0
   const tones = dayEvents.map((e) => getApprovalBadge(e)?.tone)
@@ -85,7 +87,7 @@ export function DayCell({
   const numSize = large ? 'text-[15px]' : 'text-[13px]'
   const cellCls = `flex w-full flex-col items-center gap-0 rounded-sm px-0 py-0 text-center leading-tight transition-colors ${
     large ? 'min-h-[44px] text-[15px]' : 'min-h-[44px] text-[13px] lg:min-h-[26px]'
-  } ${day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''}`
+  } ${selected ? 'ring-2 ring-inset ring-camel-500' : day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''}`
   const inner = (
     <span className={`flex ${box} items-center justify-center ${day.isPast && hasEvents ? 'opacity-50' : ''}`}>
       {hasEvents ? (
@@ -109,7 +111,7 @@ export function DayCell({
     <button
       type="button"
       onClick={(e) => onDayClick(day.iso, e.clientX, e.clientY)}
-      onMouseEnter={(e) => onDayHover(day.iso, e.clientX, e.clientY)}
+      onMouseEnter={onDayHover ? (e) => onDayHover(day.iso, e.clientX, e.clientY) : undefined}
       onMouseLeave={onDayLeave}
       data-day-cell=""
       aria-label={`${day.iso}: ${dayEvents.length} соб.`}

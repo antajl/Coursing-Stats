@@ -31,10 +31,13 @@ interface CalendarMonthPanelProps {
   events: CalendarEvent[]
   favorites: Set<number>
   onToggleFavorite: (id: number) => void
-  onDayClick: (iso: string, x: number, y: number) => void
-  onDayHover: (iso: string, x: number, y: number) => void
-  onDayLeave: () => void
   onBack: () => void
+}
+
+function formatDayTitle(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return iso
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' })
 }
 
 export default function CalendarMonthPanel({
@@ -42,19 +45,21 @@ export default function CalendarMonthPanel({
   events,
   favorites,
   onToggleFavorite,
-  onDayClick,
-  onDayHover,
-  onDayLeave,
   onBack,
 }: CalendarMonthPanelProps) {
   const [selected, setSelected] = useState<CalendarEvent | null>(null)
+  const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const sorted = useMemo(() => [...events].sort(compareEventsAsc), [events])
+  const listEvents = useMemo(
+    () => (selectedDay ? [...eventsOnDay(events, selectedDay)].sort(compareEventsAsc) : sorted),
+    [selectedDay, events, sorted],
+  )
 
   return (
     <section
       aria-label={`${month.label} ${month.year}`}
       style={{ viewTransitionName: 'active-calendar-surface' } as CSSProperties}
-      className="mx-auto w-full max-w-5xl rounded-2xl border border-old-money-200 bg-white p-4 shadow-sm sm:p-6"
+      className="w-full rounded-2xl border border-old-money-200 bg-white p-4 shadow-sm sm:p-6"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
@@ -93,21 +98,37 @@ export default function CalendarMonthPanel({
                 day={day}
                 dayEvents={eventsOnDay(events, day.iso)}
                 large
-                onDayClick={onDayClick}
-                onDayHover={onDayHover}
-                onDayLeave={onDayLeave}
+                selected={day.iso === selectedDay}
+                onDayClick={(iso) => {
+                  if (day.inMonth) setSelectedDay((cur) => (cur === iso ? null : iso))
+                }}
               />
             ))}
           </div>
         </div>
 
-        <ul className="min-w-0 flex-1 divide-y divide-old-money-100 overflow-y-auto rounded-lg border border-old-money-100 lg:max-h-[480px]">
-          {sorted.length === 0 && (
+        <div className="flex min-w-0 flex-1 flex-col">
+          {selectedDay && (
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-camel-200 bg-camel-50 px-3 py-1.5">
+              <span className="truncate text-xs font-semibold capitalize text-camel-950">
+                {formatDayTitle(selectedDay)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedDay(null)}
+                className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold text-camel-800 hover:bg-camel-100"
+              >
+                Все события
+              </button>
+            </div>
+          )}
+          <ul className="min-w-0 flex-1 divide-y divide-old-money-100 overflow-y-auto rounded-lg border border-old-money-100 lg:max-h-[480px]">
+          {listEvents.length === 0 && (
             <li className="px-4 py-6 text-center text-sm text-charcoal-400">
-              В этом месяце событий нет
+              {selectedDay ? 'В этот день событий нет' : 'В этом месяце событий нет'}
             </li>
           )}
-          {sorted.map((event) => {
+          {listEvents.map((event) => {
             const badge = DISCIPLINE_BADGE[getEventDiscipline(event)] ?? DISCIPLINE_BADGE.other
             const approval = getApprovalBadge(event)
             const isFav = favorites.has(event.id)
@@ -160,7 +181,8 @@ export default function CalendarMonthPanel({
               </li>
             )
           })}
-        </ul>
+          </ul>
+        </div>
       </div>
 
       {selected && (
