@@ -23,7 +23,7 @@ import {
   type ApprovalBadgeTone,
 } from './calendarUtils'
 import { useCalendarFavorites } from './useCalendarFavorites'
-import { startMorphTransition } from '../../lib/viewTransition'
+import { notifyMorphCommitted, startMorphTransition } from '../../lib/viewTransition'
 import CalendarToolbar from './CalendarToolbar'
 import CalendarYearGrid from './CalendarYearGrid'
 import CalendarMonthPanel from './CalendarMonthPanel'
@@ -129,6 +129,11 @@ export default function CalendarPage() {
     return requestedYear ?? currentYear
   }, [requestedYear, years, currentYear])
 
+  // Резолвит concurrent-морф после каждого коммита (см. viewTransition.ts)
+  useEffect(() => {
+    notifyMorphCommitted()
+  })
+
   useEffect(() => {
     if (requestedYear != null && years.length > 0 && effectiveYear !== requestedYear) {
       navigate(`/calendar/${effectiveYear}/`, { replace: true })
@@ -202,14 +207,15 @@ export default function CalendarPage() {
 
   const closeMonth = () => {
     const backTo = transitionMonth
-    startMorphTransition(
-      () => setMonthView(null),
-      () => {
-        if (backTo != null) {
-          document.getElementById(`month-card-${backTo}`)?.scrollIntoView({ block: 'nearest' })
-        }
-      },
-    )
+    // CLOSE монтирует всю годовую сетку (~600 ячеек) — concurrent-режим:
+    // React рендерит в фоне без longtask'ов, морф стартует после коммита.
+    // scrollIntoView — только после конца анимации: синхронный layout
+    // посреди захвата снапшотов добавлял лишние longtask'и.
+    void startMorphTransition(() => setMonthView(null), undefined, true).then(() => {
+      if (backTo != null) {
+        document.getElementById(`month-card-${backTo}`)?.scrollIntoView({ block: 'nearest' })
+      }
+    })
   }
 
   const handleToggleDiscipline = (d: string) => {
