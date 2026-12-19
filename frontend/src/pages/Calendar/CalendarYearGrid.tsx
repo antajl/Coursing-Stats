@@ -144,7 +144,7 @@ export default function CalendarYearGrid({ months, events, onDayClick, onDayHove
           className="relative rounded-xl border border-old-money-200 bg-white px-1 pb-2 pt-1 shadow-sm"
           aria-label={month.label}
         >
-          <span className="absolute bottom-0 left-3 translate-y-1/2 bg-white px-1.5 text-[12px] font-bold capitalize leading-tight text-charcoal-900">
+          <span className="absolute bottom-0 left-3 translate-y-1/2 whitespace-nowrap bg-white px-3 text-[11px] font-bold uppercase leading-none tracking-[0.08em] text-charcoal-400">
             {month.label}
           </span>
           <div className="grid grid-cols-7 text-center text-xs font-semibold uppercase leading-tight tracking-wide text-charcoal-400">
