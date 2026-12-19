@@ -22,7 +22,7 @@ function DayCell({
 }) {
   const hasEvents = dayEvents.length > 0
   if (!day.inMonth) {
-    return <div className="min-h-[44px] w-full lg:min-h-[32px]" aria-hidden="true" />
+    return <div className="min-h-[44px] w-full lg:min-h-[24px]" aria-hidden="true" />
   }
   return (
     <button
@@ -30,7 +30,7 @@ function DayCell({
       disabled={!hasEvents}
       onClick={() => hasEvents && onDayClick(day.iso)}
       aria-label={hasEvents ? `${day.iso}: ${dayEvents.length} соб.` : undefined}
-      className={`flex min-h-[44px] w-full flex-col items-center gap-0 rounded-sm px-0.5 py-0 text-center text-[10px] leading-tight transition-colors lg:min-h-[32px] ${
+      className={`flex min-h-[44px] w-full flex-col items-center gap-0 rounded-sm px-0.5 py-0 text-center text-[10px] leading-tight transition-colors lg:min-h-[24px] ${
         day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''
       } ${
         hasEvents ? 'cursor-pointer bg-camel-100/60 hover:bg-camel-100' : 'cursor-default'
@@ -73,7 +73,7 @@ export default function CalendarYearGrid({ months, events, onDayClick }: Calenda
   }, [months, events])
 
   return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {months.map((month) => (
         <section
           key={month.monthIndex}
