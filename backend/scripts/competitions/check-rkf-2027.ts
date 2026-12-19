@@ -173,22 +173,28 @@ const STATUS_FIELD_LABELS: Record<string, string> = {
   commission_decision: 'решение комиссии',
 };
 
-/** Порт resolveApprovalStatus из apps/rkf-tracker/shared/parser.js (+ notes для «утверждено комиссией»). */
+/**
+ * Статус согласования. Главный сигнал — колонка «Сводка» (+ решение комиссии
+ * и примечания): «Принята…» → APPROVED, «Задержана…» → DELAYED.
+ * «Регламент: утвержден» сам по себе старт НЕ утверждает — это согласование
+ * документа, поэтому regulation участвует только в негативных статусах.
+ */
 function resolveApprovalStatus(
   regulation: string | null | undefined,
   summary: string | null | undefined,
   decision: string | null | undefined,
   notes: string | null | undefined,
 ): ApprovalStatus {
-  const text = `${regulation ?? ''} ${summary ?? ''} ${decision ?? ''} ${notes ?? ''}`.toLowerCase();
-  if (text.includes('отклон') || text.includes('отказ')) return 'REJECTED';
-  if (text.includes('отмен')) return 'CANCELLED';
-  if (text.includes('задержан')) return 'DELAYED';
+  const allText = `${regulation ?? ''} ${summary ?? ''} ${decision ?? ''} ${notes ?? ''}`.toLowerCase();
+  const approvalText = `${summary ?? ''} ${decision ?? ''} ${notes ?? ''}`.toLowerCase();
+  if (allText.includes('отклон') || allText.includes('отказ')) return 'REJECTED';
+  if (allText.includes('отмен')) return 'CANCELLED';
+  if (allText.includes('задержан')) return 'DELAYED';
   if (
-    text.includes('утвержден') ||
-    text.includes('принят') ||
-    text.includes('в графике') ||
-    text.includes('согласован')
+    approvalText.includes('принят') ||
+    approvalText.includes('утвержден') ||
+    approvalText.includes('в графике') ||
+    approvalText.includes('согласован')
   ) {
     return 'APPROVED';
   }
