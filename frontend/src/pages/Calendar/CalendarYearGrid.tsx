@@ -30,7 +30,7 @@ function DayDonut({ events, ringColor }: { events: CalendarEvent[]; ringColor?: 
   const arcDeg = step + 2 * ov
   const arc = Math.min((arcDeg / 360) * DONUT_C, DONUT_C)
   return (
-    <svg viewBox="-3 -3 26 26" className="h-7 w-7" aria-hidden="true">
+    <svg viewBox="-3 -3 26 26" className="h-6 w-6" aria-hidden="true">
       {ringColor ? (
         <circle cx="10" cy="10" r="10.7" fill="none" stroke={ringColor} strokeWidth="2.2" />
       ) : null}
@@ -96,15 +96,15 @@ function DayCell({
       onMouseLeave={hasEvents ? onDayLeave : undefined}
       data-day-cell={hasEvents ? '' : undefined}
       aria-label={hasEvents ? `${day.iso}: ${dayEvents.length} соб.` : undefined}
-      className={`flex min-h-[44px] w-full flex-col items-center gap-0 rounded-sm px-0 py-0 text-center text-[13px] leading-tight transition-colors lg:min-h-[28px] ${
+      className={`flex min-h-[44px] w-full flex-col items-center gap-0 rounded-sm px-0 py-0 text-center text-[13px] leading-tight transition-colors lg:min-h-[26px] ${
         day.isToday ? 'ring-1 ring-inset ring-camel-400' : ''
       } ${
         hasEvents ? 'cursor-pointer hover:bg-camel-100/70' : 'cursor-default'
       }`}
     >
-      <span className={`flex h-7 w-7 items-center justify-center ${day.isPast && hasEvents ? 'opacity-50' : ''}`}>
+      <span className={`flex h-6 w-6 items-center justify-center ${day.isPast && hasEvents ? 'opacity-50' : ''}`}>
         {hasEvents ? (
-          <span className="relative flex h-7 w-7 items-center justify-center">
+          <span className="relative flex h-6 w-6 items-center justify-center">
             <DayDonut events={dayEvents} ringColor={ringColor} />
             <span className="absolute text-[13px] font-bold leading-none text-charcoal-900">
               {day.date.getDate()}
@@ -141,10 +141,10 @@ export default function CalendarYearGrid({ months, events, onDayClick, onDayHove
       {months.map((month) => (
         <section
           key={month.monthIndex}
-          className="relative mt-2 rounded-xl border border-old-money-200 bg-white p-1 shadow-sm"
+          className="relative mt-4 rounded-xl border border-old-money-200 bg-white p-1 shadow-sm"
           aria-label={month.label}
         >
-          <span className="absolute -top-2 left-3 bg-white px-1.5 text-sm font-bold capitalize leading-tight text-charcoal-900">
+          <span className="absolute left-3 top-0 -translate-y-[calc(100%+2px)] inline-flex items-center rounded-full border border-old-money-200 bg-white px-2.5 py-0.5 text-[12px] font-bold capitalize leading-tight text-charcoal-900">
             {month.label}
           </span>
           <div className="grid grid-cols-7 text-center text-xs font-semibold uppercase leading-tight tracking-wide text-charcoal-400">
