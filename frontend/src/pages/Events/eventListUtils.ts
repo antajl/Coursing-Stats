@@ -373,6 +373,12 @@ export function isEventCancelled(event: CalendarEvent): boolean {
   return /\[отмен[её]н\]/i.test(normalizeRankLabel(event.rank_label))
 }
 
+/** Статус «задержано» из commission_status/notes (колонки «Сводка»/«Примечания» РКФ). */
+export function isEventDelayed(event: CalendarEvent): boolean {
+  const text = `${event.commission_status ?? ''} ${event.notes ?? ''}`.toLowerCase()
+  return text.includes('задержан')
+}
+
 export function isImportantCompetition(competitionKind?: string | null): boolean {
   if (!competitionKind) return false
   const upper = competitionKind.toUpperCase()

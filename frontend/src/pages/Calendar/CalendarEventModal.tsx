@@ -11,6 +11,7 @@ import {
   getEventHeadline,
   getEventMeta,
   isEventCancelled,
+  isEventDelayed,
   parseJudgeNames,
 } from '../Events/eventListUtils'
 import { isFutureEvent, todayIso } from './calendarUtils'
@@ -87,6 +88,11 @@ export default function CalendarEventModal({
               {event.confirmed === 1 && (
                 <span className="inline-flex items-center rounded-full bg-forest-100 px-2.5 py-0.5 text-xs font-semibold text-forest-700">
                   Утверждено
+                </span>
+              )}
+              {isEventDelayed(event) && (
+                <span className="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+                  Задержано
                 </span>
               )}
               {!future && hasResults && (
