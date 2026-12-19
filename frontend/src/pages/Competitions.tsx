@@ -125,7 +125,8 @@ function Competitions({ defaultTab }: CompetitionsProps) {
       return
     }
     if (newTab === 'calendar') {
-      navigate('/calendar/')
+      const calYear = routeYear || searchParams.get('year') || '2026'
+      navigate(`/calendar/${calYear}/`)
       return
     }
     if (newTab === activeTab) return

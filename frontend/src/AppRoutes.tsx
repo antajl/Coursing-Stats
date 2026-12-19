@@ -31,6 +31,10 @@ function LegacyProcoursingRedirect() {
   return <Navigate to="/competitions/ranking/2026/" replace />;
 }
 
+function CalendarRootRoute() {
+  return <Navigate to={`/calendar/${new Date().getFullYear()}/`} replace />;
+}
+
 function LegacyTopRedirect() {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -237,10 +241,10 @@ export default function AppRoutes() {
         <Route path="/competitions/archive/2027/" element={<Competitions2027 />} />
         <Route path="/competitions/2027" element={<Navigate to="/competitions/archive/2027/" replace />} />
         <Route path="/competitions/2027/" element={<Navigate to="/competitions/archive/2027/" replace />} />
-        <Route path="/calendar" element={<CalendarPage />} />
-        <Route path="/calendar/" element={<CalendarPage />} />
-        <Route path="/calendar/2027" element={<Navigate to="/competitions/archive/2027/" replace />} />
-        <Route path="/calendar/2027/" element={<Navigate to="/competitions/archive/2027/" replace />} />
+        <Route path="/calendar" element={<CalendarRootRoute />} />
+        <Route path="/calendar/" element={<CalendarRootRoute />} />
+        <Route path="/calendar/:year" element={<CalendarPage />} />
+        <Route path="/calendar/:year/" element={<CalendarPage />} />
         <Route path="/competitions/:id" element={<CompetitionsParamRoute />} />
         <Route path="/competitions/:tab/:year" element={<CompetitionsYearRoute />} />
         <Route path="/protocol-builder" element={<ProtocolBuilder />} />

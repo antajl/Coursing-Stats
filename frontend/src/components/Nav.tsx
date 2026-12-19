@@ -36,7 +36,7 @@ export default function Nav() {
     location.pathname.startsWith('/breed/')
   const isGuideActive = location.pathname === '/guide';
   const isAboutActive = location.pathname === '/about';
-  const isCalendarActive = location.pathname === '/calendar' || location.pathname === '/calendar/';
+  const isCalendarActive = location.pathname === '/calendar' || location.pathname.startsWith('/calendar/');
   const [trackerRefreshing, setTrackerRefreshing] = useState(false);
 
   useEffect(() => {

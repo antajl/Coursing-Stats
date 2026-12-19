@@ -69,7 +69,7 @@ export default function Competitions2027() {
     } else if (newTab === 'builder') {
       navigate('/protocol-builder/')
     } else if (newTab === 'calendar') {
-      navigate('/calendar/')
+      navigate('/calendar/2027/')
     }
   }
 

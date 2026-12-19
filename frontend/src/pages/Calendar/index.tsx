@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { SEO } from '../../components/SEO'
 import { JsonLd, breadcrumbListSchema } from '../../components/JsonLd'
 import EmptyState from '../../components/EmptyState'
@@ -23,7 +23,8 @@ export default function CalendarPage() {
   const navigate = useNavigate()
   const calendarVisible = usePublicCalendarVisible('competitions')
   const currentYear = new Date().getFullYear()
-  const [year, setYear] = useState(currentYear)
+  const { year: yearParam } = useParams()
+  const requestedYear = yearParam && /^\d{4}$/.test(yearParam) ? Number(yearParam) : null
   const [disciplines, setDisciplines] = useState<Set<string>>(new Set())
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
@@ -37,9 +38,21 @@ export default function CalendarPage() {
     [yearsData],
   )
 
-  const effectiveYear = years.length > 0
-    ? (years.includes(year) ? year : Math.max(...years.filter((y: number) => y <= currentYear), Math.min(...years)))
-    : year
+  const effectiveYear = useMemo(() => {
+    if (requestedYear != null && (years.length === 0 || years.includes(requestedYear))) {
+      return requestedYear
+    }
+    if (years.length > 0) {
+      return Math.max(...years.filter((y: number) => y <= currentYear), Math.min(...years))
+    }
+    return requestedYear ?? currentYear
+  }, [requestedYear, years, currentYear])
+
+  useEffect(() => {
+    if (requestedYear != null && years.length > 0 && effectiveYear !== requestedYear) {
+      navigate(`/calendar/${effectiveYear}/`, { replace: true })
+    }
+  }, [requestedYear, years.length, effectiveYear, navigate])
 
   const { data: eventsData, isLoading } = useEvents(String(effectiveYear))
   const allEvents: CalendarEvent[] =
@@ -103,7 +116,7 @@ export default function CalendarPage() {
       <SEO
         title="Календарь соревнований по курсингу — все годы и даты стартов | Курсинг Статс"
         description="Календарь спортивных состязаний борзых: курсинг, бега за механической приманкой (БЗМП) и рейсинг по годам 2015–2027. Даты, города, клубы и судьи на платформе Курсинг Статс."
-        canonicalUrl="https://coursing-stats.ru/calendar/"
+        canonicalUrl={`https://coursing-stats.ru/calendar/${effectiveYear}/`}
         keywords="календарь соревнований по курсингу, расписание стартов борзых, БЗМП календарь, рейсинг расписание, состязания РКФ даты"
       />
       <JsonLd
@@ -122,7 +135,7 @@ export default function CalendarPage() {
         <CalendarToolbar
           year={effectiveYear}
           years={years.length > 0 ? years : [effectiveYear]}
-          onYearChange={setYear}
+          onYearChange={(y) => navigate(`/calendar/${y}/`)}
           disciplines={disciplines}
           onToggleDiscipline={handleToggleDiscipline}
           onlyFavorites={onlyFavorites}
