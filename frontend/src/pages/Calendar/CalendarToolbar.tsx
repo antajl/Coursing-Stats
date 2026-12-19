@@ -1,8 +1,17 @@
-import { Star } from 'lucide-react'
+import { Star, Trophy } from 'lucide-react'
 import { DISCIPLINE_OPTIONS } from '../Events/EventsToolbar'
 import PageToolbar from '../../components/toolbar/PageToolbar'
 import ToolbarTip from '../../components/toolbar/ToolbarTip'
 import YearDropdown from '../../components/ui/YearDropdown'
+import FilterSelect from '../../components/FilterSelect'
+import type { ApprovalBadgeTone } from './calendarUtils'
+
+const APPROVAL_OPTIONS: { value: ApprovalBadgeTone; label: string }[] = [
+  { value: 'approved', label: 'Утверждено' },
+  { value: 'pending', label: 'На согласовании' },
+  { value: 'delayed', label: 'Задержано' },
+  { value: 'rejected', label: 'Отклонено' },
+]
 
 const DISCIPLINE_DOT: Record<string, string> = {
   coursing: 'bg-forest-500',
@@ -25,6 +34,10 @@ interface CalendarToolbarProps {
   onlyFavorites: boolean
   onToggleFavorites: () => void
   favoritesCount: number
+  onlyWithResults: boolean
+  onToggleResults: () => void
+  approvalFilter: ApprovalBadgeTone | ''
+  onApprovalFilterChange: (v: ApprovalBadgeTone | '') => void
 }
 
 export default function CalendarToolbar({
@@ -36,6 +49,10 @@ export default function CalendarToolbar({
   onlyFavorites,
   onToggleFavorites,
   favoritesCount,
+  onlyWithResults,
+  onToggleResults,
+  approvalFilter,
+  onApprovalFilterChange,
 }: CalendarToolbarProps) {
   const sortedYears = [...years].sort((a, b) => a - b)
 
@@ -86,6 +103,29 @@ export default function CalendarToolbar({
           <Star className={`h-3.5 w-3.5 ${onlyFavorites ? 'fill-camel-500 text-camel-600' : ''}`} aria-hidden />
           <span>Избранное{favoritesCount > 0 ? ` (${favoritesCount})` : ''}</span>
         </button>
+
+        <ToolbarTip label="Только события с опубликованными результатами">
+          <button
+            type="button"
+            onClick={onToggleResults}
+            aria-pressed={onlyWithResults}
+            className={`${PILL_BASE} ${onlyWithResults ? PILL_ACTIVE : PILL_IDLE}`}
+          >
+            <Trophy className="h-3.5 w-3.5" aria-hidden />
+            <span>С результатами</span>
+          </button>
+        </ToolbarTip>
+
+        <div className="h-5 w-px bg-old-money-300 shrink-0" aria-hidden="true" />
+
+        <FilterSelect
+          ariaLabel="Фильтр по статусу согласования"
+          value={approvalFilter}
+          onChange={(v) => onApprovalFilterChange(v as ApprovalBadgeTone | '')}
+          options={APPROVAL_OPTIONS}
+          allLabel="Статус: все"
+          selectClassName="!h-11 md:!h-8 !w-auto min-w-[170px]"
+        />
       </div>
     </div>
   )

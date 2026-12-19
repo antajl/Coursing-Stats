@@ -1,16 +1,23 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Star, Check, Clock } from 'lucide-react'
+import { X, Star, Check, Clock, Hourglass, Ban } from 'lucide-react'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   DISCIPLINE_BADGE,
   formatDateRange,
   getEventDiscipline,
   getEventHeadline,
-  isEventDelayed,
 } from '../Events/eventListUtils'
 import { compareEventsAsc } from '../Events/eventListUtils'
+import { getApprovalBadge, type ApprovalBadgeTone } from './calendarUtils'
 import CalendarEventModal from './CalendarEventModal'
+
+const APPROVAL_STYLE: Record<ApprovalBadgeTone, { text: string; icon: typeof Check }> = {
+  approved: { text: 'text-forest-700', icon: Check },
+  pending: { text: 'text-amber-700', icon: Hourglass },
+  delayed: { text: 'text-rose-700', icon: Clock },
+  rejected: { text: 'text-rose-700', icon: Ban },
+}
 
 interface CalendarDayModalProps {
   iso: string
@@ -116,18 +123,18 @@ export default function CalendarDayModal({
                     <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.bg} ${badge.text}`}>
                       {badge.label}
                     </span>
-                    {event.confirmed === 1 && (
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-forest-700">
-                        <Check className="h-3 w-3" aria-hidden />
-                        Утверждено
-                      </span>
-                    )}
-                    {isEventDelayed(event) && (
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-rose-700">
-                        <Clock className="h-3 w-3" aria-hidden />
-                        Задержано
-                      </span>
-                    )}
+                    {(() => {
+                      const badge = getApprovalBadge(event)
+                      if (!badge) return null
+                      const style = APPROVAL_STYLE[badge.tone]
+                      const Icon = style.icon
+                      return (
+                        <span className={`inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold ${style.text}`}>
+                          <Icon className="h-3 w-3" aria-hidden />
+                          {badge.label}
+                        </span>
+                      )
+                    })()}
                   </span>
                   <span className="mt-1 block text-sm font-semibold leading-snug text-charcoal-900">
                     {getEventHeadline(event)}

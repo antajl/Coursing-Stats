@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { X, Star, ExternalLink, FileText } from 'lucide-react'
+import { X, Star, ExternalLink, FileText, Check, Clock, Hourglass, Ban } from 'lucide-react'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   DISCIPLINE_BADGE,
@@ -11,10 +11,16 @@ import {
   getEventHeadline,
   getEventMeta,
   isEventCancelled,
-  isEventDelayed,
   parseJudgeNames,
 } from '../Events/eventListUtils'
-import { isFutureEvent, todayIso } from './calendarUtils'
+import { getApprovalBadge, isFutureEvent, todayIso, type ApprovalBadgeTone } from './calendarUtils'
+
+const APPROVAL_PILL: Record<ApprovalBadgeTone, { bg: string; text: string; icon: typeof Check }> = {
+  approved: { bg: 'bg-forest-100', text: 'text-forest-700', icon: Check },
+  pending: { bg: 'bg-amber-100', text: 'text-amber-700', icon: Hourglass },
+  delayed: { bg: 'bg-rose-100', text: 'text-rose-700', icon: Clock },
+  rejected: { bg: 'bg-rose-100', text: 'text-rose-700', icon: Ban },
+}
 
 interface CalendarEventModalProps {
   event: CalendarEvent
@@ -85,16 +91,18 @@ export default function CalendarEventModal({
                   Отменено
                 </span>
               )}
-              {event.confirmed === 1 && (
-                <span className="inline-flex items-center rounded-full bg-forest-100 px-2.5 py-0.5 text-xs font-semibold text-forest-700">
-                  Утверждено
-                </span>
-              )}
-              {isEventDelayed(event) && (
-                <span className="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
-                  Задержано
-                </span>
-              )}
+              {(() => {
+                const approval = getApprovalBadge(event)
+                if (!approval) return null
+                const pill = APPROVAL_PILL[approval.tone]
+                const Icon = pill.icon
+                return (
+                  <span className={`inline-flex items-center gap-1 rounded-full ${pill.bg} px-2.5 py-0.5 text-xs font-semibold ${pill.text}`}>
+                    <Icon className="h-3 w-3" aria-hidden />
+                    {approval.label}
+                  </span>
+                )
+              })()}
               {!future && hasResults && (
                 <span className="inline-flex items-center rounded-full bg-forest-100 px-2.5 py-0.5 text-xs font-semibold text-forest-700">
                   Есть результаты

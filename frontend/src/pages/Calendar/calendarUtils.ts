@@ -1,5 +1,5 @@
 import type { CalendarEvent } from '../Events/eventListUtils'
-import { eventMatchesDiscipline, parseDate } from '../Events/eventListUtils'
+import { eventMatchesDiscipline, isEventDelayed, parseDate } from '../Events/eventListUtils'
 
 export interface CalendarDay {
   date: Date
@@ -83,6 +83,33 @@ export function eventsOnDay(events: CalendarEvent[], iso: string): CalendarEvent
 /** Событие считается будущим, если date_start >= сегодня (локальная дата). */
 export function isFutureEvent(event: CalendarEvent, today: string): boolean {
   return Boolean(event.date_start && event.date_start >= today)
+}
+
+export type ApprovalBadgeTone = 'approved' | 'pending' | 'delayed' | 'rejected'
+
+/**
+ * Статус согласования как в rkf-tracker (approval_status из национального XLSX РКФ).
+ * Fallback для старых данных: confirmed=1 у будущих событий → «Утверждено»,
+ * «задержан» в notes/commission_status → «Задержано».
+ */
+export function getApprovalBadge(event: CalendarEvent): { label: string; tone: ApprovalBadgeTone } | null {
+  const s = event.approval_status
+  if (s === 'APPROVED') return { label: 'Утверждено', tone: 'approved' }
+  if (s === 'PENDING') return { label: 'На согласовании', tone: 'pending' }
+  if (s === 'DELAYED') return { label: 'Задержано', tone: 'delayed' }
+  if (s === 'REJECTED' || s === 'CANCELLED') return { label: 'Отклонено', tone: 'rejected' }
+  if (!s) {
+    if (event.confirmed === 1 && isFutureEvent(event, todayIso())) {
+      return { label: 'Утверждено', tone: 'approved' }
+    }
+    if (isEventDelayed(event)) return { label: 'Задержано', tone: 'delayed' }
+  }
+  return null
+}
+
+/** У события есть результаты (архивный импорт или внешняя ссылка). */
+export function eventHasResults(event: CalendarEvent): boolean {
+  return Boolean(event.has_results || event.results_file || (event.result_count ?? 0) > 0)
 }
 
 export const FAVORITES_KEY = 'cs-calendar-favorites'

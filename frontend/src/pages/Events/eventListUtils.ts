@@ -24,6 +24,7 @@ export interface CalendarEvent {
   notes?: string | null
   region?: string | null
   confirmed?: number
+  approval_status?: 'APPROVED' | 'PENDING' | 'DELAYED' | 'REJECTED' | 'CANCELLED' | null
   commission_status?: string | null
   regulation_status?: string | null
   commission_decision?: string | null

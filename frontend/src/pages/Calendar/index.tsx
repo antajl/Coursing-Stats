@@ -10,9 +10,12 @@ import { useEvents, useYears } from '../../hooks/useApi'
 import type { CalendarEvent } from '../Events/eventListUtils'
 import {
   buildYearMonths,
+  eventHasResults,
   eventsOnDay,
   filterCalendarEvents,
+  getApprovalBadge,
   todayIso,
+  type ApprovalBadgeTone,
 } from './calendarUtils'
 import { useCalendarFavorites } from './useCalendarFavorites'
 import CalendarToolbar from './CalendarToolbar'
@@ -27,6 +30,8 @@ export default function CalendarPage() {
   const requestedYear = yearParam && /^\d{4}$/.test(yearParam) ? Number(yearParam) : null
   const [disciplines, setDisciplines] = useState<Set<string>>(new Set())
   const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [onlyWithResults, setOnlyWithResults] = useState(false)
+  const [approvalFilter, setApprovalFilter] = useState<ApprovalBadgeTone | ''>('')
   const [selectedDay, setSelectedDay] = useState<{ iso: string; x: number; y: number } | null>(null)
 
   const { data: yearsData } = useYears()
@@ -66,8 +71,12 @@ export default function CalendarPage() {
   const filteredEvents = useMemo(() => {
     let events = filterCalendarEvents(allEvents, disciplines, false, today)
     if (onlyFavorites) events = events.filter((e) => favorites.has(e.id))
+    if (onlyWithResults) events = events.filter(eventHasResults)
+    if (approvalFilter) {
+      events = events.filter((e) => getApprovalBadge(e)?.tone === approvalFilter)
+    }
     return events
-  }, [allEvents, disciplines, onlyFavorites, favorites, today])
+  }, [allEvents, disciplines, onlyFavorites, onlyWithResults, approvalFilter, favorites, today])
 
   const months = useMemo(() => buildYearMonths(effectiveYear, filteredEvents), [effectiveYear, filteredEvents])
 
@@ -141,6 +150,10 @@ export default function CalendarPage() {
           onlyFavorites={onlyFavorites}
           onToggleFavorites={() => setOnlyFavorites((v) => !v)}
           favoritesCount={favorites.size}
+          onlyWithResults={onlyWithResults}
+          onToggleResults={() => setOnlyWithResults((v) => !v)}
+          approvalFilter={approvalFilter}
+          onApprovalFilterChange={setApprovalFilter}
         />
 
         {isLoading ? (
