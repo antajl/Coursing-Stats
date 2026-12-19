@@ -72,11 +72,16 @@ export default function CalendarDayModal({
     const rect = el.getBoundingClientRect()
     const vw = window.innerWidth
     const vh = window.innerHeight
+    // Сначала пробуем открыть вправо-вниз от точки; если не влезает — влево-вверх;
+    // если поповер выше/шире свободного места с обеих сторон — центрируем по оси.
     let left = x + 14
-    let top = y + 14
     if (left + rect.width > vw - 8) left = x - rect.width - 14
-    if (top + rect.height > vh - 8) top = y - rect.height - 14
+    if (left < 8 || left + rect.width > vw - 8) left = (vw - rect.width) / 2
     left = Math.max(8, Math.min(left, vw - rect.width - 8))
+
+    let top = y + 14
+    if (top + rect.height > vh - 8) top = y - rect.height - 14
+    if (top < 8 || top + rect.height > vh - 8) top = (vh - rect.height) / 2
     top = Math.max(8, Math.min(top, vh - rect.height - 8))
     setPos({ left, top })
   }, [x, y, events.length])
