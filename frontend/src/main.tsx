@@ -4,16 +4,12 @@ import './lib/reloadOnChunkError'
 import './index.css'
 import App from './App'
 import { initSentry } from './sentry'
-import { preloadOptimizedFonts } from './lib/fontOptimization'
 import { initSeasonalTheme } from './lib/seasonalTheme'
 
 // Меняет content-hash entry при каждом намеренном bust деплоя (не убирать зря).
 void 'cs-asset-bust-2026-07-22d'
 
 initSeasonalTheme()
-
-// Preload fonts early for faster rendering
-preloadOptimizedFonts()
 
 initSentry()
 

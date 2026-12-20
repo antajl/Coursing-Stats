@@ -34,20 +34,20 @@ export function SectionFooter({
             href="https://procoursing.ru/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline -my-2 sm:my-0"
           >
             ProCoursing.ru и протоколы организаторов
           </a>
         </p>
       )}
       {source === 'multi' && (
-        <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-0">
           <span>Источники:</span>
           <a
             href="https://procoursing.ru/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline -my-2 sm:my-0"
           >
             ProCoursing.ru
           </a>
@@ -58,7 +58,7 @@ export function SectionFooter({
             href="https://rkf.online/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline -my-2 sm:my-0"
           >
             Портал РКФ
           </a>
@@ -69,7 +69,7 @@ export function SectionFooter({
             href="https://runningdog.ru/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline -my-2 sm:my-0"
           >
             Курсинг Донино
           </a>
@@ -87,9 +87,18 @@ export function SectionFooter({
             <span>Нашли неточность?</span>
             <Link
               to="/about/"
-              className="relative font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline before:absolute before:-inset-x-1.5 before:-inset-y-2 before:content-['']"
+              className="inline-flex min-h-[44px] sm:min-h-0 items-center font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline -my-2 sm:my-0"
             >
               Связаться с проектом
+            </Link>
+            <span className="text-old-money-400 select-none" aria-hidden="true">
+              ·
+            </span>
+            <Link
+              to="/privacy/"
+              className="inline-flex min-h-[44px] sm:min-h-0 items-center font-medium text-camel-700 underline-offset-2 hover:text-camel-800 hover:underline -my-2 sm:my-0"
+            >
+              Политика ПДн
             </Link>
           </span>
         )

@@ -20,6 +20,12 @@ describe('robots.txt', () => {
     expect(text).toMatch(/Disallow:\s*\/account/i)
   })
 
+  it('declares Yandex Clean-param and omits deprecated Host directive', () => {
+    const text = fs.readFileSync(robotsPath, 'utf8')
+    expect(text).toMatch(/^Clean-param:\s+.*utm_source.*_csrb.*name\s+\/$/m)
+    expect(text).not.toMatch(/^Host:/mi)
+  })
+
   it('allows Google AI and blocks high-volume scrapers to protect S3 GET quota', () => {
     const text = fs.readFileSync(robotsPath, 'utf8')
     expect(text).toMatch(/User-agent:\s*Google-Extended\s+Allow:\s*\//i)

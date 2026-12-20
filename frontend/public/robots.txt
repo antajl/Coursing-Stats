@@ -10,6 +10,7 @@ Disallow: /account
 Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /verify-email
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&fbclid&etext&ref&_csrb&name /
 
 # AI Search & Retrieval (Google AI, SearchGPT, Perplexity)
 User-agent: Google-Extended

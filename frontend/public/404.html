@@ -2,8 +2,9 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicons/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="120x120" href="/favicons/favicon-120.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -15,44 +16,12 @@
     <meta name="theme-color" content="#F5F1E8" />
     <title data-rh="true">Страница не найдена | Курсинг Статс</title>
   <meta name="description" content="Страница не найдена." data-rh="true" />
-  <meta name="keywords" content="курсинг статс, coursing stats, курсинг, бега борзых, статистика курсинга, рейтинг собак, рекорды Донино, выставки, РКФ" data-rh="true" />
-    <meta name="author" content="Курсинг Статс" />
+  <meta name="author" content="Курсинг Статс" />
 
     <!-- LLM & AI Agents Auto-discovery (https://llmstxt.org/) -->
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Summary" />
     <link rel="help" href="/llms-full.txt" title="Full LLM Knowledge Base" />
 
-    <!-- Google Analytics (Delayed execution for Core Web Vitals / LCP / FCP) -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-3SKPEE7PZ0');
-
-      (function() {
-        var gtmLoaded = false;
-        function loadGTM() {
-          if (gtmLoaded) return;
-          gtmLoaded = true;
-          var s = document.createElement('script');
-          s.async = true;
-          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-3SKPEE7PZ0';
-          document.head.appendChild(s);
-        }
-        var events = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
-        function onInteract() {
-          events.forEach(function(e) { window.removeEventListener(e, onInteract); });
-          loadGTM();
-        }
-        events.forEach(function(e) { window.addEventListener(e, onInteract, { passive: true, once: true }); });
-        if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(function() { setTimeout(loadGTM, 5000); });
-        } else {
-          setTimeout(loadGTM, 6000);
-        }
-      })();
-    </script>
-    
     <!-- Yandex.Metrika counter (Delayed execution for Core Web Vitals / LCP / FCP) -->
     <script type="text/javascript">
       window.ym = window.ym || function(){(window.ym.a = window.ym.a || []).push(arguments)};
@@ -91,43 +60,48 @@
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" data-rh="true" />
-  <meta property="og:site_name" content="Курсинг Статс" data-rh="true" />
-  <meta property="og:title" content="Страница не найдена | Курсинг Статс" data-rh="true" />
+    <meta property="og:site_name" content="Курсинг Статс" data-rh="true" />
+  <meta property="og:title" content="Страница не найдена" data-rh="true" />
   <meta property="og:description" content="Страница не найдена." data-rh="true" />
   <meta property="og:image" content="https://coursing-stats.ru/og-image.png" data-rh="true" />
   <meta property="og:image:width" content="1200" data-rh="true" />
-  <meta property="og:image:height" content="630" data-rh="true" />
-  <meta property="og:image:type" content="image/png" data-rh="true" />
-  <meta property="og:locale" content="ru_RU" data-rh="true" />
-  <!-- Twitter -->
+    <meta property="og:image:height" content="630" data-rh="true" />
+    <meta property="og:image:type" content="image/png" data-rh="true" />
+    <meta property="og:locale" content="ru_RU" data-rh="true" />
+    
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" data-rh="true" />
-  <meta name="twitter:title" content="Страница не найдена | Курсинг Статс" data-rh="true" />
+    <meta name="twitter:title" content="Страница не найдена" data-rh="true" />
   <meta name="twitter:description" content="Страница не найдена." data-rh="true" />
   <meta name="twitter:image" content="https://coursing-stats.ru/og-image.png" data-rh="true" />
-  <!-- Preconnect & Fonts (Non-blocking) -->
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Montserrat:ital,wght@1,400&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Montserrat:ital,wght@1,400&display=swap" media="print" onload="this.media='all'">
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Montserrat:ital,wght@1,400&display=swap">
-    </noscript>
+  <!-- Self-hosted Fonts Preload (RF-accessible, zero external font requests) -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-400-cyrillic.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-600-cyrillic.woff2" crossorigin />
 
-    <!-- Preload Hero Image (LCP Optimization: Mobile & Desktop) -->
-    <link rel="preload" as="image" href="/assets/hero/background-mobile-480.webp" type="image/webp" media="(max-width: 480px)" fetchpriority="high">
-    <link rel="preload" as="image" href="/assets/hero/background-mobile.webp" type="image/webp" media="(min-width: 481px) and (max-width: 768px)" fetchpriority="high">
-    <link rel="preload" as="image" href="/assets/hero/background.webp" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
+    <!-- Seasonal winter theme early init (remove when SEASONAL_THEME = 'default') -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('cs:winter-theme') !== '0') {
+            document.documentElement.dataset.theme = 'winter';
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#EDF2F7');
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Critical baseline styles to eliminate FOUC and ensure instant FCP -->
     <style>
       html, body {
-        background-color: #faf8f4;
+        background-color: #f5f1e8;
         color: #252320;
         margin: 0;
         padding: 0;
         font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      }
+      html[data-theme='winter'], html[data-theme='winter'] body {
+        background-color: #edf2f7;
       }
       #root > main {
         max-width: 800px;
@@ -193,14 +167,14 @@
         }, true);
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-1795197539011-B4TyQvL8.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-1795197539011-hePW80VL.js">
-    <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-1795197539011-BsmBmSIm.js">
-    <link rel="modulepreload" crossorigin href="/assets/preload-helper-1795197539011-Czpn1I53.js">
-    <link rel="modulepreload" crossorigin href="/assets/createLucideIcon-1795197539011-D7A4ET5M.js">
-    <link rel="modulepreload" crossorigin href="/assets/breedMapping-1795197539011-BUYTtWZv.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-BMtBCVIQ.css">
-      <meta name="robots" content="noindex, nofollow" />
+    <script type="module" crossorigin src="/assets/index-CL8tZ1oy.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-hePW80VL.js">
+    <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-Ckvtfosr.js">
+    <link rel="modulepreload" crossorigin href="/assets/createLucideIcon-DSDgONtc.js">
+    <link rel="modulepreload" crossorigin href="/assets/searchEngine-Zx0o_xf6.js">
+    <link rel="modulepreload" crossorigin href="/assets/breedMapping-CtbojyX1.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-D-SLsQ2b.css">
+    <meta name="robots" content="noindex, nofollow" />
 </head>
   <body>
     <noscript><img src="https://mc.yandex.ru/watch/110619327" style="position:absolute; left:-9999px;" alt="" /></noscript>
@@ -215,8 +189,8 @@
         <a href="/competitions/ranking/2026/" class="hover:text-camel-800 transition-colors">Соревнования</a>
         <a href="/shows/ranking/2026/" class="hover:text-camel-800 transition-colors">Выставки</a>
         <a href="/speed-records/2026/" class="hover:text-camel-800 transition-colors">Донино</a>
-        <a href="/guide" class="hover:text-camel-800 transition-colors">Справочник</a>
-        <a href="/about" class="hover:text-camel-800 transition-colors">О проекте</a>
+        <a href="/guide/" class="hover:text-camel-800 transition-colors">Справочник</a>
+        <a href="/about/" class="hover:text-camel-800 transition-colors">О проекте</a>
       </div>
       <a href="/" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-cream-300/60 bg-cream-100/70 text-xs font-semibold text-camel-900 hover:text-camel-950 hover:bg-cream-200/80 transition-colors min-h-[44px]">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -230,6 +204,6 @@
       <img src="/assets/errors/404-dogs.png" alt="Силуэты борзых" class="absolute top-14 sm:top-16 left-0 right-0 bottom-0 h-full w-full object-cover">
     </picture>
   </div>
-</div></div>
+</div></div>
   </body>
 </html>

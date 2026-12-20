@@ -38,6 +38,15 @@ export function HomeFooter() {
         >
           О проекте
         </Link>
+        <span className="select-none text-[11px] sm:text-xs text-old-money-400" aria-hidden="true">
+          ·
+        </span>
+        <Link
+          to="/privacy/"
+          className="inline-flex min-h-[44px] items-center whitespace-nowrap px-1.5 sm:px-2 text-[11px] sm:text-xs font-medium text-charcoal-800 transition-colors hover:text-camel-800 hover:underline underline-offset-2"
+        >
+          Политика ПДн
+        </Link>
       </nav>
 
       <div className="px-4 py-3">

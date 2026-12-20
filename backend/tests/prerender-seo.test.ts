@@ -223,6 +223,72 @@ describe('prerender-seo helpers', () => {
     expect(itemPage.mainEntity.alternateName).toContain('Emul de Gepard Gelila Al Rawda')
   })
 
+  it('dogMetaFromProfile adapts title to disciplines with data', async () => {
+    const { dogMetaFromProfile, dogMetaFromShowRanking } = await import('../scripts/seo/prerender-html')
+    const base = {
+      name_ru: 'Рекс',
+      breed: 'УИППЕТ',
+    }
+
+    const coursingOnly = dogMetaFromProfile({
+      dog: {
+        ...base,
+        id: 1,
+        coursing_stats: { total_starts: 3, gold: 1 },
+        racing_stats: { total_starts: 0 },
+      },
+    })
+    expect(coursingOnly.title).toContain('курсинг')
+    expect(coursingOnly.title).not.toContain('бега')
+    expect(coursingOnly.description).toContain('в курсинге')
+    expect(coursingOnly.description).not.toContain('на треке')
+
+    const racingOnly = dogMetaFromProfile({
+      dog: {
+        ...base,
+        id: 2,
+        coursing_stats: { total_starts: 0 },
+        racing_stats: { total_starts: 2, silver: 1 },
+      },
+    })
+    expect(racingOnly.title).toContain('бега')
+    expect(racingOnly.title).not.toContain('курсинг')
+    expect(racingOnly.description).toContain('в бегах')
+    expect(racingOnly.description).not.toContain('в курсинге')
+
+    const both = dogMetaFromProfile({
+      dog: {
+        ...base,
+        id: 3,
+        coursing_stats: { total_starts: 3 },
+        racing_stats: { total_starts: 2 },
+      },
+    })
+    expect(both.title).toContain('курсинг, бега')
+
+    const empty = dogMetaFromProfile({
+      dog: {
+        ...base,
+        id: 4,
+        coursing_stats: { total_starts: 0 },
+        racing_stats: { total_starts: 0 },
+      },
+    })
+    expect(empty.title).toContain('результаты забегов, титулы и статистика')
+    expect(empty.description).not.toContain('курсинга и бегов')
+
+    const showOnly = dogMetaFromShowRanking({
+      id: 1000000,
+      name_ru: 'Рекс',
+      breed: 'Уиппет',
+      total_shows: 4,
+      best_award: 'CACIB',
+    })
+    expect(showOnly.title).toContain('выставки РКФ')
+    expect(showOnly.title).not.toContain('курсинг')
+    expect(showOnly.title).not.toContain('бега')
+  })
+
   it('HUB_PAGES: clean brand descriptions without procoursing or technical jargon', () => {
     const home = HUB_PAGES.find((h) => h.path === '/')!
     const competitions = HUB_PAGES.find((h) => h.path === '/competitions')!

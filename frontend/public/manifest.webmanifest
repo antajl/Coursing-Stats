@@ -12,6 +12,12 @@
   "scope": "/",
   "icons": [
     {
+      "src": "/favicons/favicon-120.png",
+      "sizes": "120x120",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png",

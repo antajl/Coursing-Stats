@@ -11,8 +11,6 @@ function xmlEscape(value: string): string {
 
 export type SitemapUrl = {
   loc: string
-  changefreq?: string
-  priority?: string
   lastmod?: string
 }
 
@@ -36,99 +34,86 @@ function buildYearStaticPages(): SitemapUrl[] {
   const pages: SitemapUrl[] = []
 
   // Competitions Archive & Ranking
-  pages.push({ loc: '/competitions/archive/', priority: '0.85', changefreq: 'daily', lastmod: SITEMAP_TODAY })
+  pages.push({ loc: '/competitions/archive/', lastmod: SITEMAP_TODAY })
   for (const year of COMPETITION_SEASONS) {
     const isCurrent = year === 2027 || year === 2026
     pages.push({
       loc: `/competitions/archive/${year}/`,
-      priority: isCurrent ? '0.85' : '0.7',
-      changefreq: isCurrent ? 'weekly' : 'monthly',
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
-  pages.push({ loc: '/competitions/archive/all/', priority: '0.75', changefreq: 'weekly' })
+  pages.push({ loc: '/competitions/archive/all/' })
 
-  pages.push({ loc: '/competitions/ranking/', priority: '0.85', changefreq: 'daily', lastmod: SITEMAP_TODAY })
+  pages.push({ loc: '/competitions/ranking/', lastmod: SITEMAP_TODAY })
   for (const year of COMPETITION_SEASONS.filter((y) => y !== 2027)) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/competitions/ranking/${year}/`,
-      priority: isCurrent ? '0.85' : '0.7',
-      changefreq: isCurrent ? 'weekly' : 'monthly',
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
-  pages.push({ loc: '/competitions/ranking/all/', priority: '0.75', changefreq: 'weekly' })
-  pages.push({ loc: '/competitions/judges/', priority: '0.75', changefreq: 'weekly', lastmod: SITEMAP_TODAY })
+  pages.push({ loc: '/competitions/ranking/all/' })
+  pages.push({ loc: '/competitions/judges/', lastmod: SITEMAP_TODAY })
   for (const year of COMPETITION_SEASONS.filter((y) => y !== 2027)) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/competitions/judges/${year}/`,
-      priority: isCurrent ? '0.8' : '0.7',
-      changefreq: isCurrent ? 'weekly' : 'monthly',
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
-  pages.push({ loc: '/competitions/judges/all/', priority: '0.75', changefreq: 'weekly' })
+  pages.push({ loc: '/competitions/judges/all/' })
 
   // Shows Archive & Ranking
-  pages.push({ loc: '/shows/archive/', priority: '0.85', changefreq: 'daily', lastmod: SITEMAP_TODAY })
+  pages.push({ loc: '/shows/archive/', lastmod: SITEMAP_TODAY })
   for (const year of SHOW_SEASONS) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/shows/archive/${year}/`,
-      priority: isCurrent ? '0.85' : '0.7',
-      changefreq: isCurrent ? 'weekly' : 'monthly',
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
-  pages.push({ loc: '/shows/archive/all/', priority: '0.75', changefreq: 'weekly' })
+  pages.push({ loc: '/shows/archive/all/' })
 
-  pages.push({ loc: '/shows/ranking/', priority: '0.85', changefreq: 'daily', lastmod: SITEMAP_TODAY })
+  pages.push({ loc: '/shows/ranking/', lastmod: SITEMAP_TODAY })
   for (const year of SHOW_SEASONS) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/shows/ranking/${year}/`,
-      priority: isCurrent ? '0.85' : '0.7',
-      changefreq: isCurrent ? 'weekly' : 'monthly',
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
-  pages.push({ loc: '/shows/ranking/all/', priority: '0.75', changefreq: 'weekly' })
-  pages.push({ loc: '/shows/judges/', priority: '0.75', changefreq: 'weekly', lastmod: SITEMAP_TODAY })
+  pages.push({ loc: '/shows/ranking/all/' })
+  pages.push({ loc: '/shows/judges/', lastmod: SITEMAP_TODAY })
   for (const year of SHOW_SEASONS) {
     const isCurrent = year === 2026
     pages.push({
       loc: `/shows/judges/${year}/`,
-      priority: isCurrent ? '0.8' : '0.7',
-      changefreq: isCurrent ? 'weekly' : 'monthly',
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
-  pages.push({ loc: '/shows/judges/all/', priority: '0.75', changefreq: 'weekly' })
+  pages.push({ loc: '/shows/judges/all/' })
 
   // Speed Records
   for (const year of SPEED_SEASONS) {
     pages.push({
       loc: `/speed-records/${year}/`,
-      priority: year === 2026 ? '0.8' : '0.7',
-      changefreq: year === 2026 ? 'weekly' : 'monthly',
       ...(year === 2026 ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
-  pages.push({ loc: '/speed-records/all/', priority: '0.75', changefreq: 'weekly' })
+  pages.push({ loc: '/speed-records/all/' })
 
   return pages
 }
 
 const STATIC_PAGES: SitemapUrl[] = [
-  { loc: '/', priority: '1.0', changefreq: 'daily', lastmod: SITEMAP_TODAY },
-  { loc: '/speed-records/', priority: '0.8', changefreq: 'daily', lastmod: SITEMAP_TODAY },
-  { loc: '/donino/championship/', priority: '0.8', changefreq: 'weekly', lastmod: SITEMAP_TODAY },
-  { loc: '/donino/analytics/', priority: '0.7', changefreq: 'weekly', lastmod: SITEMAP_TODAY },
-  { loc: '/guide/', priority: '0.6', changefreq: 'monthly' },
-  { loc: '/breeds/', priority: '0.85', changefreq: 'weekly', lastmod: SITEMAP_TODAY },
-  { loc: '/about/', priority: '0.5', changefreq: 'monthly' },
+  { loc: '/', lastmod: SITEMAP_TODAY },
+  { loc: '/speed-records/', lastmod: SITEMAP_TODAY },
+  { loc: '/donino/championship/', lastmod: SITEMAP_TODAY },
+  { loc: '/donino/analytics/', lastmod: SITEMAP_TODAY },
+  { loc: '/guide/' },
+  { loc: '/breeds/', lastmod: SITEMAP_TODAY },
+  { loc: '/about/' },
+  { loc: '/privacy/' },
   ...buildYearStaticPages(),
 ]
 
@@ -159,46 +144,32 @@ export function collectSitemapUrls(sources: SitemapUrlSources): SitemapUrl[] {
   const sportJudgeMap = loadSportJudgeMap()
 
   for (const b of CORE_BREED_HUBS) {
-    out.push({ loc: `/breeds/${b.slug}/`, changefreq: 'weekly', priority: '0.85', lastmod: SITEMAP_TODAY })
+    out.push({ loc: `/breeds/${b.slug}/`, lastmod: SITEMAP_TODAY })
   }
 
   for (const id of sources.eventIds) {
-    out.push({ loc: `/event/${id}/`, changefreq: 'monthly', priority: '0.7' })
+    out.push({ loc: `/event/${id}/` })
   }
   for (const id of sources.protocolIds || []) {
-    out.push({ loc: `/protocols/${id}.html`, changefreq: 'monthly', priority: '0.7' })
+    out.push({ loc: `/protocols/${id}.html` })
   }
   for (const id of sources.dogIds) {
-    out.push({ loc: `/dog/${id}/`, changefreq: 'monthly', priority: '0.6' })
+    out.push({ loc: `/dog/${id}/` })
   }
   for (const id of sources.exhibitionIds) {
-    out.push({
-      loc: `/shows/exhibition/${encodeURIComponent(id)}/`,
-      changefreq: 'monthly',
-      priority: '0.55',
-    })
+    out.push({ loc: `/shows/exhibition/${encodeURIComponent(id)}/` })
   }
   for (const name of sources.sportJudgeNames) {
     const slug = sportJudgeMap[name] != null ? String(sportJudgeMap[name]) : encodeURIComponent(name)
-    out.push({
-      loc: `/judges/${slug}/`,
-      changefreq: 'monthly',
-      priority: '0.5',
-    })
+    out.push({ loc: `/judges/${slug}/` })
   }
   for (const id of sources.showJudgeIds) {
     const slug = showJudgeMap[id] != null ? String(showJudgeMap[id]) : encodeURIComponent(id)
-    out.push({
-      loc: `/shows/judges/${slug}/`,
-      changefreq: 'monthly',
-      priority: '0.5',
-    })
+    out.push({ loc: `/shows/judges/${slug}/` })
   }
   for (const d of sources.doninoDogs) {
     out.push({
       loc: `/donino-dog/${encodeURIComponent(d.name)}/${encodeURIComponent(d.breed)}/`,
-      changefreq: 'monthly',
-      priority: '0.5',
     })
   }
 
@@ -576,49 +547,31 @@ export function buildSitemap(db: Database.Database) {
     ...STATIC_PAGES,
     ...CORE_BREED_HUBS.map((b) => ({
       loc: `/breeds/${b.slug}/`,
-      changefreq: 'weekly',
-      priority: '0.85',
       lastmod: SITEMAP_TODAY,
     })),
   ]
   const eventUrls: SitemapUrl[] = eventIds.map((id) => ({
     loc: `/event/${id}/`,
-    changefreq: 'monthly',
-    priority: '0.7',
   }))
   const protocolUrls: SitemapUrl[] = protocolIds.map((id) => ({
     loc: `/protocols/${id}.html`,
-    changefreq: 'monthly',
-    priority: '0.7',
   }))
   const dogUrls: SitemapUrl[] = [
     ...dogs.map((d) => ({
       loc: `/dog/${d.id}/`,
-      changefreq: 'monthly',
-      priority: '0.6',
     })),
     ...doninoDogs.map((d) => ({
       loc: `/donino-dog/${encodeURIComponent(d.name)}/${encodeURIComponent(d.breed)}/`,
-      changefreq: 'monthly',
-      priority: '0.5',
     })),
   ]
   const judgeUrls: SitemapUrl[] = [
     ...sportJudgeNames.map((name) => {
       const slug = sportJudgeMap[name] != null ? String(sportJudgeMap[name]) : encodeURIComponent(name)
-      return {
-        loc: `/judges/${slug}/`,
-        changefreq: 'monthly' as const,
-        priority: '0.5' as const,
-      }
+      return { loc: `/judges/${slug}/` }
     }),
     ...showJudgeIds.map((id) => {
       const slug = showJudgeMap[id] != null ? String(showJudgeMap[id]) : encodeURIComponent(id)
-      return {
-        loc: `/shows/judges/${slug}/`,
-        changefreq: 'monthly' as const,
-        priority: '0.5' as const,
-      }
+      return { loc: `/shows/judges/${slug}/` }
     }),
   ]
 
@@ -654,14 +607,8 @@ export function buildSitemap(db: Database.Database) {
     showsIndexEntries.push({ loc: `/${cfg.filename}`, lastmod: cfg.lastmod })
   }
 
-  // Backward compatibility: also write sitemap-shows.xml (2026 current season)
-  const shows2026Urls = (exhibitionsByYear['2026'] || []).map((id) => ({
-    loc: `/shows/exhibition/${encodeURIComponent(id)}/`,
-  }))
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap-shows.xml'), renderSitemapXml(shows2026Urls), 'utf-8')
-
-  // Clean up obsolete chunks if they exist
-  const legacyChunks = ['sitemap-shows-1.xml', 'sitemap-shows-2.xml']
+  // Clean up obsolete monolithic sitemap and duplicate chunks if they exist
+  const legacyChunks = ['sitemap-shows-1.xml', 'sitemap-shows-2.xml', 'sitemap-shows.xml', 'sitemap.xml']
   for (const f of legacyChunks) {
     const p = path.join(PUBLIC_DIR, f)
     if (fs.existsSync(p)) {
@@ -684,11 +631,7 @@ export function buildSitemap(db: Database.Database) {
 
   const indexXml = renderSitemapIndexXml(indexEntries)
   fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap-index.xml'), indexXml, 'utf-8')
-
-  const xml = renderSitemapXml(urls)
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), xml, 'utf-8')
   console.log(
-    `  → frontend/public/sitemap.xml (${urls.length} urls; events=${eventIds.length}, protocols=${protocolIds.length}, exhibitions=${exhibitionIds.length}, showJudges=${showJudgeIds.length})`,
+    `  → frontend/public/sitemap-index.xml (${urls.length} total urls across 12 chunks; events=${eventIds.length}, protocols=${protocolIds.length}, exhibitions=${exhibitionIds.length}, showJudges=${showJudgeIds.length})`,
   )
-  console.log(`  → generated modular sitemaps (12 files) + sitemap-index.xml`)
 }

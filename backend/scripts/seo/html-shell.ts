@@ -372,10 +372,10 @@ export function build404Html(spaHtml: string): string {
   html = html.replace(/<meta\s+property=["']og:url["'][^>]*>\s*/gi, '')
   html = html.replace(/<meta\s+name=["']twitter:url["'][^>]*>\s*/gi, '')
   html = replaceOrInsertMetaProperty(html, 'og:site_name', 'Курсинг Статс')
-  html = replaceOrInsertMetaProperty(html, 'og:title', 'Страница не найдена | Курсинг Статс')
+  html = replaceOrInsertMetaProperty(html, 'og:title', 'Страница не найдена')
   html = replaceOrInsertMetaProperty(html, 'og:description', 'Страница не найдена.')
   html = replaceOrInsertMetaProperty(html, 'og:image', `${SITE_ORIGIN}/og-image.png`)
-  html = replaceOrInsertMetaName(html, 'twitter:title', 'Страница не найдена | Курсинг Статс')
+  html = replaceOrInsertMetaName(html, 'twitter:title', 'Страница не найдена')
   html = replaceOrInsertMetaName(html, 'twitter:description', 'Страница не найдена.')
   html = replaceOrInsertMetaName(html, 'twitter:image', `${SITE_ORIGIN}/og-image.png`)
 

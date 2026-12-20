@@ -437,7 +437,7 @@ jobs:
 
           # 6. Sync static public subdirectories & root files only when frontend/public/ changed
           if [ "${{ steps.static-diff.outputs.public_changed }}" = "true" ]; then
-            for dir in .well-known bimi bot favicons images tracker; do
+            for dir in .well-known bimi bot favicons fonts images tracker; do
               if [ -d "frontend/dist/$dir" ]; then
                 aws s3 sync "frontend/dist/$dir/" "s3://${S3_BUCKET}/$dir/" \
                   --endpoint-url https://storage.yandexcloud.net \

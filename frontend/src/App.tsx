@@ -1,6 +1,7 @@
 import { BrowserRouter as Router } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { YandexMetrica } from './components/YandexMetrica'
+import { CookieNotice } from './components/CookieNotice'
 import { ScrollToHash } from './components/ScrollToHash'
 import { QueryProvider } from './lib/query-client'
 import Nav from './components/Nav'
@@ -36,6 +37,7 @@ function App() {
                   </div>
                 </div>
                 <WinterSnowCanvas />
+                <CookieNotice />
               </Router>
             </ErrorBoundary>
           </ToastProvider>

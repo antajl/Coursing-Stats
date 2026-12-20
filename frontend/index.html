@@ -2,8 +2,9 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicons/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="120x120" href="/favicons/favicon-120.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -14,45 +15,14 @@
     <meta name="apple-mobile-web-app-title" content="CoursingStats" />
     <meta name="theme-color" content="#F5F1E8" />
     <title data-rh="true">Курсинг Статс — Рейтинг и статистика собак: курсинг, бега, выставки РКФ</title>
-    <meta name="description" content="Электронная база и рейтинг собак в России с 2015 года: курсинг, бега борзых, рекорды скорости Донино и выставки РКФ. Результаты состязаний, топ чемпионов и статистика судей." data-rh="true" />
-    <meta name="keywords" content="курсинг статс, coursing stats, курсинг, бега борзых, статистика курсинга, рейтинг собак, рекорды Донино, выставки, РКФ" data-rh="true" />
+    <meta name="description" content="База и рейтинг собак в России с 2015 года: курсинг, бега борзых, рекорды скорости Донино и выставки РКФ. Результаты забегов, титулы и статистика судей." data-rh="true" />
+    <link rel="canonical" href="https://coursing-stats.ru/" data-rh="true" />
     <meta name="author" content="Курсинг Статс" />
 
     <!-- LLM & AI Agents Auto-discovery (https://llmstxt.org/) -->
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Summary" />
     <link rel="help" href="/llms-full.txt" title="Full LLM Knowledge Base" />
 
-    <!-- Google Analytics (Delayed execution for Core Web Vitals / LCP / FCP) -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-3SKPEE7PZ0');
-
-      (function() {
-        var gtmLoaded = false;
-        function loadGTM() {
-          if (gtmLoaded) return;
-          gtmLoaded = true;
-          var s = document.createElement('script');
-          s.async = true;
-          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-3SKPEE7PZ0';
-          document.head.appendChild(s);
-        }
-        var events = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
-        function onInteract() {
-          events.forEach(function(e) { window.removeEventListener(e, onInteract); });
-          loadGTM();
-        }
-        events.forEach(function(e) { window.addEventListener(e, onInteract, { passive: true, once: true }); });
-        if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(function() { setTimeout(loadGTM, 5000); });
-        } else {
-          setTimeout(loadGTM, 6000);
-        }
-      })();
-    </script>
-    
     <!-- Yandex.Metrika counter (Delayed execution for Core Web Vitals / LCP / FCP) -->
     <script type="text/javascript">
       window.ym = window.ym || function(){(window.ym.a = window.ym.a || []).push(arguments)};
@@ -94,7 +64,7 @@
     <meta property="og:url" content="https://coursing-stats.ru/" data-rh="true" />
     <meta property="og:site_name" content="Курсинг Статс" data-rh="true" />
     <meta property="og:title" content="Рейтинг и статистика собак: курсинг, бега, выставки РКФ" data-rh="true" />
-    <meta property="og:description" content="Электронная база и рейтинг собак в России с 2015 года: курсинг, бега борзых, рекорды скорости Донино и выставки РКФ. Результаты состязаний, топ чемпионов и статистика судей." data-rh="true" />
+    <meta property="og:description" content="База и рейтинг собак в России с 2015 года: курсинг, бега борзых, рекорды скорости Донино и выставки РКФ. Результаты забегов, титулы и статистика судей." data-rh="true" />
     <meta property="og:image" content="https://coursing-stats.ru/og-image.png" data-rh="true" />
     <meta property="og:image:width" content="1200" data-rh="true" />
     <meta property="og:image:height" content="630" data-rh="true" />
@@ -108,16 +78,9 @@
     <meta name="twitter:description" content="База состязаний и выставок в России с 2015 года: курсинг и бега борзых, рекорды Донино, выставки РКФ. Карьера собаки, награды, медали и статистика судей." data-rh="true" />
     <meta name="twitter:image" content="https://coursing-stats.ru/og-image.png" data-rh="true" />
     
-    <!-- Preconnect & Fonts (Non-blocking) -->
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Montserrat:ital,wght@1,400&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Montserrat:ital,wght@1,400&display=swap" media="print" onload="this.media='all'">
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Montserrat:ital,wght@1,400&display=swap">
-    </noscript>
+    <!-- Self-hosted Fonts Preload (RF-accessible, zero external font requests) -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-400-cyrillic.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-600-cyrillic.woff2" crossorigin />
 
     <!-- Seasonal winter theme early init (remove when SEASONAL_THEME = 'default') -->
     <script>

@@ -56,8 +56,8 @@ describe('sitemap collectors', () => {
 
   it('renderSitemapXml escapes and prefixes site origin', () => {
     const xml = renderSitemapXml([
-      { loc: '/event/1', changefreq: 'monthly', priority: '0.7' },
-      { loc: '/judges/' + encodeURIComponent('А & Б'), changefreq: 'monthly', priority: '0.5' },
+      { loc: '/event/1' },
+      { loc: '/judges/' + encodeURIComponent('А & Б') },
     ])
     expect(xml).toContain('<loc>https://coursing-stats.ru/event/1</loc>')
     expect(xml).toContain('%26')
@@ -104,9 +104,11 @@ describe('sitemap collectors', () => {
     expect(indexXml).toContain('sitemap-shows-2026.xml')
     expect(indexXml).toContain('sitemap-shows-archive.xml')
 
-    // Legacy chunks must be absent
+    // Legacy chunks and monolithic sitemap must be absent
     expect(fs.existsSync(path.join(publicDir, 'sitemap-shows-1.xml'))).toBe(false)
     expect(fs.existsSync(path.join(publicDir, 'sitemap-shows-2.xml'))).toBe(false)
+    expect(fs.existsSync(path.join(publicDir, 'sitemap-shows.xml'))).toBe(false)
+    expect(fs.existsSync(path.join(publicDir, 'sitemap.xml'))).toBe(false)
 
     // Check URL cap <= 10000 for each child sitemap
     const childSitemaps = [

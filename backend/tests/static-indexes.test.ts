@@ -68,11 +68,11 @@ describe('static data indexes (data/v1/indexes)', () => {
     expect(Array.isArray(first.competitions)).toBe(true);
   });
 
-  it.skipIf(skipIfMissing)('sitemap.xml is generated into frontend/public', () => {
-    const sitemapPath = path.join(ROOT, 'frontend/public/sitemap.xml');
+  it.skipIf(skipIfMissing)('sitemap-index.xml is generated into frontend/public', () => {
+    const sitemapPath = path.join(ROOT, 'frontend/public/sitemap-index.xml');
     expect(fs.existsSync(sitemapPath)).toBe(true);
     const xml = fs.readFileSync(sitemapPath, 'utf-8');
-    expect(xml).toContain('<urlset');
+    expect(xml).toContain('<sitemapindex');
     expect(xml).toContain('coursing-stats.ru');
   });
 });

@@ -236,11 +236,6 @@ export const webSiteSchema = {
   url: 'https://coursing-stats.ru/',
   description:
     'Рейтинги собак по курсингу и бегам борзых, рекорды Донино, выставки РКФ, профили и статистика судей.',
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: 'https://coursing-stats.ru/competitions/ranking/2026/?search={search_term_string}',
-    'query-input': 'required name=search_term_string'
-  }
 }
 
 // Dataset schema для замеров скорости полигона Донино

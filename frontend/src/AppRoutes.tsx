@@ -16,6 +16,7 @@ const DoninoAnalytics = lazy(() => import('./pages/DoninoAnalytics/index'));
 const DoninoDogProfile = lazy(() => import('./pages/DoninoDogProfile'));
 const Guide = lazy(() => import('./pages/Guide'));
 const About = lazy(() => import('./pages/About'));
+const Privacy = lazy(() => import('./pages/Privacy'));
 const ShowJudgeRoute = lazy(() => import('./pages/Judges/JudgeRoutes').then((m) => ({ default: m.ShowJudgeRoute })));
 const SportJudgeRoute = lazy(() => import('./pages/Judges/JudgeRoutes').then((m) => ({ default: m.SportJudgeRoute })));
 const ShowExhibitionDetail = lazy(() => import('./pages/Shows/ShowExhibitionDetail'));
@@ -283,6 +284,8 @@ export default function AppRoutes() {
         <Route path="/ratings/:slug" element={<BreedHub />} />
         <Route path="/guide" element={<Guide />} />
         <Route path="/about" element={<About />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/privacy/" element={<Privacy />} />
         <Route path="/tracker" element={<TrackerPage />} />
         <Route path="/tracker/privacy" element={<TrackerPrivacy />} />
         <Route path="/tracker/privacy/" element={<TrackerPrivacy />} />

@@ -51,20 +51,6 @@ export function cleanOgDescription(desc?: string, title?: string): string {
   return cleaned
 }
 
-/** Короткий дефолт под RU-нишу; на страницах — точечные keywords. */
-const DEFAULT_KEYWORDS = [
-  'курсинг статс',
-  'coursing stats',
-  'курсинг',
-  'бега борзых',
-  'статистика курсинга',
-  'рейтинг собак',
-  'рекорды Донино',
-  'выставки собак',
-  'РКФ',
-  'борзые',
-].join(', ')
-
 function normalizeCanonicalUrl(url?: string): string | undefined {
   if (!url) return undefined
   try {
@@ -86,7 +72,7 @@ function normalizeCanonicalUrl(url?: string): string | undefined {
 export function SEO({
   title,
   description,
-  keywords,
+  keywords: _keywords,
   ogImage,
   ogTitle,
   ogDescription,
@@ -115,7 +101,6 @@ export function SEO({
     <Helmet>
       {/* Управление <title> ведётся через useEffect, чтобы избежать дублирования тега в React 19 */}
       {description && <meta name="description" content={description} />}
-      <meta name="keywords" content={keywords || DEFAULT_KEYWORDS} />
 
       {normalizedCanonical && <link rel="canonical" href={normalizedCanonical} />}
 

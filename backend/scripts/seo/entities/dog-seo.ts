@@ -209,11 +209,11 @@ export function dogMetaFromProfile(profile: {
   if (totalStarts > 0) {
     let startsText = ''
     if (coursingStarts > 0 && racingStarts > 0) {
-      startsText = `${pluralizeRu(totalStarts, 'забег', 'забега', 'забегов')} (${coursingStarts} в курсинге, ${racingStarts} на треке)`
+      startsText = `${pluralizeRu(totalStarts, 'забег', 'забега', 'забегов')} (${coursingStarts} в курсинге, ${racingStarts} в бегах)`
     } else if (coursingStarts > 0) {
       startsText = `${pluralizeRu(coursingStarts, 'забег', 'забега', 'забегов')} в курсинге`
     } else {
-      startsText = `${pluralizeRu(racingStarts, 'забег', 'забега', 'забегов')} на треке`
+      startsText = `${pluralizeRu(racingStarts, 'забег', 'забега', 'забегов')} в бегах`
     }
 
     let medalsText = ''
@@ -251,13 +251,21 @@ export function dogMetaFromProfile(profile: {
       }
     })
 
+  const disciplines = [
+    coursingStarts > 0 ? 'курсинг' : null,
+    racingStarts > 0 ? 'бега' : null,
+  ].filter((d): d is string => Boolean(d))
+  const disciplineText = disciplines.join(', ')
+  const titleBody = disciplineText
+    ? `${disciplineText}: результаты забегов и медали`
+    : 'результаты забегов, титулы и статистика'
   const title = breed
-    ? `${displayName} (${breed}) — результаты забегов, титулы и статистика | Курсинг Статс`
-    : `${displayName} — результаты забегов, титулы и статистика | Курсинг Статс`
+    ? `${displayName} (${breed}) — ${titleBody} | Курсинг Статс`
+    : `${displayName} — ${titleBody} | Курсинг Статс`
   const description =
     careerSummary
       ? `${displayName}${breed ? ` (${breed})` : ''}: результаты забегов, титулы и спортивная карьера — ${careerSummary}. Оценки судей и протоколы соревнований на Курсинг Статс.`
-      : `Карточка собаки ${displayName}${breed ? ` (${breed})` : ''}: титулы, статистика и результаты забегов курсинга и бегов борзых на Курсинг Статс.`
+      : `Карточка собаки ${displayName}${breed ? ` (${breed})` : ''}: титулы, статистика и результаты соревнований на Курсинг Статс.`
 
   const breadcrumbs = [
     { name: 'Главная', url: '/' },
@@ -352,8 +360,8 @@ export function dogMetaFromShowRanking(entry: {
   if (careerSummary) facts.push(careerSummary)
 
   const title = breed
-    ? `${displayName} (${breed}) — выставки РКФ, титулы и результаты рингов | Курсинг Статс`
-    : `${displayName} — выставки РКФ, титулы и результаты рингов | Курсинг Статс`
+    ? `${displayName} (${breed}) — выставки РКФ: титулы и результаты | Курсинг Статс`
+    : `${displayName} — выставки РКФ: титулы и результаты | Курсинг Статс`
   const description =
     careerSummary
       ? `${displayName}${breed ? ` (${breed})` : ''}: результаты выставок РКФ, титулы и награды — ${careerSummary}. Оценки экспертов, ринги и сертификаты на Курсинг Статс.`

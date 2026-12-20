@@ -25,15 +25,17 @@ const ENDPOINTS = [
   'https://api.indexnow.org/indexnow',
 ];
 
+const ACTIVE_SEASON = String(Math.max(2026, new Date().getFullYear()));
+
 const CORE_URLS = [
   `https://${HOST}/`,
-  `https://${HOST}/competitions/ranking/2026/`,
-  `https://${HOST}/competitions/archive/2026/`,
-  `https://${HOST}/competitions/judges/2026/`,
-  `https://${HOST}/shows/ranking/2026/`,
-  `https://${HOST}/shows/archive/2026/`,
-  `https://${HOST}/shows/judges/2026/`,
-  `https://${HOST}/speed-records/2026/`,
+  `https://${HOST}/competitions/ranking/${ACTIVE_SEASON}/`,
+  `https://${HOST}/competitions/archive/${ACTIVE_SEASON}/`,
+  `https://${HOST}/competitions/judges/${ACTIVE_SEASON}/`,
+  `https://${HOST}/shows/ranking/${ACTIVE_SEASON}/`,
+  `https://${HOST}/shows/archive/${ACTIVE_SEASON}/`,
+  `https://${HOST}/shows/judges/${ACTIVE_SEASON}/`,
+  `https://${HOST}/speed-records/${ACTIVE_SEASON}/`,
   `https://${HOST}/donino/championship/`,
   `https://${HOST}/donino/analytics/`,
   `https://${HOST}/guide/`,
