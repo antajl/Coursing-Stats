@@ -14,8 +14,8 @@ verified: 2026-11-08
 | Слой | Где | Когда |
 |------|-----|-------|
 | Project skills | `.agents/skills/*/SKILL.md` | доменные workflows CoursingStats |
-| Global skills | `~/.gemini/config/skills/` / `plugins/` / builtin | инженерные практики (`ponytail`, `verification`) и глобальный дизайн-стек (`impeccable`, `unslop`, `modern-web-guidance`, `chrome-devtools`, `stitch-*`) |
-| MCP | `.mcp.json` + `~/.gemini/config/mcp_config.json` | GitHub Copilot, Cloudflare, Google `stitch` MCP |
+| Global skills | `~/.gemini/config/skills/` / `plugins/` / builtin | инженерные практики (`ponytail`, `verification`) и глобальный дизайн-стек (`ui-craft`, `modern-web-guidance`, `chrome-devtools`) |
+| MCP | `.mcp.json` + `~/.gemini/config/mcp_config.json` | GitHub Copilot, Cloudflare |
 
 ### Priority
 
@@ -47,9 +47,7 @@ verified: 2026-11-08
 - `verification-before-completion` — обязательная проверка тестами перед отчетом о готовности
 - `incremental-implementation` — пошаговая разработка тонкими вертикальными слайсами
 - `old-money-design` — эстетика Old Money, отсутствие эмодзи, палитра camel/cream, touch targets >= 44px
-- `impeccable` — UX-критика, аудит и дизайн-полировка (поверх `old-money-design`, максимум 1–2 дизайн-скилла на задачу)
-- `unslop` — очистка шаблонного AI-мусора
-- `stitch-design` / `stitch-build` / `stitch-utilities` + `stitch` MCP (`~/.gemini/config/mcp_config.json`) — только для новых экранов и редизайна с нуля
+- `ui-craft` — универсальная база UI/UX-крафта, анти-slop, состояний, адаптива, a11y, анимаций и копирайтинга (поверх `old-money-design`)
 - `modern-web-guidance` — современные HTML/CSS/DOM API (только при реальной необходимости)
 - `chrome-devtools` — живая инспекция DOM/CSS/перформанса в браузере
 - `smart-commit-and-learn` — автономная фиксация проектных законов (zero-prompt) и атомарные коммиты

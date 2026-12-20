@@ -162,9 +162,9 @@ verified: 2026-11-08
 ### 5. `Badge` / `RankMark` / `PlacementMedalBadge` (Бейджи статусов и медалей)
 * **Где используется:** CAC, BOB, CACL, медали сезона (`MedalBadge`), места в состязаниях (`PlacementMedalBadge`, `PlacementBadge`, `PodiumRankMark`), рекорды скорости.
 * **Синхронизация металлов медалей (Инвариант чистого золота):**
-  - **1-е место (золото):** `background-color: var(--medal-gold-bg)` (`#FFD700`) с золотой рамкой `#d4af37` и текстом `#2c2314`. Строго запрещено использовать оттенки `camel` (`#c79c56`), дающие грязный бронзовый тон.
-  - **2-е место (серебро):** `background-color: var(--medal-silver-bg)` (`#C0C0C0`) с рамкой `#9ca3af` и текстом `#2c2314`.
-  - **3-е место (бронза):** `background-color: var(--medal-bronze-bg)` (`#CD7F32`) с рамкой `#b86927` и текстом `#2c2314`.
+  - **1-е место (золото):** `background-color: var(--medal-gold-bg)` (`#e2be6f`) с золотой рамкой `--medal-gold-border` (`#c19640`) и текстом `--medal-gold-text` (`#2a1c0a`). Строго запрещено использовать оттенки `camel` (`#c79c56`), дающие грязный бронзовый тон.
+  - **2-е место (серебро):** `background-color: var(--medal-silver-bg)` (`#d1d5db`) с рамкой `--medal-silver-border` (`#9ca3af`) и текстом `--medal-silver-text` (`#1f2429`).
+  - **3-е место (бронза):** `background-color: var(--medal-bronze-bg)` (`#ce9164`) с рамкой `--medal-bronze-border` (`#a66a3e`) и текстом `--medal-bronze-text` (`#2c180c`).
   - **4+ места:** нейтральный круг `var(--om-100)` с тонкой рамкой `var(--om-300)` (`.placement-badge-neutral`) и моноширинным текстом `var(--char-700)`.
 * **Цвета статусов и титулов:**
   - Золото / Топ-1: `bg-amber-100 text-amber-800 border-amber-300`

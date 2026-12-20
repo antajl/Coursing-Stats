@@ -32,7 +32,7 @@ description: Правила интерфейса, дизайн-системы Ol
 - Header Navigation, Underline Animation & Mobile Header Buttons (L165-L175)
 - Placement Medal Badges, Compact Event Header & Error Fallback (L177-L181)
 - Component Architecture, File Budget (< 300 Lines) & Decomposition (L183-L185)
-- Unslop & Anti-Slop Interface Polish Standard (L187-L194)
+- UI Craft & Anti-Slop Interface Polish Standard (L187-L194)
 - Ranking Dog Card Density & Consolidated Metrics Invariant (L196-L201)
 - Canine Card (Dog Passport) & Profile Action Bar Invariants (L203-L205)
 - BreedHub Modular Decomposition & File Budget Standard (L207-L209)
@@ -53,7 +53,7 @@ description: Правила интерфейса, дизайн-системы Ol
 ### Old Money Aesthetic Principles & Zero Emoji Standard
 
 Интерфейс проекта CoursingStats выдержан в строгой эстетике **Old Money / Quiet Luxury**:
-1. **Цветовая палитра:** Базовые молочные и песочные фоны (`sand-50` / `#FAF8F5`, `sand-100` / `#F5F0E8`), глубокий угольный текст (`charcoal-900` / `#221F1F`, `charcoal-700` / `#4A4238`), благородные верблюжьи акценты (`camel-500` / `#C89D66`, `camel-600` / `#B28247`). Запрещены кислотные или холодные неоновые оттенки (purple, violet, cyan glow).
+1. **Цветовая палитра:** Базовые молочные и кремовые фоны (`--page-bg: #f5f1e8`, `cream-50` / `#fcfaf7`, `om-50` / `#faf8f4`), глубокий угольный текст (`charcoal-900` / `#2a2a2a`, `charcoal-700` / `#4a4a4a`), благородные верблюжьи акценты (`camel-500` / `#b68231`, `camel-600` / `#9b6720`). Запрещены кислотные или холодные неоновые оттенки (purple, violet, cyan glow).
 2. **Строго ZERO эмодзи:** Никаких эмодзи в интерфейсе (ни в коде, ни в заголовках, ни в кнопках, ни в табах, ни в бейджах, ни в сообщениях об ошибках). Все визуальные акценты создаются исключительно иконками Lucide или типографикой.
 3. **WCAG Контрастность и фокус:** Подписи и вторичный текст держат контраст $\ge 4.5:1$ в обеих темах (`charcoal-500: #65625d`, `--tw-om-500/600` и `--tw-old-money-500/600` в `tokens-zindex.css` и `seasonal-winter.css`). Запрещено глушить `input:focus-visible, textarea:focus-visible` в `index.css`.
 4. **Интерактивные зоны (Touch Targets):** На мобильных физическая зона нажатия строго $\ge 44 \times 44\text{px}$ (через `min-h-[44px]`, `min-width: 44px` или `before:absolute before:-inset-*`).
@@ -178,7 +178,7 @@ description: Правила интерфейса, дизайн-системы Ol
 
 ### Placement Medal Badges, Compact Event Header & Error Fallback
 
-1. **Синхронизация медалей и бейджей:** Бейджи призовых мест на всех страницах (протоколы соревнований, выставки, профили собак) используют синхронизированную палитру: 1 место — золотистый `amber-700` на `amber-50`, 2 место — `stone-600` на `stone-100`, 3 место — `amber-800` на `amber-100/60`.
+1. **Синхронизация медалей и бейджей:** Бейджи призовых мест на всех страницах (протоколы соревнований, выставки, профили собак) используют единые CSS-классы и переменные из `tokens-zindex.css` (`MedalBadge`, `PlacementMedalBadge`, `PodiumRankMark`): 1 место — `.placement-badge-gold` (`--medal-gold-bg: #e2be6f`, `--medal-gold-border: #c19640`, `--medal-gold-text: #2a1c0a`), 2 место — `.placement-badge-silver` (`--medal-silver-bg: #d1d5db`, `--medal-silver-border: #9ca3af`, `--medal-silver-text: #1f2429`), 3 место — `.placement-badge-bronze` (`--medal-bronze-bg: #ce9164`, `--medal-bronze-border: #a66a3e`, `--medal-bronze-text: #2c180c`), 4+ место — `.placement-badge-neutral` (`--om-100`, `--om-300`, `--char-700`).
 2. **Компактная шапка события:** В карточках турниров серия («Кубок Золотого Кольца», «Кубок Зайца») выводится компактным бейджем над названием, дата и статус выравниваются в единую строку.
 3. **Экран ошибки (Error Boundary Fallback):** Компонент падения интерфейса оформляется в благородной стилистике Old Money: иконка `AlertTriangle` в янтарном круге, заголовок Georgia, кнопка «Обновить страницу» в стиле Physical Glass с touch target $\ge 44\text{px}$.
 
@@ -186,14 +186,14 @@ description: Правила интерфейса, дизайн-системы Ol
 
 Любой React-компонент, хук или утилита не должны превышать **250–300 строк** (запрещены «God components»). Крупные блоки заранее выносятся в `components/`, `hooks/use*`, `constants/` и `utils/`.
 
-### Unslop & Anti-Slop Interface Polish Standard
+### UI Craft & Anti-Slop Interface Polish Standard
 
 В интерфейсе исключены любые признаки небрежного AI-кодинга («slop»):
 1. Никаких пурпурных градиентов (`from-purple-500 to-indigo-600`), фоновых цветных пятен (`blob`), неоновых рамок или размытых свечений (`glow`).
 2. Никаких бейджей с искрами («New ✨», «AI-powered», «Smart AI»).
 3. **Никаких пульсирующих, прыгающих и конфликтующих эффектов:** Запрещены `animate-pulse` на статических элементах, `animate-bounce` в кнопках загрузки (`ProtocolDownloadMenu.tsx` использует `Loader2`) и толстая `border-b-2` на элементах с `rounded-t-xl` (`DoninoChampionship` использует inset `after:`-индикатор).
 4. Отступы и паддинги выстроены по строгой 4px/8px модульной сетке Tailwind (`p-2`, `p-4`, `p-6`).
-5. **Авто-роутинг дизайн-инструментов:** главный стиль — `old-money-design`; `impeccable`/`unslop`/`stitch` работают строго в палитре Old Money (максимум 1–2 дизайн-скилла на задачу, подробнее в `AGENTS.md`).
+5. **Авто-роутинг дизайн-инструментов:** бренд-контракт задаёт `old-money-design`, универсальную базу (анти-slop, состояния, адаптив, a11y, анимации, микрокопирайтинг) даёт глобальный `ui-craft` строго внутри палитры Old Money (подробнее в `AGENTS.md`).
 
 ### Ranking Dog Card Density & Consolidated Metrics Invariant
 

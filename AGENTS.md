@@ -12,7 +12,7 @@
 ## Core Principles
 
 - **ponytail**: простейшее рабочее решение (YAGNI, stdlib first, минимум кода/зависимостей).
-- **unslop**: чистый крафт без AI-мусора (фиолетовых/неоновых градиентов, glow/blob, случайных отступов, капса, шаблонных бейджей).
+- **ui-craft**: чистый крафт без AI-мусора (фиолетовых/неоновых градиентов, glow/blob, случайных отступов, капса, шаблонных бейджей).
 - **verification-before-completion**: тесты и сборка обязательны перед отчётом о готовности.
 - **incremental-implementation**: тонкие вертикальные слои с верификацией каждого шага.
 - **file-budget (< 300 строк)**: при приближении к лимиту декомпозировать на подкомпоненты, `use*`-хуки, утилиты и типы.
@@ -85,9 +85,8 @@ cd apps/bot; yarn test:run; yarn build       # Проверка Telegram-бот�
 | Сквозная регрессия перед отчётом | `yarn test:e2e` (`e2e/*.e2e.ts`) | Очень низкий |
 
 **Дизайн-роутер (авто-выбор, максимум 1–2 дизайн-скилла на задачу):**
-- **Приоритет:** в `CoursingStats` главный — `old-money-design` (`docs/invariants/ui-design.md`); глобальные `impeccable`, `unslop` и `stitch` работают строго внутри палитры Old Money.
-- **Оценка вида / полировка:** сначала смотреть глазами (`yarn check-page --shot` или `Chrome DevTools`), затем один `impeccable` (`critique`/`audit`/`polish`; `unslop` — при AI-мусоре). `stitch` не дёргать.
-- **Новый экран / редизайн с нуля:** `impeccable` + `stitch` MCP (концепт/`DESIGN.md` -> код).
+- **Приоритет:** в `CoursingStats` бренд-контракт задаёт локальный `old-money-design` (`docs/invariants/ui-design.md`, `docs/sheets/14-design-system.md`), а универсальную базу (анти-slop, состояния, адаптив, a11y, анимации, микрокопирайтинг) даёт глобальный `ui-craft`.
+- **Оценка вида / полировка:** сначала смотреть глазами (`yarn check-page --shot` или `Chrome DevTools`), затем применять `ui-craft` строго внутри палитры `old-money-design`.
 - **`modern-web-guidance`:** только при работе с современными HTML/CSS/DOM API, не на каждую правку стилей.
 
 ## Протокол «Лёрн и коммит» (строго локально, без push)
