@@ -2,7 +2,8 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
-/* Cascade order: tokens → shell → features → motion → filters → home-v2 */
+/* Cascade order: fonts → tokens → shell → features → motion → filters → home-v2 */
+@import './styles/fonts.css';
 @import './styles/nav.css';
 @import './styles/tokens-zindex.css';
 @import './styles/page-shell.css';
@@ -55,10 +56,10 @@ textarea {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Focus indicators — subtle & elegant Old Money keyboard indicator */
+/* Focus indicators — high-contrast Old Money / Winter keyboard indicator */
 *:focus-visible {
-  outline: 1.5px solid rgba(199, 156, 86, 0.45);
-  outline-offset: 1px;
+  outline: 2px solid var(--camel-600);
+  outline-offset: 2px;
 }
 
 /* Remove default focus for mouse users */
