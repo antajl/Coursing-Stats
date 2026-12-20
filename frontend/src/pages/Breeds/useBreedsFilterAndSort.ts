@@ -35,11 +35,15 @@ export function useBreedsFilterAndSort() {
   })
   const [isInitialLoad, setIsInitialLoad] = useState(true)
 
-  const { data: leadersData, isLoading: leadersLoading } = useBreedAnnualLeaders()
-  const { data: topPlacementRes, isLoading: placementLoading } = useTopPlacement('all')
-  const { data: topSpeedRes, isLoading: speedLoading } = useTopSpeed('all')
+  const { data: leadersData, isLoading: leadersLoading, isError: leadersError, refetch: refetchLeaders } = useBreedAnnualLeaders()
+  const { data: topPlacementRes, isLoading: placementLoading, isError: placementError, refetch: refetchPlacement } = useTopPlacement('all')
+  const { data: topSpeedRes, isLoading: speedLoading, isError: speedError, refetch: refetchSpeed } = useTopSpeed('all')
 
   const loading = leadersLoading || placementLoading || speedLoading
+  const hasError = leadersError || placementError || speedError
+  const retryLoad = useCallback(() => {
+    void Promise.all([refetchLeaders(), refetchPlacement(), refetchSpeed()])
+  }, [refetchLeaders, refetchPlacement, refetchSpeed])
   const leadersBySlug = leadersData?.data?.leaders_by_slug
 
   // Подсчет количества пород в каждой группе FCI
@@ -366,6 +370,8 @@ export function useBreedsFilterAndSort() {
     visibleCount,
     isInitialLoad,
     loading,
+    hasError,
+    retryLoad,
     groupCounts,
     statsMap,
     allBreedKeys,
