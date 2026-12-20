@@ -17,14 +17,14 @@ const APPROVAL_OPTIONS: { value: ApprovalBadgeTone; label: string }[] = [
 ]
 
 const DISCIPLINE_DOT: Record<string, string> = {
-  coursing: 'bg-forest-500',
-  bzmp: 'bg-blue-500',
-  racing: 'bg-rose-400',
-  other: 'bg-amber-400',
+  coursing: 'bg-[#7a9f7d]',
+  bzmp: 'bg-[#3498db]',
+  racing: 'bg-[#fb7185]',
+  other: 'bg-[#fbbf24]',
 }
 
 const PILL_BASE =
-  'inline-flex items-center gap-1.5 h-11 md:h-8 px-3.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap select-none'
+  'inline-flex items-center gap-1.5 h-11 md:h-8 px-3.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap select-none'
 const PILL_IDLE = 'cs-glass-pill'
 const PILL_ACTIVE = 'cs-glass-pill-active !text-camel-950'
 
@@ -105,9 +105,9 @@ export default function CalendarToolbar({
           />
         </div>
 
-        <div className="h-5 w-px bg-old-money-300 shrink-0" aria-hidden="true" />
+        <div className="hidden md:block h-5 w-px bg-old-money-300 shrink-0" aria-hidden="true" />
 
-        <div className="flex items-center gap-1.5 overflow-visible py-1 -my-1">
+        <div className="flex flex-wrap items-center gap-1.5 overflow-visible py-1 -my-1">
           {DISCIPLINE_OPTIONS.map((d) => {
             const active = disciplines.has(d.value)
             return (
@@ -126,7 +126,7 @@ export default function CalendarToolbar({
           })}
         </div>
 
-        <div className="h-5 w-px bg-old-money-300 shrink-0" aria-hidden="true" />
+        <div className="hidden md:block h-5 w-px bg-old-money-300 shrink-0" aria-hidden="true" />
 
         <ModernDropdown
           trigger={
@@ -247,7 +247,7 @@ export default function CalendarToolbar({
           ) : null}
         </ModernDropdown>
 
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 md:ml-auto">
           <ToolbarTip label="Только события с опубликованными результатами">
             <button
               type="button"

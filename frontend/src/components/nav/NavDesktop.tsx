@@ -35,14 +35,15 @@ export function NavDesktop({
 }: NavDesktopProps) {
   const logoRef = useRef<HTMLAnchorElement>(null)
   const navCenterRef = useRef<HTMLDivElement>(null)
-  const { logoVisible, logoOpacity } = useNavLogoVisibility(logoRef, navCenterRef)
+  const { logoMode, logoVisible, logoOpacity } = useNavLogoVisibility(logoRef, navCenterRef)
   const { brandLogoUrl } = useSeasonalTheme()
+  const showFullLogo = logoMode === 'full'
   return (
     <div className="hidden md:flex relative h-16 w-full items-center justify-between pl-2 pr-2 sm:pl-3 sm:pr-3 lg:pl-4 lg:pr-4">
       <Link
         to="/"
         ref={logoRef}
-        className="flex min-w-0 shrink-0 items-center transition-all duration-300 hover:opacity-90 active:scale-95"
+        className="flex min-w-0 shrink-0 items-center transition-[transform,opacity] duration-300 hover:opacity-90 active:scale-95"
         style={{
           opacity: logoOpacity,
           pointerEvents: logoVisible ? 'auto' : 'none',
@@ -50,25 +51,27 @@ export function NavDesktop({
         aria-label="Главная страница Курсинг Статс"
         title="Курсинг Статс"
       >
-        {/* Full typographic brand mark on xl and larger screens (>= 1280px) */}
-        <img
-          src={brandLogoUrl('full')}
-          width={348}
-          height={62}
-          alt="Курсинг Статс"
-          className="hidden xl:block h-[52px] xl:h-[55px] 2xl:h-[58px] w-auto"
-          style={{ objectFit: 'contain' }}
-          loading="eager"
-          decoding="async"
-        />
+        {/* Full typographic brand mark when enough space on xl+ screens */}
+        {showFullLogo && (
+          <img
+            src={brandLogoUrl('full')}
+            width={348}
+            height={62}
+            alt="Курсинг Статс"
+            className="hidden xl:block h-[52px] xl:h-[55px] 2xl:h-[58px] w-auto"
+            style={{ objectFit: 'contain' }}
+            loading="eager"
+            decoding="async"
+          />
+        )}
 
-        {/* Compact emblem badge on md to xl screens (768px - 1279px) to prevent overlap with navigation links */}
+        {/* Compact emblem badge on md–xl or when full logo collides with centered nav (e.g. 1440px) */}
         <img
           src={brandLogoUrl('badge')}
           width={60}
           height={62}
           alt="Курсинг Статс"
-          className="block xl:hidden h-[46px] w-auto drop-shadow-xs"
+          className={`${showFullLogo ? 'block xl:hidden' : 'block'} h-[46px] w-auto drop-shadow-xs`}
           style={{ objectFit: 'contain' }}
           loading="eager"
           decoding="async"
@@ -81,14 +84,14 @@ export function NavDesktop({
       >
         <Link
           to="/"
-          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 lg:px-3.5 lg:text-sm 2xl:px-5 ${
+          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.98] lg:px-3.5 lg:text-sm 2xl:px-5 ${
             isActive('/') ? 'text-camel-700' : 'text-charcoal-700 hover:text-charcoal-900'
           }`}
         >
           <span className="relative z-10">Главная</span>
           <span
-            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
-              isActive('/') ? 'w-full' : 'w-0 group-hover:w-full'
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left bg-camel-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isActive('/') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
             }`}
           />
         </Link>
@@ -101,7 +104,7 @@ export function NavDesktop({
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }
           }}
-          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 lg:px-3.5 lg:text-sm 2xl:px-5 ${
+          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.98] lg:px-3.5 lg:text-sm 2xl:px-5 ${
             isCompetitionsActive ? 'text-camel-700' : 'text-charcoal-700 hover:text-charcoal-900'
           }`}
           title="Рейтинг собак и судьи: курсинг, БЗМП, бега борзых"
@@ -111,8 +114,8 @@ export function NavDesktop({
             <span className="hidden xl:inline">Соревнования</span>
           </span>
           <span
-            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
-              isCompetitionsActive ? 'w-full' : 'w-0 group-hover:w-full'
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left bg-camel-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isCompetitionsActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
             }`}
           />
         </Link>
@@ -128,15 +131,15 @@ export function NavDesktop({
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }
           }}
-          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 lg:px-3.5 lg:text-sm 2xl:px-5 ${
+          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.98] lg:px-3.5 lg:text-sm 2xl:px-5 ${
             isShowsActive ? 'text-camel-700' : 'text-charcoal-700 hover:text-charcoal-900'
           }`}
           title="Рейтинг собак и судьи на выставках"
         >
           <span className="relative z-10">Выставки</span>
           <span
-            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
-              isShowsActive ? 'w-full' : 'w-0 group-hover:w-full'
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left bg-camel-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isShowsActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
             }`}
           />
         </Link>
@@ -149,7 +152,7 @@ export function NavDesktop({
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }
           }}
-          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 lg:px-3.5 lg:text-sm 2xl:px-5 ${
+          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.98] lg:px-3.5 lg:text-sm 2xl:px-5 ${
             isSpeedRecordsActive ? 'text-camel-700' : 'text-charcoal-700 hover:text-charcoal-900'
           }`}
           title="Рекорды полигона Курсинг Донино"
@@ -159,29 +162,29 @@ export function NavDesktop({
             <span className="hidden xl:inline">Курсинг Донино</span>
           </span>
           <span
-            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
-              isSpeedRecordsActive ? 'w-full' : 'w-0 group-hover:w-full'
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left bg-camel-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isSpeedRecordsActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
             }`}
           />
         </Link>
 
         {/* Породы */}
         <Link
-          to="/breeds/"
+          to={getSectionLink('breeds')}
           onClick={() => {
             if (isBreedsActive && typeof window !== 'undefined') {
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }
           }}
-          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 lg:px-3.5 lg:text-sm 2xl:px-5 ${
+          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.98] lg:px-3.5 lg:text-sm 2xl:px-5 ${
             isBreedsActive ? 'text-camel-700' : 'text-charcoal-700 hover:text-charcoal-900'
           }`}
           title="Каталог пород и персональные хабы"
         >
           <span className="relative z-10">Породы</span>
           <span
-            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
-              isBreedsActive ? 'w-full' : 'w-0 group-hover:w-full'
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left bg-camel-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isBreedsActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
             }`}
           />
         </Link>
@@ -194,15 +197,15 @@ export function NavDesktop({
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }
           }}
-          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 lg:px-3.5 lg:text-sm 2xl:px-5 ${
+          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.98] lg:px-3.5 lg:text-sm 2xl:px-5 ${
             isGuideActive ? 'text-camel-700' : 'text-charcoal-700 hover:text-charcoal-900'
           }`}
           title="Правила, титулы, протоколы и рейтинг"
         >
           <span className="relative z-10">Справка</span>
           <span
-            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
-              isGuideActive ? 'w-full' : 'w-0 group-hover:w-full'
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left bg-camel-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isGuideActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
             }`}
           />
         </Link>
@@ -210,14 +213,14 @@ export function NavDesktop({
         {/* О проекте */}
         <Link
           to="/about/"
-          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 lg:px-3.5 lg:text-sm 2xl:px-5 ${
+          className={`group relative flex shrink-0 items-center whitespace-nowrap py-2 px-2.5 text-xs font-semibold transition-colors duration-300 active:scale-[0.98] lg:px-3.5 lg:text-sm 2xl:px-5 ${
             isAboutActive ? 'text-camel-700' : 'text-charcoal-700 hover:text-charcoal-900'
           }`}
         >
           <span className="relative z-10">О проекте</span>
           <span
-            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 bg-camel-600 transition-[width] duration-300 ease-out ${
-              isAboutActive ? 'w-full' : 'w-0 group-hover:w-full'
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left bg-camel-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isAboutActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
             }`}
           />
         </Link>
@@ -227,7 +230,7 @@ export function NavDesktop({
         <button
           type="button"
           onClick={onOpenSearch}
-          className="cs-glass-pill flex items-center justify-center gap-1.5 h-9 w-9 md:w-auto md:px-3.5 rounded-full text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300 text-xs font-semibold group cursor-pointer shrink-0 transition-all"
+          className="cs-glass-pill flex items-center justify-center gap-1.5 h-9 w-9 md:w-auto md:px-3.5 rounded-full text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300 text-xs font-semibold group cursor-pointer shrink-0 transition-colors"
           title="Поиск по всей базе: собаки, судьи, породы (Ctrl+K)"
           aria-label="Поиск по всей базе"
         >

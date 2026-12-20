@@ -6,10 +6,10 @@ import type { DogCardProps } from './DogCardContext'
 export const DOG_CARD_HEIGHT_CLASS = 'h-[4.25rem]'
 
 export const CARD_SHELL =
-  `group relative grid min-h-[4.25rem] sm:h-[4.25rem] grid-rows-[auto_auto] gap-0 overflow-hidden rounded-2xl border border-old-money-200 bg-white p-2 transition-colors duration-200 hover:border-camel-300 hover:bg-cream-50`
+  `group relative grid min-h-[4.25rem] sm:h-[4.25rem] grid-rows-[auto_auto] gap-0 overflow-hidden rounded-2xl border border-old-money-200 bg-white p-2 transition-colors duration-200 ease-[var(--ease-silk)] hover:border-camel-300 hover:bg-cream-50 active:bg-camel-100/70`
 
 export const EMBEDDED_SHELL =
-  `group relative grid min-h-[4.25rem] sm:h-[4.25rem] grid-rows-[auto_auto] gap-0 overflow-hidden border-0 bg-transparent px-3 sm:px-4 py-1 shadow-none transition-colors duration-150 hover:bg-camel-100/60`
+  `group relative grid min-h-[4.25rem] sm:h-[4.25rem] grid-rows-[auto_auto] gap-0 overflow-hidden border-0 bg-transparent px-3 sm:px-4 py-1 shadow-none transition-colors duration-150 ease-[var(--ease-silk)] hover:bg-camel-100/60 active:bg-camel-100/85`
 
 /** Soft wash inside the row for ranks 1–3 (bar sits outside — see Top3AccentBar). */
 export const TOP3_WASH: Record<1 | 2 | 3, string> = {
@@ -105,7 +105,7 @@ export function StartsLabel({
   const isMd = size === 'md'
   return (
     <div
-      className={`flex shrink-0 items-center gap-1 sm:gap-1.5 ${
+      className={`flex shrink-0 items-center gap-1 ${
         isMd ? 'h-5 sm:h-7 text-xs sm:text-sm text-charcoal-600' : 'text-[11px] text-charcoal-500'
       }`}
     >

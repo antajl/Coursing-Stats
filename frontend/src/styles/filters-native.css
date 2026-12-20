@@ -1,11 +1,11 @@
 ﻿/* Панель фильтров: на md нельзя трогать transform — иначе съедает -translate-x-1/2
    и панель на кадр появляется справа от кнопки, потом «прыгает» в центр. */
 .cs-filter-panel-enter {
-  animation: fadeIn 160ms ease-out;
+  animation: fadeIn 180ms var(--ease-out-expo);
 }
 @media (max-width: 767px) {
   .cs-filter-panel-enter {
-    animation: filterSheetEnter 200ms ease-out;
+    animation: filterSheetEnter 240ms var(--ease-out-expo);
   }
 }
 @keyframes filterSheetEnter {

@@ -223,10 +223,14 @@ export function WinterSnowCanvas() {
 
   if (!isWinter || !snowEnabled) return null
 
+  const isHome = pathname === '/'
+
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 z-40 pointer-events-none print:hidden"
+      className={`fixed inset-0 z-40 pointer-events-none transition-opacity duration-300 print:hidden ${
+        isHome ? 'opacity-90' : 'opacity-45'
+      }`}
       aria-hidden="true"
     />
   )

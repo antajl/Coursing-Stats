@@ -1,29 +1,40 @@
 import { useEffect, useState, type RefObject } from 'react'
 
+export type NavLogoMode = 'full' | 'badge' | 'hidden'
+
 /**
  * Nav brand logo visibility:
  * The brand logo in the navigation header is always visible on all pages (desktop and mobile).
- * On desktop, it checks for physical collision with centered links on very narrow screens.
+ * On desktop, if the full horizontal logo collides with the centered nav links (e.g. 1280px–1520px),
+ * fall back to the compact emblem badge instead of hiding the brand altogether.
  */
 export function useNavLogoVisibility(
   logoRef?: RefObject<HTMLElement | null>,
   navCenterRef?: RefObject<HTMLElement | null>
 ) {
-  const [overlapClear, setOverlapClear] = useState(1)
+  const [logoMode, setLogoMode] = useState<NavLogoMode>('full')
 
   useEffect(() => {
     const logoEl = logoRef?.current
     const navEl = navCenterRef?.current
     if (!logoEl || !navEl) return
 
-    const GAP_PX = 8
+    const GAP_PX = 16
+    const FULL_LOGO_MIN_WIDTH = 320
+    const BADGE_LOGO_MIN_WIDTH = 54
 
     const checkOverlap = () => {
       const logoRect = logoEl.getBoundingClientRect()
       const navRect = navEl.getBoundingClientRect()
-      // Logo on the left colliding with centered links
-      const overlapping = logoRect.right + GAP_PX > navRect.left
-      setOverlapClear(overlapping ? 0 : 1)
+      const available = navRect.left - logoRect.left - GAP_PX
+
+      if (window.innerWidth >= 1280 && available >= FULL_LOGO_MIN_WIDTH) {
+        setLogoMode('full')
+      } else if (available >= BADGE_LOGO_MIN_WIDTH) {
+        setLogoMode('badge')
+      } else {
+        setLogoMode('hidden')
+      }
     }
 
     const observer = new ResizeObserver(checkOverlap)
@@ -41,8 +52,8 @@ export function useNavLogoVisibility(
     }
   }, [logoRef, navCenterRef])
 
-  const logoOpacity = overlapClear
-  const logoVisible = logoOpacity > 0.05
+  const logoVisible = logoMode !== 'hidden'
+  const logoOpacity = logoVisible ? 1 : 0
 
-  return { logoVisible, logoOpacity }
+  return { logoMode, logoVisible, logoOpacity }
 }

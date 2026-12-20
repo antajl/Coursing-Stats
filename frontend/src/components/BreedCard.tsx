@@ -5,7 +5,6 @@ import {
   formatDogsCount,
   formatRunsCount,
   formatSeasonsCount,
-  formatGoldCount,
   formatSpeedText,
   getBreedDisciplinesText,
   getShellClass,
@@ -51,27 +50,19 @@ export default function BreedCard({
             <h3 className="text-sm sm:text-base font-serif font-bold text-charcoal-900 group-hover:text-camel-800 transition-colors truncate leading-tight">
               {breed.nameRu}
             </h3>
-            {/* На мобильных (< md) краткая группа остается рядом с именем */}
-            <span className="text-[11px] text-charcoal-400 font-medium truncate md:hidden">
-              · {groupInfo?.shortName || 'Спорт'}
-            </span>
           </div>
 
-          {/* На мобильных (< md): компактная строка рекорда и наград */}
-          <div className="flex md:hidden items-center gap-1.5 text-[10.5px] text-charcoal-600 font-medium mt-1 truncate">
+          {/* На мобильных (< md): компактная строка группы, рекорда и наград */}
+          <div className="flex md:hidden items-center gap-1.5 text-[11px] text-charcoal-600 font-medium mt-1 min-w-0 overflow-hidden">
             {stats && stats.maxSpeed > 0 && (
-              <span className="font-semibold text-camel-800 font-sans whitespace-nowrap">
+              <span className="font-semibold text-camel-800 font-sans whitespace-nowrap shrink-0">
                 {formatSpeedText(stats.maxSpeed)}
               </span>
             )}
-            {stats && stats.gold > 0 && (
-              <>
-                <span className="text-old-money-400">·</span>
-                <span className="text-charcoal-700 truncate">
-                  {formatGoldCount(stats.gold)}
-                </span>
-              </>
-            )}
+            <span className="text-old-money-400 shrink-0">·</span>
+            <span className="text-charcoal-500 font-medium truncate min-w-0">
+              {groupInfo?.shortName || 'Спорт'}
+            </span>
           </div>
         </div>
 
@@ -136,7 +127,7 @@ export default function BreedCard({
           </div>
 
           <ChevronRight
-            className="h-4 w-4 text-charcoal-400 group-hover:text-camel-800 group-hover:translate-x-0.5 transition-all shrink-0 ml-2"
+            className="h-4 w-4 text-charcoal-400 group-hover:text-camel-800 group-hover:translate-x-0.5 transition-[transform,color,background-color,border-color] shrink-0 ml-2"
             aria-hidden
           />
         </div>

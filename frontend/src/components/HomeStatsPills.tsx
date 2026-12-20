@@ -24,7 +24,7 @@ function formatNumber(value: number): string {
 export default function HomeStatsPills({ stats, showStats, loading }: HomeStatsPillsProps) {
   if (loading || (!stats && !showStats)) {
     return (
-      <div className="flex flex-col gap-1.5 3xl:gap-2 w-full max-w-full pointer-events-auto select-none" aria-busy="true" aria-label="Загрузка статистики">
+      <div className="flex flex-col sm:grid sm:grid-cols-2 gap-1.5 sm:gap-2.5 3xl:gap-2 w-full max-w-full pointer-events-auto select-none" aria-busy="true" aria-label="Загрузка статистики">
         {/* Спорт скелетон */}
         <div className="bg-gradient-to-br from-white/95 to-cream-50/95 backdrop-blur-md rounded-xl border border-camel-200/70 shadow-md p-2.5 3xl:p-3 animate-pulse">
           <div className="flex items-center justify-between pb-1 mb-1 3xl:pb-1.5 3xl:mb-1.5 border-b border-camel-200/50">
@@ -78,34 +78,34 @@ export default function HomeStatsPills({ stats, showStats, loading }: HomeStatsP
       {stats && (
         <Link
           to="/competitions/ranking/2026/"
-          className="group block bg-gradient-to-br from-white/95 to-cream-50/95 backdrop-blur-md rounded-xl border border-camel-200/70 shadow-xs hover:shadow-md active:scale-[0.99] p-2.5 3xl:p-3 transition-all text-inherit no-underline"
-          aria-label="Перейти в раздел Спорт: турниры, результаты, собаки"
+          className="group block bg-gradient-to-br from-white/95 to-cream-50/95 backdrop-blur-md rounded-xl border border-camel-200/70 shadow-xs hover:shadow-md active:scale-[0.99] p-2.5 3xl:p-3 transition-[transform,box-shadow,border-color] text-inherit no-underline"
+          aria-label="Перейти в раздел Спорт: турниры, забеги, собаки"
         >
           <div className="flex items-center justify-between pb-1 mb-1 3xl:pb-1.5 3xl:mb-1.5 border-b border-camel-200/50">
             <span className="text-xs sm:text-[12.5px] 3xl:text-[13px] font-bold uppercase tracking-wider text-camel-800">Спорт</span>
             <span className="text-[11px] text-charcoal-600 font-medium flex items-center gap-0.5">
-              <span>курсинг & бега</span>
-              <ChevronRight className="w-3.5 h-3.5 text-camel-600/70 group-hover:text-camel-800 group-hover:translate-x-0.5 transition-all" aria-hidden />
+              <span>курсинг и бега</span>
+              <ChevronRight className="w-3.5 h-3.5 text-camel-600/70 group-hover:text-camel-800 group-hover:translate-x-0.5 transition-[transform,color] duration-200 ease-[var(--ease-out-expo)]" aria-hidden />
             </span>
           </div>
           <div className="grid grid-cols-3 text-center divide-x divide-camel-200/50">
             <div className="px-1">
-              <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
+              <div className="text-[15px] sm:text-base 3xl:text-lg font-bold tracking-tight leading-tight text-charcoal-900 tabular-nums">
                 {formatNumber(stats.events)}
               </div>
-              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">турниров</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal mt-0.5">турниров</div>
             </div>
             <div className="px-1">
-              <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
+              <div className="text-[15px] sm:text-base 3xl:text-lg font-bold tracking-tight leading-tight text-charcoal-900 tabular-nums">
                 {formatNumber(stats.results)}
               </div>
-              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">результатов</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal mt-0.5">забегов</div>
             </div>
             <div className="px-1">
-              <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
+              <div className="text-[15px] sm:text-base 3xl:text-lg font-bold tracking-tight leading-tight text-charcoal-900 tabular-nums">
                 {formatNumber(stats.dogs)}
               </div>
-              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">собак</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal mt-0.5">собак</div>
             </div>
           </div>
         </Link>
@@ -115,34 +115,34 @@ export default function HomeStatsPills({ stats, showStats, loading }: HomeStatsP
       {showStats && (
         <Link
           to="/shows/ranking/2026/"
-          className="group block bg-gradient-to-br from-white/95 to-cream-50/95 backdrop-blur-md rounded-xl border border-camel-200/70 shadow-xs hover:shadow-md active:scale-[0.99] p-2.5 3xl:p-3 transition-all text-inherit no-underline"
+          className="group block bg-gradient-to-br from-white/95 to-cream-50/95 backdrop-blur-md rounded-xl border border-camel-200/70 shadow-xs hover:shadow-md active:scale-[0.99] p-2.5 3xl:p-3 transition-[transform,box-shadow,border-color] text-inherit no-underline"
           aria-label="Перейти в раздел Выставки: каталоги, ринги, собаки"
         >
           <div className="flex items-center justify-between pb-1 mb-1 3xl:pb-1.5 3xl:mb-1.5 border-b border-camel-200/50">
             <span className="text-xs sm:text-[12.5px] 3xl:text-[13px] font-bold uppercase tracking-wider text-camel-800">Выставки</span>
             <span className="text-[11px] text-charcoal-600 font-medium flex items-center gap-0.5">
-              <span>каталоги & ринги</span>
-              <ChevronRight className="w-3.5 h-3.5 text-camel-600/70 group-hover:text-camel-800 group-hover:translate-x-0.5 transition-all" aria-hidden />
+              <span>каталоги и ринги</span>
+              <ChevronRight className="w-3.5 h-3.5 text-camel-600/70 group-hover:text-camel-800 group-hover:translate-x-0.5 transition-[transform,color] duration-200 ease-[var(--ease-out-expo)]" aria-hidden />
             </span>
           </div>
           <div className="grid grid-cols-3 text-center divide-x divide-camel-200/50">
             <div className="px-1">
-              <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
+              <div className="text-[15px] sm:text-base 3xl:text-lg font-bold tracking-tight leading-tight text-charcoal-900 tabular-nums">
                 {formatNumber(showStats.exhibitions)}
               </div>
-              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">выставок</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal mt-0.5">выставок</div>
             </div>
             <div className="px-1">
-              <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
+              <div className="text-[15px] sm:text-base 3xl:text-lg font-bold tracking-tight leading-tight text-charcoal-900 tabular-nums">
                 {formatNumber(showStats.appearances)}
               </div>
-              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">записей</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal mt-0.5">записей</div>
             </div>
             <div className="px-1">
-              <div className="text-[13px] sm:text-sm 3xl:text-base font-bold text-charcoal-900 tabular-nums">
+              <div className="text-[15px] sm:text-base 3xl:text-lg font-bold tracking-tight leading-tight text-charcoal-900 tabular-nums">
                 {formatNumber(showStats.dogs)}
               </div>
-              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal">собак</div>
+              <div className="text-[11px] text-charcoal-500 font-medium normal-case tracking-normal mt-0.5">собак</div>
             </div>
           </div>
         </Link>

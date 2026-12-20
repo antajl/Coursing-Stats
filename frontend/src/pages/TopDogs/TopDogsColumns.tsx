@@ -126,11 +126,16 @@ export default function TopDogsColumns({
     <div className="relative">
       <DoninoColumnPlaque
         asHeader
-        title="Курсинг / БЗМП"
+        title={
+          <>
+            <span className="sm:hidden">Курсинг</span>
+            <span className="hidden sm:inline">Курсинг / БЗМП</span>
+          </>
+        }
         count={filteredCombined.length}
         action={<CoursingRatingHint variant="plaque" />}
         actionPlacement="inline"
-        countClassName="pr-24 lg:pr-0"
+        countClassName="pr-20 sm:pr-24 lg:pr-0"
       />
       <ColumnSwipeEdgeTab
         direction="right"

@@ -79,6 +79,6 @@ export function getBreedDisciplinesText(slug: string, group: number): string {
 
 export function getShellClass(isEmbedded: boolean): string {
   return isEmbedded
-    ? 'group relative flex items-center w-full min-w-0 border-0 bg-transparent px-3 sm:px-4 py-1.5 sm:py-2 transition-colors duration-150 hover:bg-camel-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/60 min-h-[44px] cursor-pointer'
-    : 'group relative flex items-center w-full min-w-0 rounded-xl sm:rounded-2xl border border-old-money-200/80 bg-white px-3 sm:px-3.5 py-1.5 sm:py-2 transition-all duration-150 hover:border-camel-400 hover:bg-cream-50/70 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/60 min-h-[44px] cursor-pointer'
+    ? 'group relative flex items-center w-full min-w-0 border-0 bg-transparent px-3 sm:px-4 py-1.5 sm:py-2 transition-colors duration-150 ease-[var(--ease-silk)] hover:bg-camel-100/60 active:bg-camel-100/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-600/80 min-h-[44px] cursor-pointer'
+    : 'group relative flex items-center w-full min-w-0 rounded-xl sm:rounded-2xl border border-old-money-200/80 bg-white px-3 sm:px-3.5 py-1.5 sm:py-2 transition-[color,background-color,border-color,box-shadow] duration-150 ease-[var(--ease-silk)] hover:border-camel-400 hover:bg-cream-50/70 hover:shadow-xs active:bg-camel-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-600/80 min-h-[44px] cursor-pointer'
 }

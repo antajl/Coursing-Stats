@@ -82,7 +82,7 @@
 @keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: translateY(4px) scale(0.975);
   }
   to {
     opacity: 1;
@@ -91,19 +91,22 @@
 }
 
 .animate-fade-in {
-  animation: fadeIn 150ms ease-out;
+  animation: fadeIn 180ms var(--ease-silk);
 }
 
 .animate-fade-in-scale {
-  animation: fadeInScale 200ms ease-out;
+  animation: fadeInScale 220ms var(--ease-out-expo);
 }
 
 @keyframes favoriteStarPop {
   0% {
     transform: scale(1);
   }
-  45% {
-    transform: scale(1.35);
+  35% {
+    transform: scale(1.28);
+  }
+  70% {
+    transform: scale(0.95);
   }
   100% {
     transform: scale(1);
@@ -111,15 +114,26 @@
 }
 
 .animate-favorite-star-pop {
-  animation: favoriteStarPop 350ms ease-out;
+  animation: favoriteStarPop 380ms var(--ease-spring);
 }
 
 /* List reveal: НЕ ставить opacity:0 в CSS — после фильтра/поиска
    новые строки маунтятся уже после одноразового GSAP и останутся невидимыми. */
 
 /* Смена вкладки хаба */
+@keyframes csTabPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .cs-tab-panel-enter {
-  animation: fadeIn 160ms ease-out;
+  animation: csTabPanelEnter 200ms var(--ease-silk);
 }
 
 /* Единый skeleton shimmer */
@@ -162,16 +176,18 @@
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
 }
 
-.doc-physical-btn:hover {
-  background: linear-gradient(135deg, rgba(254, 250, 242, 0.98) 0%, rgba(246, 238, 222, 0.92) 100%);
-  border-color: rgba(180, 150, 108, 0.90);
-  color: #170c01;
-  box-shadow:
-    inset 0 1.5px 1px 0 #ffffff,
-    inset 0 0 0 1px rgba(255, 252, 242, 0.95),
-    0 4px 18px 0 rgba(120, 80, 30, 0.16),
-    0 2px 6px 0 rgba(70, 45, 15, 0.06);
-  transform: translateY(-1.5px);
+@media (hover: hover) {
+  .doc-physical-btn:hover {
+    background: linear-gradient(135deg, rgba(254, 250, 242, 0.98) 0%, rgba(246, 238, 222, 0.92) 100%);
+    border-color: rgba(180, 150, 108, 0.90);
+    color: #170c01;
+    box-shadow:
+      inset 0 1.5px 1px 0 #ffffff,
+      inset 0 0 0 1px rgba(255, 252, 242, 0.95),
+      0 4px 18px 0 rgba(120, 80, 30, 0.16),
+      0 2px 6px 0 rgba(70, 45, 15, 0.06);
+    transform: translateY(-1.5px);
+  }
 }
 
 .doc-physical-btn:active {
@@ -228,13 +244,29 @@
 }
 
 /* Физическая стеклянная оболочка колонок рейтинга и списков (Physical Glass Card Shell) */
-.cs-glass-card {
-  border: 1px solid rgba(195, 168, 128, 0.75);
+.cs-glass-track {
+  background: rgba(236, 228, 214, 0.65);
+  border: 1px solid rgba(195, 168, 128, 0.35);
   box-shadow:
-    inset 0 1.5px 1px 0 #ffffff,
-    inset 0 0 0 1px rgba(255, 250, 235, 0.90),
-    0 3px 14px 0 rgba(70, 45, 15, 0.05),
-    0 1px 3px 0 rgba(70, 45, 15, 0.03);
+    inset 0 1px 2.5px rgba(70, 45, 15, 0.08),
+    inset 0 0 0 1px rgba(255, 250, 240, 0.35);
+}
+
+.cs-glass-card {
+  border: 1px solid rgba(195, 168, 128, 0.72);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1px rgba(255, 250, 235, 0.85),
+    0 1px 2px rgba(60, 40, 15, 0.04),
+    0 6px 20px -4px rgba(60, 40, 15, 0.07);
+}
+
+.cs-popover-surface {
+  border: 1px solid rgba(195, 168, 128, 0.55);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 4px 12px -2px rgba(60, 40, 15, 0.08),
+    0 16px 36px -8px rgba(60, 40, 15, 0.14);
 }
 
 /* Физические стеклянные плашки тулбара, пород и фильтров — Вариант B «Кристальный янтарь» */
@@ -254,14 +286,16 @@
               color 0.2s ease;
 }
 
-.cs-glass-pill:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(252, 246, 236, 0.90) 100%);
-  border-color: rgba(185, 155, 115, 0.80);
-  color: #241708;
-  box-shadow:
-    inset 0 1px 1px 0 #ffffff,
-    0 2px 8px 0 rgba(70, 45, 15, 0.06);
-  transform: translateY(-0.5px);
+@media (hover: hover) {
+  .cs-glass-pill:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(252, 246, 236, 0.90) 100%);
+    border-color: rgba(185, 155, 115, 0.80);
+    color: #241708;
+    box-shadow:
+      inset 0 1px 1px 0 #ffffff,
+      0 2px 8px 0 rgba(70, 45, 15, 0.06);
+    transform: translateY(-0.5px);
+  }
 }
 
 .cs-glass-pill:active {
@@ -294,16 +328,24 @@
               color 0.2s ease;
 }
 
-.cs-glass-pill-active:hover {
-  background: linear-gradient(135deg, rgba(242, 212, 160, 0.98) 0%, rgba(222, 182, 122, 0.95) 100%);
-  border-color: rgba(160, 115, 50, 0.98);
-  color: #170c01;
-  box-shadow:
-    inset 0 1.5px 1px 0 #ffffff,
-    inset 0 0 0 1px rgba(255, 245, 210, 0.90),
-    0 4px 16px 0 rgba(120, 80, 30, 0.16),
-    0 1px 5px 0 rgba(70, 45, 15, 0.06);
-  transform: translateY(-1px);
+/* Избегаем вложенного backdrop-blur («матрёшка») внутри стеклянного трека */
+.cs-glass-track .cs-glass-pill-active {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (hover: hover) {
+  .cs-glass-pill-active:hover {
+    background: linear-gradient(135deg, rgba(242, 212, 160, 0.98) 0%, rgba(222, 182, 122, 0.95) 100%);
+    border-color: rgba(160, 115, 50, 0.98);
+    color: #170c01;
+    box-shadow:
+      inset 0 1.5px 1px 0 #ffffff,
+      inset 0 0 0 1px rgba(255, 245, 210, 0.90),
+      0 4px 16px 0 rgba(120, 80, 30, 0.16),
+      0 1px 5px 0 rgba(70, 45, 15, 0.06);
+    transform: translateY(-1px);
+  }
 }
 
 .cs-glass-pill-active:active {

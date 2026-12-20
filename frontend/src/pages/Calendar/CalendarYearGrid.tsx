@@ -57,14 +57,10 @@ const MonthCard = memo(
         id={`month-card-${month.monthIndex}`}
         onClick={handleClick}
         style={isTransition ? ({ viewTransitionName: 'active-calendar-surface' } as CSSProperties) : undefined}
-        className={`relative cursor-pointer rounded-xl border border-old-money-200 bg-white px-1 pb-2 pt-1 transition-all duration-200 hover:border-camel-300 hover:shadow-md ${
-          // content-visibility выключаем у цели морфа: иначе вне экрана у
-          // карточки нет box'а и View Transition её не находит.
-          isTransition ? '' : '[content-visibility:auto] [contain-intrinsic-size:auto_200px]'
-        }`}
+        className="cs-glass-card relative cursor-pointer rounded-2xl bg-white px-2 pb-3 pt-1.5 transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-silk)] hover:-translate-y-0.5 hover:border-camel-300 hover:shadow-md active:translate-y-0"
         aria-label={month.label}
       >
-        <span className="absolute bottom-0 left-3 translate-y-1/2 whitespace-nowrap bg-white px-3 text-[11px] font-bold uppercase leading-none tracking-[0.08em] text-charcoal-400">
+        <span className="absolute bottom-0 left-3.5 translate-y-1/2 whitespace-nowrap rounded-full border border-old-money-200/70 bg-white px-2.5 py-0.5 text-[10.5px] font-bold uppercase leading-none tracking-[0.09em] text-charcoal-500 shadow-2xs">
           {month.label}
         </span>
         <div className="grid grid-cols-7 text-center text-xs font-semibold uppercase leading-tight tracking-wide text-charcoal-400">
@@ -124,7 +120,7 @@ export default function CalendarYearGrid({
   }, [months, events])
 
   return (
-    <div className="grid grid-cols-1 gap-x-1 gap-y-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-x-3 gap-y-5 p-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {months.map((month) => (
         <MonthCard
           key={month.monthIndex}

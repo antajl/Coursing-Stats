@@ -42,7 +42,7 @@ export default function SeasonRacingCarousel({
       <div className="min-w-0 max-w-full flex items-center justify-end md:justify-center gap-1.5 px-1">
         <Link
           to={rankingHref}
-          className="truncate min-w-0 text-[12.5px] font-bold text-camel-800 hover:underline"
+          className="inline-flex min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 -my-3 md:my-0 items-center truncate text-[12.5px] font-bold text-camel-800 hover:underline"
           title={`Рейтинг скорости: ${s.breedLabel}`}
         >
           {s.breedLabel}

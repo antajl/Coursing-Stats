@@ -108,11 +108,13 @@ export default function CoursingRatingHint({
         trigger={
           <button
             type="button"
-            className="relative inline-flex h-6 items-center justify-center gap-1 rounded-full border border-camel-300/75 bg-white/80 px-2 text-[11px] font-medium text-camel-800 hover:bg-white hover:border-camel-400 hover:text-camel-950 transition-colors cursor-pointer whitespace-nowrap before:absolute before:-inset-y-2.5 before:-inset-x-2 before:content-[''] sm:before:hidden"
+            className="relative inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-6 -my-2.5 -mx-2 sm:my-0 sm:mx-0 items-center justify-center gap-1 rounded-full sm:border sm:border-camel-300/75 sm:bg-white/80 sm:px-2 text-[11px] font-medium text-camel-800 hover:text-camel-950 sm:hover:bg-white sm:hover:border-camel-400 transition-colors cursor-pointer whitespace-nowrap"
             aria-label="Как рассчитывается рейтинг курсинга"
             title="Как рассчитывается рейтинг курсинга"
           >
-            <Info className="h-3 w-3 text-camel-700 shrink-0" aria-hidden />
+            <span className="inline-flex h-6 w-6 sm:h-auto sm:w-auto items-center justify-center rounded-full border border-camel-300/75 bg-white/80 sm:border-0 sm:bg-transparent">
+              <Info className="h-3 w-3 text-camel-700 shrink-0" aria-hidden />
+            </span>
             <span className="hidden sm:inline">О рейтинге</span>
           </button>
         }

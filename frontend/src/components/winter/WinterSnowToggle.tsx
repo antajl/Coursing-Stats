@@ -47,7 +47,7 @@ export function WinterSnowToggle({ variant }: WinterSnowToggleProps) {
       aria-pressed={isWinter}
       aria-label={label}
       title={label}
-      className="cs-glass-pill flex items-center justify-center h-9 w-9 rounded-full cursor-pointer shrink-0 transition-all active:scale-95"
+      className="cs-glass-pill flex items-center justify-center h-9 w-9 rounded-full cursor-pointer shrink-0 transition-[transform] active:scale-95"
     >
       <Snowflake
         className={`w-4 h-4 transition-colors ${isWinter ? 'text-wb-700' : 'text-charcoal-400'}`}
