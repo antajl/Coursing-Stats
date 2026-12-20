@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { SEO } from '../../components/SEO'
 import { JsonLd, breadcrumbListSchema, itemPageSchema } from '../../components/JsonLd'
 import LoadingCard from '../../components/LoadingCard'
+import ErrorState from '../../components/ErrorState'
 import { SectionFooter } from '../../components/SectionFooter'
 import { MobileSubNavTabs, type SubNavTabItem } from '../../components/ui/MobileSubNavTabs'
 import { DISCLAIMERS } from '../../lib/disclaimers'
@@ -9,8 +11,9 @@ import { useBreedsFilterAndSort } from './useBreedsFilterAndSort'
 import BreedsToolbar from './BreedsToolbar'
 import BreedsList from './BreedsList'
 import { BreedsFaqSection, BREEDS_FAQS } from './BreedsSpeedOverview'
-
-type BreedsTabId = 'catalog' | 'analytics'
+import { CORE_BREED_HUBS } from '../../lib/breed-hubs-data'
+import BreedsAnalytics from './analytics/BreedsAnalytics'
+import { useBreedsTab, type BreedsTabId } from './useBreedsTab'
 
 const BREEDS_TABS: readonly SubNavTabItem<BreedsTabId>[] = [
   { id: 'catalog', label: 'Каталог пород' },
@@ -18,7 +21,12 @@ const BREEDS_TABS: readonly SubNavTabItem<BreedsTabId>[] = [
 ]
 
 export default function BreedsDirectory() {
-  const [activeTab, setActiveTab] = useState<BreedsTabId>('catalog')
+  const { activeTab, redirectPath, handleTabChange } = useBreedsTab()
+  const [visitedTabs, setVisitedTabs] = useState<Set<BreedsTabId>>(() => new Set([activeTab]))
+
+  useEffect(() => {
+    setVisitedTabs((prev) => (prev.has(activeTab) ? prev : new Set(prev).add(activeTab)))
+  }, [activeTab])
   const {
     selectedGroup,
     selectedBreed,
@@ -29,6 +37,8 @@ export default function BreedsDirectory() {
     visibleCount,
     isInitialLoad,
     loading,
+    hasError,
+    retryLoad,
     groupCounts,
     statsMap,
     allBreedKeys,
@@ -47,8 +57,22 @@ export default function BreedsDirectory() {
   const seoDesc =
     'Рейтинг самых быстрых пород собак по реальным замерам скорости (км/ч) в бегах и курсинге: уиппет, грейхаунд, салюки, РПБ, басенджи, левретка. Статистика забегов с 2015 года.'
 
+  if (redirectPath) {
+    return <Navigate to={redirectPath} replace />
+  }
+
   if (isInitialLoad && loading) {
     return <LoadingCard count={8} variant="list" />
+  }
+
+  if (hasError) {
+    return (
+      <ErrorState
+        title="Не удалось загрузить данные о породах"
+        message="Проверьте подключение к сети и попробуйте обновить раздел."
+        onRetry={retryLoad}
+      />
+    )
   }
 
   return (
@@ -90,54 +114,60 @@ export default function BreedsDirectory() {
       <MobileSubNavTabs
         tabs={BREEDS_TABS}
         activeTab={activeTab}
-        onChange={setActiveTab}
+        onChange={handleTabChange}
         ariaLabel="Разделы каталога пород"
       />
 
-      {activeTab === 'catalog' ? (
-        <>
-          <div className="mb-2.5 sm:mb-4">
-            <BreedsToolbar
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              selectedGroup={selectedGroup}
-              handleSelectGroup={handleSelectGroup}
-              selectedBreed={selectedBreed}
-              handleSelectBreed={handleSelectBreed}
-              quickBreedBarValue={quickBreedBarValue}
-              groupCounts={groupCounts}
-              sortedGroupKeys={sortedGroupKeys}
-              mobileBreedList={mobileBreedList}
-              breedCandidates={breedCandidates}
-              allBreedKeys={allBreedKeys}
+      <div role="tabpanel" className={activeTab === 'catalog' ? 'animate-fade-in' : 'hidden'}>
+        {visitedTabs.has('catalog') && (
+          <>
+            <div className="mb-2.5 sm:mb-4">
+              <BreedsToolbar
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                selectedGroup={selectedGroup}
+                handleSelectGroup={handleSelectGroup}
+                selectedBreed={selectedBreed}
+                handleSelectBreed={handleSelectBreed}
+                quickBreedBarValue={quickBreedBarValue}
+                groupCounts={groupCounts}
+                sortedGroupKeys={sortedGroupKeys}
+                mobileBreedList={mobileBreedList}
+                breedCandidates={breedCandidates}
+                allBreedKeys={allBreedKeys}
+              />
+            </div>
+
+            <BreedsList
+              sortedBreeds={sortedBreeds}
+              statsMap={statsMap}
+              visibleCount={visibleCount}
+              sortKey={sortKey}
+              setSortKey={setSortKey}
+              plaqueTitle={plaqueTitle}
+              onLoadMore={handleLoadMore}
+              loading={loading}
             />
-          </div>
+          </>
+        )}
+      </div>
 
-          <BreedsList
-            sortedBreeds={sortedBreeds}
-            statsMap={statsMap}
-            visibleCount={visibleCount}
-            sortKey={sortKey}
-            setSortKey={setSortKey}
-            plaqueTitle={plaqueTitle}
-            onLoadMore={handleLoadMore}
-            loading={loading}
-          />
-        </>
-      ) : (
-        <div className="space-y-4">
-          <section className="cs-glass-card rounded-2xl border border-old-money-200/90 p-8 sm:p-10 text-center">
-            <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal-900">
-              Аналитика по породам
-            </h2>
-            <p className="mt-2 max-w-md mx-auto text-sm text-charcoal-600">
-              Раздел находится в подготовке — здесь появятся сводные графики и сравнительная статистика пород.
-            </p>
-          </section>
+      <div
+        role="tabpanel"
+        className={
+          activeTab === 'analytics'
+            ? 'space-y-2.5 sm:space-y-4 animate-fade-in'
+            : 'hidden'
+        }
+      >
+        {visitedTabs.has('analytics') && (
+          <>
+            <BreedsAnalytics breeds={CORE_BREED_HUBS} statsMap={statsMap} />
 
-          <BreedsFaqSection />
-        </div>
-      )}
+            <BreedsFaqSection />
+          </>
+        )}
+      </div>
 
       <SectionFooter
         source="multi"
