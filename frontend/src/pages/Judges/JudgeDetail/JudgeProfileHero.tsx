@@ -167,7 +167,7 @@ export const JudgeProfileHero: React.FC<JudgeProfileHeroProps> = ({
         <button
           type="button"
           onClick={() => onSelectTab('events')}
-          className="group flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-old-money-200/80 bg-cream-50/50 p-3 sm:p-4 text-left transition-all hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs cursor-pointer min-w-0 overflow-hidden"
+          className="group flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-old-money-200/80 bg-cream-50/50 p-3 sm:p-4 text-left transition-[color,background-color,border-color,box-shadow] hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs cursor-pointer min-w-0 overflow-hidden"
         >
           <div className="min-w-0 w-full sm:w-auto">
             <div className="flex items-center justify-between gap-1">
@@ -188,7 +188,7 @@ export const JudgeProfileHero: React.FC<JudgeProfileHeroProps> = ({
         <button
           type="button"
           onClick={() => onSelectTab('breeds')}
-          className="group flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-old-money-200/80 bg-cream-50/50 p-3 sm:p-4 text-left transition-all hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs cursor-pointer min-w-0 overflow-hidden"
+          className="group flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-old-money-200/80 bg-cream-50/50 p-3 sm:p-4 text-left transition-[color,background-color,border-color,box-shadow] hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs cursor-pointer min-w-0 overflow-hidden"
         >
           <div className="min-w-0 w-full sm:w-auto">
             <div className="flex items-center justify-between gap-1">
@@ -245,7 +245,7 @@ export const JudgeProfileHero: React.FC<JudgeProfileHeroProps> = ({
                   </span>
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-old-money-100">
                     <div
-                      className={`h-full rounded-full ${meta.color} transition-all duration-500`}
+                      className={`h-full rounded-full ${meta.color} transition-colors duration-500`}
                       style={{ width: `${scorePct}%` }}
                     />
                   </div>
@@ -283,7 +283,7 @@ export const JudgeProfileHero: React.FC<JudgeProfileHeroProps> = ({
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-old-money-100">
                     <div
-                      className={`h-full rounded-full ${meta.color} transition-all duration-500`}
+                      className={`h-full rounded-full ${meta.color} transition-colors duration-500`}
                       style={{ width: `${scorePct}%` }}
                     />
                   </div>
@@ -309,7 +309,7 @@ export const JudgeProfileHero: React.FC<JudgeProfileHeroProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setDiscipline(value)}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? 'border border-camel-500 bg-camel-600 text-white shadow-2xs'
                       : 'border border-old-money-200 bg-white text-charcoal-700 hover:border-camel-300 hover:bg-cream-50'

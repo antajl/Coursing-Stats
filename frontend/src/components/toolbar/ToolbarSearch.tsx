@@ -84,7 +84,7 @@ export default function ToolbarSearch({
         portal
       >
         <div className="p-2 min-w-[240px]">
-          <div className="flex h-9 items-center gap-2 rounded-full border border-old-money-300 bg-white px-3 focus-within:border-camel-500 focus-within:ring-1 focus-within:ring-camel-500/30 transition-all">
+          <div className="flex h-9 items-center gap-2 rounded-full border border-old-money-300 bg-white px-3 focus-within:border-camel-500 focus-within:ring-1 focus-within:ring-camel-500/30 transition-[color,background-color,border-color,width]">
             <Search className="h-4 w-4 shrink-0 text-charcoal-400" strokeWidth={2} />
             <input
               ref={inputRef}

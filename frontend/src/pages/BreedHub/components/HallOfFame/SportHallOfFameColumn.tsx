@@ -72,7 +72,7 @@ export const SportHallOfFameColumn = memo(function SportHallOfFameColumn({
             <button
               type="button"
               onClick={() => setSportMode('coursing')}
-              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer active:scale-95 ${
+              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-[transform,color,background-color,border-color] cursor-pointer active:scale-95 ${
                 !isRacingMode
                   ? 'cs-glass-pill-active'
                   : 'cs-glass-pill text-charcoal-700 hover:text-camel-900'
@@ -83,7 +83,7 @@ export const SportHallOfFameColumn = memo(function SportHallOfFameColumn({
             <button
               type="button"
               onClick={() => setSportMode('racing')}
-              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer active:scale-95 ${
+              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-[transform,color,background-color,border-color] cursor-pointer active:scale-95 ${
                 isRacingMode
                   ? 'cs-glass-pill-active'
                   : 'cs-glass-pill text-charcoal-700 hover:text-camel-900'

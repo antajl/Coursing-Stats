@@ -73,7 +73,7 @@ export const DogDisciplinesMobileView: React.FC<DogDisciplinesMobileViewProps> =
                   key={t.id}
                   type="button"
                   onClick={() => setActiveDiscipline(t.id)}
-                  className={`relative h-1.5 rounded-full transition-all duration-300 cursor-pointer touch-manipulation before:absolute before:-inset-y-3 before:-inset-x-2 before:content-[''] ${
+                  className={`relative h-1.5 rounded-full transition-colors duration-300 cursor-pointer touch-manipulation before:absolute before:-inset-y-3 before:-inset-x-2 before:content-[''] ${
                     idx === activeIndex
                       ? 'w-6 bg-camel-600 shadow-2xs'
                       : 'w-2 bg-camel-300 hover:bg-camel-400'

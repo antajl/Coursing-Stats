@@ -185,7 +185,7 @@ export function Season2027ToolbarButtons({ eventsCount, changelog, isMobile }: S
           trigger={
             <button
               type="button"
-              className="cs-glass-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer select-none"
+              className="cs-glass-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors cursor-pointer select-none"
               aria-label="О сезоне 2027"
               title="О сезоне 2027"
             >
@@ -203,7 +203,7 @@ export function Season2027ToolbarButtons({ eventsCount, changelog, isMobile }: S
           trigger={
             <button
               type="button"
-              className="cs-glass-pill relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer select-none"
+              className="cs-glass-pill relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors cursor-pointer select-none"
               aria-label="История изменений плана 2027"
               title={`История изменений плана (v${latestVersion})`}
             >
@@ -227,7 +227,7 @@ export function Season2027ToolbarButtons({ eventsCount, changelog, isMobile }: S
         trigger={
           <button
             type="button"
-            className="cs-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap select-none text-charcoal-800 hover:text-charcoal-900"
+            className="cs-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap select-none text-charcoal-800 hover:text-charcoal-900"
             aria-label="О сезоне 2027 и календарном плане"
           >
             <Info className="h-3.5 w-3.5 text-camel-700 shrink-0" aria-hidden="true" />
@@ -245,7 +245,7 @@ export function Season2027ToolbarButtons({ eventsCount, changelog, isMobile }: S
         trigger={
           <button
             type="button"
-            className="cs-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap select-none text-charcoal-800 hover:text-charcoal-900"
+            className="cs-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap select-none text-charcoal-800 hover:text-charcoal-900"
             aria-label="История изменений плана РКФ"
           >
             <History className="h-3.5 w-3.5 text-camel-700 shrink-0" aria-hidden="true" />

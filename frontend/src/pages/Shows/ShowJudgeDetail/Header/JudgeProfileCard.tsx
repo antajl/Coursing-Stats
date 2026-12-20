@@ -40,7 +40,7 @@ export function JudgeProfileCard({
             <button
               type="button"
               onClick={onOpenPhoto}
-              className="group relative h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 shrink-0 overflow-hidden rounded-2xl border border-cream-200/90 bg-cream-50/60 shadow-xs transition-all hover:border-camel-400 hover:shadow-sm focus-visible:outline-hidden cursor-pointer"
+              className="group relative h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 shrink-0 overflow-hidden rounded-2xl border border-cream-200/90 bg-cream-50/60 shadow-xs transition-[color,background-color,border-color,box-shadow] hover:border-camel-400 hover:shadow-sm focus-visible:outline-hidden cursor-pointer"
               aria-label={`Увеличить фото ${displayName}`}
               title="Нажмите, чтобы открыть фото в полном размере"
             >

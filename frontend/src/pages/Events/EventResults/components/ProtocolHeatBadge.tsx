@@ -79,7 +79,7 @@ export default function ProtocolHeatBadge({
     <HoverTooltip label={tooltipText} placement="top" portal delayMs={0}>
       <span className="relative inline-flex items-center justify-center shrink-0">
         <span
-          className={`inline-flex items-center justify-center rounded font-mono font-bold cursor-help select-none shrink-0 border shadow-2xs transition-all ${sizeClasses} ${colorClass}`}
+          className={`inline-flex items-center justify-center rounded font-mono font-bold cursor-help select-none shrink-0 border shadow-2xs transition-[color,background-color,border-color,box-shadow] ${sizeClasses} ${colorClass}`}
           style={!colorClass.includes('bg-') && normalized ? bibColorStyle(normalized) : undefined}
         >
           <span>{label}</span>

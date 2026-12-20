@@ -232,7 +232,7 @@ export default function EventsToolbar({
                 <button
                   type="button"
                   onClick={() => handleDisciplineToggle(d.value)}
-                  className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap select-none ${
+                  className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap select-none ${
                     active
                       ? 'cs-glass-pill-active !text-camel-950'
                       : 'cs-glass-pill'

@@ -50,7 +50,7 @@ export const JudgeCriteriaTab: React.FC<JudgeCriteriaTabProps> = ({ sortedCriter
 
                 <div className="h-2 w-full overflow-hidden rounded-full bg-old-money-100">
                   <div
-                    className={`h-full rounded-full ${meta.color} transition-all duration-500`}
+                    className={`h-full rounded-full ${meta.color} transition-colors duration-500`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>

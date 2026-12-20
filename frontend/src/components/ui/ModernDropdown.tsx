@@ -244,7 +244,7 @@ export default function ModernDropdown({
       ref={dropdownRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`rounded-lg border border-old-money-200 bg-white shadow-lg ${className}`}
+      className={`nav-dropdown-panel cs-popover-surface rounded-xl bg-white ${className}`}
       style={{
         position: portal ? 'fixed' : 'absolute',
         top: position.top,

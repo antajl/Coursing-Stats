@@ -112,6 +112,7 @@ export default function CitySearchDropdown({
               ref={inputRef}
               type="text"
               placeholder="Поиск города…"
+              aria-label="Поиск города"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full px-3 py-1.5 text-xs border border-old-money-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-camel-300 placeholder:text-charcoal-400"

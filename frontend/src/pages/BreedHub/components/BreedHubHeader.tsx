@@ -74,7 +74,7 @@ export function BreedHubHeader({
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2.5 pt-2 border-t border-old-money-100/80">
             <Link
               to={`/competitions/ranking/2026/?breed=${breedInfo.slug}`}
-              className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-all active:scale-95"
+              className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-[transform,color,background-color,border-color] active:scale-95"
               title={`Спортивный рейтинг породы ${breedInfo.nameRu}`}
             >
               <Trophy className="h-3.5 w-3.5 text-camel-700 shrink-0" aria-hidden />
@@ -84,7 +84,7 @@ export function BreedHubHeader({
 
             <Link
               to={`/shows/?tab=ranking&breed=${breedInfo.slug}&scope=all_breed`}
-              className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-all active:scale-95"
+              className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-[transform,color,background-color,border-color] active:scale-95"
               title={`Выставочный рейтинг САС породы ${breedInfo.nameRu}`}
             >
               <Award className="h-3.5 w-3.5 text-camel-700 shrink-0" aria-hidden />
@@ -94,7 +94,7 @@ export function BreedHubHeader({
 
             <Link
               to={`/shows/?tab=calendar&breed=${breedInfo.slug}&scope=mono`}
-              className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-all active:scale-95"
+              className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-[transform,color,background-color,border-color] active:scale-95"
               title={`Календарь монопородных выставок НКП породы ${breedInfo.nameRu}`}
             >
               <Crown className="h-3.5 w-3.5 text-amber-700 shrink-0" aria-hidden />
@@ -107,7 +107,7 @@ export function BreedHubHeader({
                 href={breedArchiveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-all active:scale-95"
+                className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-[transform,color,background-color,border-color] active:scale-95"
                 title={`Международная база родословных The Breed Archive (${breedInfo.nameLat})`}
               >
                 <img
@@ -124,7 +124,7 @@ export function BreedHubHeader({
             <button
               type="button"
               onClick={() => setIsDescExpanded(!isDescExpanded)}
-              className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-all active:scale-95"
+              className="cs-glass-pill inline-flex h-8 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 text-xs font-semibold shrink-0 cursor-pointer text-charcoal-700 hover:text-camel-800 transition-[transform,color,background-color,border-color] active:scale-95"
               aria-expanded={isDescExpanded}
             >
               <BookOpen className="h-3.5 w-3.5 text-camel-700 shrink-0" aria-hidden />
@@ -152,7 +152,7 @@ export function BreedHubHeader({
               <button
                 type="button"
                 onClick={() => setStatsMode('sport')}
-                className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
+                className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
                   statsMode === 'sport'
                     ? 'bg-white shadow-2xs text-charcoal-900 font-bold'
                     : 'text-charcoal-500 hover:text-charcoal-800'
@@ -163,7 +163,7 @@ export function BreedHubHeader({
               <button
                 type="button"
                 onClick={() => setStatsMode('shows')}
-                className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
+                className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
                   statsMode === 'shows'
                     ? 'bg-white shadow-2xs text-charcoal-900 font-bold'
                     : 'text-charcoal-500 hover:text-charcoal-800'

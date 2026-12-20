@@ -89,11 +89,11 @@ export function HomeBreedCarouselPager({
                   aria-label={dot.label}
                   aria-current={active ? 'true' : undefined}
                   title={dot.label}
-                  className="inline-flex h-8 w-[18px] items-center justify-center focus:outline-none home-breed-pager-dot-btn cursor-pointer"
+                  className="inline-flex h-8 w-[18px] items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/70 home-breed-pager-dot-btn cursor-pointer"
                   onClick={() => go(i)}
                 >
                   <span
-                    className={`rounded-full transition-all duration-300 ease-out ${
+                    className={`rounded-full transition-[width,background-color,opacity] duration-300 ease-out ${
                       active ? 'bg-camel-500' : 'bg-old-money-300 hover:bg-old-money-400'
                     }`}
                     style={{
@@ -142,7 +142,7 @@ export function HomeBreedCarouselPager({
                     aria-hidden={dist >= 3 ? true : undefined}
                     tabIndex={dist >= 3 ? -1 : 0}
                     title={dot?.label}
-                    className="absolute top-0 h-8 flex items-center justify-center focus:outline-none home-breed-pager-dot-btn cursor-pointer"
+                    className="absolute top-0 h-8 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/70 home-breed-pager-dot-btn cursor-pointer"
                     style={{
                       width: DOT_SLOT_WIDTH_PX,
                       left: `calc(50% + ${slot * DOT_SLOT_WIDTH_PX}px - ${DOT_SLOT_WIDTH_PX / 2}px)`,
@@ -154,7 +154,7 @@ export function HomeBreedCarouselPager({
                     }}
                   >
                     <span
-                      className={`rounded-full transition-all duration-300 ease-out ${
+                      className={`rounded-full transition-[width,height,background-color,opacity,transform] duration-300 ease-out ${
                         active ? 'bg-camel-500' : 'bg-old-money-300 hover:bg-old-money-400'
                       }`}
                       style={{

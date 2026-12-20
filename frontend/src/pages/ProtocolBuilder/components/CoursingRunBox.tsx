@@ -84,7 +84,7 @@ export const CoursingRunBox: React.FC<CoursingRunBoxProps> = ({
                   updateRunField(catId, dog.id, rIdx, 'heat', val)
                 }}
                 maxLength={3}
-                className="w-9 xl:w-7 min-h-[34px] xl:min-h-[28px] text-center bg-transparent font-bold text-xs focus:outline-none tabular-nums"
+                className="w-9 xl:w-7 min-h-[34px] xl:min-h-[28px] text-center bg-transparent font-bold text-xs rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/60 tabular-nums"
                 placeholder="№"
                 aria-label={`Номер ${rIdx + 1}-го забега`}
                 title={`Номер забега (${blanketTitle} попона)`}

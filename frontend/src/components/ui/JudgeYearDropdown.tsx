@@ -44,7 +44,7 @@ export default function JudgeYearDropdown({
 
   const trigger = (
     <div
-      className={`h-9 sm:h-10 min-w-[124px] sm:min-w-[132px] inline-flex items-center justify-between gap-2.5 rounded-xl border bg-white px-3 sm:px-3.5 text-xs sm:text-sm font-medium transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-200 ${
+      className={`h-9 sm:h-10 min-w-[124px] sm:min-w-[132px] inline-flex items-center justify-between gap-2.5 rounded-xl border bg-white px-3 sm:px-3.5 text-xs sm:text-sm font-medium transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-200 ${
         open
           ? 'border-camel-500 ring-2 ring-camel-100 text-charcoal-900 shadow-2xs'
           : hasActiveYear

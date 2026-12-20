@@ -101,8 +101,6 @@ export default function CoursingHistorySparkline({
   const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${floorY} L ${coords[0].x} ${floorY} Z`
 
   const formatTime = (value: number) => value.toFixed(2).replace('.', ',')
-  const pointTooltip = (p: CoursingTimelinePoint) =>
-    `${formatTime(p.time_seconds)} с (${time350ToSpeedKmh(p.time_seconds).toFixed(1)} км/ч, ${p.date})`
 
   return (
     <svg
@@ -111,7 +109,6 @@ export default function CoursingHistorySparkline({
       role="img"
       aria-label={`История времени 350 м: от ${formatTime(minTime)} с (${time350ToSpeedKmh(minTime).toFixed(1)} км/ч) до ${formatTime(maxTime)} с (${time350ToSpeedKmh(maxTime).toFixed(1)} км/ч)`}
     >
-      <title>{points.map(pointTooltip).join(' → ')}</title>
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--camel-400)" stopOpacity="0.35" />

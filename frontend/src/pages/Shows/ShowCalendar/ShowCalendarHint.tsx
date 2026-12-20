@@ -107,8 +107,8 @@ export default function ShowCalendarHint({
       type="button"
       className={
         compact
-          ? 'cs-glass-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold !text-charcoal-700 transition-all cursor-pointer select-none'
-          : 'cs-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold !text-charcoal-700 transition-all cursor-pointer whitespace-nowrap select-none'
+          ? 'cs-glass-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold !text-charcoal-700 transition-colors cursor-pointer select-none'
+          : 'cs-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold !text-charcoal-700 transition-colors cursor-pointer whitespace-nowrap select-none'
       }
       aria-label="Об архиве выставок и источниках данных"
       title={fullDate ? `Об архиве (актуально по: ${fullDate})` : 'Об архиве'}

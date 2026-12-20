@@ -120,13 +120,15 @@
   box-shadow: none;
   padding: 11px 14px 11px 12px;
 }
-.home-v2-events-col .home-event-row:hover {
-  transform: none;
-  border-top-color: transparent;
-  border-right-color: transparent;
-  border-bottom-color: var(--om-200);
-  box-shadow: none;
-  background: color-mix(in srgb, var(--camel-50) 70%, transparent);
+@media (hover: hover) {
+  .home-v2-events-col .home-event-row:hover {
+    transform: none;
+    border-top-color: transparent;
+    border-right-color: transparent;
+    border-bottom-color: var(--om-200);
+    box-shadow: none;
+    background: color-mix(in srgb, var(--camel-50) 70%, transparent);
+  }
 }
 .home-v2-events-col .home-event-row--champ {
   border-top-color: transparent;
@@ -311,9 +313,11 @@
   border-radius: 9px !important;
   background: transparent !important;
 }
-.home-v2-season-top--compact [role="tablist"].tab-track-default button[aria-selected="false"]:hover {
-  color: #17120a !important;
-  background: rgba(255, 255, 255, 0.45) !important;
+@media (hover: hover) {
+  .home-v2-season-top--compact [role="tablist"].tab-track-default button[aria-selected="false"]:hover {
+    color: #17120a !important;
+    background: rgba(255, 255, 255, 0.45) !important;
+  }
 }
 
 /* =========================================================================

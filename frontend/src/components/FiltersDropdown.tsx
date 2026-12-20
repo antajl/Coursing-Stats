@@ -47,7 +47,7 @@ export default function FiltersDropdown({ children, onReset, label = 'Больш
         aria-expanded={open}
         aria-controls="filters-panel"
         aria-label="Расширенные фильтры"
-        className={`h-9 px-4 py-2 border-2 rounded-xl hover:bg-old-money-50 focus:ring-2 focus:ring-gold-400 focus:border-transparent transition-all duration-300 shadow-sm font-medium flex items-center gap-2 ${
+        className={`h-9 px-4 py-2 border-2 rounded-xl hover:bg-old-money-50 focus:ring-2 focus:ring-gold-400 focus:border-transparent transition-[color,background-color,border-color,box-shadow] duration-300 shadow-sm font-medium flex items-center gap-2 ${
           open ? 'bg-camel-600 text-white border-camel-600' : 'bg-white border-old-money-300 text-old-money-800'
         }`}
       >

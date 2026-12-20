@@ -40,7 +40,7 @@ export const ProtocolDownloadMenu: React.FC<ProtocolDownloadMenuProps> = ({
         type="button"
         onClick={() => setIsDownloadOpen((prev) => !prev)}
         disabled={isExportingPDF}
-        className="min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 px-4 bg-camel-600 hover:bg-camel-700 active:bg-camel-800 disabled:opacity-75 text-white text-xs font-semibold rounded-full shadow-xs transition-all cursor-pointer"
+        className="min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 px-4 bg-camel-600 hover:bg-camel-700 active:bg-camel-800 disabled:opacity-75 text-white text-xs font-semibold rounded-full shadow-xs transition-[opacity,color,background-color,border-color,box-shadow] cursor-pointer"
       >
         {isExportingPDF ? (
           <Loader2 className="w-3.5 h-3.5 animate-spin" />

@@ -156,7 +156,7 @@ export const CategoryCardHeader: React.FC<CategoryCardHeaderProps> = ({
                 key={n}
                 type="button"
                 onClick={() => setCategoryRunsCount(category.id, n)}
-                className={`min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[28px] relative rounded-md font-semibold text-center transition-all cursor-pointer before:absolute before:-inset-1 sm:before:hidden ${
+                className={`min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[28px] relative rounded-md font-semibold text-center transition-colors cursor-pointer before:absolute before:-inset-1 sm:before:hidden ${
                   category.runsCount === n
                     ? 'bg-camel-600 text-white shadow-2xs'
                     : 'text-charcoal-700 hover:text-charcoal-950 bg-white/80'
@@ -174,7 +174,7 @@ export const CategoryCardHeader: React.FC<CategoryCardHeaderProps> = ({
         <button
           type="button"
           onClick={() => addDogToCategory(category.id)}
-          className="min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 px-3 bg-white hover:bg-cream-100 text-charcoal-900 border border-om-300 rounded-full text-xs font-semibold transition-all cursor-pointer shadow-2xs"
+          className="min-h-[44px] sm:min-h-[36px] flex items-center gap-1.5 px-3 bg-white hover:bg-cream-100 text-charcoal-900 border border-om-300 rounded-full text-xs font-semibold transition-[color,background-color,border-color,box-shadow] cursor-pointer shadow-2xs"
         >
           <Plus className="w-3.5 h-3.5 text-camel-700" />
           <span>Добавить собаку</span>

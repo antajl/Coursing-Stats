@@ -42,7 +42,7 @@ export const QuickSearchEmptyState: React.FC<QuickSearchEmptyStateProps> = ({
               key={item.to}
               type="button"
               onClick={() => onSelectShortcut(item.to)}
-              className="px-2.5 py-2 text-left rounded-xl border border-old-money-200 bg-white hover:bg-old-money-50 hover:border-camel-300 text-charcoal-800 transition-all flex items-center gap-2 group cursor-pointer"
+              className="px-2.5 py-2 text-left rounded-xl border border-old-money-200 bg-white hover:bg-old-money-50 hover:border-camel-300 text-charcoal-800 transition-colors flex items-center gap-2 group cursor-pointer"
             >
               <ItemIcon className="w-4 h-4 text-camel-700 shrink-0 transition-transform group-hover:scale-110" />
               <span className="text-xs font-semibold truncate">{item.label}</span>

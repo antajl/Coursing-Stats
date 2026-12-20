@@ -111,7 +111,7 @@ export default function ShowJudgeCard({
   const isEmbedded = variant === 'embedded'
   const shellClass = isEmbedded
     ? 'group relative flex items-center w-full min-w-0 border-0 bg-transparent px-3 sm:px-4 py-2.5 sm:py-3 transition-colors duration-150 hover:bg-camel-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/60 min-h-[44px]'
-    : 'group relative flex items-center w-full min-w-0 rounded-xl sm:rounded-2xl border border-old-money-200/80 bg-white px-3 sm:px-3.5 py-2.5 sm:py-3 transition-all duration-150 hover:border-camel-400 hover:bg-cream-50/70 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/60 min-h-[44px]'
+    : 'group relative flex items-center w-full min-w-0 rounded-xl sm:rounded-2xl border border-old-money-200/80 bg-white px-3 sm:px-3.5 py-2.5 sm:py-3 transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-camel-400 hover:bg-cream-50/70 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/60 min-h-[44px]'
 
   return (
     <Link to={linkTo} className={shellClass}>
@@ -249,7 +249,7 @@ export default function ShowJudgeCard({
 
           {/* Шеврон-индикатор кликабельности */}
           <ChevronRight
-            className="w-4 h-4 text-charcoal-300 group-hover:text-camel-600 group-hover:translate-x-0.5 transition-all shrink-0 ml-0.5 sm:ml-1"
+            className="w-4 h-4 text-charcoal-300 group-hover:text-camel-600 group-hover:translate-x-0.5 transition-[transform,color,background-color,border-color] shrink-0 ml-0.5 sm:ml-1"
             aria-hidden="true"
           />
         </div>

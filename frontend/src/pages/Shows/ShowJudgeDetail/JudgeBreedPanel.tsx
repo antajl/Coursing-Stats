@@ -225,7 +225,7 @@ export function JudgeBreedPanel({
                     {/* Clean bottom micro-progress bar: no cut-off background block */}
                     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-old-money-100/40 pointer-events-none">
                       <div
-                        className="h-full bg-camel-400/60 transition-all duration-300 group-hover:bg-camel-600"
+                        className="h-full bg-camel-400/60 transition-colors duration-300 group-hover:bg-camel-600"
                         style={{ width: `${Math.max(2, pct)}%` }}
                       />
                     </div>

@@ -93,7 +93,7 @@ export default function RacingDetail({ rawScores, bestTimesByRace }: RacingDetai
       </div>
 
       <div className="hidden md:block overflow-x-auto py-1">
-        <table className="w-full text-xs min-w-[520px]">
+        <table className="w-full text-xs min-w-[520px] tabular-nums">
           <colgroup>
             <col className="w-16" />
             {hasBibData && <col className="w-14" />}

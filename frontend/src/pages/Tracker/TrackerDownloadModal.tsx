@@ -68,7 +68,12 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-charcoal-900/60 backdrop-blur-sm">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-old-money-200/90 overflow-hidden max-h-[90vh] flex flex-col">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Экосистема РКФ Трекера"
+        className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-old-money-200/90 overflow-hidden max-h-[90dvh] flex flex-col"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-old-money-100 bg-cream-50 shrink-0">
           <div className="flex items-center gap-2">
@@ -80,6 +85,7 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
           <button
             type="button"
             onClick={onClose}
+            aria-label="Закрыть"
             className="w-8 h-8 rounded-full flex items-center justify-center text-charcoal-400 hover:text-charcoal-700 hover:bg-cream-200/60 transition-colors"
           >
             <X className="w-4 h-4" />
@@ -87,9 +93,9 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-3.5 overflow-y-auto">
+        <div className="p-6 space-y-3.5 overflow-y-auto overscroll-contain">
           {/* 1. Web App (PWA) */}
-          <div className="flex items-start gap-3.5 p-4 rounded-xl border border-old-money-200/90 bg-cream-50/50 hover:border-camel-400 hover:bg-cream-50/80 transition-all group">
+          <div className="flex items-start gap-3.5 p-4 rounded-xl border border-old-money-200/90 bg-cream-50/50 hover:border-camel-400 hover:bg-cream-50/80 transition-colors group">
             <div className="w-10 h-10 rounded-xl bg-camel-100 flex items-center justify-center shrink-0 text-camel-800 group-hover:scale-105 transition-transform">
               <Smartphone className="w-5 h-5" />
             </div>
@@ -124,7 +130,7 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
                 </button>
               </div>
               {installHint && (
-                <div className="mt-2 p-2 rounded-lg bg-sand-100 border border-sand-200 text-[11px] text-charcoal-700 leading-normal">
+                <div className="mt-2 p-2 rounded-lg bg-cream-100 border border-om-200 text-[11px] text-charcoal-700 leading-normal">
                   {installHint}
                 </div>
               )}
@@ -136,7 +142,7 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
             href={downloadZipUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex items-start gap-3.5 p-4 rounded-xl border border-old-money-200/90 hover:border-camel-400 hover:bg-cream-50/70 transition-all group no-underline"
+            className="flex items-start gap-3.5 p-4 rounded-xl border border-old-money-200/90 hover:border-camel-400 hover:bg-cream-50/70 transition-colors group no-underline"
           >
             <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 text-amber-800 group-hover:scale-105 transition-transform">
               <Puzzle className="w-5 h-5" />
@@ -161,7 +167,7 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
             href={botUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex items-start gap-3.5 p-4 rounded-xl border border-old-money-200/90 hover:border-camel-400 hover:bg-cream-50/70 transition-all group no-underline"
+            className="flex items-start gap-3.5 p-4 rounded-xl border border-old-money-200/90 hover:border-camel-400 hover:bg-cream-50/70 transition-colors group no-underline"
           >
             <div className="w-10 h-10 rounded-xl bg-warm-blue-100 flex items-center justify-center shrink-0 text-warm-blue-800 group-hover:scale-105 transition-transform">
               <Bot className="w-5 h-5" />

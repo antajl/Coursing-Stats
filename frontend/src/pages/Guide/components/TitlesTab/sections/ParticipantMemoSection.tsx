@@ -39,7 +39,7 @@ export function ParticipantMemoSection() {
             {SPORT_BLANKET_COLORS.map((b) => (
               <div
                 key={b.number}
-                className="flex flex-col items-center justify-center rounded-lg border p-2 text-center shadow-2xs transition-all"
+                className="flex flex-col items-center justify-center rounded-lg border p-2 text-center shadow-2xs transition-[color,background-color,border-color,box-shadow]"
               >
                 <span
                   className={`inline-block rounded border px-2 py-0.5 text-xs font-bold shadow-2xs ${b.badgeClass}`}

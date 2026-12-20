@@ -107,7 +107,7 @@ export function ShowCalendarMonthList({
                     <button
                       type="button"
                       onClick={onGoPrev}
-                      className="cs-glass-pill inline-flex h-8 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3 text-xs font-semibold !text-charcoal-700 hover:!text-charcoal-950 transition-all cursor-pointer select-none shadow-2xs active:scale-95"
+                      className="cs-glass-pill inline-flex h-8 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3 text-xs font-semibold !text-charcoal-700 hover:!text-charcoal-950 transition-[transform,color,background-color,border-color,box-shadow] cursor-pointer select-none shadow-2xs active:scale-95"
                       title={`Показать ${prevMonthLabel}`}
                     >
                       <ChevronLeft className="w-3.5 h-3.5 text-camel-600 shrink-0" />
@@ -118,7 +118,7 @@ export function ShowCalendarMonthList({
                     <button
                       type="button"
                       onClick={onGoNext}
-                      className="cs-glass-pill inline-flex h-8 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3 text-xs font-semibold !text-charcoal-700 hover:!text-charcoal-950 transition-all cursor-pointer select-none shadow-2xs active:scale-95"
+                      className="cs-glass-pill inline-flex h-8 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3 text-xs font-semibold !text-charcoal-700 hover:!text-charcoal-950 transition-[transform,color,background-color,border-color,box-shadow] cursor-pointer select-none shadow-2xs active:scale-95"
                       title={`Показать ${nextMonthLabel}`}
                     >
                       <span>{nextMonthLabel}</span>
@@ -142,7 +142,7 @@ export function ShowCalendarMonthList({
                   <button
                     type="button"
                     onClick={onGoPrev}
-                    className="cs-glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold !text-charcoal-700 hover:!text-charcoal-950 transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="cs-glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold !text-charcoal-700 hover:!text-charcoal-950 transition-[transform,color,background-color,border-color,box-shadow] cursor-pointer shadow-xs active:scale-95"
                   >
                     <ChevronLeft className="w-4 h-4 text-camel-600" />
                     <span>Вернуться к {prevMonthLabel}</span>

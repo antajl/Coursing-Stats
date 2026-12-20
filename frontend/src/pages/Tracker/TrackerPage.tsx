@@ -289,7 +289,7 @@ export default function TrackerPage() {
         <aside
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 max-w-sm p-4 rounded-xl bg-sand-100 border border-camel-400 shadow-xl flex items-center justify-between gap-3 text-xs text-charcoal-900"
+          className="fixed bottom-6 right-6 z-50 max-w-sm p-4 rounded-xl bg-cream-100 border border-camel-400 shadow-xl flex items-center justify-between gap-3 text-xs text-charcoal-900"
         >
           <div>
             <div className="font-semibold text-charcoal-950">Аккаунт подхвачен из расширения</div>

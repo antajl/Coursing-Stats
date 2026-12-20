@@ -33,7 +33,7 @@ export const DogPhotoFrame: React.FC<DogPhotoFrameProps> = ({
       <button
         type="button"
         onClick={onPhotoClick}
-        className={`group relative shrink-0 overflow-hidden rounded-2xl border border-cream-200/90 bg-cream-50/60 shadow-xs transition-all hover:border-camel-400 hover:shadow-sm focus-visible:outline-hidden cursor-pointer ${className}`}
+        className={`group relative shrink-0 overflow-hidden rounded-2xl border border-cream-200/90 bg-cream-50/60 shadow-xs transition-[color,background-color,border-color,box-shadow] hover:border-camel-400 hover:shadow-sm focus-visible:outline-hidden cursor-pointer ${className}`}
         aria-label={`Увеличить фото ${dogName}`}
         title="Нажмите, чтобы открыть фото в полном размере"
       >

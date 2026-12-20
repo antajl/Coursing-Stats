@@ -37,7 +37,7 @@ function ContactCard({
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="group flex items-center gap-3 rounded-xl border border-old-money-200/90 bg-white/90 p-3.5 shadow-2xs transition-all hover:border-camel-300 hover:bg-white"
+      className="group flex items-center gap-3 rounded-xl border border-old-money-200/90 bg-white/90 p-3.5 shadow-2xs transition-[color,background-color,border-color,box-shadow] hover:border-camel-300 hover:bg-white"
     >
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border shadow-sm transition-transform group-hover:scale-105 ${iconBgClass}`}>
         <Icon className="h-5 w-5" aria-hidden />
@@ -71,7 +71,7 @@ function DiscordContact() {
     <button
       type="button"
       onClick={copy}
-      className="group flex w-full items-center gap-3 rounded-xl border border-old-money-200/90 bg-white/90 p-3.5 shadow-2xs text-left transition-all hover:border-camel-300 hover:bg-white cursor-pointer"
+      className="group flex w-full items-center gap-3 rounded-xl border border-old-money-200/90 bg-white/90 p-3.5 shadow-2xs text-left transition-[color,background-color,border-color,box-shadow] hover:border-camel-300 hover:bg-white cursor-pointer"
       title="Скопировать ник Discord"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-indigo-200/80 bg-indigo-50/70 text-indigo-700 shadow-sm transition-transform group-hover:scale-105">

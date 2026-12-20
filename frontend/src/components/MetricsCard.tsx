@@ -24,7 +24,7 @@ export default function MetricsCard({
   }
 
   return (
-    <div className={`${variantStyles[variant]} ${paddingStyles[variant]} backdrop-blur-md rounded-xl border border-camel-200/50 hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-200 ${className}`}>
+    <div className={`${variantStyles[variant]} ${paddingStyles[variant]} backdrop-blur-md rounded-xl border border-camel-200/50 hover:shadow-2xl hover:-translate-y-0.5 transition-[transform,color,background-color,border-color,box-shadow] duration-200 ${className}`}>
       <div className="flex items-center justify-center mb-2 pb-1.5 border-b border-charcoal-200/70">
         <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-camel-800">
           {title}

@@ -76,7 +76,7 @@ export function JudgeStrictnessBar({
 
                 {periodPuppyStrictness.puppyRate != null && (
                   <div
-                    className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 opacity-80 ${
+                    className={`absolute inset-y-0 left-0 rounded-full transition-[opacity] duration-500 opacity-80 ${
                       periodPuppyStrictness.puppyRate >= 0.95
                         ? 'bg-emerald-500'
                         : periodPuppyStrictness.puppyRate >= 0.9
@@ -147,7 +147,7 @@ export function JudgeStrictnessBar({
 
                 {judgePctNumber != null && (
                   <div
-                    className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 opacity-80 ${
+                    className={`absolute inset-y-0 left-0 rounded-full transition-[opacity] duration-500 opacity-80 ${
                       judgePctNumber >= 96
                         ? 'bg-emerald-500'
                         : judgePctNumber >= 88

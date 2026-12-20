@@ -145,7 +145,7 @@ export default function FavoritesCapsule({ isMobile = false }: FavoritesCapsuleP
             aria-expanded={open}
             aria-label={`Избранное: ${fullTitle}`}
             title={fullTitle}
-            className={`cs-glass-pill w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all ${
+            className={`cs-glass-pill w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-[transform,opacity] ${
               onAccount ? 'opacity-60' : ''
             }`}
           >
@@ -156,7 +156,7 @@ export default function FavoritesCapsule({ isMobile = false }: FavoritesCapsuleP
             to={`/dog/${activeId}/`}
             aria-label={`Избранная собака: ${fullTitle}`}
             title={fullTitle}
-            className={`cs-glass-pill w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all no-underline ${
+            className={`cs-glass-pill w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-[transform,opacity] no-underline ${
               onAccount ? 'opacity-60' : ''
             }`}
           >

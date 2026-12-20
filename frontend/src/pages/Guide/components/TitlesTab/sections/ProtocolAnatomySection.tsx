@@ -30,7 +30,7 @@ export function ProtocolAnatomySection() {
               <button
                 type="button"
                 onClick={() => setActiveCol('catalog')}
-                className={`col-span-1 text-left font-mono font-bold p-1 rounded-md transition-all cursor-pointer ${
+                className={`col-span-1 text-left font-mono font-bold p-1 rounded-md transition-colors cursor-pointer ${
                   activeCol === 'catalog'
                     ? 'bg-camel-100 text-camel-950 ring-1 ring-camel-400'
                     : 'text-charcoal-500 hover:bg-old-money-50'
@@ -42,7 +42,7 @@ export function ProtocolAnatomySection() {
               <button
                 type="button"
                 onClick={() => setActiveCol('dog')}
-                className={`col-span-4 min-w-0 pr-2 text-left p-1 rounded-md transition-all cursor-pointer ${
+                className={`col-span-4 min-w-0 pr-2 text-left p-1 rounded-md transition-colors cursor-pointer ${
                   activeCol === 'dog'
                     ? 'bg-camel-100 text-camel-950 ring-1 ring-camel-400'
                     : 'hover:bg-old-money-50'
@@ -55,7 +55,7 @@ export function ProtocolAnatomySection() {
               <button
                 type="button"
                 onClick={() => setActiveCol('heat1')}
-                className={`col-span-2 flex items-center justify-center gap-1.5 font-mono text-[11px] p-1 rounded-md transition-all cursor-pointer ${
+                className={`col-span-2 flex items-center justify-center gap-1.5 font-mono text-[11px] p-1 rounded-md transition-colors cursor-pointer ${
                   activeCol === 'heat1'
                     ? 'bg-camel-100 ring-1 ring-camel-400'
                     : 'hover:bg-old-money-50'
@@ -68,7 +68,7 @@ export function ProtocolAnatomySection() {
               <button
                 type="button"
                 onClick={() => setActiveCol('heat2')}
-                className={`col-span-2 flex items-center justify-center gap-1.5 font-mono text-[11px] p-1 rounded-md transition-all cursor-pointer ${
+                className={`col-span-2 flex items-center justify-center gap-1.5 font-mono text-[11px] p-1 rounded-md transition-colors cursor-pointer ${
                   activeCol === 'heat2'
                     ? 'bg-camel-100 ring-1 ring-camel-400'
                     : 'hover:bg-old-money-50'
@@ -81,7 +81,7 @@ export function ProtocolAnatomySection() {
               <button
                 type="button"
                 onClick={() => setActiveCol('sum')}
-                className={`col-span-2 flex items-center justify-center gap-1 font-mono p-1 rounded-md transition-all cursor-pointer ${
+                className={`col-span-2 flex items-center justify-center gap-1 font-mono p-1 rounded-md transition-colors cursor-pointer ${
                   activeCol === 'sum'
                     ? 'bg-camel-100 ring-1 ring-camel-400'
                     : 'hover:bg-old-money-50'
@@ -94,7 +94,7 @@ export function ProtocolAnatomySection() {
               <button
                 type="button"
                 onClick={() => setActiveCol('placement')}
-                className={`col-span-1 text-right p-1 rounded-md transition-all cursor-pointer ${
+                className={`col-span-1 text-right p-1 rounded-md transition-colors cursor-pointer ${
                   activeCol === 'placement'
                     ? 'bg-camel-100 ring-1 ring-camel-400'
                     : 'hover:bg-old-money-50'
@@ -109,7 +109,7 @@ export function ProtocolAnatomySection() {
         </div>
 
         {/* Интерактивная плашка-подсказка выбранной ячейки */}
-        <div className="mt-3 rounded-lg border border-camel-200 bg-camel-50/70 p-3 transition-all">
+        <div className="mt-3 rounded-lg border border-camel-200 bg-camel-50/70 p-3 transition-colors">
           <div className="flex items-center gap-1.5 text-xs font-bold text-camel-950">
             <Info className="h-3.5 w-3.5 text-camel-700 shrink-0" aria-hidden />
             <span>{COL_EXPLANATIONS[activeCol].title}</span>

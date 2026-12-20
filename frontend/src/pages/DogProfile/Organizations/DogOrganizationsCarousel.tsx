@@ -234,7 +234,7 @@ export function DogOrganizationsCarousel({
           <button
             type="button"
             onClick={() => setActiveMobileTab(0)}
-            className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+            className={`h-1.5 rounded-full transition-colors duration-200 cursor-pointer ${
               activeMobileTab === 0 ? 'w-5 bg-camel-600' : 'w-1.5 bg-old-money-300'
             }`}
             aria-label="Слайд: Выше обычного"
@@ -242,7 +242,7 @@ export function DogOrganizationsCarousel({
           <button
             type="button"
             onClick={() => setActiveMobileTab(1)}
-            className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+            className={`h-1.5 rounded-full transition-colors duration-200 cursor-pointer ${
               activeMobileTab === 1 ? 'w-5 bg-camel-600' : 'w-1.5 bg-old-money-300'
             }`}
             aria-label="Слайд: Сложнее победить"

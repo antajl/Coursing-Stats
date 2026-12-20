@@ -29,7 +29,7 @@ export const PassportFooterActions: React.FC<PassportFooterActionsProps> = ({
           type="button"
           onClick={onCopy}
           disabled={exporting}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-old-money-300 bg-cream-50 px-3 sm:px-4 py-2 text-xs font-semibold text-charcoal-900 hover:bg-cream-100 transition-all disabled:opacity-50 cursor-pointer min-h-[44px] sm:min-h-[38px] touch-manipulation"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-old-money-300 bg-cream-50 px-3 sm:px-4 py-2 text-xs font-semibold text-charcoal-900 hover:bg-cream-100 transition-[opacity,color,background-color,border-color] disabled:opacity-50 cursor-pointer min-h-[44px] sm:min-h-[38px] touch-manipulation"
           title="Скопировать изображение в буфер обмена для быстрой отправки в Telegram или чаты"
         >
           {copied ? (
@@ -49,7 +49,7 @@ export const PassportFooterActions: React.FC<PassportFooterActionsProps> = ({
           type="button"
           onClick={onShare}
           disabled={exporting}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-old-money-300 bg-cream-50 px-3 sm:px-4 py-2 text-xs font-semibold text-charcoal-900 hover:bg-cream-100 transition-all disabled:opacity-50 cursor-pointer min-h-[44px] sm:min-h-[38px] touch-manipulation"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-old-money-300 bg-cream-50 px-3 sm:px-4 py-2 text-xs font-semibold text-charcoal-900 hover:bg-cream-100 transition-[opacity,color,background-color,border-color] disabled:opacity-50 cursor-pointer min-h-[44px] sm:min-h-[38px] touch-manipulation"
           title="Поделиться в Telegram или сохранить файл"
         >
           <Share2 className="h-3.5 w-3.5 text-camel-700" aria-hidden />
@@ -60,7 +60,7 @@ export const PassportFooterActions: React.FC<PassportFooterActionsProps> = ({
           type="button"
           onClick={onDownload}
           disabled={exporting}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-camel-700 bg-camel-700 px-4 sm:px-5 py-2 text-xs font-semibold text-white hover:bg-camel-800 transition-all disabled:opacity-50 shadow-xs cursor-pointer min-h-[44px] sm:min-h-[38px] touch-manipulation"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-camel-700 bg-camel-700 px-4 sm:px-5 py-2 text-xs font-semibold text-white hover:bg-camel-800 transition-[opacity,color,background-color,border-color,box-shadow] disabled:opacity-50 shadow-xs cursor-pointer min-h-[44px] sm:min-h-[38px] touch-manipulation"
           title="Скачать PNG на устройство"
         >
           {downloaded ? (

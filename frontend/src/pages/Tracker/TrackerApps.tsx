@@ -163,7 +163,7 @@ export function TrackerApps() {
                 download
                 target="_blank"
                 rel="noreferrer"
-                className="w-full min-h-[44px] h-11 rounded-xl cs-glass-pill-active font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full min-h-[44px] h-11 rounded-xl cs-glass-pill-active font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4 text-camel-700" />
                 <span>Скачать расширение (.zip)</span>
@@ -195,7 +195,7 @@ export function TrackerApps() {
               <button
                 type="button"
                 onClick={handleInstallPwa}
-                className="w-full min-h-[44px] h-11 rounded-xl cs-glass-pill-active font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full min-h-[44px] h-11 rounded-xl cs-glass-pill-active font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-camel-700" />
                 <span>{pwaInstalled ? 'Приложение уже установлено' : 'Установить на устройство'}</span>
@@ -212,7 +212,7 @@ export function TrackerApps() {
 
       {/* Security Banner */}
       <div className="rounded-2xl border border-old-money-200/80 bg-cream-50/70 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="w-10 h-10 rounded-xl bg-sand-200/80 text-camel-800 flex items-center justify-center shrink-0 border border-sand-300/80">
+        <div className="w-10 h-10 rounded-xl bg-cream-200/80 text-camel-800 flex items-center justify-center shrink-0 border border-om-300/80">
           <ShieldCheck className="w-5 h-5" />
         </div>
         <div className="space-y-1 flex-1">

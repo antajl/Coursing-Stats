@@ -65,7 +65,7 @@ export default function BreedHub() {
                     <Link
                       key={b.slug}
                       to={`/breeds/${b.slug}/`}
-                      className="cs-glass-pill inline-flex h-8 shrink-0 items-center rounded-full px-3 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+                      className="cs-glass-pill inline-flex h-8 shrink-0 items-center rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                     >
                       {b.nameRu}
                     </Link>

@@ -55,9 +55,9 @@ export function runAudit() {
 
     if (!passes) {
       failures++
-      console.warn(`❌ ${pair.label}: ${ratio.toFixed(2)}:1 (required ${required}:1)`)
+      console.warn(`[FAIL] ${pair.label}: ${ratio.toFixed(2)}:1 (required ${required}:1)`)
     } else {
-      console.log(`✅ ${pair.label}: ${ratio.toFixed(2)}:1 (required ${required}:1)`)
+      console.log(`[PASS] ${pair.label}: ${ratio.toFixed(2)}:1 (required ${required}:1)`)
     }
   })
 

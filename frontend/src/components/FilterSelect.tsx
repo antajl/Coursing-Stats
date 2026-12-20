@@ -1,15 +1,10 @@
-/**
- * Обычный <select> для фильтра, со стилем, общим для обеих страниц.
- *
- * @param {string} label - подпись над полем (крупная)
- * @param {string} ariaLabel - подпись для скринридеров, если label не показан
- * @param {string} value
- * @param {(value: string) => void} onChange
- * @param {{ value: string, label: string }[]} options - без опции "Все ..." — она добавляется автоматически
- * @param {string} allLabel - текст для опции "сбросить фильтр" (например "Все года")
- */
 import { useId } from 'react'
+import { ChevronDown, Check } from 'lucide-react'
+import ModernDropdown from './ui/ModernDropdown'
 
+/**
+ * Кастомный выпадающий список для фильтра на базе ModernDropdown.
+ */
 export default function FilterSelect({
   label,
   ariaLabel,
@@ -33,8 +28,11 @@ export default function FilterSelect({
 }) {
   const id = useId()
   const screenReaderLabel = ariaLabel || label
-  const selectBase =
-    'h-8 w-full min-w-0 max-w-full px-3 bg-white border-[1.5px] border-old-money-300 rounded-lg text-xs font-medium text-charcoal-700 focus:ring-2 focus:ring-gold-400 focus:border-transparent transition-colors'
+  const currentOption = options.find((opt) => opt.value === value)
+  const displayLabel = currentOption?.label ?? allLabel ?? (value || 'Выбрать')
+
+  const triggerBase =
+    'inline-flex h-8 w-full min-w-0 max-w-full items-center justify-between gap-2 px-3 bg-white border-[1.5px] border-old-money-300 rounded-lg text-xs font-medium text-charcoal-700 hover:border-camel-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/60 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
 
   return (
     <div className={className}>
@@ -51,20 +49,70 @@ export default function FilterSelect({
           {screenReaderLabel}
         </label>
       )}
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled}
-        className={`${selectBase} ${selectClassName}`.trim()}
+      <ModernDropdown
+        portal
+        closeOnScroll
+        className="w-full"
+        trigger={
+          <button
+            id={id}
+            type="button"
+            disabled={disabled}
+            aria-label={screenReaderLabel}
+            className={`${triggerBase} ${selectClassName}`.trim()}
+          >
+            <span className="truncate">{displayLabel}</span>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-charcoal-500" aria-hidden="true" />
+          </button>
+        }
       >
-        {allLabel && <option value="">{allLabel}</option>}
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+        {(close) => (
+          <div className="max-h-60 min-w-[160px] overflow-y-auto overscroll-contain py-1" role="listbox" aria-label={screenReaderLabel}>
+            {allLabel && (
+              <button
+                type="button"
+                role="option"
+                aria-selected={value === ''}
+                onClick={() => {
+                  onChange('')
+                  close()
+                }}
+                className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                  value === ''
+                    ? 'bg-camel-50 font-semibold text-camel-900'
+                    : 'text-charcoal-700 hover:bg-cream-100'
+                }`}
+              >
+                <span className="truncate">{allLabel}</span>
+                {value === '' && <Check className="h-3.5 w-3.5 shrink-0 text-camel-700" aria-hidden="true" />}
+              </button>
+            )}
+            {options.map((opt) => {
+              const selected = opt.value === value
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  onClick={() => {
+                    onChange(opt.value)
+                    close()
+                  }}
+                  className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                    selected
+                      ? 'bg-camel-50 font-semibold text-camel-900'
+                      : 'text-charcoal-700 hover:bg-cream-100'
+                  }`}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {selected && <Check className="h-3.5 w-3.5 shrink-0 text-camel-700" aria-hidden="true" />}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </ModernDropdown>
     </div>
   )
 }

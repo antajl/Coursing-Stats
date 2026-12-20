@@ -244,7 +244,7 @@ export default function QuickBreedBar({
               type="button"
               data-all-btn="true"
               onClick={() => onSelectBreed('')}
-              className="cs-glass-pill-active inline-flex h-8 shrink-0 items-center rounded-full px-2.5 text-xs font-medium transition-all cursor-pointer whitespace-nowrap"
+              className="cs-glass-pill-active inline-flex h-8 shrink-0 items-center rounded-full px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
               aria-pressed={true}
             >
               Все породы
@@ -257,7 +257,7 @@ export default function QuickBreedBar({
                 data-breed-pill={breed.key}
                 onClick={(e) => handlePillClick(breed.key, e)}
                 title={breed.fullName}
-                className="cs-glass-pill inline-flex h-8 shrink-0 items-center rounded-full px-2.5 text-xs font-medium transition-all cursor-pointer whitespace-nowrap"
+                className="cs-glass-pill inline-flex h-8 shrink-0 items-center rounded-full px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
                 aria-pressed={false}
                 aria-label={`Фильтр по породе ${breed.fullName}`}
               >

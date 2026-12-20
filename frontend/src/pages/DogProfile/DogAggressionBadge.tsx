@@ -100,7 +100,7 @@ export default function DogAggressionBadge({ count = 0, incidents = [] }: DogAgg
         onClick={toggle}
         aria-expanded={open}
         aria-controls={tipId}
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold shadow-2xs transition-all cursor-pointer ${badgeClass}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold shadow-2xs transition-[color,background-color,border-color,box-shadow] cursor-pointer ${badgeClass}`}
         title="Нажмите для просмотра подробностей инцидентов"
       >
         <ShieldAlert className={`h-3.5 w-3.5 shrink-0 ${iconClass}`} aria-hidden="true" />

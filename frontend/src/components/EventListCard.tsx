@@ -17,7 +17,7 @@ export default function EventListCard({
   className = '',
 }: EventListCardProps) {
   return (
-    <div className={`bg-gradient-to-br from-camel-100/95 to-cream-50/95 backdrop-blur-md rounded-xl p-3.5 md:p-4 shadow-xl border border-camel-200/50 hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between ${className}`}>
+    <div className={`bg-gradient-to-br from-camel-100/95 to-cream-50/95 backdrop-blur-md rounded-xl p-3.5 md:p-4 shadow-xl border border-camel-200/50 hover:shadow-2xl hover:-translate-y-0.5 transition-[transform,color,background-color,border-color,box-shadow] duration-200 flex flex-col justify-between ${className}`}>
       <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-charcoal-200/70">
         <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-camel-800">Последние результаты</p>
         <span className="text-[10px] uppercase tracking-wider text-charcoal-400 font-semibold">Календарь</span>

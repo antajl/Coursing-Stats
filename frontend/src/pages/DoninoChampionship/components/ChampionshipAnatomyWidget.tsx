@@ -161,7 +161,7 @@ function ChampionshipAnatomyWidget({
                   <div style={{ width: `${barWidthPct}%` }} className="h-full flex items-center gap-0.5">
                     <div
                       style={{ width: `${item.placePct}%` }}
-                      className={`h-full bg-om-700 transition-all duration-300 ${
+                      className={`h-full bg-om-700 transition-colors duration-300 ${
                         item.bonusPts > 0 ? 'rounded-l-full' : 'rounded-full'
                       }`}
                       title={`Баллы за места: ${item.placePts} б.`}
@@ -169,7 +169,7 @@ function ChampionshipAnatomyWidget({
                     {item.bonusPts > 0 && (
                       <div
                         style={{ width: `${item.bonusPct}%` }}
-                        className="h-full bg-om-300 rounded-r-full transition-all duration-300"
+                        className="h-full bg-om-300 rounded-r-full transition-colors duration-300"
                         title={`Скоростные бонусы: +${item.bonusPts} б.`}
                       />
                     )}

@@ -98,7 +98,7 @@ export default function CalendarDayModal({
         onMouseEnter={onHoverEnter}
         onMouseLeave={onHoverLeave}
         style={pos ? { left: pos.left, top: pos.top } : { left: -9999, top: -9999 }}
-        className="pointer-events-auto fixed w-80 max-w-[calc(100vw-1rem)] max-h-[70vh] overflow-y-auto rounded-xl border border-old-money-200 bg-white shadow-xl"
+        className="pointer-events-auto fixed w-80 max-w-[calc(100vw-1rem)] max-h-[70dvh] overflow-y-auto overscroll-contain rounded-xl border border-old-money-200 bg-white shadow-xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-old-money-200 px-4 py-3">
           <div>

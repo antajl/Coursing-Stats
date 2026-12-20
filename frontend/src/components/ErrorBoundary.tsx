@@ -122,7 +122,7 @@ export function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
       />
 
       {/* Парящая физическая стеклянная карточка */}
-      <div className="relative z-10 w-full max-w-lg bg-white/95 backdrop-blur-md rounded-2xl border border-om-200 shadow-xl p-6 sm:p-8 text-center transition-all">
+      <div className="relative z-10 w-full max-w-lg bg-white/95 backdrop-blur-md rounded-2xl border border-om-200 shadow-xl p-6 sm:p-8 text-center transition-[color,background-color,border-color,box-shadow]">
         {/* Гербовый бренд-медальон */}
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-b from-cream-50 to-cream-100 border border-camel-300/80 shadow-xs mb-4">
           <img
@@ -169,7 +169,7 @@ export function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
           <button
             type="button"
             onClick={handleReload}
-            className="cs-glass-pill-active inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="cs-glass-pill-active inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold shadow-xs transition-[transform,color,background-color,border-color,box-shadow] active:scale-95 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 shrink-0 text-char-900" />
             <span>Перезагрузить страницу</span>
@@ -177,7 +177,7 @@ export function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
 
           <a
             href="/"
-            className="cs-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="cs-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold shadow-xs transition-[transform,color,background-color,border-color,box-shadow] active:scale-95 cursor-pointer"
           >
             <Home className="w-4 h-4 shrink-0 text-camel-700" />
             <span>На главную</span>

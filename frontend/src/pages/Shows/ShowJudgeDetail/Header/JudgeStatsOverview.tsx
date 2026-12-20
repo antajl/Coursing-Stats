@@ -38,7 +38,7 @@ export function JudgeStatsOverview({
       <button
         type="button"
         onClick={onSelectExhibitions}
-        className="group relative flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-old-money-200/80 bg-cream-50/50 p-3 sm:p-4 text-left transition-all hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs cursor-pointer min-w-0 overflow-hidden"
+        className="group relative flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-old-money-200/80 bg-cream-50/50 p-3 sm:p-4 text-left transition-[color,background-color,border-color,box-shadow] hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs cursor-pointer min-w-0 overflow-hidden"
       >
         <div className="min-w-0 w-full sm:w-auto">
           <div className="flex items-center justify-between gap-1">
@@ -59,7 +59,7 @@ export function JudgeStatsOverview({
       <button
         type="button"
         onClick={onSelectBreeds}
-        className="group relative flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-old-money-200/80 bg-cream-50/50 p-3 sm:p-4 text-left transition-all hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs cursor-pointer min-w-0 overflow-hidden"
+        className="group relative flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-old-money-200/80 bg-cream-50/50 p-3 sm:p-4 text-left transition-[color,background-color,border-color,box-shadow] hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs cursor-pointer min-w-0 overflow-hidden"
       >
         <div className="min-w-0 w-full sm:w-auto">
           <div className="flex items-center justify-between gap-1">
@@ -81,7 +81,7 @@ export function JudgeStatsOverview({
       <button
         type="button"
         onClick={() => onGradeScopeChange(gradeScope === 'adult' ? 'all' : 'adult')}
-        className={`group relative flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border p-3 sm:p-4 text-left transition-all cursor-pointer min-w-0 overflow-hidden ${
+        className={`group relative flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border p-3 sm:p-4 text-left transition-colors cursor-pointer min-w-0 overflow-hidden ${
           gradeScope === 'adult'
             ? 'border-camel-500 bg-camel-50/80 shadow-xs ring-2 ring-camel-400/40 text-camel-950'
             : 'border-old-money-200/80 bg-cream-50/50 hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs'
@@ -120,7 +120,7 @@ export function JudgeStatsOverview({
       <button
         type="button"
         onClick={() => onGradeScopeChange(gradeScope === 'puppy' ? 'all' : 'puppy')}
-        className={`group relative flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border p-3 sm:p-4 text-left transition-all cursor-pointer min-w-0 overflow-hidden ${
+        className={`group relative flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border p-3 sm:p-4 text-left transition-colors cursor-pointer min-w-0 overflow-hidden ${
           gradeScope === 'puppy'
             ? 'border-camel-500 bg-camel-50/80 shadow-xs ring-2 ring-camel-400/40 text-camel-950'
             : 'border-old-money-200/80 bg-cream-50/50 hover:border-camel-300 hover:bg-cream-100/70 hover:shadow-2xs'

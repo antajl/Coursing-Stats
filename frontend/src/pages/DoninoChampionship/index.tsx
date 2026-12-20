@@ -278,7 +278,7 @@ export default function DoninoChampionship() {
                   type="button"
                   data-active={isActive ? 'true' : undefined}
                   onClick={() => handleTabChange(t.id as MainTab)}
-                  className={`relative min-h-[44px] px-3.5 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+                  className={`relative min-h-[44px] px-3.5 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-charcoal-900 bg-cream-100/70 after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2px] after:rounded-full after:bg-camel-700'
                       : 'text-charcoal-600 hover:text-charcoal-900 hover:bg-cream-50'

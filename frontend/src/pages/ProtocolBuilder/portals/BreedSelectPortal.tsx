@@ -65,7 +65,8 @@ export const BreedSelectPortal: React.FC<BreedSelectPortalProps> = ({
               value={breedSearch}
               onChange={(e) => setBreedSearch(e.target.value)}
               placeholder="Поиск породы..."
-              className="w-full text-xs text-charcoal-900 bg-transparent focus:outline-none placeholder:text-charcoal-500"
+              aria-label="Поиск породы"
+              className="w-full text-xs text-charcoal-900 bg-transparent focus:outline-none focus-visible:ring-0 placeholder:text-charcoal-500"
             />
             {breedSearch && (
               <button

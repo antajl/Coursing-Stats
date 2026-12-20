@@ -32,7 +32,7 @@ export default function ErrorState({
           <button
             type="button"
             onClick={onRetry}
-            className="cs-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2 rounded-full text-xs font-semibold shadow-xs cursor-pointer active:scale-95 transition-all"
+            className="cs-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2 rounded-full text-xs font-semibold shadow-xs cursor-pointer active:scale-95 transition-[transform,color,background-color,border-color,box-shadow]"
           >
             <RotateCcw className="w-3.5 h-3.5 text-camel-700 shrink-0" />
             <span>Повторить</span>

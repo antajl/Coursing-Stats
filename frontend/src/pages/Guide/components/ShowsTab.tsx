@@ -431,7 +431,7 @@ export default function ShowsTab() {
         <button
           type="button"
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-camel-800 text-white shadow-xl border border-camel-600/50 transition-all hover:bg-camel-900 hover:scale-105 active:scale-95 cursor-pointer"
+          className="fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-camel-800 text-white shadow-xl border border-camel-600/50 transition-[transform,color,background-color,border-color,box-shadow] hover:bg-camel-900 hover:scale-105 active:scale-95 cursor-pointer"
           aria-label="Вернуться к началу страницы"
           title="Наверх"
         >

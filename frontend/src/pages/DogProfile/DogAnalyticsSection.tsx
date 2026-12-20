@@ -89,7 +89,7 @@ export function DogAnalyticsSection({
               aria-selected={activeTab === 'judges'}
               aria-controls="panel-analytics-judges"
               onClick={() => setActiveTab('judges')}
-              className={`h-9 px-3.5 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap active:scale-[0.97] touch-manipulation flex-1 sm:flex-initial ${
+              className={`h-9 px-3.5 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-[transform,color,background-color,border-color] duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap active:scale-[0.97] touch-manipulation flex-1 sm:flex-initial ${
                 activeTab === 'judges'
                   ? 'cs-glass-pill-active !font-semibold !text-camel-950 shadow-sm'
                   : 'text-charcoal-700 hover:text-charcoal-950 hover:bg-cream-200/60'
@@ -109,7 +109,7 @@ export function DogAnalyticsSection({
               aria-selected={activeTab === 'organizations'}
               aria-controls="panel-analytics-organizations"
               onClick={() => setActiveTab('organizations')}
-              className={`h-9 px-3.5 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap active:scale-[0.97] touch-manipulation flex-1 sm:flex-initial ${
+              className={`h-9 px-3.5 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-[transform,color,background-color,border-color] duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap active:scale-[0.97] touch-manipulation flex-1 sm:flex-initial ${
                 activeTab === 'organizations'
                   ? 'cs-glass-pill-active !font-semibold !text-camel-950 shadow-sm'
                   : 'text-charcoal-700 hover:text-charcoal-950 hover:bg-cream-200/60'

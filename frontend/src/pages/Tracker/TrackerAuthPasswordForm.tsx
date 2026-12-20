@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Mail, Lock, ShieldCheck, Loader2 } from 'lucide-react';
 import { authenticateRkf } from './trackerData';
 
@@ -72,7 +73,7 @@ export function TrackerAuthPasswordForm({
               onError('');
             }}
             placeholder="name@example.com"
-            className="w-full min-h-[44px] h-11 pl-10 pr-3.5 rounded-xl border border-old-money-200 bg-white text-xs text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-all placeholder:text-charcoal-300"
+            className="w-full min-h-[44px] h-11 pl-10 pr-3.5 rounded-xl border border-old-money-200 bg-white text-xs text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-colors placeholder:text-charcoal-300"
           />
         </div>
       </div>
@@ -93,12 +94,12 @@ export function TrackerAuthPasswordForm({
               onError('');
             }}
             placeholder="••••••••••••"
-            className="w-full min-h-[44px] h-11 pl-10 pr-3.5 rounded-xl border border-old-money-200 bg-white text-xs text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-all placeholder:text-charcoal-300"
+            className="w-full min-h-[44px] h-11 pl-10 pr-3.5 rounded-xl border border-old-money-200 bg-white text-xs text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-colors placeholder:text-charcoal-300"
           />
         </div>
       </div>
 
-      <div className="flex items-start gap-2 p-3 rounded-xl bg-sand-100/70 border border-sand-200/80 text-[11px] text-charcoal-600 leading-relaxed">
+      <div className="flex items-start gap-2 p-3 rounded-xl bg-cream-100/70 border border-om-200/80 text-[11px] text-charcoal-600 leading-relaxed">
         <ShieldCheck className="w-4 h-4 text-camel-700 shrink-0 mt-0.5" />
         <span>
           Пароль не сохраняется на сайте. Он передается один раз напрямую в РКФ для получения зашифрованного ключа сессии.
@@ -108,7 +109,7 @@ export function TrackerAuthPasswordForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full min-h-[44px] h-11 rounded-xl cs-glass-pill-active font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-60"
+        className="w-full min-h-[44px] h-11 rounded-xl cs-glass-pill-active font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-[opacity,color,background-color,border-color] disabled:opacity-60"
       >
         {isSubmitting ? (
           <>
@@ -119,6 +120,18 @@ export function TrackerAuthPasswordForm({
           <span>Войти в личный кабинет</span>
         )}
       </button>
+
+      <p className="text-[11px] leading-snug text-charcoal-500 text-center">
+        Продолжая, вы соглашаетесь с{' '}
+        <Link to="/privacy/" className="text-camel-700 underline underline-offset-2 hover:text-camel-800">
+          Политикой ПДн
+        </Link>{' '}
+        и{' '}
+        <Link to="/tracker/privacy/" className="text-camel-700 underline underline-offset-2 hover:text-camel-800">
+          Политикой РКФ Трекера
+        </Link>
+        .
+      </p>
     </form>
   );
 }

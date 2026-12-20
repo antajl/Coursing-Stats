@@ -246,7 +246,7 @@ export default function EventHeader({
               <Link
                 key={stage.id}
                 to={'/event/' + stage.id + '/'}
-                className="inline-flex h-8 shrink-0 items-center rounded-full border border-old-money-200/80 bg-cream-50 px-3.5 text-xs font-semibold text-charcoal-700 hover:bg-old-money-50 hover:text-charcoal-900 transition-all whitespace-nowrap"
+                className="inline-flex h-8 shrink-0 items-center rounded-full border border-old-money-200/80 bg-cream-50 px-3.5 text-xs font-semibold text-charcoal-700 hover:bg-old-money-50 hover:text-charcoal-900 transition-colors whitespace-nowrap"
               >
                 {stage.label}
               </Link>

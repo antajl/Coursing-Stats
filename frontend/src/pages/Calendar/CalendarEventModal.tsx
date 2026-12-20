@@ -76,7 +76,7 @@ export default function CalendarEventModal({
         role="dialog"
         aria-modal="true"
         aria-label={getEventHeadline(event)}
-        className="w-full sm:max-w-lg max-h-[85vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white shadow-xl"
+        className="w-full sm:max-w-lg max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-old-money-200 px-5 py-4">

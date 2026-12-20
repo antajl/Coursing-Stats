@@ -106,7 +106,6 @@ export default function SpeedHistorySparkline({
       role="img"
       aria-label={`История скорости: от ${minSpeed} до ${maxSpeed} км/ч`}
     >
-      <title>{points.map((point) => `${point.speed} км/ч`).join(' → ')}</title>
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--camel-400)" stopOpacity="0.35" />

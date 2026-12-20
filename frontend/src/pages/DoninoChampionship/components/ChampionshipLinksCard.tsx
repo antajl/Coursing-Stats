@@ -72,7 +72,7 @@ function ChampionshipLinksCard({
               key={league}
               type="button"
               onClick={() => onSelectLeague(isSelected ? 'all' : league)}
-              className={`px-2 py-0.5 rounded border text-[11px] font-medium transition-all cursor-pointer ${badgeBase} ${activeStyle} ${
+              className={`px-2 py-0.5 rounded border text-[11px] font-medium transition-[opacity,color,background-color,border-color] cursor-pointer ${badgeBase} ${activeStyle} ${
                 count === 0 ? 'opacity-40' : ''
               }`}
               title={

@@ -26,7 +26,7 @@ export function TrackerAppCard({
   action,
 }: TrackerAppCardProps) {
   return (
-    <div className="rounded-2xl border border-old-money-200/90 bg-white p-5 sm:p-6 shadow-sm hover:border-camel-300 transition-all flex flex-col justify-between">
+    <div className="rounded-2xl border border-old-money-200/90 bg-white p-5 sm:p-6 shadow-sm hover:border-camel-300 transition-[color,background-color,border-color,box-shadow] flex flex-col justify-between">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div

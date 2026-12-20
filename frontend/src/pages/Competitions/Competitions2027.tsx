@@ -258,7 +258,7 @@ export default function Competitions2027() {
                 <button
                   type="button"
                   onClick={() => handleDisciplineToggle(d.value)}
-                  className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap select-none ${
+                  className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap select-none ${
                     active
                       ? 'cs-glass-pill-active !text-camel-950'
                       : 'cs-glass-pill'
@@ -276,7 +276,7 @@ export default function Competitions2027() {
         <div className="ml-auto shrink-0 flex items-center">
           <Link
             to="/competitions/archive/"
-            className="group cs-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap select-none text-charcoal-700 hover:text-charcoal-900 hover:bg-camel-100/80"
+            className="group cs-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap select-none text-charcoal-700 hover:text-charcoal-900 hover:bg-camel-100/80"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-camel-700 shrink-0 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
             <span>В архив соревнований</span>

@@ -224,7 +224,7 @@ export default function BreedShowsColumns({
             <button
               type="button"
               onClick={() => setActiveMobileTab(prevTab.id)}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-cream-50/85 text-camel-950 font-bold text-[11px] py-1 pl-2.5 pr-3 rounded-r-full border-y border-r border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer select-none"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-cream-50/85 text-camel-950 font-bold text-[11px] py-1 pl-2.5 pr-3 rounded-r-full border-y border-r border-camel-400/60 shadow-xs backdrop-blur-md transition-[transform,color,background-color,border-color,box-shadow] hover:bg-camel-100/90 active:scale-95 cursor-pointer select-none"
               title={`Перейти: ${prevTab.label}`}
             >
               <ChevronLeft className="w-3.5 h-3.5 text-camel-800 shrink-0" aria-hidden />
@@ -245,7 +245,7 @@ export default function BreedShowsColumns({
             <button
               type="button"
               onClick={() => setActiveMobileTab(nextTab.id)}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-cream-50/85 text-camel-950 font-bold text-[11px] py-1 pl-3 pr-2.5 rounded-l-full border-y border-l border-camel-400/60 shadow-xs backdrop-blur-md transition-all hover:bg-camel-100/90 active:scale-95 cursor-pointer select-none"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1 bg-cream-50/85 text-camel-950 font-bold text-[11px] py-1 pl-3 pr-2.5 rounded-l-full border-y border-l border-camel-400/60 shadow-xs backdrop-blur-md transition-[transform,color,background-color,border-color,box-shadow] hover:bg-camel-100/90 active:scale-95 cursor-pointer select-none"
               title={`Перейти: ${nextTab.label}`}
             >
               <span className="tracking-tight">{nextTab.label}</span>
@@ -311,7 +311,7 @@ export default function BreedShowsColumns({
         <button
           type="button"
           onClick={() => setIsArchiveExpanded(!isArchiveExpanded)}
-          className="w-full py-2.5 px-4 bg-cream-50/70 hover:bg-cream-100/90 active:bg-cream-200/60 text-xs font-semibold text-charcoal-700 hover:text-camel-800 border-t border-camel-300/60 transition-all flex items-center justify-center gap-1.5 cursor-pointer select-none"
+          className="w-full py-2.5 px-4 bg-cream-50/70 hover:bg-cream-100/90 active:bg-cream-200/60 text-xs font-semibold text-charcoal-700 hover:text-camel-800 border-t border-camel-300/60 transition-colors flex items-center justify-center gap-1.5 cursor-pointer select-none"
           aria-expanded={isArchiveExpanded}
         >
           {isArchiveExpanded ? (

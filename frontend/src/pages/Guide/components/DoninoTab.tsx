@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import DogSexIcon from '../../../components/DogSexIcon'
 import {
   Award,
   BarChart3,
@@ -81,7 +82,7 @@ export default function DoninoTab() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all cursor-pointer min-h-[44px] ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors cursor-pointer min-h-[44px] ${
                   isActive
                     ? 'border border-camel-400 bg-camel-100 text-camel-950 font-bold shadow-2xs'
                     : 'border border-old-money-200 bg-white text-charcoal-700 hover:border-camel-300 hover:text-camel-900'
@@ -122,7 +123,7 @@ export default function DoninoTab() {
                 {/* Полоса прогресса */}
                 <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-old-money-100">
                   <div
-                    className="h-full rounded-full bg-linear-to-r from-camel-300 via-camel-500 to-camel-600 transition-all duration-500"
+                    className="h-full rounded-full bg-linear-to-r from-camel-300 via-camel-500 to-camel-600 transition-colors duration-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -317,8 +318,12 @@ export default function DoninoTab() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="rounded-md border border-old-money-200 bg-old-money-50/70 px-2 py-0.5 text-charcoal-800">
-                  Уиппет: ♂ {h.whippetMale} / ♀ {h.whippetFemale}
+                <span className="inline-flex items-center gap-1 rounded-md border border-old-money-200 bg-old-money-50/70 px-2 py-0.5 text-charcoal-800">
+                  <span>Уиппет:</span>
+                  <DogSexIcon sex="Кобель" size={12} strokeWidth={1.75} variant="neutral" />
+                  <span>{h.whippetMale} /</span>
+                  <DogSexIcon sex="Сука" size={12} strokeWidth={1.75} variant="neutral" />
+                  <span>{h.whippetFemale}</span>
                 </span>
                 <span className="rounded-md border border-old-money-200 bg-old-money-50/70 px-2 py-0.5 text-charcoal-800">
                   Левретка: {h.ig}
@@ -545,7 +550,7 @@ export default function DoninoTab() {
         <button
           type="button"
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-camel-800 text-white shadow-xl border border-camel-600/50 transition-all hover:bg-camel-900 hover:scale-105 active:scale-95 cursor-pointer"
+          className="fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-camel-800 text-white shadow-xl border border-camel-600/50 transition-[transform,color,background-color,border-color,box-shadow] hover:bg-camel-900 hover:scale-105 active:scale-95 cursor-pointer"
           aria-label="Вернуться к началу страницы"
           title="Наверх"
         >

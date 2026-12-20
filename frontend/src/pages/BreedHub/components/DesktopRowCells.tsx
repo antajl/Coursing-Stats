@@ -51,7 +51,7 @@ export const DesktopCoursingCell = memo(function DesktopCoursingCell({
       <div className="w-14 shrink-0 text-center">
         <Link
           to={`/competitions/ranking/${item.year}/?breed=${encodeURIComponent(slug)}&tab=coursing`}
-          className="inline-block px-2 py-0.5 rounded-full font-bold font-sans tabular-nums text-xs bg-camel-100 hover:bg-camel-200 active:scale-95 text-camel-950 border border-camel-200/80 transition-all shadow-2xs cursor-pointer"
+          className="inline-block px-2 py-0.5 rounded-full font-bold font-sans tabular-nums text-xs bg-camel-100 hover:bg-camel-200 active:scale-95 text-camel-950 border border-camel-200/80 transition-[transform,color,background-color,border-color,box-shadow] shadow-2xs cursor-pointer"
           title={`Открыть рейтинг ${item.year} года`}
         >
           {item.year}
@@ -115,7 +115,7 @@ export const DesktopRacingCell = memo(function DesktopRacingCell({
       <div className="w-14 shrink-0 text-center">
         <Link
           to={`/competitions/ranking/${item.year}/?breed=${encodeURIComponent(slug)}&tab=racing`}
-          className="inline-block px-2 py-0.5 rounded-full font-bold font-sans tabular-nums text-xs bg-camel-100 hover:bg-camel-200 active:scale-95 text-camel-950 border border-camel-200/80 transition-all shadow-2xs cursor-pointer"
+          className="inline-block px-2 py-0.5 rounded-full font-bold font-sans tabular-nums text-xs bg-camel-100 hover:bg-camel-200 active:scale-95 text-camel-950 border border-camel-200/80 transition-[transform,color,background-color,border-color,box-shadow] shadow-2xs cursor-pointer"
           title={`Открыть рейтинг ${item.year} года`}
         >
           {item.year}
@@ -192,7 +192,7 @@ export const DesktopDoninoCell = memo(function DesktopDoninoCell({
       <div className="w-14 shrink-0 text-center">
         <Link
           to={`/speed-records/${item.year}/?breed=${encodeURIComponent(slug)}`}
-          className="inline-block px-2 py-0.5 rounded-full font-bold font-sans tabular-nums text-xs bg-camel-100 hover:bg-camel-200 active:scale-95 text-camel-950 border border-camel-200/80 transition-all shadow-2xs cursor-pointer"
+          className="inline-block px-2 py-0.5 rounded-full font-bold font-sans tabular-nums text-xs bg-camel-100 hover:bg-camel-200 active:scale-95 text-camel-950 border border-camel-200/80 transition-[transform,color,background-color,border-color,box-shadow] shadow-2xs cursor-pointer"
           title={`Открыть рекорды Донино (${item.year} г.)`}
         >
           {item.year}

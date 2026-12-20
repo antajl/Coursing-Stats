@@ -192,7 +192,7 @@ export function TrackerCompetitions({
             Соревнований по выбранным параметрам не найдено
           </div>
         ) : (
-          <div className="divide-y divide-sand-200/60">
+          <div className="divide-y divide-om-200/60">
             {filteredCompetitions.map((comp, idx) => (
               <TrackerCompetitionRow
                 key={`${comp.id}__${idx}`}

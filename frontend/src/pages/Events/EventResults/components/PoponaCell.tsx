@@ -44,7 +44,7 @@ export default function PoponaCell({ number, color, compact = false, isWinner = 
     <HoverTooltip label={title} placement="top" variant="site" delayMs={0} portal>
       <span className="relative inline-flex items-center justify-center">
         <span
-          className={`inline-flex items-center justify-center rounded font-bold cursor-help transition-all ${sizeClass} ${normalized ? bibTextClass(normalized, isRacing) : 'text-charcoal-900 border border-old-money-300'} ${isWinner ? 'ring-2 ring-camel-500 ring-offset-1 shadow-sm' : 'shadow-xs'}`}
+          className={`inline-flex items-center justify-center rounded font-bold cursor-help transition-[color,background-color,border-color,box-shadow] ${sizeClass} ${normalized ? bibTextClass(normalized, isRacing) : 'text-charcoal-900 border border-old-money-300'} ${isWinner ? 'ring-2 ring-camel-500 ring-offset-1 shadow-sm' : 'shadow-xs'}`}
           style={normalized ? bibColorStyle(normalized, isRacing) : undefined}
         >
           {number ?? '—'}

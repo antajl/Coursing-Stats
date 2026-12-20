@@ -99,7 +99,7 @@ function ClassResultsTable({ classes }: { classes: ClassResultGroup[] }) {
 
       {/* Desktop / Tablet (md+): Traditional table layout with ample breathing room */}
       <div className="hidden md:block overflow-x-auto rounded-lg border border-old-money-200">
-        <table className="w-full divide-y divide-old-money-200 text-sm bg-white">
+        <table className="w-full divide-y divide-old-money-200 text-sm bg-white tabular-nums">
           <thead className="bg-cream-100/60">
             <tr>
               <th className="w-32 px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-charcoal-700">

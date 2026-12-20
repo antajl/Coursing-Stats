@@ -101,20 +101,20 @@ export default function ShowExhibitionDetail() {
                   href={rkfOnlineExhibitionUrl(id) ?? '#'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-xl border border-camel-400 bg-camel-50 px-4 py-2 text-sm font-semibold text-camel-900 transition-all hover:bg-camel-100"
+                  className="rounded-xl border border-camel-400 bg-camel-50 px-4 py-2 text-sm font-semibold text-camel-900 transition-colors hover:bg-camel-100"
                 >
                   Открыть на rkf.online ↗
                 </a>
               )}
               <Link
                 to="/shows/archive/2026/"
-                className="rounded-xl border-2 border-camel-300 bg-white px-4 py-2 text-sm font-semibold text-camel-700 transition-all hover:border-camel-400 hover:bg-camel-50"
+                className="rounded-xl border-2 border-camel-300 bg-white px-4 py-2 text-sm font-semibold text-camel-700 transition-colors hover:border-camel-400 hover:bg-camel-50"
               >
                 К архиву выставок
               </Link>
               <Link
                 to="/shows/ranking/2026/"
-                className="rounded-xl border-2 border-camel-300 bg-white px-4 py-2 text-sm font-semibold text-camel-700 transition-all hover:border-camel-400 hover:bg-camel-50"
+                className="rounded-xl border-2 border-camel-300 bg-white px-4 py-2 text-sm font-semibold text-camel-700 transition-colors hover:border-camel-400 hover:bg-camel-50"
               >
                 К рейтингу выставок
               </Link>

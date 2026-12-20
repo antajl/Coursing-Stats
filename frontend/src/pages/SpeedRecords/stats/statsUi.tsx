@@ -13,10 +13,10 @@ export function StatCard({
   highlight?: boolean
 }) {
   return (
-    <div className="bg-white rounded-xl border border-cream-300 p-5">
-      <div className="text-xs uppercase tracking-wide text-old-money-600 mb-2">{label}</div>
+    <div className="bg-white rounded-xl border border-cream-300 p-4">
+      <div className="text-xs uppercase tracking-wide text-old-money-600 mb-1.5">{label}</div>
       <div
-        className={`text-2xl font-bold ${highlight ? 'text-camel-700' : 'text-charcoal-900'}`}
+        className={`text-xl sm:text-2xl font-bold ${highlight ? 'text-camel-700' : 'text-charcoal-900'}`}
       >
         {value}
       </div>
@@ -71,6 +71,7 @@ export function DistributionChart({
   compact = false,
   hideTitle = false,
   bare = false,
+  caption,
 }: {
   title: string
   ranges: { min: number; max: number; label: string }[]
@@ -78,6 +79,7 @@ export function DistributionChart({
   compact?: boolean
   hideTitle?: boolean
   bare?: boolean
+  caption?: string
 }) {
   const maxCount = Math.max(
     ...ranges.map((range) => values.filter((v) => v >= range.min && v < range.max).length),
@@ -104,6 +106,7 @@ export function DistributionChart({
           {title}
         </h2>
       )}
+      {caption && <p className="mb-3 text-xs sm:text-sm text-charcoal-500 -mt-2">{caption}</p>}
       <div className="space-y-2">
         {ranges.map((range) => {
           const count = values.filter((v) => v >= range.min && v < range.max).length

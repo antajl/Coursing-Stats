@@ -91,8 +91,16 @@ function ChampionshipDogCard({
     <div className={`transition-colors duration-150 ${rowWashClass}`}>
       {/* Header Row */}
       <div
+        role="button"
+        tabIndex={0}
         onClick={onToggle}
-        className="px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-2.5 cursor-pointer select-none"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onToggle()
+          }
+        }}
+        className="px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-2.5 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/60"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Rank Badge with Official Medals for 1, 2, 3 */}

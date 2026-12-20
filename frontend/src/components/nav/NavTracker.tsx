@@ -82,7 +82,7 @@ export function NavTracker({
       {/* 1. Left: Brand Logo (full wordmark on mobile & xl+, compact badge on md-lg) */}
       <Link
         to="/tracker"
-        className="flex min-w-0 shrink items-center transition-all duration-300 hover:opacity-90 active:scale-95"
+        className="flex min-w-0 shrink items-center transition-[transform,opacity] duration-300 hover:opacity-90 active:scale-95"
         aria-label="Главная страница РКФ Трекер"
         title="РКФ Трекер"
       >
@@ -161,7 +161,7 @@ export function NavTracker({
       <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-2.5">
         <Link
           to="/"
-          className="cs-glass-pill inline-flex items-center justify-center gap-1 h-8 sm:h-9 px-2 sm:px-2.5 rounded-full text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300 text-[11.5px] sm:text-xs font-semibold transition-all shrink-0 active:scale-95 no-underline"
+          className="cs-glass-pill inline-flex items-center justify-center gap-1 h-8 sm:h-9 px-2 sm:px-2.5 rounded-full text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300 text-[11.5px] sm:text-xs font-semibold transition-[transform,color,background-color,border-color] shrink-0 active:scale-95 no-underline"
           title="Вернуться на основной портал CoursingStats"
           aria-label="На основной сайт"
         >
@@ -172,7 +172,7 @@ export function NavTracker({
         <button
           type="button"
           onClick={onOpenAuth}
-          className="cs-glass-pill flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-full text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300 text-[11.5px] sm:text-xs font-semibold transition-all shrink-0 active:scale-95 cursor-pointer"
+          className="cs-glass-pill flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-full text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300 text-[11.5px] sm:text-xs font-semibold transition-[transform,color,background-color,border-color] shrink-0 active:scale-95 cursor-pointer"
           title={isLive ? 'Управление аккаунтом РКФ Онлайн' : 'Войти в личный кабинет РКФ Онлайн'}
         >
           <span
@@ -225,7 +225,7 @@ export function NavTracker({
             type="button"
             onClick={handleTriggerRefresh}
             disabled={activeSync || cooldown > 0}
-            className="cs-glass-pill flex items-center justify-center gap-1.5 h-8 w-8 sm:w-auto sm:h-9 sm:px-3 rounded-full text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300 text-xs font-semibold transition-all shrink-0 active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed group"
+            className="cs-glass-pill flex items-center justify-center gap-1.5 h-8 w-8 sm:w-auto sm:h-9 sm:px-3 rounded-full text-charcoal-700 hover:text-charcoal-900 hover:border-camel-300 text-xs font-semibold transition-[transform,opacity,color,background-color,border-color] shrink-0 active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed group"
             title={
               cooldown > 0
                 ? `Повторное обновление будет доступно через ${cooldown} сек.`

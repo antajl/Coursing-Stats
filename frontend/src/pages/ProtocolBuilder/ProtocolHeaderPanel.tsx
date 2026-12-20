@@ -112,7 +112,7 @@ export const ProtocolHeaderPanel: React.FC<ProtocolHeaderPanelProps> = ({
           <button
             type="button"
             onClick={() => setConfirmResetOpen((prev) => !prev)}
-            className="min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 px-3 bg-white hover:bg-terracotta-50 text-charcoal-700 hover:text-terracotta-700 text-xs font-semibold rounded-full border border-om-300 hover:border-terracotta-300 shadow-2xs transition-all cursor-pointer"
+            className="min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 px-3 bg-white hover:bg-terracotta-50 text-charcoal-700 hover:text-terracotta-700 text-xs font-semibold rounded-full border border-om-300 hover:border-terracotta-300 shadow-2xs transition-[color,background-color,border-color,box-shadow] cursor-pointer"
             title="Очистить протокол"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -174,7 +174,7 @@ export const ProtocolHeaderPanel: React.FC<ProtocolHeaderPanelProps> = ({
                 setHeader((prev) => ({ ...prev, title: 'Соревнования по курсингу' }))
               }
             }}
-            className={`min-h-[38px] sm:min-h-[32px] px-3.5 rounded-full transition-all font-semibold cursor-pointer ${
+            className={`min-h-[38px] sm:min-h-[32px] px-3.5 rounded-full transition-colors font-semibold cursor-pointer ${
               kind === 'coursing'
                 ? 'bg-white text-charcoal-900 shadow-xs'
                 : 'text-charcoal-600 hover:text-charcoal-900'
@@ -190,7 +190,7 @@ export const ProtocolHeaderPanel: React.FC<ProtocolHeaderPanelProps> = ({
                 setHeader((prev) => ({ ...prev, title: 'Соревнования по рейсингу' }))
               }
             }}
-            className={`min-h-[38px] sm:min-h-[32px] px-3.5 rounded-full transition-all font-semibold cursor-pointer ${
+            className={`min-h-[38px] sm:min-h-[32px] px-3.5 rounded-full transition-colors font-semibold cursor-pointer ${
               kind === 'racing'
                 ? 'bg-white text-charcoal-900 shadow-xs'
                 : 'text-charcoal-600 hover:text-charcoal-900'

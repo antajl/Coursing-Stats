@@ -244,7 +244,7 @@ export const ProtocolParticipantRow: React.FC<ProtocolParticipantRowProps> = ({
                   })
                 }
               }}
-              className={`min-h-[44px] xl:min-h-[36px] flex-1 xl:flex-none xl:w-28 flex items-center justify-between gap-1.5 px-3 xl:px-2 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+              className={`min-h-[44px] xl:min-h-[36px] flex-1 xl:flex-none xl:w-28 flex items-center justify-between gap-1.5 px-3 xl:px-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                 (dog.awards || []).length > 0
                   ? 'bg-camel-600 text-white border-camel-700 shadow-2xs'
                   : 'bg-white text-charcoal-700 border-om-300/90 hover:border-camel-400'

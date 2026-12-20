@@ -42,7 +42,7 @@ export const ShowsHallOfFameColumn = memo(function ShowsHallOfFameColumn({
             <button
               type="button"
               onClick={() => setShowsMode('all_breed')}
-              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer active:scale-95 ${
+              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-[transform,color,background-color,border-color] cursor-pointer active:scale-95 ${
                 !isMono
                   ? 'cs-glass-pill-active'
                   : 'cs-glass-pill text-charcoal-700 hover:text-camel-900'
@@ -53,7 +53,7 @@ export const ShowsHallOfFameColumn = memo(function ShowsHallOfFameColumn({
             <button
               type="button"
               onClick={() => setShowsMode('mono')}
-              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer active:scale-95 ${
+              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-[transform,color,background-color,border-color] cursor-pointer active:scale-95 ${
                 isMono
                   ? 'cs-glass-pill-active'
                   : 'cs-glass-pill text-charcoal-700 hover:text-camel-900'

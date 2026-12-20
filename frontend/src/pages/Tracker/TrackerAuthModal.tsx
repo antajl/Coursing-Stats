@@ -88,7 +88,12 @@ export function TrackerAuthModal({ isOpen, onClose, onAuthChange }: TrackerAuthM
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-charcoal-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-old-money-200/90 overflow-hidden flex flex-col max-h-[92vh]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={currentToken ? 'Токен РКФ Онлайн' : 'Подключение к РКФ Онлайн'}
+        className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-old-money-200/90 overflow-hidden flex flex-col max-h-[92dvh]"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-old-money-100 bg-cream-50 shrink-0">
           <div className="flex items-center gap-2">
@@ -108,7 +113,7 @@ export function TrackerAuthModal({ isOpen, onClose, onAuthChange }: TrackerAuthM
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-4 overflow-y-auto">
+        <div className="p-6 space-y-4 overflow-y-auto overscroll-contain">
           {currentToken ? (
             <TrackerAuthActive
               token={currentToken}
@@ -143,7 +148,7 @@ export function TrackerAuthModal({ isOpen, onClose, onAuthChange }: TrackerAuthM
                   <button
                     type="button"
                     onClick={handleSyncExtension}
-                    className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                    className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition-[color,background-color,border-color,box-shadow] cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
                     <span>Синхронизировать в 1 клик</span>

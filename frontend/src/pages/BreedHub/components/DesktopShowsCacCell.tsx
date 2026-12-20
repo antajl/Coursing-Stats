@@ -37,7 +37,7 @@ export const DesktopShowsCacCell = memo(function DesktopShowsCacCell({
       <div className="w-14 shrink-0 text-center">
         <Link
           to={`/shows/?tab=ranking&year=${item.year}&breed=${encodeURIComponent(slug)}&scope=all_breed`}
-          className="inline-block px-2 py-0.5 rounded-full font-bold font-sans tabular-nums text-xs bg-camel-100 hover:bg-camel-200 active:scale-95 text-camel-950 border border-camel-200/80 transition-all shadow-2xs cursor-pointer"
+          className="inline-block px-2 py-0.5 rounded-full font-bold font-sans tabular-nums text-xs bg-camel-100 hover:bg-camel-200 active:scale-95 text-camel-950 border border-camel-200/80 transition-[transform,color,background-color,border-color,box-shadow] shadow-2xs cursor-pointer"
           title={`Открыть рейтинг выставок ${item.year} года`}
         >
           {item.year}

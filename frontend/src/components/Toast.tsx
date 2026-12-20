@@ -30,7 +30,7 @@ export function Toast({ message, type = 'info', duration = 3000, onClose }: Toas
 
   return (
     <div
-      className={`fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg transition-all duration-300 transform ${
+      className={`fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg transition-[transform,opacity,box-shadow] duration-300 transform ${
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
       } ${typeStyles[type]}`}
     >

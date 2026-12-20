@@ -102,7 +102,7 @@ export default function SpeedSpectrumBar({ speedRecords }: SpeedSpectrumBarProps
           return (
             <div
               key={cat.id}
-              className={`${cat.color} h-full transition-all duration-500 first:rounded-l-full last:rounded-r-full`}
+              className={`${cat.color} h-full transition-[width] duration-500 first:rounded-l-full last:rounded-r-full`}
               style={{ width: `${pct}%` }}
               title={`${cat.title} (${cat.label}): ${count} собак (${Math.round(pct)}%)`}
             />

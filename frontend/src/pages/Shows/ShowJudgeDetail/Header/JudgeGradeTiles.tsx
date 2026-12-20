@@ -41,7 +41,7 @@ export function JudgeGradeTiles({
               aria-pressed={active}
               title={disabled ? undefined : `Фильтр выставок: ${label}`}
               onClick={() => onToggleGrade(key)}
-              className={`flex flex-col rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+              className={`flex flex-col rounded-xl border p-2.5 text-left transition-[opacity,color,background-color,border-color] cursor-pointer ${
                 isDimmed ? 'opacity-40 hover:opacity-80' : ''
               } ${
                 active

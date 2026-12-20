@@ -43,12 +43,20 @@ export function TrackerApplicationRow({
   return (
     <div
       className={`transition-colors ${
-        isCollected ? 'opacity-55 saturate-50 bg-sand-50/30' : 'hover:bg-cream-100/50'
+        isCollected ? 'opacity-55 saturate-50 bg-cream-50/30' : 'hover:bg-cream-100/50'
       }`}
     >
       <div
+        role="button"
+        tabIndex={0}
         onClick={onToggleAccordion}
-        className="grid grid-cols-[36px_minmax(0,1fr)_auto] sm:grid-cols-[36px_16rem_minmax(0,1fr)_auto_20px] items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2 min-h-[52px] cursor-pointer select-none text-xs"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onToggleAccordion();
+          }
+        }}
+        className="grid grid-cols-[36px_minmax(0,1fr)_auto] sm:grid-cols-[36px_16rem_minmax(0,1fr)_auto_20px] items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2 min-h-[52px] cursor-pointer select-none text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/60"
       >
         {/* 1. Чекбокс «Забрано» (44px touch target, доступен только после изготовления) */}
         <div className="w-9 h-9 flex items-center justify-center shrink-0">
@@ -59,12 +67,12 @@ export function TrackerApplicationRow({
                 e.stopPropagation();
                 onToggleReceived(app.barcode);
               }}
-              className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all cursor-pointer group/chk`}
+              className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer group/chk`}
               title={isCollected ? 'Отметить как неполученный' : 'Отметить как забранный'}
               aria-label={isCollected ? 'Отметить как неполученный' : 'Отметить как забранный'}
             >
               <span
-                className={`w-5 h-5 rounded-md border-[1.5px] flex items-center justify-center transition-all ${
+                className={`w-5 h-5 rounded-md border-[1.5px] flex items-center justify-center transition-colors ${
                   isCollected
                     ? 'bg-emerald-700 border-emerald-700 text-white shadow-2xs'
                     : 'border-old-money-400 group-hover/chk:border-camel-600 bg-white shadow-2xs'
@@ -75,7 +83,7 @@ export function TrackerApplicationRow({
             </button>
           ) : (
             <span
-              className="w-1.5 h-1.5 rounded-full bg-sand-300/90"
+              className="w-1.5 h-1.5 rounded-full bg-om-300/90"
               title="Отметка «Забрано» доступна после изготовления документа"
             />
           )}

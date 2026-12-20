@@ -20,7 +20,7 @@ export default function ResultCard({ result, index, bestTimesByRace }: ResultCar
   const cardContent = (
     <div
       className={[
-        'group/card overflow-visible rounded-lg border border-old-money-200 bg-cream-50 transition-all duration-200 ease-in-out hover:shadow-md hover:border-camel-300 hover:bg-old-money-100/80',
+        'group/card overflow-visible rounded-lg border border-old-money-200 bg-cream-50 transition-[color,background-color,border-color,box-shadow] duration-200 ease-in-out hover:shadow-md hover:border-camel-300 hover:bg-old-money-100/80',
         result.dog_id ? 'cursor-pointer' : '',
         accent,
         alternate ? 'bg-white/60' : '',

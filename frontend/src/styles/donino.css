@@ -41,19 +41,23 @@
   border-radius:16px; border:1px solid var(--om-200); background:var(--cream-50);
   transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
-.donino-list-row:hover{
-  transform:translateY(-2px);
-  border-color:var(--camel-300);
-  box-shadow:0 12px 28px -18px rgba(67,58,49,0.4);
+@media (hover: hover) {
+  .donino-list-row:hover{
+    transform:translateY(-2px);
+    border-color:var(--camel-300);
+    box-shadow:0 12px 28px -18px rgba(67,58,49,0.4);
+  }
 }
 /* Flat row inside DoninoColumnShell — shell border is the only frame */
 .donino-list-row--embedded{
   border-radius:0; border:none; background:transparent;
   transition:background-color .15s ease;
 }
-.donino-list-row--embedded:hover{
-  transform:none; border-color:transparent; box-shadow:none;
-  background:var(--cream-100);
+@media (hover: hover) {
+  .donino-list-row--embedded:hover{
+    transform:none; border-color:transparent; box-shadow:none;
+    background:var(--cream-100);
+  }
 }
 .donino-list-row-link{
   display:flex; flex:1; flex-direction:row; align-items:center; gap:8px;
@@ -65,8 +69,10 @@
     gap:12px;
   }
 }
-.donino-list-row-link:hover{background:var(--cream-100);}
-.donino-list-row--embedded .donino-list-row-link:hover{background:transparent;}
+@media (hover: hover) {
+  .donino-list-row-link:hover{background:var(--cream-100);}
+  .donino-list-row--embedded .donino-list-row-link:hover{background:transparent;}
+}
 .donino-list-row-chart{min-width:0;}
 .donino-list-row-screen{
   display:flex; align-items:center; justify-content:center;
@@ -75,7 +81,9 @@
   min-width:44px;
   transition:background .15s ease, color .15s ease;
 }
-.donino-list-row-screen:hover{background:var(--camel-100); color:var(--camel-700);}
+@media (hover: hover) {
+  .donino-list-row-screen:hover{background:var(--camel-100); color:var(--camel-700);}
+}
 .donino-list-row--embedded .donino-list-row-screen{
   border-left-color:var(--om-200);
   border-bottom:1px solid var(--om-200);
@@ -127,7 +135,9 @@
   background:var(--white); overflow:hidden;
   transition:border-color .15s ease, box-shadow .15s ease;
 }
-.donino-group-card:hover{border-color:var(--camel-300);}
+@media (hover: hover) {
+  .donino-group-card:hover{border-color:var(--camel-300);}
+}
 .donino-group-card--open{
   border-color:var(--camel-400);
   box-shadow:0 2px 8px rgba(0,0,0,.04);

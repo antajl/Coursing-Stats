@@ -349,6 +349,7 @@ export function useDogProfileData() {
     racing,
     hasSpeedRecords,
     hasCoursingRecords,
+    hasShowData,
     speedStats,
     coursingStats,
   })

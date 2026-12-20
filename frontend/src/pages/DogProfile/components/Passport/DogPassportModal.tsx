@@ -217,7 +217,7 @@ export const DogPassportModal: React.FC<DogPassportModalProps> = ({ isOpen, onCl
             <button
               type="button"
               onClick={() => setFormat('story')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                 format === 'story'
                   ? 'bg-white text-charcoal-900 shadow-xs border border-old-money-200'
                   : 'text-charcoal-500 hover:text-charcoal-900'
@@ -230,7 +230,7 @@ export const DogPassportModal: React.FC<DogPassportModalProps> = ({ isOpen, onCl
             <button
               type="button"
               onClick={() => setFormat('certificate')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                 format === 'certificate'
                   ? 'bg-white text-charcoal-900 shadow-xs border border-old-money-200'
                   : 'text-charcoal-500 hover:text-charcoal-900'
@@ -261,7 +261,7 @@ export const DogPassportModal: React.FC<DogPassportModalProps> = ({ isOpen, onCl
 
         <div
           ref={scrollContainerRef}
-          className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 bg-cream-100/60 flex justify-center items-start"
+          className="flex-1 overflow-y-auto overscroll-contain overflow-x-hidden p-3 sm:p-6 bg-cream-100/60 flex justify-center items-start"
         >
           <div
             className="mx-auto shrink-0 overflow-hidden transition-[width,height] duration-150"

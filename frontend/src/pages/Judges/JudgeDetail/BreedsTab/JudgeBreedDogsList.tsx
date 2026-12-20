@@ -67,7 +67,7 @@ export const JudgeBreedDogsList: React.FC<JudgeBreedDogsListProps> = ({
             onClick={() =>
               setVisibleCount((prev) => Math.min(prev + BATCH_INCREMENT, matchingDogs.length))
             }
-            className="rounded-full border border-camel-400 bg-white px-3 py-1 text-xs font-semibold text-camel-900 shadow-3xs transition-all hover:bg-camel-50 hover:border-camel-500 active:scale-95 cursor-pointer"
+            className="rounded-full border border-camel-400 bg-white px-3 py-1 text-xs font-semibold text-camel-900 shadow-3xs transition-[transform,color,background-color,border-color,box-shadow] hover:bg-camel-50 hover:border-camel-500 active:scale-95 cursor-pointer"
           >
             Показать ещё {Math.min(BATCH_INCREMENT, matchingDogs.length - visibleCount)}
           </button>

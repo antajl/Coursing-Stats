@@ -6,12 +6,12 @@ interface ScreenshotVisualProps {
 
 function ScreenshotFrame({ src, alt, badge }: ScreenshotVisualProps) {
   return (
-    <div className="relative group overflow-hidden rounded-xl border border-old-money-200/90 bg-sand-100 shadow-2xs hover:shadow-sm transition-all duration-300">
+    <div className="relative group overflow-hidden rounded-xl border border-old-money-200/90 bg-cream-100 shadow-2xs hover:shadow-sm transition-shadow duration-300">
       <a
         href={src}
         target="_blank"
         rel="noopener noreferrer"
-        className="block relative aspect-[16/10] sm:aspect-[16/11] max-h-[220px] overflow-hidden bg-sand-100 cursor-zoom-in"
+        className="block relative aspect-[16/10] sm:aspect-[16/11] max-h-[220px] overflow-hidden bg-cream-100 cursor-zoom-in"
         title="Нажмите для просмотра в полном размере"
       >
         <img
@@ -20,7 +20,7 @@ function ScreenshotFrame({ src, alt, badge }: ScreenshotVisualProps) {
           loading="lazy"
           className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
         />
-        <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-charcoal-900/80 backdrop-blur-md text-[10px] font-medium text-sand-100 tracking-wide border border-white/10 shadow-xs select-none">
+        <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-charcoal-900/80 backdrop-blur-md text-[10px] font-medium text-cream-100 tracking-wide border border-white/10 shadow-xs select-none">
           {badge}
         </div>
       </a>

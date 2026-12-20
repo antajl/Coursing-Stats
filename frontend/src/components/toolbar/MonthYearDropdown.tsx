@@ -170,7 +170,7 @@ export default function MonthYearDropdown({
             role="tab"
             aria-selected={viewMode === 'years'}
             onClick={() => setViewMode('years')}
-            className={`py-1 rounded-md text-xs font-semibold transition-all text-center cursor-pointer ${
+            className={`py-1 rounded-md text-xs font-semibold transition-colors text-center cursor-pointer ${
               viewMode === 'years'
                 ? 'bg-camel-100 text-camel-950 font-semibold shadow-2xs'
                 : 'text-charcoal-600 hover:text-charcoal-900 hover:bg-cream-200/60'
@@ -183,7 +183,7 @@ export default function MonthYearDropdown({
             role="tab"
             aria-selected={viewMode === 'months'}
             onClick={() => setViewMode('months')}
-            className={`py-1 rounded-md text-xs font-semibold transition-all text-center cursor-pointer ${
+            className={`py-1 rounded-md text-xs font-semibold transition-colors text-center cursor-pointer ${
               viewMode === 'months'
                 ? 'bg-camel-100 text-camel-950 font-semibold shadow-2xs'
                 : 'text-charcoal-600 hover:text-charcoal-900 hover:bg-cream-200/60'
@@ -306,7 +306,7 @@ export default function MonthYearDropdown({
                         onClearPreset?.()
                         setIsOpen(false)
                       }}
-                      className={`h-8 rounded-lg text-xs transition-all flex items-center justify-center font-medium ${
+                      className={`h-8 rounded-lg text-xs transition-colors flex items-center justify-center font-medium ${
                         isSelected
                           ? 'bg-camel-100 text-camel-950 font-semibold shadow-xs cursor-pointer'
                           : !isAvailable

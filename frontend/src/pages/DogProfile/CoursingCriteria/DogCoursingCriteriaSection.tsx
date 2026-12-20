@@ -118,7 +118,7 @@ export function DogCoursingCriteriaSection({
               role="tab"
               aria-selected={effectiveMode === 'breed'}
               onClick={() => setMode('breed')}
-              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap touch-manipulation active:scale-95 ${
+              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-[transform,color,background-color,border-color] cursor-pointer whitespace-nowrap touch-manipulation active:scale-95 ${
                 effectiveMode === 'breed'
                   ? 'cs-glass-pill-active text-camel-950'
                   : 'cs-glass-pill text-charcoal-700 hover:text-camel-900'
@@ -131,7 +131,7 @@ export function DogCoursingCriteriaSection({
               role="tab"
               aria-selected={effectiveMode === 'rounds'}
               onClick={() => setMode('rounds')}
-              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap touch-manipulation active:scale-95 ${
+              className={`inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[11px] font-semibold transition-[transform,color,background-color,border-color] cursor-pointer whitespace-nowrap touch-manipulation active:scale-95 ${
                 effectiveMode === 'rounds'
                   ? 'cs-glass-pill-active text-camel-950'
                   : 'cs-glass-pill text-charcoal-700 hover:text-camel-900'

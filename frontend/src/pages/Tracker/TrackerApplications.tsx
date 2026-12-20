@@ -177,7 +177,7 @@ export function TrackerApplications({
       {/* 2. Single Clean Onboarding Card when logged out */}
       {!hasToken && (
         <div className="rounded-2xl border border-old-money-200/90 bg-white p-6 sm:p-8 text-center space-y-4 shadow-2xs">
-          <div className="w-11 h-11 rounded-2xl bg-sand-100 border border-old-money-200/80 text-camel-800 flex items-center justify-center mx-auto">
+          <div className="w-11 h-11 rounded-2xl bg-cream-100 border border-old-money-200/80 text-camel-800 flex items-center justify-center mx-auto">
             <Key className="w-5 h-5" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
@@ -245,7 +245,7 @@ export function TrackerApplications({
             )}
           </div>
         ) : (
-          <div className="divide-y divide-sand-200/60">
+          <div className="divide-y divide-om-200/60">
             {filteredApps.map((app) => (
               <TrackerApplicationRow
                 key={app.barcode}

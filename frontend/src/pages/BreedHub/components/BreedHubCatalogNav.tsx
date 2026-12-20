@@ -59,7 +59,7 @@ export function BreedHubCatalogNav({ currentSlug }: BreedHubCatalogNavProps) {
                     <Link
                       key={b.slug}
                       to={`/breeds/${b.slug}/`}
-                      className="cs-glass-pill inline-flex h-7 shrink-0 items-center rounded-full px-2.5 text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap text-charcoal-700 hover:text-camel-800"
+                      className="cs-glass-pill inline-flex h-7 shrink-0 items-center rounded-full px-2.5 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap text-charcoal-700 hover:text-camel-800"
                     >
                       {b.nameRu}
                     </Link>

@@ -185,7 +185,7 @@ export function DogProfileHeader({
           alt=""
           width={16}
           height={16}
-          className="h-4 w-4 shrink-0 rounded-full grayscale-[0.8] opacity-80 transition-all group-hover:grayscale-0 group-hover:opacity-100"
+          className="h-4 w-4 shrink-0 rounded-full grayscale-[0.8] opacity-80 transition-[transform,opacity] group-hover:grayscale-0 group-hover:opacity-100"
         />
       </a>
 
@@ -306,7 +306,7 @@ export function DogProfileHeader({
                           role="presentation"
                           width={13}
                           height={13}
-                          className="h-3 w-3 shrink-0 rounded-sm grayscale-[0.75] opacity-80 transition-all group-hover:grayscale-0 group-hover:opacity-100"
+                          className="h-3 w-3 shrink-0 rounded-sm grayscale-[0.75] opacity-80 transition-[transform,opacity] group-hover:grayscale-0 group-hover:opacity-100"
                           loading="lazy"
                           decoding="async"
                         />

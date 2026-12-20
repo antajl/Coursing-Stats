@@ -46,7 +46,7 @@ export function CriteriaMetricRow({
         <span className="truncate font-medium text-charcoal-800">{label}</span>
       </div>
 
-      <div className="relative col-span-2 order-3 h-2 w-full rounded-full bg-sand-100 sm:col-span-1 sm:order-2">
+      <div className="relative col-span-2 order-3 h-2 w-full rounded-full bg-cream-200 sm:col-span-1 sm:order-2">
         <div
           className="h-full rounded-full bg-forest-600/80 transition-[width] duration-300"
           style={{ width: `${fillPct.toFixed(1)}%` }}

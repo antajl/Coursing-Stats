@@ -216,7 +216,7 @@ export default function QuickSearchModal({ isOpen, onClose }: QuickSearchModalPr
       role="dialog"
       aria-modal="true"
       aria-label="Быстрый поиск и навигация"
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-[max(1rem,env(safe-area-inset-top,1rem))] sm:pt-[10vh] px-3 sm:px-4 bg-charcoal-950/75 select-none transition-all"
+      className="fixed inset-0 z-[100] flex items-start justify-center pt-[max(1rem,env(safe-area-inset-top,1rem))] sm:pt-[10vh] px-3 sm:px-4 bg-charcoal-950/75 select-none transition-colors"
       onTouchMove={(e) => {
         if (e.target === e.currentTarget) e.preventDefault()
       }}

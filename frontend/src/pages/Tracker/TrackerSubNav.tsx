@@ -30,7 +30,7 @@ export function TrackerSubNav({
           <span className="inline-flex items-center gap-1.5">
             <span className="sm:hidden">Соревнования</span>
             <span className="hidden sm:inline">Соревнования РКФ</span>
-            <span className="text-[10.5px] font-mono px-1.5 py-0.5 rounded-full bg-sand-200/80 text-charcoal-700 leading-none">
+            <span className="text-[10.5px] font-mono px-1.5 py-0.5 rounded-full bg-cream-200/80 text-charcoal-700 leading-none">
               {competitionsCount}
             </span>
           </span>

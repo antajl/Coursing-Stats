@@ -28,7 +28,7 @@ export const ProtocolPrintTable: React.FC<ProtocolPrintTableProps> = ({ category
 
   return (
     <div className="overflow-x-auto">
-      <table className={`w-full ${previewMinWidth} print:min-w-0 text-xs text-left border-collapse table-fixed`}>
+      <table className={`w-full ${previewMinWidth} print:min-w-0 text-xs text-left border-collapse table-fixed tabular-nums`}>
         {kind === 'racing' ? (
           <colgroup>
             <col style={{ width: '5%' }} />

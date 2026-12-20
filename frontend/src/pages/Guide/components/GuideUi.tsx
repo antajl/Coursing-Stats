@@ -265,6 +265,7 @@ export function AbbreviationsDropdown({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Быстрый поиск по сокращению или расшифровке..."
+            aria-label="Поиск по сокращению или расшифровке"
             className="w-full rounded-lg border border-old-money-200 bg-white py-2 pl-9 pr-8 text-xs font-medium text-charcoal-800 placeholder-charcoal-400 shadow-2xs transition-colors hover:border-camel-300 focus:border-camel-400 focus:outline-none focus:ring-1 focus:ring-camel-400"
           />
           {query && (
@@ -290,7 +291,7 @@ export function AbbreviationsDropdown({
           {filteredRows.map((row) => (
             <div
               key={row.abbr}
-              className="flex items-start gap-2.5 rounded-lg border border-old-money-200 bg-white p-2.5 shadow-2xs transition-all hover:border-camel-300 hover:bg-cream-50/40"
+              className="flex items-start gap-2.5 rounded-lg border border-old-money-200 bg-white p-2.5 shadow-2xs transition-[color,background-color,border-color,box-shadow] hover:border-camel-300 hover:bg-cream-50/40"
             >
               <span className="shrink-0 rounded-md border border-camel-200/90 bg-camel-50 px-2 py-0.5 font-mono text-xs font-bold text-camel-800 shadow-2xs">
                 {row.abbr}
@@ -333,7 +334,7 @@ export function AbbreviationsTable({
   return (
     <>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[280px] text-sm">
+        <table className="w-full min-w-[280px] text-sm tabular-nums">
           <tbody className="divide-y divide-old-money-100">
             {rows.map((row) => (
               <tr key={row.abbr}>
@@ -440,7 +441,7 @@ export function TitleLadderList({ items }: { items: readonly TitleRankItem[] }) 
         return (
           <div
             key={`${item.badge}-${item.rank}`}
-            className={`rounded-lg border transition-all shadow-2xs ${tierBg[item.prestigeTier]}`}
+            className={`rounded-lg border transition-[box-shadow] shadow-2xs ${tierBg[item.prestigeTier]}`}
           >
             <button
               type="button"
@@ -555,7 +556,7 @@ export function GuideTopicsTicker({
         tabIndex={tabIndex}
         onClick={() => handleItemClick(item)}
         aria-pressed={active}
-        className={`rounded-full px-2.5 py-1 text-[11px] transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0 ${
+        className={`rounded-full px-2.5 py-1 text-[11px] transition-[color,background-color,border-color,box-shadow] cursor-pointer shadow-2xs whitespace-nowrap shrink-0 ${
           active
             ? 'border border-camel-500 bg-camel-100 text-camel-950 font-semibold shadow-xs ring-1 ring-camel-400/40'
             : 'border border-old-money-200 bg-white font-medium text-charcoal-700 hover:border-camel-300 hover:bg-camel-50 hover:text-camel-900'
@@ -617,7 +618,8 @@ export function GuideSearchHeader({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-old-money-200 bg-white py-3 pl-10 pr-10 text-xs sm:text-sm font-medium text-charcoal-800 placeholder-charcoal-400 shadow-2xs transition-all hover:border-camel-300 focus:border-camel-400 focus:outline-none focus:ring-2 focus:ring-camel-400/20"
+          aria-label={placeholder}
+          className="w-full rounded-xl border border-old-money-200 bg-white py-3 pl-10 pr-10 text-xs sm:text-sm font-medium text-charcoal-800 placeholder-charcoal-400 shadow-2xs transition-colors hover:border-camel-300 focus:border-camel-400 focus:outline-none focus:ring-2 focus:ring-camel-400/20"
         />
         {searchQuery && (
           <button

@@ -24,7 +24,7 @@ export function SelectedBreedBar({
         type="button"
         data-all-btn="true"
         onClick={() => onSelectBreed('')}
-        className="cs-glass-pill inline-flex h-8 shrink-0 items-center rounded-full px-2.5 text-xs font-medium transition-all cursor-pointer whitespace-nowrap"
+        className="cs-glass-pill inline-flex h-8 shrink-0 items-center rounded-full px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
         aria-pressed={false}
         title="Показать все породы"
       >
@@ -36,7 +36,7 @@ export function SelectedBreedBar({
         type="button"
         data-selected-pill="true"
         onClick={() => onSelectBreed('')}
-        className="cs-glass-pill-active inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-all"
+        className="cs-glass-pill-active inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
         aria-pressed={true}
         title={`Выбрана порода: ${selectedFullName}. Нажмите, чтобы сбросить.`}
       >

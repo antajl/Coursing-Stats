@@ -82,8 +82,8 @@ export function NavMobile({
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:gap-2">
           <Link
-            to="/breeds/"
-            className="cs-glass-pill h-11 w-11 sm:w-auto sm:px-3 rounded-full flex items-center justify-center gap-1.5 shrink-0 text-xs font-semibold text-charcoal-700 active:scale-95 transition-all no-underline"
+            to={getSectionLink('breeds')}
+            className="cs-glass-pill h-11 w-11 sm:w-auto sm:px-3 rounded-full flex items-center justify-center gap-1.5 shrink-0 text-xs font-semibold text-charcoal-700 active:scale-95 transition-[transform,color,background-color,border-color] no-underline"
             aria-label="Каталог пород"
             title="Каталог пород"
           >
@@ -107,7 +107,7 @@ export function NavMobile({
             aria-controls="mobile-drawer"
             aria-label="Навигационное меню"
             title="Навигационное меню"
-            className="cs-glass-pill w-10 h-11 rounded-l-full rounded-r-none border-r-0 flex items-center justify-center shrink-0 cursor-pointer touch-manipulation relative before:absolute before:-inset-y-0 before:-left-2 before:right-0 before:content-[''] active:scale-95 transition-all pl-1 pr-1.5"
+            className="cs-glass-pill w-10 h-11 rounded-l-full rounded-r-none border-r-0 flex items-center justify-center shrink-0 cursor-pointer touch-manipulation relative before:absolute before:-inset-y-0 before:-left-2 before:right-0 before:content-[''] active:scale-95 transition-[transform,color,background-color,border-color] pl-1 pr-1.5"
           >
             <svg className="w-5 h-5 text-old-money-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {mobileMenuOpen ? (
@@ -153,7 +153,7 @@ export function NavMobile({
               role="dialog"
               aria-modal="true"
               aria-label="Навигационное меню"
-              className="fixed inset-y-0 right-0 z-10 h-full w-[min(320px,84vw)] max-w-sm bg-cream-50 text-charcoal-900 shadow-2xl border-l border-old-money-200/90 flex flex-col justify-between overflow-y-auto translate-x-full"
+              className="fixed inset-y-0 right-0 z-10 h-full w-[min(320px,84vw)] max-w-sm bg-cream-50 text-charcoal-900 shadow-2xl border-l border-old-money-200/90 flex flex-col justify-between overflow-y-auto overscroll-contain translate-x-full"
             >
               <div>
                 {/* Шапка шторки */}
@@ -186,7 +186,7 @@ export function NavMobile({
                   <Link
                     to="/"
                     onClick={onCloseMobileMenu}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors ${
                       isActive('/')
                         ? 'bg-camel-500/15 text-charcoal-900 border-l-2 border-camel-600 font-bold'
                         : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
@@ -199,7 +199,7 @@ export function NavMobile({
                   <Link
                     to={getSectionLink('competitions')}
                     onClick={onCloseMobileMenu}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors ${
                       isCompetitionsActive
                         ? 'bg-camel-500/15 text-charcoal-900 border-l-2 border-camel-600 font-bold'
                         : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
@@ -212,7 +212,7 @@ export function NavMobile({
                   <Link
                     to="/calendar/"
                     onClick={onCloseMobileMenu}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors ${
                       isCalendarActive
                         ? 'bg-camel-500/15 text-charcoal-900 border-l-2 border-camel-600 font-bold'
                         : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
@@ -228,7 +228,7 @@ export function NavMobile({
                       void import('../../lib/prefetchShows').then((m) => m.prefetchShowsHeavyTabs())
                       onCloseMobileMenu()
                     }}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors ${
                       isShowsActive
                         ? 'bg-camel-500/15 text-charcoal-900 border-l-2 border-camel-600 font-bold'
                         : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
@@ -241,7 +241,7 @@ export function NavMobile({
                   <Link
                     to={getLastDoninoPath()}
                     onClick={onCloseMobileMenu}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors ${
                       isSpeedRecordsActive
                         ? 'bg-camel-500/15 text-charcoal-900 border-l-2 border-camel-600 font-bold'
                         : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
@@ -252,9 +252,9 @@ export function NavMobile({
                   </Link>
 
                   <Link
-                    to="/breeds/"
+                    to={getSectionLink('breeds')}
                     onClick={onCloseMobileMenu}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors ${
                       isBreedsActive
                         ? 'bg-camel-500/15 text-charcoal-900 border-l-2 border-camel-600 font-bold'
                         : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
@@ -267,7 +267,7 @@ export function NavMobile({
                   <Link
                     to={getSectionLink('guide')}
                     onClick={onCloseMobileMenu}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors ${
                       isGuideActive
                         ? 'bg-camel-500/15 text-charcoal-900 border-l-2 border-camel-600 font-bold'
                         : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'
@@ -280,7 +280,7 @@ export function NavMobile({
                   <Link
                     to="/about/"
                     onClick={onCloseMobileMenu}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors ${
                       isAboutActive
                         ? 'bg-camel-500/15 text-charcoal-900 border-l-2 border-camel-600 font-bold'
                         : 'text-charcoal-700 hover:bg-cream-100 hover:text-charcoal-900'

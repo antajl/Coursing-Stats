@@ -183,7 +183,7 @@ export function TrackerCompetitionsToolbar({
       <button
         type="button"
         onClick={onToggleOnlySubscribed}
-        className={`ml-auto shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+        className={`ml-auto shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
           onlySubscribed ? 'cs-glass-pill-active' : 'cs-glass-pill'
         }`}
         title="Показать только отслеживаемые состязания"

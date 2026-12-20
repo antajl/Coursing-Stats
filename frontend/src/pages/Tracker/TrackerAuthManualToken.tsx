@@ -79,7 +79,7 @@ export function TrackerAuthManualToken({
               onError('');
             }}
             placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-            className="w-full px-3 py-2 text-[11px] font-mono rounded-lg border border-old-money-200 bg-white text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-all placeholder:text-charcoal-300 resize-none"
+            className="w-full px-3 py-2 text-[11px] font-mono rounded-lg border border-old-money-200 bg-white text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-colors placeholder:text-charcoal-300 resize-none"
           />
           <div className="text-[11px] text-charcoal-600 leading-relaxed space-y-1">
             <p className="font-medium text-charcoal-800">Инструкция:</p>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import DoninoDogNameLink from '../../../components/DoninoDogNameLink'
 import type { GroupedRow } from './doninoStatsUtils'
 import type { DogCoursingSummary, DogSpeedSummary } from './doninoStatsUtils'
@@ -36,7 +37,7 @@ export default function GroupedStatsTable({
       </h2>
 
       <div className="overflow-x-auto">
-        <table className={`w-full ${compact ? 'min-w-[480px]' : 'min-w-[640px]'}`}>
+        <table className={`w-full tabular-nums ${compact ? 'min-w-[480px]' : 'min-w-[640px]'}`}>
           <thead>
             <tr className="border-b-2 border-cream-300">
               <th className="px-3 py-3 text-left font-semibold">
@@ -57,11 +58,21 @@ export default function GroupedStatsTable({
             {rows.map((row) => (
               <React.Fragment key={row.key}>
                 <tr
-                  className="border-b border-cream-200 hover:bg-cream-50 cursor-pointer"
+                  tabIndex={0}
+                  aria-expanded={expandedKey === row.key}
+                  className="border-b border-cream-200 hover:bg-cream-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-camel-500/60"
                   onClick={() => setExpandedKey(expandedKey === row.key ? null : row.key)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setExpandedKey(expandedKey === row.key ? null : row.key)
+                    }
+                  }}
                 >
                   <td className="px-3 py-3 font-semibold">
-                    <span className="mr-2 text-charcoal-400">{expandedKey === row.key ? '▼' : '▶'}</span>
+                    <span className="mr-1.5 inline-flex align-middle text-charcoal-500" aria-hidden="true">
+                      {expandedKey === row.key ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                    </span>
                     {row.label}
                     {row.lowSample && (
                       <span className="ml-2 text-xs text-charcoal-500 font-normal">мало данных</span>

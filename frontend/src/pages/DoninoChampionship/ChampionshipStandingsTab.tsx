@@ -341,7 +341,7 @@ export default function ChampionshipStandingsTab({
                       <button
                         type="button"
                         onClick={() => handleSortModeChange('points')}
-                        className="absolute top-1/2 -translate-y-1/2 right-0 z-20 inline-flex items-center gap-1 rounded-l-full border-y border-l border-camel-400/90 bg-camel-100/80 pl-3 pr-2 py-1.5 text-[11px] font-bold text-camel-950 shadow-md backdrop-blur-md transition-all hover:bg-camel-200 active:scale-95 cursor-pointer touch-manipulation"
+                        className="absolute top-1/2 -translate-y-1/2 right-0 z-20 inline-flex items-center gap-1 rounded-l-full border-y border-l border-camel-400/90 bg-camel-100/80 pl-3 pr-2 py-1.5 text-[11px] font-bold text-camel-950 shadow-md backdrop-blur-md transition-[transform,color,background-color,border-color,box-shadow] hover:bg-camel-200 active:scale-95 cursor-pointer touch-manipulation"
                         title="Смахните экран или нажмите для перехода к баллам"
                         aria-label="Перейти к баллам"
                       >
@@ -357,7 +357,7 @@ export default function ChampionshipStandingsTab({
                         role="tab"
                         aria-selected={sortMode === 'time'}
                         onClick={() => handleSortModeChange('time')}
-                        className={`inline-flex items-center gap-1.5 pb-1 text-xs transition-all cursor-pointer border-b-2 ${
+                        className={`inline-flex items-center gap-1.5 pb-1 text-xs transition-colors cursor-pointer border-b-2 ${
                           sortMode === 'time'
                             ? 'border-camel-600 text-charcoal-900 font-bold'
                             : 'border-transparent text-charcoal-400 hover:text-charcoal-700 font-medium'
@@ -371,7 +371,7 @@ export default function ChampionshipStandingsTab({
                         role="tab"
                         aria-selected={sortMode === 'points'}
                         onClick={() => handleSortModeChange('points')}
-                        className={`inline-flex items-center gap-1.5 pb-1 text-xs transition-all cursor-pointer border-b-2 ${
+                        className={`inline-flex items-center gap-1.5 pb-1 text-xs transition-colors cursor-pointer border-b-2 ${
                           sortMode === 'points'
                             ? 'border-camel-600 text-charcoal-900 font-bold'
                             : 'border-transparent text-charcoal-400 hover:text-charcoal-700 font-medium'
@@ -416,7 +416,7 @@ export default function ChampionshipStandingsTab({
                       <button
                         type="button"
                         onClick={() => handleSortModeChange('time')}
-                        className="absolute top-1/2 -translate-y-1/2 left-0 z-20 inline-flex items-center gap-1 rounded-r-full border-y border-r border-camel-400/90 bg-camel-100/80 pr-3 pl-2 py-1.5 text-[11px] font-bold text-camel-950 shadow-md backdrop-blur-md transition-all hover:bg-camel-200 active:scale-95 cursor-pointer touch-manipulation"
+                        className="absolute top-1/2 -translate-y-1/2 left-0 z-20 inline-flex items-center gap-1 rounded-r-full border-y border-r border-camel-400/90 bg-camel-100/80 pr-3 pl-2 py-1.5 text-[11px] font-bold text-camel-950 shadow-md backdrop-blur-md transition-[transform,color,background-color,border-color,box-shadow] hover:bg-camel-200 active:scale-95 cursor-pointer touch-manipulation"
                         title="Смахните экран или нажмите для перехода к скорости"
                         aria-label="Перейти к скорости"
                       >
@@ -432,7 +432,7 @@ export default function ChampionshipStandingsTab({
                         role="tab"
                         aria-selected={sortMode === 'time'}
                         onClick={() => handleSortModeChange('time')}
-                        className={`inline-flex items-center gap-1.5 pb-1 text-xs transition-all cursor-pointer border-b-2 ${
+                        className={`inline-flex items-center gap-1.5 pb-1 text-xs transition-colors cursor-pointer border-b-2 ${
                           sortMode === 'time'
                             ? 'border-camel-600 text-charcoal-900 font-bold'
                             : 'border-transparent text-charcoal-400 hover:text-charcoal-700 font-medium'
@@ -446,7 +446,7 @@ export default function ChampionshipStandingsTab({
                         role="tab"
                         aria-selected={sortMode === 'points'}
                         onClick={() => handleSortModeChange('points')}
-                        className={`inline-flex items-center gap-1.5 pb-1 text-xs transition-all cursor-pointer border-b-2 ${
+                        className={`inline-flex items-center gap-1.5 pb-1 text-xs transition-colors cursor-pointer border-b-2 ${
                           sortMode === 'points'
                             ? 'border-camel-600 text-charcoal-900 font-bold'
                             : 'border-transparent text-charcoal-400 hover:text-charcoal-700 font-medium'

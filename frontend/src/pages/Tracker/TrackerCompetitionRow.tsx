@@ -105,7 +105,7 @@ export function TrackerCompetitionRow({
                   e.stopPropagation();
                   onToggleSubscribed(comp.id);
                 }}
-                className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                   isSubscribed
                     ? 'bg-amber-100 text-camel-800 border border-camel-400 shadow-2xs'
                     : 'text-charcoal-400 hover:text-camel-700 hover:bg-cream-100'
@@ -173,7 +173,7 @@ export function TrackerCompetitionRow({
               e.stopPropagation();
               onToggleSubscribed(comp.id);
             }}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
               isSubscribed
                 ? 'bg-amber-100 text-camel-800 border border-camel-400 shadow-2xs'
                 : 'text-charcoal-400 hover:text-camel-700 hover:bg-cream-100'
@@ -203,7 +203,7 @@ export function TrackerCompetitionRow({
                   className={
                     isChampRank
                       ? 'inline-flex items-center rounded-md bg-amber-100 border border-amber-300/80 px-1.5 py-0.5 text-[10.5px] font-mono font-bold text-amber-950'
-                      : 'inline-flex items-center rounded-md bg-sand-200/80 border border-old-money-200/70 px-1.5 py-0.5 text-[10.5px] font-mono font-bold text-charcoal-700'
+                      : 'inline-flex items-center rounded-md bg-cream-200/80 border border-old-money-200/70 px-1.5 py-0.5 text-[10.5px] font-mono font-bold text-charcoal-700'
                   }
                 >
                   {comp.rank}

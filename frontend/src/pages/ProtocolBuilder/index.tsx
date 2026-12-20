@@ -77,7 +77,7 @@ export default function ProtocolBuilder() {
             <button
               type="button"
               onClick={state.addCategory}
-              className="min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 px-4 bg-camel-600 hover:bg-camel-700 text-white rounded-full text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 px-4 bg-camel-600 hover:bg-camel-700 text-white rounded-full text-xs font-semibold shadow-xs transition-[color,background-color,border-color,box-shadow] cursor-pointer"
             >
               <FolderPlus className="w-4 h-4" />
               <span>Добавить категорию</span>

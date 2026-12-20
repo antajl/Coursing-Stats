@@ -69,7 +69,7 @@ export function CertificatesSection({
             <span className="text-xs sm:text-sm font-bold text-charcoal-900 tabular-nums">
               {badgeText}
             </span>
-            {eventsList.length > 0 && (
+            {eventsList.length > 0 ? (
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${
                   isExpanded ? 'rotate-180 text-charcoal-700' : 'text-charcoal-500'
@@ -77,6 +77,8 @@ export function CertificatesSection({
                 strokeWidth={1.75}
                 aria-hidden
               />
+            ) : (
+              <span className="w-4 h-4 shrink-0" aria-hidden />
             )}
           </div>
         </button>

@@ -563,7 +563,7 @@ export default function ShowCalendar({ urlYear }: ShowCalendarProps = {}) {
               <button
                 type="button"
                 onClick={handleGoNext}
-                className="cs-glass-pill inline-flex h-9 items-center gap-2 rounded-full px-5 text-xs sm:text-sm font-semibold !text-charcoal-700 hover:!text-charcoal-950 transition-all cursor-pointer select-none shadow-xs active:scale-95"
+                className="cs-glass-pill inline-flex h-9 items-center gap-2 rounded-full px-5 text-xs sm:text-sm font-semibold !text-charcoal-700 hover:!text-charcoal-950 transition-[transform,color,background-color,border-color,box-shadow] cursor-pointer select-none shadow-xs active:scale-95"
               >
                 <span>Показать {nextMonthLabel}</span>
                 <ChevronDown className="w-4 h-4 text-camel-600" />

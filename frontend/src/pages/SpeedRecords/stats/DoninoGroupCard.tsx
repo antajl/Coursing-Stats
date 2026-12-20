@@ -89,7 +89,7 @@ export default function DoninoGroupCard({
 
       {expanded && (
         <div className="donino-group-card__body">
-          <table className="donino-group-card__table">
+          <table className="donino-group-card__table tabular-nums">
             <thead>
               <tr>
                 <th>Кличка</th>
