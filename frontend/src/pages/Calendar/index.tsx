@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { SEO } from '../../components/SEO'
 import { JsonLd, breadcrumbListSchema } from '../../components/JsonLd'
 import EmptyState from '../../components/EmptyState'
+import ErrorState from '../../components/ErrorState'
 import LoadingCard from '../../components/LoadingCard'
 import { MobileSubNavTabs } from '../../components/ui/MobileSubNavTabs'
 import { usePublicCalendarVisible } from '../../hooks/useStaticData'
@@ -140,7 +141,7 @@ export default function CalendarPage() {
     }
   }, [requestedYear, years.length, effectiveYear, navigate])
 
-  const { data: eventsData, isLoading } = useEvents(String(effectiveYear))
+  const { data: eventsData, isLoading, isError: eventsError, refetch: refetchEvents } = useEvents(String(effectiveYear))
   const allEvents: CalendarEvent[] =
     eventsData?.success && Array.isArray(eventsData.data)
       ? (eventsData.data as unknown as CalendarEvent[])
@@ -296,6 +297,14 @@ export default function CalendarPage() {
 
         {isLoading ? (
           <LoadingCard count={4} />
+        ) : eventsError ? (
+          <ErrorState
+            title="Не удалось загрузить календарь"
+            message="Проверьте подключение к сети и попробуйте повторить запрос."
+            onRetry={() => {
+              void refetchEvents()
+            }}
+          />
         ) : monthView != null && months[monthView] ? (
           <CalendarMonthPanel
             month={months[monthView]}

@@ -7,6 +7,7 @@ import { DEFAULT_ACTIVE_SEASON, initialSeasonYearFilter, resolveActiveSeason } f
 import { useJudges, useCompetingBreeds, useYears } from '../../hooks/useStaticData'
 import EmptyState from '../../components/EmptyState'
 import LoadingCard from '../../components/LoadingCard'
+import ErrorState from '../../components/ErrorState'
 import { useListReveal } from '../../hooks/useListReveal'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
 import LoadMoreButton from '../../components/ui/LoadMoreButton'
@@ -87,7 +88,7 @@ export default function Judges({ urlYear }: JudgesProps = {}) {
     }
   }, [isEmbedded, reachGoal])
 
-  const { data: judgesData, isLoading: loading } = useJudges(filterBreed, filterDiscipline, filterYear)
+  const { data: judgesData, isLoading: loading, isError: judgesError, refetch: refetchJudges } = useJudges(filterBreed, filterDiscipline, filterYear)
 
   const judges = judgesData?.success
     ? Array.isArray(judgesData.data?.judges)
@@ -235,6 +236,18 @@ export default function Judges({ urlYear }: JudgesProps = {}) {
 
   if (isInitialLoad && loading) {
     return <LoadingCard count={6} variant="list" />
+  }
+
+  if (judgesError) {
+    return (
+      <ErrorState
+        title="Не удалось загрузить список судей"
+        message="Проверьте подключение к сети и попробуйте повторить запрос."
+        onRetry={() => {
+          void refetchJudges()
+        }}
+      />
+    )
   }
 
   return (

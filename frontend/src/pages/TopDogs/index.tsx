@@ -10,6 +10,7 @@ import {
   useYears,
 } from '../../hooks/useStaticData'
 import LoadingCard from '../../components/LoadingCard'
+import ErrorState from '../../components/ErrorState'
 import TopDogsFilters from './TopDogsFilters'
 import TopDogsColumns from './TopDogsColumns'
 import { filterCombinedRanking, filterSpeed } from './filterUtils'
@@ -70,14 +71,25 @@ export default function TopDogs({ urlYear }: TopDogsProps = {}) {
 
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const { data: breedsData, isLoading: breedsLoading } = useCompetingBreeds()
-  const { data: yearsData, isLoading: yearsLoading } = useYears()
-  const { data: topPlacementData, isLoading: placementLoading } = useTopPlacement(filterYear)
-  const { data: topScoreData, isLoading: scoreLoading } = useTopScore(filterYear)
-  const { data: topSpeedData, isLoading: speedLoading } = useTopSpeed(filterYear)
+  const { data: breedsData, isLoading: breedsLoading, isError: breedsError, refetch: refetchBreeds } = useCompetingBreeds()
+  const { data: yearsData, isLoading: yearsLoading, isError: yearsError, refetch: refetchYears } = useYears()
+  const { data: topPlacementData, isLoading: placementLoading, isError: placementError, refetch: refetchPlacement } = useTopPlacement(filterYear)
+  const { data: topScoreData, isLoading: scoreLoading, isError: scoreError, refetch: refetchScore } = useTopScore(filterYear)
+  const { data: topSpeedData, isLoading: speedLoading, isError: speedError, refetch: refetchSpeed } = useTopSpeed(filterYear)
 
   const loading =
     breedsLoading || yearsLoading || placementLoading || scoreLoading || speedLoading
+  const hasError =
+    breedsError || yearsError || placementError || scoreError || speedError
+  const retryLoad = useCallback(() => {
+    void Promise.all([
+      refetchBreeds(),
+      refetchYears(),
+      refetchPlacement(),
+      refetchScore(),
+      refetchSpeed(),
+    ])
+  }, [refetchBreeds, refetchYears, refetchPlacement, refetchScore, refetchSpeed])
 
   useEffect(() => {
     if (!loading) {
@@ -361,6 +373,12 @@ export default function TopDogs({ urlYear }: TopDogsProps = {}) {
         <div className="min-h-[360px]">
           <LoadingCard count={6} variant="list" />
         </div>
+      ) : hasError ? (
+        <ErrorState
+          title="Не удалось загрузить рейтинг"
+          message="Проверьте подключение к сети и попробуйте повторить запрос."
+          onRetry={retryLoad}
+        />
       ) : (
         <TopDogsColumns
           filteredCombined={displayedCombined}

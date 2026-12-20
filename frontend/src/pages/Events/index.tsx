@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate, useLocation, useParams } from 'react-rout
 import { useYears, useEvents } from '../../hooks/useApi'
 import { useYandexGoal } from '../../components/YandexMetrica'
 import EmptyState from '../../components/EmptyState'
+import ErrorState from '../../components/ErrorState'
 import SkeletonLoader from '../../components/SkeletonLoader'
 import {
   type CalendarEvent,
@@ -56,7 +57,7 @@ export default function Events({ urlYear }: EventsProps = {}) {
   }, [reachGoal])
 
   const { data: yearsData } = useYears()
-  const { data: eventsData, isLoading: eventsLoading } = useEvents(filterYear)
+  const { data: eventsData, isLoading: eventsLoading, isError: eventsError, refetch: refetchEvents } = useEvents(filterYear)
   const { data: allEventsData } = useEvents('')
 
   const yearsArray = yearsData?.success && Array.isArray(yearsData.data) ? yearsData.data : []
@@ -345,7 +346,15 @@ export default function Events({ urlYear }: EventsProps = {}) {
     <div className="max-w-full mx-auto">
       <div className="mb-2.5 sm:mb-4">{toolbar}</div>
 
-      {filteredEvents.length === 0 ? (
+      {eventsError ? (
+        <ErrorState
+          title="Не удалось загрузить события"
+          message="Проверьте подключение к сети и попробуйте повторить запрос."
+          onRetry={() => {
+            void refetchEvents()
+          }}
+        />
+      ) : filteredEvents.length === 0 ? (
         <EmptyState
           title="События не найдены"
           description="Попробуйте изменить фильтры или поисковый запрос"
