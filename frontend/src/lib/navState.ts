@@ -1,6 +1,6 @@
 import { DEFAULT_ACTIVE_SEASON } from './season'
 
-export type NavSection = 'competitions' | 'shows' | 'guide'
+export type NavSection = 'competitions' | 'shows' | 'guide' | 'breeds'
 
 const TAB_STORAGE_PREFIX = 'cs_last_tab:'
 
@@ -8,12 +8,14 @@ const VALID_TABS: Record<NavSection, readonly string[]> = {
   competitions: ['ranking', 'archive', 'judges', 'builder'],
   shows: ['ranking', 'archive', 'judges'],
   guide: ['titles', 'shows', 'donino', 'rating'],
+  breeds: ['catalog', 'analytics'],
 }
 
 const DEFAULT_TABS: Record<NavSection, string> = {
   competitions: 'ranking',
   shows: 'ranking',
   guide: 'titles',
+  breeds: 'catalog',
 }
 
 const DEFAULT_DONINO_PATH = `/speed-records/${DEFAULT_ACTIVE_SEASON}/`
@@ -74,6 +76,10 @@ export function getSectionLink(section: NavSection): string {
   if (section === 'guide') {
     const tab = getLastSectionTab('guide')
     return `/guide/?tab=${tab}`
+  }
+  if (section === 'breeds') {
+    const tab = getLastSectionTab('breeds')
+    return `/breeds/?tab=${tab}`
   }
   return `/${section}/ranking/${DEFAULT_ACTIVE_SEASON}/`
 }
