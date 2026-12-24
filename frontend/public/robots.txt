@@ -28,7 +28,7 @@ Allow: /
 User-agent: ChatGPT-User
 Allow: /
 
-# Block high-volume SEO scrapers & training-only crawlers (protects S3 GET quota)
+# High-volume SEO scrapers (no AI search value, protects S3 GET quota)
 User-agent: Bytespider
 Disallow: /
 
@@ -53,19 +53,30 @@ Disallow: /
 User-agent: CCBot
 Disallow: /
 
+# AI training crawlers: allow only overview hubs, breeds & llms*.txt (protects S3 GET quota on 77k+ entity pages)
 User-agent: GPTBot
-Disallow: /
-
 User-agent: ClaudeBot
-Disallow: /
-
 User-agent: anthropic-ai
-Disallow: /
-
 User-agent: Applebot-Extended
-Disallow: /
-
 User-agent: meta-externalagent
+Allow: /$
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap-index.xml
+Allow: /sitemap-main.xml
+Allow: /about/
+Allow: /guide/
+Allow: /breeds/
+Allow: /competitions/$
+Allow: /competitions/ranking/
+Allow: /competitions/archive/
+Allow: /competitions/judges/
+Allow: /speed-records/
+Allow: /donino/
+Allow: /shows/$
+Allow: /shows/ranking/
+Allow: /shows/archive/
+Allow: /shows/judges/$
 Disallow: /
 
 # Primary Sitemap Index (modular sitemaps: main, events, protocols, dogs, judges, shows)

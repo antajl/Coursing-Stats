@@ -26,12 +26,24 @@ describe('robots.txt', () => {
     expect(text).not.toMatch(/^Host:/mi)
   })
 
-  it('allows Google AI and blocks high-volume scrapers to protect S3 GET quota', () => {
+  it('allows AI search, blocks SEO scrapers, and allowlists hubs for AI training crawlers', () => {
     const text = fs.readFileSync(robotsPath, 'utf8')
     expect(text).toMatch(/User-agent:\s*Google-Extended\s+Allow:\s*\//i)
     expect(text).toMatch(/User-agent:\s*ChatGPT-User\s+Allow:\s*\//i)
-    for (const bot of ['Bytespider', 'AhrefsBot', 'SemrushBot', 'CCBot', 'GPTBot']) {
+    for (const bot of ['Bytespider', 'AhrefsBot', 'SemrushBot', 'CCBot']) {
       expect(text).toMatch(new RegExp(`User-agent:\\s*${bot}\\s+Disallow:\\s*\\/`, 'i'))
     }
+    const aiTrainingBlock = text.match(
+      /User-agent:\s*GPTBot[\s\S]*?Disallow:\s*\//i,
+    )?.[0]
+    expect(aiTrainingBlock).toBeTruthy()
+    for (const bot of ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Applebot-Extended', 'meta-externalagent']) {
+      expect(aiTrainingBlock).toMatch(new RegExp(`User-agent:\\s*${bot}\\b`, 'i'))
+    }
+    for (const path of ['/$', '/llms.txt', '/llms-full.txt', '/guide/', '/breeds/', '/competitions/ranking/']) {
+      expect(aiTrainingBlock).toContain(`Allow: ${path}`)
+    }
+    expect(aiTrainingBlock).not.toMatch(/Allow:\s*\/(?:\r?\n|$)/)
+    expect(aiTrainingBlock).toMatch(/Disallow:\s*\/\s*$/m)
   })
 })
