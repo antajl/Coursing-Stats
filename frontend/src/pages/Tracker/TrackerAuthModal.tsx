@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Key, Check, Puzzle } from 'lucide-react';
 import {
+  CHROME_WEB_STORE_URL,
   getStoredToken,
   getStoredEmail,
   setStoredAuth,
@@ -16,9 +17,6 @@ interface TrackerAuthModalProps {
   onClose: () => void;
   onAuthChange: () => void;
 }
-
-const EXTENSION_ZIP_URL =
-  'https://github.com/antajl/Coursing-Stats/releases/download/v1.0.0-tracker/CoursingStats-Tracker-Chrome-Extension.zip';
 
 export function TrackerAuthModal({ isOpen, onClose, onAuthChange }: TrackerAuthModalProps) {
   const [extensionToken, setExtensionToken] = useState<string | null>(null);
@@ -174,10 +172,9 @@ export function TrackerAuthModal({ isOpen, onClose, onAuthChange }: TrackerAuthM
                   </p>
                 </div>
                 <a
-                  href={EXTENSION_ZIP_URL}
-                  download
+                  href={CHROME_WEB_STORE_URL}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="min-h-[44px] px-3.5 py-2 rounded-xl border border-old-money-200 bg-white hover:bg-cream-100 text-charcoal-800 text-[11.5px] font-semibold flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Puzzle className="w-3.5 h-3.5 text-camel-700" />

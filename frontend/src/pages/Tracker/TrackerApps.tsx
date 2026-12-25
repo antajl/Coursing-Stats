@@ -3,13 +3,12 @@ import {
   Bot,
   Puzzle,
   Smartphone,
-  Download,
   ShieldCheck,
   ArrowUpRight,
   Sparkles,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getStoredToken, TRACKER_WORKER_URL } from './trackerData';
+import { CHROME_WEB_STORE_URL, getStoredToken, TRACKER_WORKER_URL } from './trackerData';
 import { TrackerAppCard } from './TrackerAppCard';
 import {
   TelegramBotVisual,
@@ -17,8 +16,6 @@ import {
   PwaHomeVisual,
 } from './TrackerAppVisuals';
 
-const EXTENSION_ZIP_URL =
-  'https://github.com/antajl/Coursing-Stats/releases/download/v1.0.0-tracker/CoursingStats-Tracker-Chrome-Extension.zip';
 const TELEGRAM_BOT_URL = 'https://t.me/coursing_stats_bot';
 
 let globalDeferredPrompt: any = null;
@@ -159,17 +156,17 @@ export function TrackerApps() {
           action={
             <div className="space-y-2">
               <a
-                href={EXTENSION_ZIP_URL}
-                download
+                href={CHROME_WEB_STORE_URL}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="w-full min-h-[44px] h-11 rounded-xl cs-glass-pill-active font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Download className="w-4 h-4 text-camel-700" />
-                <span>Скачать расширение (.zip)</span>
+                <Puzzle className="w-4 h-4 text-camel-700" />
+                <span>Установить из Chrome Web Store</span>
+                <ArrowUpRight className="w-3.5 h-3.5 opacity-80" />
               </a>
               <p className="text-[11px] text-charcoal-500 leading-snug">
-                Распакуйте архив, откройте <code className="font-mono text-charcoal-700">chrome://extensions</code>, включите «Режим разработчика» и перетащите папку.
+                Установка в 1 клик из Chrome Web Store — подходит для Chrome, Яндекс.Браузера, Edge и Opera.
               </p>
             </div>
           }

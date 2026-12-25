@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Download, Bot, Puzzle, Smartphone, Globe, PlusSquare } from 'lucide-react';
+import { CHROME_WEB_STORE_URL } from './trackerData';
 
 interface TrackerDownloadModalProps {
   isOpen: boolean;
@@ -63,7 +64,6 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
 
   if (!isOpen) return null;
 
-  const downloadZipUrl = 'https://github.com/antajl/Coursing-Stats/releases/download/v1.0.0-tracker/CoursingStats-Tracker-Chrome-Extension.zip';
   const botUrl = 'https://t.me/coursing_stats_bot';
 
   return createPortal(
@@ -139,9 +139,9 @@ export function TrackerDownloadModal({ isOpen, onClose }: TrackerDownloadModalPr
 
           {/* 2. Chrome Extension */}
           <a
-            href={downloadZipUrl}
+            href={CHROME_WEB_STORE_URL}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="flex items-start gap-3.5 p-4 rounded-xl border border-old-money-200/90 hover:border-camel-400 hover:bg-cream-50/70 transition-colors group no-underline"
           >
             <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 text-amber-800 group-hover:scale-105 transition-transform">

@@ -1,6 +1,8 @@
 import type { TrackerApplication, TrackerCompetition } from './trackerTypes';
 
 export const TRACKER_WORKER_URL = 'https://coursing-stats-tracker-bot.antajltube.workers.dev';
+export const CHROME_WEB_STORE_URL =
+  'https://chromewebstore.google.com/detail/aogffckhjlajjplpoehclmijjjnacjjl';
 
 export function getReceivedBarcodes(): Set<string> {
   try {
