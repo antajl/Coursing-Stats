@@ -57,8 +57,8 @@ describe('prerender-seo helpers', () => {
     // Client script must be preserved so dynamic SPA routes (show dogs, etc.) hydrate on S3 fallback
     expect(html).toContain('src="/assets/index-abc123.js"')
     expect(html).toContain('href="/assets/index-abc123.css"')
-    expect(html).toContain('404-dogs.png')
-    expect(html).toContain('404-dogs-mobile.png')
+    expect(html).toContain('404-dogs.webp')
+    expect(html).toContain('404-dogs-mobile.webp')
     expect(html).toContain('Coursing Stats')
     expect(html).toContain('href="/competitions/ranking/2026/"')
   })
