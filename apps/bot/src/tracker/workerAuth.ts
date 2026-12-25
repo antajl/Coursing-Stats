@@ -78,6 +78,38 @@ export async function resolveEncryptedTicket(
   }
 }
 
+const authRateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+async function checkAuthIpRateLimit(request: Request, bucket: string, limit: number, kv?: BotKVNamespace): Promise<boolean> {
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'unknown';
+  const now = Date.now();
+  const key = `${bucket}:${ip}`;
+  if (authRateBuckets.size > 2000) {
+    for (const [k, v] of authRateBuckets.entries()) {
+      if (now > v.resetAt) authRateBuckets.delete(k);
+    }
+  }
+  const mem = authRateBuckets.get(key);
+  if (mem && now <= mem.resetAt && mem.count >= limit) return false;
+  if (kv) {
+    try {
+      const windowKey = `rl:${bucket}:${ip}:${Math.floor(now / 60000)}`;
+      const count = (parseInt((await kv.get(windowKey)) || '0', 10) || 0) + 1;
+      await kv.put(windowKey, String(count), { expirationTtl: 120 });
+      authRateBuckets.set(key, { count, resetAt: now + 60000 });
+      return count <= limit;
+    } catch {
+      // Fallback to in-memory limiter
+    }
+  }
+  if (!mem || now > mem.resetAt) {
+    authRateBuckets.set(key, { count: 1, resetAt: now + 60000 });
+    return true;
+  }
+  mem.count++;
+  return mem.count <= limit;
+}
+
 export async function handleTrackerHttpRequest(request: Request, env: TrackerWorkerEnv, botUsername = 'coursing_stats_bot'): Promise<Response | null> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/')) return null;
@@ -92,10 +124,16 @@ export async function handleTrackerHttpRequest(request: Request, env: TrackerWor
   }
 
   if (url.pathname === '/api/auth/ticket' && request.method === 'POST') {
+    if (!(await checkAuthIpRateLimit(request, 'bot-trk-ticket', 15, kv))) {
+      return new Response(JSON.stringify({ ok: false, error: 'Too many requests' }), { status: 429, headers: cors });
+    }
     try {
       const body = (await request.json()) as { apikey?: string };
       const token = String(body.apikey || '').replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
       if (!token) return new Response(JSON.stringify({ ok: false, error: 'Missing apikey' }), { status: 400, headers: cors });
+      if (!env.TOKEN_ENC_KEY) {
+        return new Response(JSON.stringify({ ok: false, error: 'Server encryption is not configured' }), { status: 500, headers: cors });
+      }
 
       const valid = await validateRkfToken(token);
       if (!valid) return new Response(JSON.stringify({ ok: false, error: 'Invalid or expired RKF session' }), { status: 401, headers: cors });
@@ -110,7 +148,13 @@ export async function handleTrackerHttpRequest(request: Request, env: TrackerWor
   }
 
   if (url.pathname === '/api/auth/login' && request.method === 'POST') {
+    if (!(await checkAuthIpRateLimit(request, 'bot-trk-login', 10, kv))) {
+      return new Response(JSON.stringify({ ok: false, error: 'Too many requests' }), { status: 429, headers: cors });
+    }
     try {
+      if (!env.TOKEN_ENC_KEY) {
+        return new Response(JSON.stringify({ ok: false, error: 'Server encryption is not configured' }), { status: 500, headers: cors });
+      }
       const body = (await request.json()) as { email?: string; password?: string };
       if (!body.email || !body.password) {
         return new Response(JSON.stringify({ ok: false, error: 'Email and password required' }), { status: 400, headers: cors });
@@ -149,7 +193,8 @@ export async function handleTrackerHttpRequest(request: Request, env: TrackerWor
       const apps = await fetchRkfApplications(user.rkfToken, user.receivedBarcodes || []);
       return new Response(JSON.stringify({ ok: true, linked: true, applications: apps }), { headers: cors });
     } catch (err: any) {
-      return new Response(JSON.stringify({ ok: false, linked: false, error: err?.message || 'API error' }), { status: 502, headers: cors });
+      console.error('[api/applications]', err?.message || String(err));
+      return new Response(JSON.stringify({ ok: false, linked: false, error: 'API error' }), { status: 502, headers: cors });
     }
   }
 

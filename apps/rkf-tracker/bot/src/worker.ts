@@ -7,18 +7,21 @@ import { getLiveCompetitions } from './services/calendar-sync.js';
 import { handleAuthLogin, handleAuthTicket, handleApplicationsList, handleSyncState } from './worker-auth.js';
 import { setTokenEncryptionSecret } from './storage/index.js';
 import { privacyPageResponse } from './privacy-page.js';
+import { checkIpRateLimit, constantTimeEqual } from './worker-utils.js';
 
 let cachedBot: ReturnType<typeof createBot> | null = null;
 
-function buildCorsHeaders(request: Request): Record<string, string> {
+function buildCorsHeaders(request: Request, env: Env): Record<string, string> {
   const origin = request.headers.get('Origin') || '';
+  const extraOrigins = (env.ALLOWED_EXTENSION_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const isAllowed =
     origin === 'https://coursing-stats.ru' ||
     /^https:\/\/([a-z0-9-]+\.)?coursing-stats\.ru$/i.test(origin) ||
-    /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(origin) ||
     /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) ||
-    origin.startsWith('chrome-extension://') ||
-    origin.startsWith('moz-extension://');
+    extraOrigins.includes(origin);
 
   return {
     'Access-Control-Allow-Origin': isAllowed ? origin : 'https://coursing-stats.ru',
@@ -31,9 +34,10 @@ function buildCorsHeaders(request: Request): Record<string, string> {
 function isAdminAuthorized(request: Request, env: Env): boolean {
   const secret = env.ADMIN_SECRET?.trim();
   if (!secret) return false;
-  const authHeader = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '').trim();
-  const headerSecret = request.headers.get('X-Admin-Secret')?.trim();
-  return authHeader === secret || headerSecret === secret;
+  const authHeader = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '').trim() || '';
+  const headerSecret = request.headers.get('X-Admin-Secret')?.trim() || '';
+  return (authHeader.length > 0 && constantTimeEqual(authHeader, secret)) ||
+    (headerSecret.length > 0 && constantTimeEqual(headerSecret, secret));
 }
 
 export default {
@@ -41,7 +45,7 @@ export default {
     const url = new URL(request.url);
     const rawToken = env.BOT_TOKEN || env.TELEGRAM_BOT_TOKEN;
     const token = rawToken ? rawToken.trim() : '';
-    const corsHeaders = buildCorsHeaders(request);
+    const corsHeaders = buildCorsHeaders(request, env);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { headers: corsHeaders });
@@ -59,10 +63,24 @@ export default {
 
     // Auth API endpoints for WebApp and Extension
     if (url.pathname === '/api/auth/login' && request.method === 'POST') {
+      const allowed = await checkIpRateLimit(request, 'trk-login', 10, 60, env.KV_STORAGE);
+      if (!allowed) {
+        return new Response(JSON.stringify({ ok: false, error: 'Слишком много попыток. Подождите минуту.' }), {
+          status: 429,
+          headers: { 'content-type': 'application/json', ...corsHeaders },
+        });
+      }
       return handleAuthLogin(request, env, corsHeaders);
     }
 
     if (url.pathname === '/api/auth/ticket' && request.method === 'POST') {
+      const allowed = await checkIpRateLimit(request, 'trk-ticket', 15, 60, env.KV_STORAGE);
+      if (!allowed) {
+        return new Response(JSON.stringify({ ok: false, error: 'Слишком много запросов. Подождите минуту.' }), {
+          status: 429,
+          headers: { 'content-type': 'application/json', ...corsHeaders },
+        });
+      }
       return handleAuthTicket(request, env, corsHeaders);
     }
 
@@ -196,11 +214,12 @@ export default {
     // Telegram webhook handler
     if (request.method === 'POST' && (url.pathname === '/webhook' || url.pathname === '/')) {
       const expectedSecret = env.WEBHOOK_SECRET?.trim();
-      if (expectedSecret) {
-        const incomingSecret = request.headers.get('X-Telegram-Bot-Api-Secret-Token');
-        if (incomingSecret !== expectedSecret) {
-          return new Response('Forbidden', { status: 403 });
-        }
+      if (!expectedSecret) {
+        return new Response('WEBHOOK_SECRET is not configured', { status: 500 });
+      }
+      const incomingSecret = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
+      if (!incomingSecret || !constantTimeEqual(incomingSecret, expectedSecret)) {
+        return new Response('Forbidden', { status: 403 });
       }
 
       try {

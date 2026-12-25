@@ -44,19 +44,28 @@ jobs:
           command: deploy
           secrets: |
             BOT_TOKEN
+            WEBHOOK_SECRET
         env:
           BOT_TOKEN: ${{ secrets.TRACKER_BOT_TOKEN }}
+          WEBHOOK_SECRET: ${{ secrets.TRACKER_WEBHOOK_SECRET }}
 
       - name: Register Telegram Webhook and Commands
         env:
           RAW_TOKEN: ${{ secrets.TRACKER_BOT_TOKEN }}
+          RAW_WEBHOOK_SECRET: ${{ secrets.TRACKER_WEBHOOK_SECRET }}
         run: |
           TRACKER_BOT_TOKEN=$(echo "${RAW_TOKEN}" | tr -d '\r\n[:space:]')
+          WEBHOOK_SECRET=$(echo "${RAW_WEBHOOK_SECRET}" | tr -d '\r\n[:space:]')
+          if [ -z "${WEBHOOK_SECRET}" ]; then
+            echo "TRACKER_WEBHOOK_SECRET is required"
+            exit 1
+          fi
           echo "Bot ID in CI: ${TRACKER_BOT_TOKEN%%:*}"
           echo "Registering Webhook on Telegram..."
+          WH_PAYLOAD=$(node -e "console.log(JSON.stringify({url:'https://coursing-stats-tracker-bot.antajltube.workers.dev/webhook',secret_token:process.env.WEBHOOK_SECRET,allowed_updates:['message','callback_query'],drop_pending_updates:true}))")
           WH_RES=$(curl -s -X POST "https://api.telegram.org/bot${TRACKER_BOT_TOKEN}/setWebhook" \
             -H "Content-Type: application/json" \
-            -d '{"url":"https://coursing-stats-tracker-bot.antajltube.workers.dev/webhook","allowed_updates":["message","callback_query"],"drop_pending_updates":true}')
+            -d "${WH_PAYLOAD}")
           echo "Webhook response: $WH_RES"
           echo "Registering bot commands on Telegram..."
           CMD_RES=$(curl -s -X POST "https://api.telegram.org/bot${TRACKER_BOT_TOKEN}/setMyCommands" \

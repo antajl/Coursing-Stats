@@ -1,14 +1,19 @@
 // Auth API endpoints for WebApp and Extension (Strict Zero Emoji & CORS)
 import type { Env } from './types.js';
-import { authenticateRkfUser, fetchRkfApplications } from './services/rkf-api.js';
+import { authenticateRkfUser, fetchRkfApplications, validateRkfToken } from './services/rkf-api.js';
 import { getUser, saveUser, createDefaultUser } from './storage/index.js';
 import { encryptSecret } from './crypto.js';
+import { constantTimeEqual } from './worker-utils.js';
+
+const MAX_INIT_DATA_AGE_SEC = 86400;
 
 async function verifyTelegramWebAppUserId(initData: string, botToken: string): Promise<number | null> {
   try {
     const params = new URLSearchParams(initData);
     const hash = params.get('hash');
-    if (!hash) return null;
+    if (!hash || !/^[0-9a-f]{64}$/i.test(hash)) return null;
+    const authDate = Number(params.get('auth_date') || 0);
+    if (!authDate || Math.abs(Math.floor(Date.now() / 1000) - authDate) > MAX_INIT_DATA_AGE_SEC) return null;
     params.delete('hash');
     const dataCheckString = Array.from(params.entries())
       .sort(([a], [b]) => a.localeCompare(b))
@@ -35,7 +40,7 @@ async function verifyTelegramWebAppUserId(initData: string, botToken: string): P
     const computedHash = Array.from(new Uint8Array(sig))
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');
-    if (computedHash !== hash) return null;
+    if (!constantTimeEqual(computedHash, hash.toLowerCase())) return null;
 
     const userJson = params.get('user');
     if (!userJson) return null;
@@ -98,7 +103,8 @@ export async function handleAuthLogin(request: Request, env: Env, corsHeaders: R
       headers: { 'content-type': 'application/json', ...corsHeaders }
     });
   } catch (err: any) {
-    return new Response(JSON.stringify({ ok: false, error: err?.message || 'Ошибка сервера' }), {
+    console.error('[handleAuthLogin]', err?.message || String(err));
+    return new Response(JSON.stringify({ ok: false, error: 'Ошибка сервера' }), {
       status: 500,
       headers: { 'content-type': 'application/json', ...corsHeaders }
     });
@@ -116,9 +122,24 @@ export async function handleAuthTicket(request: Request, env: Env, corsHeaders: 
       });
     }
 
-    const ticket = 'tk_' + crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    const valid = await validateRkfToken(apikey);
+    if (!valid) {
+      return new Response(JSON.stringify({ ok: false, error: 'Недействительный или истёкший токен rkf.online' }), {
+        status: 401,
+        headers: { 'content-type': 'application/json', ...corsHeaders }
+      });
+    }
+
     const encSecret = env.TOKEN_ENC_KEY || env.BOT_TOKEN || env.TELEGRAM_BOT_TOKEN;
-    const storedTicketValue = encSecret ? await encryptSecret(apikey, encSecret) : apikey;
+    if (!encSecret) {
+      return new Response(JSON.stringify({ ok: false, error: 'Ошибка конфигурации сервера' }), {
+        status: 500,
+        headers: { 'content-type': 'application/json', ...corsHeaders }
+      });
+    }
+
+    const ticket = 'tk_' + crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    const storedTicketValue = await encryptSecret(apikey, encSecret);
     await env.KV_STORAGE.put(`pair:ticket:${ticket}`, storedTicketValue, { expirationTtl: 600 });
     const plainTicketId = ticket.replace(/^tk_/, '');
     await env.KV_STORAGE.put(`trk:ticket:${plainTicketId}`, JSON.stringify({ token: storedTicketValue, createdAt: Date.now() }), { expirationTtl: 600 });
@@ -129,7 +150,8 @@ export async function handleAuthTicket(request: Request, env: Env, corsHeaders: 
       headers: { 'content-type': 'application/json', ...corsHeaders }
     });
   } catch (err: any) {
-    return new Response(JSON.stringify({ ok: false, error: err?.message || 'Ошибка генерации тикета' }), {
+    console.error('[handleAuthTicket]', err?.message || String(err));
+    return new Response(JSON.stringify({ ok: false, error: 'Ошибка генерации тикета' }), {
       status: 500,
       headers: { 'content-type': 'application/json', ...corsHeaders }
     });
@@ -162,7 +184,8 @@ export async function handleApplicationsList(
         headers: { 'content-type': 'application/json', ...corsHeaders }
       });
     }
-    return new Response(JSON.stringify({ ok: false, error: err?.message || 'Ошибка загрузки заявок РКФ' }), {
+    console.error('[handleApplicationsList]', err?.message || String(err));
+    return new Response(JSON.stringify({ ok: false, error: 'Ошибка загрузки заявок РКФ' }), {
       status: 502,
       headers: { 'content-type': 'application/json', ...corsHeaders }
     });
@@ -186,6 +209,14 @@ export async function handleSyncState(
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
   if (!token || token.length < 10) {
     return new Response(JSON.stringify({ ok: false, error: 'Требуется авторизация' }), {
+      status: 401,
+      headers: { 'content-type': 'application/json', ...corsHeaders }
+    });
+  }
+
+  const valid = await validateRkfToken(token);
+  if (!valid) {
+    return new Response(JSON.stringify({ ok: false, error: 'AUTH_EXPIRED' }), {
       status: 401,
       headers: { 'content-type': 'application/json', ...corsHeaders }
     });

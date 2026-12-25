@@ -56,6 +56,7 @@ export interface Env {
   WEBAPP_URL?: string;
   BOT_USERNAME?: string;
   SITE_URL?: string;
+  ALLOWED_EXTENSION_ORIGINS?: string;
 }
 
 export type BotContext = Context & {

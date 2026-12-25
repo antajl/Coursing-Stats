@@ -24,7 +24,8 @@ async function deriveAesKey(secret: string): Promise<CryptoKey> {
 }
 
 export async function encryptTrackerSecret(plaintext: string, secret?: string): Promise<string> {
-  if (!plaintext || !secret) return plaintext;
+  if (!plaintext) return plaintext;
+  if (!secret) throw new Error('TOKEN_ENC_KEY is required to encrypt tracker secrets');
   if (plaintext.startsWith(PREFIX)) return plaintext;
   const key = await deriveAesKey(secret);
   const iv = crypto.getRandomValues(new Uint8Array(12));

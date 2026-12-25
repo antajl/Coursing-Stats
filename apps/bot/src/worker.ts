@@ -75,9 +75,20 @@ async function checkRateLimit(userId: string, cache?: KVNamespace): Promise<{ al
   return { allowed: true, remaining: RATE_LIMIT_REQUESTS - memBucket.count };
 }
 
+function constantTimeEqualStr(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) diff |= ab[i]! ^ bb[i]!;
+  return diff === 0;
+}
+
 function isValidWebhookSecret(request: Request, env: Env): boolean {
-  const header = request.headers.get('X-Telegram-Bot-Api-Secret-Token');
-  return Boolean(env.WEBHOOK_SECRET) && header === env.WEBHOOK_SECRET;
+  const expected = env.WEBHOOK_SECRET?.trim() || '';
+  const header = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
+  return Boolean(expected) && Boolean(header) && constantTimeEqualStr(header, expected);
 }
 
 export default {
@@ -102,7 +113,8 @@ export default {
           });
           checks.cdn = cdnRes.ok;
         } catch (e) {
-          checks.error = e instanceof Error ? e.message : 'cdn fetch failed';
+          console.error('[health] CDN check failed:', e instanceof Error ? e.message : String(e));
+          checks.error = 'cdn fetch failed';
         }
 
         try {
@@ -111,7 +123,8 @@ export default {
           const got = await env.CACHE.get(probeKey);
           checks.kv = Boolean(got);
         } catch (e) {
-          checks.error = e instanceof Error ? e.message : 'kv failed';
+          console.error('[health] KV check failed:', e instanceof Error ? e.message : String(e));
+          checks.error = 'kv failed';
         }
 
         const ok = checks.cdn && checks.kv;
@@ -121,15 +134,17 @@ export default {
         });
       }
 
-      // Set webhook endpoint
+      // Set webhook endpoint (header secret only, never query-string)
       if (url.pathname === '/set-webhook') {
-        const secret = url.searchParams.get('secret');
-        if (secret !== env.WEBHOOK_SECRET) {
-          return new Response('Invalid secret', { status: 403 });
-        }
-
-        if (!env.WEBHOOK_SECRET) {
+        const expected = env.WEBHOOK_SECRET?.trim();
+        if (!expected) {
           return new Response('WEBHOOK_SECRET is not configured', { status: 500 });
+        }
+        const bearer = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '').trim() || '';
+        const headerSecret = request.headers.get('X-Admin-Secret')?.trim() || '';
+        const provided = headerSecret || bearer;
+        if (!provided || !constantTimeEqualStr(provided, expected)) {
+          return new Response('Invalid secret', { status: 403 });
         }
 
         const webhookUrl = `${url.origin}/webhook`;
@@ -179,7 +194,8 @@ export default {
 
           return new Response('Webhook and commands set successfully', { status: 200 });
         }
-        return new Response(`Failed to set webhook: ${result.description}`, { status: 500 });
+        console.error('[set-webhook] Telegram API error:', result.description);
+        return new Response('Failed to set webhook', { status: 500 });
       }
 
       // Initialize bot and API instances only once
