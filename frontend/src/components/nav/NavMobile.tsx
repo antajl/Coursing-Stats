@@ -147,7 +147,7 @@ export function NavMobile({
             />
 
             {/* Выдвижная боковая шторка (Drawer) */}
-            <aside
+            <div
               ref={drawerRef}
               id="mobile-drawer"
               role="dialog"
@@ -301,7 +301,7 @@ export function NavMobile({
                   <span>Coursing Stats · 2026</span>
                 </div>
               </div>
-            </aside>
+            </div>
           </div>
           </>,
           document.body

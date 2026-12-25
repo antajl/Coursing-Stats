@@ -13,7 +13,7 @@ export function useInteractiveDrawer({
 }: UseInteractiveDrawerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLButtonElement>(null)
-  const drawerRef = useRef<HTMLElement>(null)
+  const drawerRef = useRef<HTMLDivElement>(null)
 
   const isOpenRef = useRef(isOpen)
   const onOpenRef = useRef(onOpen)
