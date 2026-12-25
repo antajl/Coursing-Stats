@@ -16,7 +16,7 @@ description: Инварианты единого фона сайта, sticky-ш�
 2. **Запрет document-height градиента на `.cs-page-shell`:** Нельзя вешать `radial-gradient` / `linear-gradient` в процентах на растягивающуюся оболочку `.cs-page-shell`. На страницах с длинным скроллом и ленивой подгрузкой (рейтинги, архивы) рост высоты документа пересчитывает проценты градиента и вызывает резкий скачок оттенка фона внизу экрана.
 3. **Запрет полноэкранного SVG-шума (`feTurbulence` + `mix-blend-mode`):** Нельзя накладывать фиксированные полноэкранные слои `feTurbulence` с `mix-blend-mode: multiply` поверх интерфейса (в `App.tsx` или `.cs-page-shell::before`). Это заставляет браузер пересчитывать блендинг при каждом кадре скролла и ломает порядок слоёв относительно `<Nav />`.
 4. **Изоляция каскада `.cs-page-shell`:** Стили `.cs-page-shell` должны находиться внутри `@layer components` и содержать только `background-color` (без `position: relative; z-index: 0;`), чтобы не перебивать `fixed` и `z-[9999]` на оверлеях вроде `ErrorBoundary.tsx`.
-5. **Токены и preload:** Все используемые CSS-переменные (`--page-bg`, `--white`, `--om-500`, `--char-600`, `--char-950`) обязаны быть объявлены в [tokens-zindex.css](../../../frontend/src/styles/tokens-zindex.css). В [index.html](../../../frontend/index.html) не размещать `<link rel="preload">` для hero-фото главной страницы, чтобы не нагружать остальные маршруты.
+5. **Токены и preload:** Все используемые CSS-переменные (`--page-bg`, `--white`, `--om-500`, `--char-600`, `--char-950`) обязаны быть объявлены в [tokens-zindex.css](../../../frontend/src/styles/tokens-zindex.css). В общем [index.html](../../../frontend/index.html) не размещать `<link rel="preload">` для hero-фото главной страницы (чтобы не нагружать остальные маршруты) — preload инжектится строго в `homeSpaHtml` внутри [prerender-pages.ts](../../../backend/scripts/seo/prerender-pages.ts) (`hub.path === '/'`) с media-условиями и должен синхронизироваться с `SEASONAL_THEME` в [seasonalTheme.ts](../../../frontend/src/lib/seasonalTheme.ts).
 
 ---
 
@@ -72,3 +72,12 @@ description: Инварианты единого фона сайта, sticky-ш�
 ### Winter Card Frost & Voronoi Glass Background Invariant
 
 Заморозка карточек в зимней теме рендерится строго в `background-image` (`[data-snow-frost='1']`, `seasonal-winter.css`) позади текста, фото и кнопок (без `z-40` наложения и без `mix-blend-multiply`, который гасит белые блики): 4 независимых угла + 4 стороны периметра с нерегулярным инеем + разломы Вороного (`snowFrost.ts`), со сдвигом `--frost-ox`/`--frost-oy`, медленным дрейфом `--frost-card-alpha` (`snowLedges.ts`, `snowPhysics.ts`) и плавным оттаиванием по клику/вводу (`-0.22/с`) и возвратом при простое (`+dt/7`).
+
+---
+
+## 5. Доступность каруселей главной и мобильной шторки (PageSpeed / Lighthouse)
+
+1. **Скрытые слайды через `inert`, не `aria-hidden`:** В 3-слотовом треке [HomeBreedSlideTrack.tsx](../../../frontend/src/pages/Home/components/HomeBreedSlideTrack.tsx) слоты `prev` и `next` помечаются атрибутом `inert` (вместо `aria-hidden="true"`), чтобы исключить фокусируемые ссылки из дерева доступности и убрать ошибки `aria-hidden-focus` / Agentic Browsing.
+2. **Семантика диалоговой шторки:** `#mobile-drawer` с `role="dialog"` в [NavMobile.tsx](../../../frontend/src/components/nav/NavMobile.tsx) рендерится как `<div>` (не `<aside>`), а `drawerRef` в [useInteractiveDrawer.ts](../../../frontend/src/hooks/useInteractiveDrawer.ts) типизирован как `HTMLDivElement`.
+3. **Размер точек пагинации (`target-size`):** В [HomeBreedCarouselPager.tsx](../../../frontend/src/pages/Home/components/HomeBreedCarouselPager.tsx) слот `DOT_SLOT_WIDTH_PX = 24` (`24×32` px для всех кнопок-точек, удовлетворяет WCAG 2.2 AA `≥ 24×24`).
+4. **Различимые `aria-label` ссылок пород:** Во всех 5 каруселях главной (`SeasonCompetitionsCarousel`, `SeasonRacingCarousel`, `SeasonDoninoSpeedCarousel`, `SeasonDoninoCoursingCarousel`, `SeasonShowsCarousel`) ссылки с коротким видимым именем породы задают уникальный `aria-label` с дисциплиной и видимым названием (правило WCAG 2.5.3 / `identical-links-same-purpose`).
