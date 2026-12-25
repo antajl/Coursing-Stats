@@ -37,7 +37,13 @@
 
 ---
 
-## Установка за 3 шага (Режим разработчика)
+## Установка из Chrome Web Store (рекомендуется)
+
+Расширение опубликовано в [Chrome Web Store](https://chromewebstore.google.com/detail/aogffckhjlajjplpoehclmijjjnacjjl) — установка в один клик для Google Chrome, Яндекс Браузера, Brave, Microsoft Edge и Opera.
+
+---
+
+## Установка для разработки (Режим разработчика)
 
 1. **Распакуйте архив:** Скачайте и распакуйте файл `coursingstats-tracker.zip` в любую постоянную папку на компьютере (например, `D:\Apps\CoursingStatsTracker`).
 2. **Включите режим разработчика:** В браузере откройте страницу расширений:
