@@ -33,7 +33,7 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
     ? `${Number.isInteger(maxDoninoSpeed) ? maxDoninoSpeed : maxDoninoSpeed.toFixed(1)} км/ч`
     : '—'
   return (
-    <div className="home-v2-monolith-shell w-[330px] xl:w-[360px] 2xl:w-[380px] 3xl:w-[420px] flex flex-col pointer-events-auto text-left select-none">
+    <div className="home-v2-monolith-shell w-[330px] xl:w-[360px] 2xl:w-[400px] 3xl:w-[420px] flex flex-col pointer-events-auto text-left select-none">
       {/* 1. ВЕРХНЯЯ ПОЛОСА: Чистая цельная плашка точно по высоте и форме левых табов */}
       <div className="home-v2-stats-cockpit-tab flex items-center justify-between text-xs select-none shrink-0">
         <span className="text-[11.5px] font-bold text-camel-900 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
@@ -58,12 +58,12 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
             to="/competitions/ranking/2026/"
             className="group flex-1 flex flex-col justify-center px-3.5 2xl:px-4 py-2 2xl:py-2.5 transition-[background-color,transform] duration-200 ease-[var(--ease-silk)] hover:bg-cream-50/80 active:bg-camel-50/70 text-inherit no-underline"
           >
-            <div className="flex items-center justify-between pb-1 mb-1.5 border-b border-camel-200/40">
-              <span className="text-[11px] 2xl:text-xs font-bold uppercase tracking-wider text-camel-900 flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-2 pb-1 mb-1.5 border-b border-camel-200/40">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-camel-900 flex items-center gap-1.5 whitespace-nowrap">
                 <Trophy className="w-3.5 h-3.5 text-camel-700 shrink-0" aria-hidden />
                 <span>Соревнования борзых</span>
               </span>
-              <span className="text-[11px] text-charcoal-700 font-medium flex items-center gap-0.5">
+              <span className="text-[10.5px] 2xl:text-[11px] text-charcoal-700 font-medium flex items-center gap-0.5 whitespace-nowrap shrink-0">
                 <span>курсинг и рейсинг</span>
                 <ArrowRight className="w-2.5 h-2.5 text-camel-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-[transform,opacity,color,background-color,border-color] duration-200 ease-[var(--ease-out-expo)]" aria-hidden />
               </span>
@@ -95,12 +95,12 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
             to="/shows/ranking/2026/"
             className="group flex-1 flex flex-col justify-center px-3.5 2xl:px-4 py-2 2xl:py-2.5 transition-[background-color,transform] duration-200 ease-[var(--ease-silk)] hover:bg-cream-50/80 active:bg-camel-50/70 text-inherit no-underline"
           >
-            <div className="flex items-center justify-between pb-1 mb-1.5 border-b border-old-money-200/40">
-              <span className="text-[11px] 2xl:text-xs font-bold uppercase tracking-wider text-charcoal-800 flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-2 pb-1 mb-1.5 border-b border-old-money-200/40">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-charcoal-800 flex items-center gap-1.5 whitespace-nowrap">
                 <Award className="w-3.5 h-3.5 text-forest-700 shrink-0" aria-hidden />
                 <span>Выставки и ринги</span>
               </span>
-              <span className="text-[11px] text-charcoal-700 font-medium flex items-center gap-0.5">
+              <span className="text-[10.5px] 2xl:text-[11px] text-charcoal-700 font-medium flex items-center gap-0.5 whitespace-nowrap shrink-0">
                 <span>все ранги РКФ</span>
                 <ArrowRight className="w-2.5 h-2.5 text-old-money-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-[transform,opacity,color,background-color,border-color] duration-200 ease-[var(--ease-out-expo)]" aria-hidden />
               </span>
@@ -132,12 +132,12 @@ export function ConceptSymmetricFinal({ stats, showStats, maxDoninoSpeed, breedH
             to="/speed-records/2026/"
             className="group flex-1 flex flex-col justify-center px-3.5 2xl:px-4 py-2 2xl:py-2.5 transition-[background-color,transform] duration-200 ease-[var(--ease-silk)] hover:bg-cream-50/80 active:bg-camel-50/70 text-inherit no-underline"
           >
-            <div className="flex items-center justify-between pb-1 mb-1.5 border-b border-camel-200/40">
-              <span className="text-[11px] 2xl:text-xs font-bold uppercase tracking-wider text-camel-950 flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-2 pb-1 mb-1.5 border-b border-camel-200/40">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-camel-950 flex items-center gap-1.5 whitespace-nowrap">
                 <Gauge className="w-3.5 h-3.5 text-camel-700 shrink-0" aria-hidden />
                 <span>Полигон Донино</span>
               </span>
-              <span className="text-[11px] text-charcoal-700 font-medium flex items-center gap-0.5">
+              <span className="text-[10.5px] 2xl:text-[11px] text-charcoal-700 font-medium flex items-center gap-0.5 whitespace-nowrap shrink-0">
                 <span>радар и спринт 350 м</span>
                 <ArrowRight className="w-2.5 h-2.5 text-camel-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-[transform,opacity,color,background-color,border-color] duration-200 ease-[var(--ease-out-expo)]" aria-hidden />
               </span>
