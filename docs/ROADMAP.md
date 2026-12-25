@@ -55,3 +55,12 @@
 ### Спортивные состязания (procoursing.ru)
 * **Сезоны с 2023 года по текущий момент:** зависят от доступности и возобновления работы procoursing.ru. При появлении доступа или новых дампов — парсинг и включение в рейтинги.
 * **Сезон 2022 года:** архивный поиск и сверка недостающих турниров по локальным копиям и Wayback Machine.
+
+---
+
+## 4. Техдолг (низкий приоритет)
+
+### Миграция парсеров Excel: `xlsx@0.18.5` -> `exceljs`
+* **Контекст:** в `xlsx@0.18.5` известны уязвимости без бесплатного патча в npm. Сейчас риск минимальный: пакет не попадает во фронтенд-бандл и читает только доверенные таблицы (Google Sheets Донино и график РКФ).
+* **Объём:** 10+ скриптов (`backend/scripts/speed/{sync-speed-records,parse-speed-xlsx,parse-coursing-xlsx,speed-sheet-status,coursing-sheet-status,analyze-coursing-xlsx}.ts`, `backend/scripts/competitions/check-rkf-2027.ts`, `backend/scripts/donino/fetch-donino-championship-sheet.ts`, `backend/scripts/read-excel.ts`) и воркер `apps/rkf-tracker/bot/src/services/calendar-sync.ts`.
+* **Осторожно:** парсеры Донино завязаны на цвета заливки ячеек (`cellStyles`) и работают 2 раза в день в `update-speed-records.yml`, а `exceljs` тяжёлый для Cloudflare Workers (для `calendar-sync.ts` проверить совместимость/размер бандла). Переносить только отдельной задачей со сверкой на реальных таблицах и фикстурах.
