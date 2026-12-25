@@ -8,16 +8,25 @@ on:
       - 'apps/rkf-tracker/bot/**'
   workflow_dispatch:
 
+concurrency:
+  group: deploy-tracker-bot
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: Build, Test & Deploy RKF Tracker Bot
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            apps/rkf-tracker/bot
+          sparse-checkout-cone-mode: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'yarn'
@@ -36,46 +45,22 @@ jobs:
         run: yarn run test:run
 
       - name: Deploy to Cloudflare Workers
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: 'apps/rkf-tracker/bot'
           command: deploy
           secrets: |
-            BOT_TOKEN
             WEBHOOK_SECRET
         env:
-          BOT_TOKEN: ${{ secrets.TRACKER_BOT_TOKEN }}
           WEBHOOK_SECRET: ${{ secrets.TRACKER_WEBHOOK_SECRET }}
 
-      - name: Register Telegram Webhook and Commands
-        env:
-          RAW_TOKEN: ${{ secrets.TRACKER_BOT_TOKEN }}
-          RAW_WEBHOOK_SECRET: ${{ secrets.TRACKER_WEBHOOK_SECRET }}
+      - name: Verify Tracker Worker Health & Privacy
         run: |
-          TRACKER_BOT_TOKEN=$(echo "${RAW_TOKEN}" | tr -d '\r\n[:space:]')
-          WEBHOOK_SECRET=$(echo "${RAW_WEBHOOK_SECRET}" | tr -d '\r\n[:space:]')
-          if [ -z "${WEBHOOK_SECRET}" ]; then
-            echo "TRACKER_WEBHOOK_SECRET is required"
-            exit 1
-          fi
-          echo "Bot ID in CI: ${TRACKER_BOT_TOKEN%%:*}"
-          echo "Registering Webhook on Telegram..."
-          WH_PAYLOAD=$(node -e "console.log(JSON.stringify({url:'https://coursing-stats-tracker-bot.antajltube.workers.dev/webhook',secret_token:process.env.WEBHOOK_SECRET,allowed_updates:['message','callback_query'],drop_pending_updates:true}))")
-          WH_RES=$(curl -s -X POST "https://api.telegram.org/bot${TRACKER_BOT_TOKEN}/setWebhook" \
-            -H "Content-Type: application/json" \
-            -d "${WH_PAYLOAD}")
-          echo "Webhook response: $WH_RES"
-          echo "Registering bot commands on Telegram..."
-          CMD_RES=$(curl -s -X POST "https://api.telegram.org/bot${TRACKER_BOT_TOKEN}/setMyCommands" \
-            -H "Content-Type: application/json" \
-            -d '{"commands":[{"command":"start","description":"Главное меню"},{"command":"status","description":"Статус мониторинга"},{"command":"apps","description":"Список заявок и документов"},{"command":"ready","description":"Готовые к выдаче дипломы"},{"command":"competitions","description":"Отслеживание состязаний"},{"command":"track","description":"Подписаться на состязание"},{"command":"auth","description":"Привязать токен rkf.online"},{"command":"logout","description":"Сбросить авторизацию"},{"command":"help","description":"Справка и инструкция"}]}')
-          echo "Commands response: $CMD_RES"
-          echo "Setting chat menu button on Telegram..."
-          MENU_RES=$(curl -s -X POST "https://api.telegram.org/bot${TRACKER_BOT_TOKEN}/setChatMenuButton" \
-            -H "Content-Type: application/json" \
-            -d '{"menu_button":{"type":"web_app","text":"Кабинет","web_app":{"url":"https://coursing-stats.ru/tracker/"}}}')
-          echo "Menu button response: $MENU_RES"
-          echo "Current Webhook info from Telegram:"
-          curl -s "https://api.telegram.org/bot${TRACKER_BOT_TOKEN}/getWebhookInfo"
+          RES=$(curl -fsS --retry 3 --retry-delay 2 https://coursing-stats-tracker-bot.antajltube.workers.dev/health)
+          echo "Tracker health: $RES"
+          node -e 'const d = JSON.parse(process.argv[1]); if (d.status !== "ok") { console.error("Unhealthy tracker worker:", d); process.exit(1); }' "$RES"
+          PRIV_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 2 https://coursing-stats-tracker-bot.antajltube.workers.dev/privacy)
+          echo "Privacy HTTP status: $PRIV_CODE"
+          if [ "$PRIV_CODE" != "200" ]; then exit 1; fi

@@ -25,6 +25,11 @@ on:
         required: false
         type: boolean
         default: false
+      allow_large_seo:
+        description: 'Разрешить заливку большой дельты SEO (> 5000 изменившихся страниц) без полного перерендера'
+        required: false
+        type: boolean
+        default: false
       dry_run:
         description: 'Тестовый прогон (показать план изменений без записи в S3)'
         required: false
@@ -39,25 +44,25 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     name: Build & Deploy to Yandex Cloud
+    timeout-minutes: 30
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'yarn'
       
       - name: Install dependencies
         run: |
-          yarn install
-          (cd frontend && yarn install)
-          (cd apps/bot && yarn install)
-          (cd apps/rkf-tracker/bot && yarn install)
+          yarn install --frozen-lockfile
+          (cd apps/bot && yarn install --frozen-lockfile)
+          (cd apps/rkf-tracker/bot && yarn install --frozen-lockfile)
 
       - name: Verify Publish Gates
         run: yarn run publish-gates
@@ -258,7 +263,7 @@ jobs:
           MAX_SAFE_SEO_DELTA=5000
 
           ALLOW_LARGE=false
-          if [ "${{ inputs.full_prerender }}" = "true" ] || git log -1 --pretty=%B | grep -qE '\[(seo full|allow large seo)\]'; then
+          if [ "${{ inputs.allow_large_seo }}" = "true" ] || [ "${{ inputs.full_prerender }}" = "true" ] || git log -1 --pretty=%B | grep -qE '\[(seo full|allow large seo)\]'; then
             ALLOW_LARGE=true
           fi
 
@@ -266,7 +271,7 @@ jobs:
             EST_RUB=$(awk "BEGIN { printf \"%.2f\", $DELTA_COUNT * 0.000435 }")
             echo "::error::S3 Cost Guard blocked deploy: entity HTML delta is ${DELTA_COUNT} (> ${MAX_SAFE_SEO_DELTA}, est. ~${EST_RUB} RUB in PUTs, state_existed=${STATE_EXISTED})."
             echo "This usually happens when frontend/index.html or html-shell.ts changed, or _seo-state.json.gz was reset."
-            echo "To authorize intentionally, include [allow large seo] in the commit message or run workflow_dispatch with full_prerender=true."
+            echo "To authorize intentionally, include [allow large seo] in the commit message or run workflow_dispatch with allow_large_seo=true."
             exit 1
           fi
 

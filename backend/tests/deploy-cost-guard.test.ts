@@ -91,4 +91,30 @@ describe('Yandex S3 deploy cost guard invariants', () => {
     expect(deployYml).toContain('public, max-age=3600, stale-while-revalidate=86400')
     expect(deployYml).toContain('relKey.endsWith(".json")')
   })
+
+  it('enforces CI timeouts, sparse-checkout, health checks, and removes dead tracker webhook registration', () => {
+    const botYml = fs.readFileSync(path.join(ROOT, '.github/workflows/deploy-bot.yml'), 'utf8')
+    const trackerYml = fs.readFileSync(path.join(ROOT, '.github/workflows/deploy-tracker-bot.yml'), 'utf8')
+
+    for (const yml of [deployYml, botYml, trackerYml, speedYml]) {
+      expect(yml).toContain('timeout-minutes:')
+    }
+
+    expect(deployYml).toContain('allow_large_seo:')
+    expect(deployYml).toContain('inputs.allow_large_seo')
+    expect(deployYml).toContain('--frozen-lockfile')
+
+    for (const yml of [botYml, trackerYml]) {
+      expect(yml).toContain('sparse-checkout:')
+      expect(yml).toContain('concurrency:')
+      expect(yml).toContain('/health')
+    }
+
+    expect(trackerYml).not.toContain('TRACKER_BOT_TOKEN')
+    expect(trackerYml).not.toContain('setWebhook')
+
+    expect(speedYml).toContain("steps.rkf_2027.outcome == 'failure'")
+    expect(speedYml).toContain("steps.rkf_2026.outcome == 'failure'")
+    expect(speedYml).toContain('public, max-age=3600, must-revalidate')
+  })
 })

@@ -8,16 +8,25 @@ on:
       - 'apps/bot/**'
   workflow_dispatch:
 
+concurrency:
+  group: deploy-telegram-bot
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: Build, Test & Deploy Bot
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            apps/bot
+          sparse-checkout-cone-mode: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'yarn'
@@ -36,9 +45,15 @@ jobs:
         run: yarn run test:run
 
       - name: Deploy to Cloudflare Workers
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: 'apps/bot'
           command: deploy
+
+      - name: Verify Bot Health
+        run: |
+          RES=$(curl -fsS --retry 3 --retry-delay 2 https://coursing-stats-bot.antajltube.workers.dev/health)
+          echo "Bot health: $RES"
+          node -e 'const d = JSON.parse(process.argv[1]); if (!d.ok || !d.cdn || !d.kv) { console.error("Unhealthy bot:", d); process.exit(1); }' "$RES"
