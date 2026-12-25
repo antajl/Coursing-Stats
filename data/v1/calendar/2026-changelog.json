@@ -2,10 +2,19 @@
   "schema": "coursing-stats/calendar-changelog-v1",
   "season": 2026,
   "source_url": "https://info.rkf.online/article/fb2b53ca-bdf2-5e35-bea2-2e973592e2d7",
-  "attachment_url": "https://info.rkf.online/attachment/ed04e5e5-bca0-49a9-baaa-b37509be84ef",
-  "last_checked_at": "2026-12-19T01:52:42.622Z",
-  "source_sha256": "f238c9d5ca18b79bc83c8e9f590757e131481ec615adf2a7a49bb5eaaae6fe79",
+  "attachment_url": "https://info.rkf.online/attachment/2c76e5a0-8c46-4005-9d9a-fff00cae043c",
+  "last_checked_at": "2026-12-25T21:52:14.724Z",
+  "source_sha256": "989a3ee88abce479383ff4bb10e910c7aa6ce15f4dbbdf46b2b77feacaf3daaa",
   "entries": [
+    {
+      "date": "2026-12-25",
+      "version": "1.5",
+      "title": "Обновление утвержденного плана РКФ 2026 (2026-12-25)",
+      "summary": "Синхронизация с официальным реестром РКФ. Изменений: 1.",
+      "changes": [
+        "Обновлены статусы комиссии для 1 состязаний"
+      ]
+    },
     {
       "date": "2026-12-19",
       "version": "1.4",
