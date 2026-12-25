@@ -18,7 +18,7 @@ interface HomeBreedCarouselPagerProps {
   driveAutoplay?: boolean
 }
 
-const DOT_SLOT_WIDTH_PX = 18
+const DOT_SLOT_WIDTH_PX = 24
 const DOT_RAIL_SLOTS = [-3, -2, -1, 0, 1, 2, 3]
 
 /** Progress bar + GPU-animated sliding 5-dot rail + prev/next arrows + counter. */
@@ -89,7 +89,8 @@ export function HomeBreedCarouselPager({
                   aria-label={dot.label}
                   aria-current={active ? 'true' : undefined}
                   title={dot.label}
-                  className="inline-flex h-8 w-[18px] items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/70 home-breed-pager-dot-btn cursor-pointer"
+                  className="inline-flex h-8 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-camel-500/70 home-breed-pager-dot-btn cursor-pointer"
+                  style={{ width: DOT_SLOT_WIDTH_PX }}
                   onClick={() => go(i)}
                 >
                   <span

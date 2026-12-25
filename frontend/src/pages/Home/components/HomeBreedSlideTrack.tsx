@@ -35,13 +35,13 @@ export function HomeBreedSlideTrack<T>({
   return (
     <div className={`overflow-hidden w-full min-w-0 ${className}`}>
       <div className="flex flex-nowrap w-full" style={carousel.trackStyle}>
-        <div className="w-full shrink-0 basis-full min-w-0" aria-hidden="true">
+        <div className="w-full shrink-0 basis-full min-w-0" inert>
           {renderSlide(prev, 'prev')}
         </div>
         <div className="w-full shrink-0 basis-full min-w-0">
           {renderSlide(current, 'current')}
         </div>
-        <div className="w-full shrink-0 basis-full min-w-0" aria-hidden="true">
+        <div className="w-full shrink-0 basis-full min-w-0" inert>
           {renderSlide(next, 'next')}
         </div>
       </div>

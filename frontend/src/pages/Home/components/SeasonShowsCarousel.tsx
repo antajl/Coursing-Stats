@@ -56,6 +56,11 @@ export default function SeasonShowsCarousel({
         <Link
           to={rankingHref}
           className="inline-flex min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 -my-3 md:my-0 items-center truncate text-[12.5px] font-bold text-camel-800 hover:underline"
+          aria-label={
+            isMono
+              ? `Монопородный рейтинг (НКП): ${s.breedLabel}`
+              : `Общий рейтинг выставок: ${s.breedLabel}`
+          }
           title={
             isMono
               ? `Монопородный рейтинг (НКП): ${s.breedLabel}`
