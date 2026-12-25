@@ -37,7 +37,6 @@ verified: 2026-11-08
 | `coursing-stats-parsers` | парсеры procoursing.ru (windows-1251, grand_total) |
 | `telegram-bot` | Telegram-бот `@coursing_stats_bot`: Grammy, Workers, KV кэш, деплой и `/health` |
 | `old-money-design` | дизайн-система Old Money, цвета, типографика, адаптивность, запрет эмодзи |
-| `smart-commit-and-learn` | автономное обучение инвариантам проекта и умные Conventional Commits (без эмодзи) |
 | `ui-verify` | экономичная верификация UI, визуальная отладка и E2E (`yarn check-page`, `agent-browser`, Playwright) |
 | `coursing-stats-seo` | evidence-first SEO и GEO аудит: мета-теги, Schema.org, sitemap 10K, `llms.txt`, Telegram OG, IndexNow |
 
@@ -50,11 +49,11 @@ verified: 2026-11-08
 - `ui-craft` — универсальная база UI/UX-крафта, анти-slop, состояний, адаптива, a11y, анимаций и копирайтинга (поверх `old-money-design`)
 - `modern-web-guidance` — современные HTML/CSS/DOM API (только при реальной необходимости)
 - `chrome-devtools` — живая инспекция DOM/CSS/перформанса в браузере
-- `smart-commit-and-learn` — автономная фиксация проектных законов (zero-prompt) и атомарные коммиты
+- `learn-and-commit` — единый глобальный протокол фиксации инвариантов (`docs/invariants/`) и атомарных локальных коммитов без авто-push (заменил локальный `smart-commit-and-learn`)
 
 ## Key files
 
-- `.agents/skills/*/SKILL.md` — 14 проектных скиллов
+- `.agents/skills/*/SKILL.md` — 13 проектных скиллов
 - `AGENTS.md` — главная точка входа для любого ИИ-агента
 - `docs/ROADMAP.md` — дорожная карта развития и актуальный фокус
 - `docs/specs/_template.md` — компактный шаблон спеки и pre-implementation чеклист для крупных фич
