@@ -77,3 +77,4 @@ Coursing-Stats — Заявки РКФ — удобный неофициальн
 6. **Small Promo Tile:** `promo-small-440x280.png` (`440×280`)
 7. **Promo Image (баннер листинга):** `promo-wide-1400x560.png` (`1400×560`)
 8. **Архив расширения:** `dist/coursingstats-tracker.zip`
+9. **Промо-ролик YouTube (Глобальный проморолик):** `https://www.youtube.com/watch?v=9mIHlDbf0SE` (исходник `final.mp4` и обложка `thumbnail.jpg` — в `D:\Site\TrioTTT-Studio\video-studio\jobs\coursingstats_ext_promo_16x9\`)
