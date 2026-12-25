@@ -434,7 +434,19 @@ function prerenderHubs(
       jsonLd = breedsHubJsonLd()
     }
 
-    const targetShell = hub.path === '/' ? homeSpaHtml : hubSpaHtml
+    const targetShell =
+      hub.path === '/'
+        ? homeSpaHtml.replace(
+            /<\/head>/i,
+            [
+              '  <!-- Homepage LCP hero preload (sync with SEASONAL_THEME in frontend/src/lib/seasonalTheme.ts) -->',
+              '  <link rel="preload" as="image" type="image/webp" href="/assets/hero/background-winter-mobile-480.webp" media="(max-width: 480px)" fetchpriority="high" />',
+              '  <link rel="preload" as="image" type="image/webp" href="/assets/hero/background-winter-mobile.webp" media="(min-width: 481px) and (max-width: 768px)" fetchpriority="high" />',
+              '  <link rel="preload" as="image" type="image/webp" href="/assets/hero/background-winter.webp" media="(min-width: 1024px)" fetchpriority="high" />',
+              '</head>',
+            ].join('\n'),
+          )
+        : hubSpaHtml
     const html = applyMetaToSpaShell(targetShell, {
       title: hub.title,
       description: hub.description,
