@@ -72,8 +72,8 @@ export function assertHubHtml(url: string, html: string): string {
 }
 
 export function assert404Html(url: string, html: string): string {
-  if (!html.includes('404-dogs.png')) {
-    throw new Error(`${url}: missing 404 artwork (404-dogs.png)`)
+  if (!html.includes('404-dogs.webp')) {
+    throw new Error(`${url}: missing 404 artwork (404-dogs.webp)`)
   }
   if (!/name=["']robots["'][^>]*content=["']noindex/i.test(html)) {
     throw new Error(`${url}: missing noindex robots meta`)

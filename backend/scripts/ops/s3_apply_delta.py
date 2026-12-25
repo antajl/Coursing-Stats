@@ -21,6 +21,8 @@ CONTENT_TYPES = {
     ".png": "image/png",
     ".webp": "image/webp",
     ".ico": "image/x-icon",
+    ".woff2": "font/woff2",
+    ".avif": "image/avif",
     ".webmanifest": "application/manifest+json; charset=utf-8",
 }
 
@@ -28,7 +30,7 @@ CONTENT_TYPES = {
 UNCOMPRESSED_HTML_KEYS = {"index.html", "404.html", "spa-shell/index.html"}
 
 ARCHIVE_DATA_RE = re.compile(
-    r"^data/v1/(competitions/202[0-5]/|calendar/202[0-5]\.json$|shows/indexes/(dog-ranking-202[0-5]-|exhibitions-202[0-5]\.json$|top-dogs-202[0-5]\.json$)|indexes/(top-placement-202[0-5]\.json$|top-speed-202[0-5]\.json$))"
+    r"^data/v1/(competitions/(?:201[5-9]|202[0-5])/|calendar/(?:201[5-9]|202[0-5])\.json$|shows/indexes/(dog-ranking-(?:201[5-9]|202[0-5])-|exhibitions-(?:201[5-9]|202[0-5])\.json$|top-dogs-(?:201[5-9]|202[0-5])\.json$)|indexes/(top-placement-(?:201[5-9]|202[0-5])\.json$|top-speed-(?:201[5-9]|202[0-5])\.json$))"
 )
 
 

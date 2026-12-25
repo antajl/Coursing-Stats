@@ -21,7 +21,7 @@ function buildMockRoutes(): Record<string, { status?: number; body: string; head
     '/assets/loader.js': { body: VALID_LOADER },
     '/assets/index-abc.js': { body: 'console.log("app");' },
     '/404.html': {
-      body: `<!doctype html><html><head><meta name="robots" content="noindex, nofollow" /></head><body><img src="/assets/errors/404-dogs.png" /></body></html>`,
+      body: `<!doctype html><html><head><meta name="robots" content="noindex, nofollow" /></head><body><img src="/assets/errors/404-dogs.webp" /></body></html>`,
     },
     '/procoursing/': {
       body: `<!doctype html><html><head><meta http-equiv="refresh" content="0; url=https://coursing-stats.ru/competitions/ranking/2026/" /><script>window.location.replace('https://coursing-stats.ru/competitions/ranking/2026/');</script></head><body></body></html>`,

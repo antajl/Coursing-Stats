@@ -418,13 +418,13 @@ jobs:
             --precompressed-gzip \
             --cache-control "public, max-age=31536000, immutable"
 
-          # 4. Upload changed static assets in /assets/ (badges, brand, errors, hero, home, icons)
+          # 4. Upload changed static assets in /assets/ (unhashed: badges, brand, errors, hero, home, icons -> 1w cache)
           python3 backend/scripts/ops/s3_apply_delta.py \
             --bucket "${S3_BUCKET}" \
             --root-dir "frontend/dist" \
             --upload-list /tmp/assets_upload_raw.txt \
             --workers 32 \
-            --cache-control "public, max-age=31536000, immutable"
+            --cache-control "public, max-age=604800"
 
           # 5. Upload stable /assets/loader.js with must-revalidate so entity & hub pages pick up new JS/CSS immediately
           aws s3 cp frontend/dist/assets/loader.js s3://${{ secrets.S3_BUCKET }}/assets/loader.js \
