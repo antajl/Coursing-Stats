@@ -197,10 +197,7 @@ description: Правила интерфейса, дизайн-системы Ol
 
 ### Ranking Dog Card Density & Consolidated Metrics Invariant
 
-Карточки участников в списках рейтингов (`ShowDogCard.tsx`, `TopDogsCard.tsx`) оптимизируются по вертикали для максимального обзора без паразитных пустот:
-1. **Высота и паддинги:** `min-h-[4rem] sm:min-h-[4.25rem]`, вертикальный паддинг `py-1 sm:py-1.5`, обеспечивая высокую плотность элементов (от 8 до 10 карточек на первом экране ноутбука);
-2. **Правая колонка метрик и мобильный баланс:** минималистичный числовой блок (`min-w-[5.5rem] sm:min-w-[6.5rem]` в `ShowDogCard.tsx`, `w-[5.75rem] sm:w-[7.5rem]` в `DogCard.tsx`, `w-[6.5rem] sm:w-[7.75rem]` в `HomeSeasonTopRow.tsx`, чтобы клички на мобильном меньше обрезались) с крупным числом (`text-base sm:text-lg font-bold text-camel-700`) и подстрочной подписью (`text-[11px] normal-case tracking-normal text-charcoal-500 font-medium`);
-3. **Единая лента наград:** все бейджи наград и отметки выполнения нормативов (`ЧНКП ✓`) концентрируются в одной горизонтальной линии `nowrap` слева под породой, исключая фрагментацию титулов по разным углам карточки.
+Высота/паддинги карточек рейтингов, ширина правой колонки метрик и единая лента наград. См. [references/ui-cards-and-discovery.md](references/ui-cards-and-discovery.md).
 
 ### Canine Card (Dog Passport) & Profile Action Bar Invariants
 
@@ -240,7 +237,7 @@ description: Правила интерфейса, дизайн-системы Ol
 
 ### Winter Card Frost & Voronoi Glass Background Invariant
 
-Заморозка карточек в зимней теме рендерится строго в `background-image` (`[data-snow-frost='1']`, `seasonal-winter.css`) позади текста, фото и кнопок (без `z-40` наложения и без `mix-blend-multiply`, который гасит белые блики): 4 независимых угла + 4 стороны периметра с нерегулярным инеем + разломы Вороного (`snowFrost.ts`), со сдвигом `--frost-ox`/`--frost-oy`, медленным дрейфом `--frost-card-alpha` (`snowLedges.ts`, `snowPhysics.ts`) и плавным оттаиванием по клику/вводу (`-0.22/с`) и возвратом при простое (`+dt/7`).
+Иней и разломы Вороного рендерятся в `background-image` (`[data-snow-frost='1']`, `snowFrost.ts`) позади контента без `mix-blend-multiply`, с плавным оттаиванием при взаимодействии. См. [references/ui-shell-and-themes.md](references/ui-shell-and-themes.md).
 
 ## Domain Forbidden Rules
 

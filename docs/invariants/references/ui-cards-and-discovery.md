@@ -57,3 +57,10 @@ description: Детальные правила мобильной вёрстки
    - Фон Главной (`HomeHeroStage.tsx`, `Home.tsx`) всегда использует статичную иллюстрацию с Салюки. На статичном десктопе (`@media (min-width: 1024px)` в `home-v2-layout.css`) для `html.home-static-locked` и `html:has(.home-v2-static)` задано `scrollbar-gutter: auto !important;`, чтобы глобальный `scrollbar-gutter: stable` не оставлял справа пустую белую полосу 15–17px.
    - В правой консоли «База данных» (`HomeConcepts.tsx`) подписи под числами используют кегль не ниже `text-[9.5px] 2xl:text-[10px]` с `text-charcoal-700`, а положительный дельта-бейдж (`DeltaBadge` в `RankBadge.tsx`) сохраняет `bg-emerald-100 text-emerald-800`.
 
+### Ranking Dog Card Density & Consolidated Metrics Invariant
+
+Карточки участников в списках рейтингов (`ShowDogCard.tsx`, `TopDogsCard.tsx`) оптимизируются по вертикали для максимального обзора без паразитных пустот:
+1. **Высота и паддинги:** `min-h-[4rem] sm:min-h-[4.25rem]`, вертикальный паддинг `py-1 sm:py-1.5`, обеспечивая высокую плотность элементов (от 8 до 10 карточек на первом экране ноутбука);
+2. **Правая колонка метрик и мобильный баланс:** минималистичный числовой блок (`min-w-[5.5rem] sm:min-w-[6.5rem]` в `ShowDogCard.tsx`, `w-[5.75rem] sm:w-[7.5rem]` в `DogCard.tsx`, `w-[6.5rem] sm:w-[7.75rem]` в `HomeSeasonTopRow.tsx`, чтобы клички на мобильном меньше обрезались) с крупным числом (`text-base sm:text-lg font-bold text-camel-700`) и подстрочной подписью (`text-[11px] normal-case tracking-normal text-charcoal-500 font-medium`);
+3. **Единая лента наград:** все бейджи наград и отметки выполнения нормативов (`ЧНКП ✓`) концентрируются в одной горизонтальной линии `nowrap` слева под породой, исключая фрагментацию титулов по разным углам карточки.
+
