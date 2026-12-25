@@ -149,7 +149,8 @@ export default function BreedPickerCompare({ breeds, statsMap }: BreedPickerComp
         })}
       </div>
 
-      <table className="w-full text-xs sm:text-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs sm:text-sm">
           <thead>
             <tr className="text-left text-charcoal-500 border-b border-old-money-100">
               <th scope="col" className="px-2 sm:px-4 py-2 sm:py-2.5 font-semibold">
@@ -200,6 +201,7 @@ export default function BreedPickerCompare({ breeds, statsMap }: BreedPickerComp
             })}
           </tbody>
         </table>
+      </div>
     </section>
   )
 }

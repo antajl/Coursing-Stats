@@ -10,12 +10,12 @@ export async function initSentry() {
   Sentry.init({
     dsn,
     environment: import.meta.env.MODE,
-    tracesSampleRate: 1.0,
+    tracesSampleRate: 0.1,
     integrations: [
       Sentry.browserTracingIntegration(),
       Sentry.replayIntegration({
-        maskAllText: false,
-        blockAllMedia: false,
+        maskAllText: true,
+        blockAllMedia: true,
       }),
     ],
     replaysSessionSampleRate: 0.1,

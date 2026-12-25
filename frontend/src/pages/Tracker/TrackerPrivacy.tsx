@@ -1,15 +1,16 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, ArrowLeft, Lock, Database, Bell, Globe } from 'lucide-react';
 import { SectionFooter } from '../../components/SectionFooter';
+import { SEO } from '../../components/SEO';
 
 export default function TrackerPrivacy() {
-  useEffect(() => {
-    document.title = 'Политика конфиденциальности — РКФ Трекер | CoursingStats';
-  }, []);
-
   return (
     <div className="min-h-screen flex flex-col">
+      <SEO
+        title="Политика конфиденциальности — РКФ Трекер"
+        description="Порядок обработки данных браузерным расширением «CoursingStats • Заявки РКФ» и веб-интерфейсом РКФ Трекера на coursing-stats.ru."
+        canonicalUrl="https://coursing-stats.ru/tracker/privacy/"
+      />
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
         <div className="flex items-center justify-between gap-3">
           <Link

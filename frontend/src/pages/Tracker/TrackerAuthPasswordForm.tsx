@@ -16,6 +16,7 @@ export function TrackerAuthPasswordForm({
 }: TrackerAuthPasswordFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [pdnAccepted, setPdnAccepted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -24,6 +25,11 @@ export function TrackerAuthPasswordForm({
 
     if (!cleanEmail || !password) {
       onError('Укажите E-mail и пароль');
+      return;
+    }
+
+    if (!pdnAccepted) {
+      onError('Подтвердите согласие с Политикой обработки ПДн');
       return;
     }
 
@@ -73,7 +79,7 @@ export function TrackerAuthPasswordForm({
               onError('');
             }}
             placeholder="name@example.com"
-            className="w-full min-h-[44px] h-11 pl-10 pr-3.5 rounded-xl border border-old-money-200 bg-white text-xs text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-colors placeholder:text-charcoal-300"
+            className="w-full min-h-[44px] h-11 pl-10 pr-3.5 rounded-xl border border-old-money-200 bg-white text-base sm:text-xs text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-colors placeholder:text-charcoal-300"
           />
         </div>
       </div>
@@ -94,7 +100,7 @@ export function TrackerAuthPasswordForm({
               onError('');
             }}
             placeholder="••••••••••••"
-            className="w-full min-h-[44px] h-11 pl-10 pr-3.5 rounded-xl border border-old-money-200 bg-white text-xs text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-colors placeholder:text-charcoal-300"
+            className="w-full min-h-[44px] h-11 pl-10 pr-3.5 rounded-xl border border-old-money-200 bg-white text-base sm:text-xs text-charcoal-900 focus:border-camel-600 focus:ring-1 focus:ring-camel-600 outline-none transition-colors placeholder:text-charcoal-300"
           />
         </div>
       </div>
@@ -106,9 +112,33 @@ export function TrackerAuthPasswordForm({
         </span>
       </div>
 
+      <label className="flex items-start gap-2.5 text-[11px] leading-snug text-charcoal-600 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          required
+          checked={pdnAccepted}
+          onChange={(e) => {
+            setPdnAccepted(e.target.checked);
+            if (e.target.checked) onError('');
+          }}
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-old-money-300 text-camel-700 focus:ring-camel-600 accent-camel-700 cursor-pointer"
+        />
+        <span>
+          Согласен на передачу и обработку данных согласно{' '}
+          <Link to="/privacy/" className="text-camel-700 underline underline-offset-2 hover:text-camel-800">
+            Политике ПДн
+          </Link>{' '}
+          и{' '}
+          <Link to="/tracker/privacy/" className="text-camel-700 underline underline-offset-2 hover:text-camel-800">
+            Политике РКФ Трекера
+          </Link>
+          .
+        </span>
+      </label>
+
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || !pdnAccepted}
         className="w-full min-h-[44px] h-11 rounded-xl cs-glass-pill-active font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-[opacity,color,background-color,border-color] disabled:opacity-60"
       >
         {isSubmitting ? (
@@ -120,18 +150,6 @@ export function TrackerAuthPasswordForm({
           <span>Войти в личный кабинет</span>
         )}
       </button>
-
-      <p className="text-[11px] leading-snug text-charcoal-500 text-center">
-        Продолжая, вы соглашаетесь с{' '}
-        <Link to="/privacy/" className="text-camel-700 underline underline-offset-2 hover:text-camel-800">
-          Политикой ПДн
-        </Link>{' '}
-        и{' '}
-        <Link to="/tracker/privacy/" className="text-camel-700 underline underline-offset-2 hover:text-camel-800">
-          Политикой РКФ Трекера
-        </Link>
-        .
-      </p>
     </form>
   );
 }

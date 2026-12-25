@@ -47,6 +47,11 @@ export const ProtocolHeaderPanel: React.FC<ProtocolHeaderPanelProps> = ({
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
+    const MAX_IMPORT_BYTES = 5 * 1024 * 1024
+    if (file.size > MAX_IMPORT_BYTES) {
+      setImportError('Файл превышает допустимый размер (5 МБ)')
+      return
+    }
     const reader = new FileReader()
     reader.onload = () => {
       if (typeof reader.result === 'string') {

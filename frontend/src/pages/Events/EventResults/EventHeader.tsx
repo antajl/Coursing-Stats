@@ -208,6 +208,7 @@ export default function EventHeader({
                             <img
                               src={scheme.url}
                               alt={scheme.name}
+                              loading="lazy"
                               className="max-h-96 max-w-[90vw] object-contain md:max-w-md"
                               onError={(e) => {
                                 ;(e.target as HTMLImageElement).style.display = 'none'
