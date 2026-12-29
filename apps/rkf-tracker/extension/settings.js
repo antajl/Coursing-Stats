@@ -1,5 +1,6 @@
 // Settings Modal and Preferences Controller (ES Module)
 import { playHarmonicChime } from './audio.js';
+import { normalizeRkfToken } from './formatters.js';
 
 export function setupSettings(showToast, onLogout, onOpenTab) {
   const btnSettings = document.getElementById('btn-settings');
@@ -17,6 +18,18 @@ export function setupSettings(showToast, onLogout, onOpenTab) {
   if (btnCloseSettings) {
     btnCloseSettings.addEventListener('click', closeSettingsModal);
   }
+
+  const settingsModal = document.getElementById('settings-modal');
+  if (settingsModal) {
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && settingsModal && settingsModal.style.display !== 'none') {
+      closeSettingsModal();
+    }
+  });
 
   if (btnSaveSettings) {
     btnSaveSettings.addEventListener('click', async () => {
@@ -97,14 +110,16 @@ export function setupSettings(showToast, onLogout, onOpenTab) {
   const manualInput = document.getElementById('manual-token-input');
   if (btnSaveManual && manualInput) {
     btnSaveManual.addEventListener('click', () => {
-      const raw = manualInput.value.trim();
-      const token = raw.replace(/^Bearer\s+/i, '');
-      if (token) {
-        chrome.storage.local.set({ rkfToken: token }, () => {
-          showToast('Токен сохранен!');
-          closeSettingsModal();
-        });
+      const token = normalizeRkfToken(manualInput.value);
+      if (token.length < 10) {
+        showToast('Введите корректный Bearer токен');
+        return;
       }
+      chrome.storage.local.set({ rkfToken: token }, () => {
+        manualInput.value = '';
+        showToast('Токен сохранен!');
+        closeSettingsModal();
+      });
     });
   }
 }

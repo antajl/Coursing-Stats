@@ -15,7 +15,7 @@ export function getCompetitionEventId(id) {
 }
 
 export function getCompetitionStatus(ev) {
-  const st = (ev.status || '').toUpperCase();
+  const st = (ev.status || ev.approval_status || '').toUpperCase();
   if (st === 'DELAYED') return { key: 'delayed', label: 'Задержано', badgeClass: 'status-delayed' };
   if (st === 'APPROVED' || ev.confirmed === 1) return { key: 'approved', label: 'Утверждено', badgeClass: 'status-approved' };
   if (st === 'PENDING') return { key: 'pending', label: 'На согласовании', badgeClass: 'status-pending' };
@@ -43,8 +43,8 @@ export function renderCompetitionsList(container, events, trackedIds, onToggleTr
     return;
   }
 
-  container.innerHTML = events.map((ev) => createEventRowHtml(ev, trackedIds)).join('');
-  attachEventHandlers(container, onToggleTrack, onExportIcs);
+  container.innerHTML = events.map((ev, idx) => createEventRowHtml(ev, idx, trackedIds)).join('');
+  attachEventHandlers(container, events, onToggleTrack, onExportIcs);
 }
 
 function formatDateParts(raw) {
@@ -62,7 +62,7 @@ function formatDateParts(raw) {
   return { dayLine: s.slice(0, 5) || '—', monthLine: '' };
 }
 
-function createEventRowHtml(ev, trackedIds) {
+function createEventRowHtml(ev, idx, trackedIds) {
   const statusInfo = getCompetitionStatus(ev);
   const isTracked = trackedIds.has(String(ev.id));
   const dateRaw = ev.dateRaw || formatDates(ev.date_start, ev.date_end);
@@ -84,10 +84,11 @@ function createEventRowHtml(ev, trackedIds) {
     ? `<span class="comp-note-pill" title="Примечание: ${escapeHtml(ev.notes)}">${escapeHtml(ev.notes)}</span>`
     : '';
 
+  const reglament = ev.reglament || ev.rules_file || '';
   const details = [];
   if (club) details.push(['Клуб', club]);
   if (ev.judges) details.push(['Судьи', ev.judges]);
-  if (ev.reglament) details.push(['Регламент', ev.reglament]);
+  if (reglament) details.push(['Регламент', reglament]);
   if (ev.summary) details.push(['Заявка', ev.summary]);
   if (ev.decision) details.push(['Решение', ev.decision]);
   if (ev.notes) details.push(['Примечание', ev.notes]);
@@ -98,8 +99,8 @@ function createEventRowHtml(ev, trackedIds) {
   const trackTitle = isTracked ? 'Отслеживается (нажмите для отмены)' : 'Отслеживать состязание';
 
   return `
-    <article class="comp-row" id="comp-card-${safeId}">
-      <div class="comp-row-main${hasDetails ? ' is-expandable' : ''}" data-event-id="${safeId}">
+    <article class="comp-row" data-event-id="${safeId}" data-row-index="${idx}">
+      <div class="comp-row-main${hasDetails ? ' is-expandable' : ''}" data-event-id="${safeId}" data-row-index="${idx}">
         <div class="comp-cal-box" title="${escapeHtml(dateRaw)}">
           <span class="comp-cal-day">${escapeHtml(dayLine)}</span>
           ${monthLine ? `<span class="comp-cal-month">${escapeHtml(monthLine)}</span>` : ''}
@@ -119,12 +120,12 @@ function createEventRowHtml(ev, trackedIds) {
             <span class="comp-status-dot"></span>
             <span class="comp-status-text">${statusInfo.label}</span>
           </div>
-          <button class="btn-ics" data-event-id="${safeId}" title="Добавить в календарь (.ics)" aria-label="Добавить в календарь">
+          <button class="btn-ics" data-row-index="${idx}" data-event-id="${safeId}" title="Добавить в календарь (.ics)" aria-label="Добавить в календарь">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
           </button>
-          <button class="${trackBtnClass}" data-event-id="${safeId}" title="${trackTitle}" aria-label="Отслеживать">
+          <button class="${trackBtnClass}" data-row-index="${idx}" data-event-id="${safeId}" title="${trackTitle}" aria-label="Отслеживать">
             <svg class="bell-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
@@ -133,7 +134,7 @@ function createEventRowHtml(ev, trackedIds) {
         </div>
       </div>
       ${hasDetails ? `
-        <div class="comp-spoiler" id="comp-spoiler-${safeId}" style="display: none;">
+        <div class="comp-spoiler" style="display: none;">
           ${details.map(([lbl, val]) => `<div class="comp-sp-row"><span class="comp-sp-lbl">${lbl}</span><span class="comp-sp-val">${escapeHtml(val)}</span></div>`).join('')}
         </div>
       ` : ''}
@@ -141,13 +142,12 @@ function createEventRowHtml(ev, trackedIds) {
   `;
 }
 
-function attachEventHandlers(container, onToggleTrack, onExportIcs) {
+function attachEventHandlers(container, events, onToggleTrack, onExportIcs) {
   container.querySelectorAll('.comp-row-main.is-expandable').forEach((rowMain) => {
     rowMain.addEventListener('click', (e) => {
       if (e.target.closest('button, a')) return;
       const row = rowMain.closest('.comp-row');
-      const id = rowMain.getAttribute('data-event-id');
-      const spoiler = document.getElementById(`comp-spoiler-${id}`);
+      const spoiler = row?.querySelector('.comp-spoiler');
       if (!spoiler || !row) return;
       const isOpen = spoiler.style.display !== 'none';
       spoiler.style.display = isOpen ? 'none' : 'grid';
@@ -166,8 +166,9 @@ function attachEventHandlers(container, onToggleTrack, onExportIcs) {
   container.querySelectorAll('.btn-ics').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const eventId = btn.getAttribute('data-event-id');
-      if (eventId && onExportIcs) onExportIcs(eventId);
+      const idx = Number(btn.getAttribute('data-row-index'));
+      const ev = Number.isInteger(idx) ? events[idx] : null;
+      if (ev && onExportIcs) onExportIcs(ev);
     });
   });
 }

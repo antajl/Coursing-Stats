@@ -1,5 +1,5 @@
 // Dedicated MV3 Print Registry Renderer matching Official RKF Table (ES Module)
-import { formatDogName, formatDocTitle } from './formatters.js';
+import { formatDogName, formatDocTitle, normalizeRkfToken } from './formatters.js';
 
 function esc(str) {
   return String(str || '')
@@ -11,6 +11,10 @@ function esc(str) {
 
 function formatShortDate(raw) {
   if (!raw) return '';
+  const dmy = String(raw).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (dmy) {
+    return `${dmy[1].padStart(2, '0')}.${dmy[2].padStart(2, '0')}.${dmy[3].slice(-2)}`;
+  }
   const dt = new Date(raw);
   if (Number.isNaN(dt.getTime())) return '';
   const dd = String(dt.getDate()).padStart(2, '0');
@@ -35,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (btnPrint) btnPrint.addEventListener('click', () => window.print());
   if (btnClose) btnClose.addEventListener('click', () => window.close());
 
-  const store = await chrome.storage.local.get(['cs_print_receipt_payload', 'cs_print_receipt_app', 'rkfToken']);
+  const store = await chrome.storage.local.get(['cs_print_receipt_payload', 'cs_print_receipt_app', 'rkfToken', 'rkf_registry_info']);
   let apps = store.cs_print_receipt_payload?.apps;
   if (!Array.isArray(apps) || apps.length === 0) {
     apps = store.cs_print_receipt_app ? [store.cs_print_receipt_app] : [];
@@ -46,16 +50,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  let registryInfo = null;
-  if (store.rkfToken && apps.some((a) => !a.breedName)) {
+  let registryInfo = store.rkf_registry_info || null;
+  if (store.rkfToken && (!registryInfo || apps.some((a) => !a.breedName))) {
     try {
-      const cleanToken = String(store.rkfToken).replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
+      const cleanToken = normalizeRkfToken(store.rkfToken);
       const res = await fetch('https://rkf.online/api/requests/commonrequest/completed_requests_registry', {
         headers: { authorization: `Bearer ${cleanToken}`, accept: 'application/json' }
       });
       if (res.ok) {
         const data = await res.json();
-        registryInfo = data?.result?.info || null;
+        registryInfo = data?.result?.info || registryInfo;
+        if (data?.result?.info) {
+          chrome.storage.local.set({ rkf_registry_info: data.result.info }).catch(() => {});
+        }
         const byBarcode = {};
         const breedByPed = {};
         for (const doc of (data?.result?.documents || [])) {

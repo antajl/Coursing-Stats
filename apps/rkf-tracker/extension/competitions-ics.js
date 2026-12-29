@@ -1,28 +1,36 @@
 // RFC 5545 .ics Calendar Exporter for RKF Competitions (ES Module)
 
+function addDaysYmd(y, m, d, delta = 1) {
+  const dt = new Date(Number(y), Number(m) - 1, Number(d) + delta);
+  return `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, '0')}${String(dt.getDate()).padStart(2, '0')}`;
+}
+
 function parseCompetitionDates(ev) {
   const raw = String(ev.dateRaw || '').trim();
-  const rangeMatch = raw.match(/(\d{2})-(\d{2})\.(\d{2})\.(\d{4})/);
+  const crossMatch = raw.match(/(\d{2})\.(\d{2})\.(\d{4})\s*[—–-]\s*(\d{2})\.(\d{2})\.(\d{4})/);
+  if (crossMatch) {
+    const [, d1, m1, y1, d2, m2, y2] = crossMatch;
+    return { start: `${y1}${m1}${d1}`, end: addDaysYmd(y2, m2, d2, 1) };
+  }
+
+  const rangeMatch = raw.match(/(\d{2})\s*[—–-]\s*(\d{2})\.(\d{2})\.(\d{4})/);
   if (rangeMatch) {
     const [, d1, d2, m, y] = rangeMatch;
-    const start = `${y}${m}${d1}`;
-    const endDt = new Date(Number(y), Number(m) - 1, Number(d2) + 1);
-    const end = `${endDt.getFullYear()}${String(endDt.getMonth() + 1).padStart(2, '0')}${String(endDt.getDate()).padStart(2, '0')}`;
-    return { start, end };
+    return { start: `${y}${m}${d1}`, end: addDaysYmd(y, m, d2, 1) };
   }
 
   const singleMatch = raw.match(/(\d{2})\.(\d{2})\.(\d{4})/);
   if (singleMatch) {
     const [, d, m, y] = singleMatch;
-    const start = `${y}${m}${d}`;
-    const endDt = new Date(Number(y), Number(m) - 1, Number(d) + 1);
-    const end = `${endDt.getFullYear()}${String(endDt.getMonth() + 1).padStart(2, '0')}${String(endDt.getDate()).padStart(2, '0')}`;
-    return { start, end };
+    return { start: `${y}${m}${d}`, end: addDaysYmd(y, m, d, 1) };
   }
 
-  if (ev.date_start) {
-    const clean = String(ev.date_start).replace(/-/g, '').slice(0, 8);
-    if (clean.length === 8) return { start: clean, end: clean };
+  const isoStart = String(ev.date_start || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoStart) {
+    const [, y1, m1, d1] = isoStart;
+    const isoEnd = String(ev.date_end || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const [, y2, m2, d2] = isoEnd || isoStart;
+    return { start: `${y1}${m1}${d1}`, end: addDaysYmd(y2, m2, d2, 1) };
   }
 
   return null;

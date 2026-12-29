@@ -12,7 +12,7 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-export function renderApps(apps, meta, onToggleCheck) {
+export function renderApps(apps, meta, onToggleCheck, onCopyBarcode) {
   const lblTime = document.getElementById('lbl-time');
   const timeStr = new Date(meta.lastUpdated).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   lblTime.innerHTML = `Обновлено: <strong>${timeStr}</strong>`;
@@ -35,7 +35,7 @@ export function renderApps(apps, meta, onToggleCheck) {
 
   const appsList = document.getElementById('apps-list');
   appsList.innerHTML = apps.map(app => renderRowHtml(app, meta.userUuid)).join('');
-  attachRowEvents(apps, onToggleCheck);
+  attachRowEvents(apps, onToggleCheck, onCopyBarcode);
 }
 
 export function renderRowHtml(app, userUuid) {
@@ -63,7 +63,7 @@ export function renderRowHtml(app, userUuid) {
   const docTitle = escapeHtml(formatDocTitle(app.documentName) || 'Документ РКФ');
 
   return `
-    <div class="app-row status-${escapeHtml(app.statusGroup)} ${app.isReceived ? 'is-collected' : ''}" id="row-${safeBarcode}" data-barcode="${safeBarcode}" data-filter-group="${filterGroup}" data-is-ready="${app.statusGroup === 'ready'}">
+    <div class="app-row status-${escapeHtml(app.statusGroup)} ${app.isReceived ? 'is-collected' : ''}" id="row-${safeBarcode}" data-barcode="${safeBarcode}" data-status-group="${escapeHtml(app.statusGroup)}" data-filter-group="${filterGroup}" data-is-ready="${app.statusGroup === 'ready'}">
       <div class="row-main">
         <div class="col-check">
           <div class="check-btn ${app.isReceived ? 'checked' : ''}" id="chk-${safeBarcode}" data-barcode="${safeBarcode}" title="Отметить: забрали из РКФ">
@@ -83,6 +83,9 @@ export function renderRowHtml(app, userUuid) {
               <span>№ ${safeBarcode}</span>
               <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             </a>
+            <button type="button" class="btn-copy-barcode" data-barcode="${safeBarcode}" title="Скопировать трек-номер" aria-label="Скопировать трек-номер">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
             <span>• ${updatedDate}</span>
           </div>
         </div>
@@ -125,15 +128,27 @@ export function renderRowHtml(app, userUuid) {
   `;
 }
 
-export function attachRowEvents(apps, onToggleCheck) {
+export function attachRowEvents(apps, onToggleCheck, onCopyBarcode) {
   document.querySelectorAll('.app-row').forEach(row => {
     row.addEventListener('click', (e) => {
-      if (e.target.closest('.check-btn') || e.target.closest('.barcode-link') || e.target.closest('.btn-print-receipt')) return;
+      if (e.target.closest('.check-btn') || e.target.closest('.barcode-link') || e.target.closest('.btn-copy-barcode') || e.target.closest('.btn-print-receipt')) return;
       if (isPrintSelectionMode()) {
         togglePrintRowSelection(row.getAttribute('data-barcode'));
         return;
       }
       row.classList.toggle('is-open');
+    });
+  });
+
+  document.querySelectorAll('.btn-copy-barcode').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const barcode = btn.getAttribute('data-barcode');
+      if (!barcode) return;
+      try {
+        await navigator.clipboard.writeText(barcode);
+        if (onCopyBarcode) onCopyBarcode(barcode);
+      } catch (_) {}
     });
   });
 
@@ -168,13 +183,32 @@ export function handleSearch(currentFilter) {
   const searchInput = document.getElementById('search-input');
   const q = (searchInput.value || '').toLowerCase().trim();
   const rows = document.querySelectorAll('.app-row');
+  let visibleCount = 0;
   rows.forEach(row => {
     const text = row.textContent.toLowerCase();
     const fGroup = row.getAttribute('data-filter-group');
     const matchFilter = (currentFilter === 'all') || (fGroup === currentFilter);
     const matchQuery = !q || text.includes(q);
-    row.style.display = (matchFilter && matchQuery) ? 'block' : 'none';
+    const visible = matchFilter && matchQuery;
+    row.style.display = visible ? 'block' : 'none';
+    if (visible) visibleCount++;
   });
+
+  const appsList = document.getElementById('apps-list');
+  if (appsList) {
+    let emptyEl = appsList.querySelector('.apps-empty-state');
+    if (visibleCount === 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.className = 'apps-empty-state';
+        emptyEl.innerHTML = '<div class="apps-empty-title">Заявки не найдены</div><div class="apps-empty-desc">Измените фильтр или поисковый запрос</div>';
+        appsList.appendChild(emptyEl);
+      }
+      emptyEl.style.display = 'block';
+    } else if (emptyEl) {
+      emptyEl.style.display = 'none';
+    }
+  }
 }
 
 export async function toggleAppReceived(barcode, isChecked, currentApps) {
@@ -184,7 +218,8 @@ export async function toggleAppReceived(barcode, isChecked, currentApps) {
   if (row) {
     row.classList.toggle('is-collected', isChecked);
     const isReady = row.getAttribute('data-is-ready') === 'true';
-    row.setAttribute('data-filter-group', isChecked ? 'collected' : (isReady ? 'to_pickup' : 'active'));
+    const statusGroup = row.getAttribute('data-status-group') || 'active';
+    row.setAttribute('data-filter-group', isChecked ? 'collected' : (isReady ? 'to_pickup' : statusGroup));
   }
 
   const app = currentApps.find((a) => a.barcode === barcode);
@@ -194,5 +229,5 @@ export async function toggleAppReceived(barcode, isChecked, currentApps) {
   if (isChecked) rkf_received_docs[barcode] = new Date().toISOString();
   else delete rkf_received_docs[barcode];
 
-  await chrome.storage.local.set({ rkf_received_docs, cached_apps: currentApps });
+  await chrome.storage.local.set({ rkf_received_docs, cached_apps: currentApps, cs_sync_updated_at: Date.now() });
 }

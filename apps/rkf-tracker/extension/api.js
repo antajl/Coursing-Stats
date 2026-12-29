@@ -1,4 +1,5 @@
 // RKF Online API Client (ES Module)
+import { normalizeRkfToken } from './formatters.js';
 
 export function determineStatusGroup(status) {
   const s = (status || '').toLowerCase();
@@ -33,7 +34,7 @@ export async function checkAuthFromTabs() {
           }
 
           if (res && res.apikey) {
-            const cleanKey = String(res.apikey).replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
+            const cleanKey = normalizeRkfToken(res.apikey);
             await chrome.storage.local.set({
               rkfToken: cleanKey,
               profileId: res.profileId || '',
@@ -77,7 +78,7 @@ export async function fetchFeed(filterType, headers) {
 }
 
 export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}) {
-  const cleanToken = String(token || '').replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
+  const cleanToken = normalizeRkfToken(token);
   const headers = {
     authorization: `Bearer ${cleanToken}`,
     accept: 'application/json'
@@ -99,6 +100,12 @@ export async function fetchAppsData(token, profileId, userUuid, receivedMap = {}
     }).then(r => r.json()).catch(() => ({})),
     fetch('https://rkf.online/api/requests/commonrequest/completed_requests_registry', { headers }).then(r => r.json()).catch(() => ({}))
   ]);
+
+  if (registryRes?.result?.info) {
+    try {
+      await chrome.storage?.local?.set?.({ rkf_registry_info: registryRes.result.info });
+    } catch (_) {}
+  }
 
   const registryByBarcode = {};
   const breedByPedigree = {};

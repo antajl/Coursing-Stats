@@ -11,13 +11,23 @@ export const LOWERCASE_PARTICLES = new Set([
   'по', 'в', 'и', 'на', 'с', 'со', 'для', 'из', 'от', 'до', 'де', 'дэ', 'ла', 'ле', 'аль', 'эль', 'ван', 'дер', 'фон'
 ]);
 
+export function normalizeRkfToken(token) {
+  return String(token || '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/^Bearer\s+/i, '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .trim();
+}
+
 export function formatDogName(name) {
   if (!name) return '';
   return name.trim().split(/\s+/).map((word, idx) => {
-    return word.split('-').map(part => {
+    return word.split('-').map((part) => {
       const clean = part.toLowerCase();
-      if (idx > 0 && (clean === 'дэ' || clean === 'аль' || clean === 'де')) {
-        return clean.charAt(0).toUpperCase() + clean.slice(1);
+      if (idx > 0 && LOWERCASE_PARTICLES.has(clean)) {
+        return clean;
       }
       return clean.charAt(0).toUpperCase() + clean.slice(1);
     }).join('-');

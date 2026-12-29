@@ -3,7 +3,8 @@ import { checkAuthFromTabs, fetchAppsData } from './api.js';
 import { renderApps, handleSearch, toggleAppReceived } from './render.js';
 import { setupBatchPrintMode } from './print-receipt.js';
 import { setupSettings } from './settings.js';
-import { initCompetitions, refreshCompetitions } from './competitions.js';
+import { initCompetitions, refreshCompetitions, revalidateCompetitionsIfStale } from './competitions.js';
+import { syncLocalWithCloud, pushCloudSyncState } from './cloud-sync.js';
 
 const COOLDOWN_SECONDS = 60;
 let currentFilter = 'all';
@@ -12,6 +13,8 @@ let isCoolingDown = false;
 let cooldownTimer = null;
 let currentApps = [];
 let currentMeta = {};
+let toastTimer = null;
+let switchTabFn = null;
 
 // DOM Elements
 const authCard = document.getElementById('auth-card');
@@ -33,6 +36,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupEventListeners();
   setupSettings(showToast, handleLogout, openFullscreenTab);
   setupStorageSync();
+  if (new URLSearchParams(window.location.search).get('tab') === 'competitions' && switchTabFn) {
+    switchTabFn(true);
+  }
   checkAuthAndInit();
   initCompetitions(showToast);
 });
@@ -53,7 +59,16 @@ function setupEventListeners() {
     tabComps.classList.toggle('active', toComps);
     secApps.classList.toggle('active', !toComps);
     secComps.classList.toggle('active', toComps);
+    if (toComps) {
+      btnRefresh.disabled = false;
+      btnRefreshText.innerText = 'Обновить';
+      revalidateCompetitionsIfStale();
+    } else {
+      btnRefresh.disabled = isCoolingDown;
+      if (!isCoolingDown) btnRefreshText.innerText = 'Обновить';
+    }
   };
+  switchTabFn = switchTab;
   tabApps.addEventListener('click', () => switchTab(false));
   tabComps.addEventListener('click', () => switchTab(true));
 
@@ -107,6 +122,16 @@ function setupEventListeners() {
 
   const btnCloseError = document.getElementById('btn-close-error');
   if (btnCloseError) btnCloseError.addEventListener('click', () => { errorModal.style.display = 'none'; });
+  if (errorModal) {
+    errorModal.addEventListener('click', (e) => {
+      if (e.target === errorModal) errorModal.style.display = 'none';
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && errorModal && errorModal.style.display !== 'none') {
+      errorModal.style.display = 'none';
+    }
+  });
 
   setupBatchPrintMode(() => currentApps);
 }
@@ -155,7 +180,26 @@ function showAuthScreen() {
   statusBadge.style.display = 'none';
 }
 
-const STORE_KEYS = ['rkfToken', 'profileId', 'userUuid', 'cached_apps', 'cached_time', 'rkf_last_refresh_timestamp'];
+function handleCopyBarcode(barcode) {
+  showToast('Трек-номер скопирован: ' + barcode);
+}
+
+function updateFilterCountersFromApps(apps) {
+  const activeCount = apps.filter((a) => a.statusGroup === 'active').length;
+  const toPickupCount = apps.filter((a) => a.statusGroup === 'ready' && !a.isReceived).length;
+  const collectedCount = apps.filter((a) => a.statusGroup === 'ready' && a.isReceived).length;
+  const rejectedCount = apps.filter((a) => a.statusGroup === 'rejected').length;
+  const el = (id) => document.getElementById(id);
+  if (el('cnt-all')) el('cnt-all').innerText = `(${apps.length})`;
+  if (el('cnt-active')) el('cnt-active').innerText = `(${activeCount})`;
+  if (el('cnt-pickup')) el('cnt-pickup').innerText = `(${toPickupCount})`;
+  if (el('cnt-collected')) el('cnt-collected').innerText = `(${collectedCount})`;
+  if (el('cnt-rejected')) el('cnt-rejected').innerText = `(${rejectedCount})`;
+  const rejTab = document.querySelector('.filter-pill[data-filter="rejected"]');
+  if (rejTab) rejTab.style.display = rejectedCount > 0 ? 'inline-flex' : 'none';
+}
+
+const STORE_KEYS = ['rkfToken', 'profileId', 'userUuid', 'cached_apps', 'cached_time', 'rkf_last_refresh_timestamp', 'rkf_received_docs'];
 
 async function checkAuthAndInit() {
   let store = await chrome.storage.local.get(STORE_KEYS);
@@ -180,7 +224,7 @@ async function showDashboard(store) {
   if (store.cached_apps && store.cached_apps.length > 0) {
     currentApps = store.cached_apps;
     currentMeta = { lastUpdated: store.cached_time || new Date().toISOString(), userUuid: store.userUuid };
-    renderApps(currentApps, currentMeta, handleToggleCheck);
+    renderApps(currentApps, currentMeta, handleToggleCheck, handleCopyBarcode);
     updateBadge(currentApps, store.rkf_received_docs || {});
     handleSearch(currentFilter);
   }
@@ -204,15 +248,23 @@ async function fetchData(token, profileId, userUuid) {
   setStatusState('syncing');
 
   try {
-    const { rkf_received_docs: receivedMap = {} } = await chrome.storage.local.get('rkf_received_docs');
-    const sortedApps = await fetchAppsData(token, profileId, userUuid, receivedMap);
+    const { rkf_received_docs: localReceived = {} } = await chrome.storage.local.get('rkf_received_docs');
+    const [sortedApps, cloudSync] = await Promise.all([
+      fetchAppsData(token, profileId, userUuid, localReceived),
+      syncLocalWithCloud(token).catch(() => null),
+    ]);
+
+    const receivedMap = cloudSync?.receivedMap || localReceived;
+    for (const app of sortedApps) {
+      app.isReceived = Boolean(receivedMap[app.barcode]);
+    }
 
     currentApps = sortedApps;
     const nowIso = new Date().toISOString();
     currentMeta = { lastUpdated: nowIso, userUuid: userUuid || '' };
 
     await chrome.storage.local.set({ cached_apps: sortedApps, cached_time: nowIso });
-    renderApps(currentApps, currentMeta, handleToggleCheck);
+    renderApps(currentApps, currentMeta, handleToggleCheck, handleCopyBarcode);
     updateBadge(currentApps, receivedMap);
     handleSearch(currentFilter);
     setStatusState('ok');
@@ -246,14 +298,14 @@ async function handleToggleCheck(barcode, isChecked) {
     setTimeout(() => { ignoreNextCachedAppsSync = false; }, 120);
   }
   showToast(isChecked ? 'Отмечено: документ забран' : 'Отметка снята');
-  const { rkf_received_docs = {} } = await chrome.storage.local.get('rkf_received_docs');
+  const { rkf_received_docs = {}, rkfToken = '', tracked_competitions = [] } = await chrome.storage.local.get([
+    'rkf_received_docs', 'rkfToken', 'tracked_competitions'
+  ]);
+  if (rkfToken) {
+    pushCloudSyncState(rkfToken, Object.keys(rkf_received_docs), Array.isArray(tracked_competitions) ? tracked_competitions : []).catch(() => {});
+  }
   updateBadge(currentApps, rkf_received_docs);
-  const toPickupCount = currentApps.filter(a => a.statusGroup === 'ready' && !a.isReceived).length;
-  const collectedCount = currentApps.filter(a => a.statusGroup === 'ready' && a.isReceived).length;
-  const pEl = document.getElementById('cnt-pickup');
-  const cEl = document.getElementById('cnt-collected');
-  if (pEl) pEl.innerText = `(${toPickupCount})`;
-  if (cEl) cEl.innerText = `(${collectedCount})`;
+  updateFilterCountersFromApps(currentApps);
   handleSearch(currentFilter);
 }
 
@@ -277,7 +329,7 @@ function setupStorageSync() {
         return;
       }
       currentApps = changes.cached_apps.newValue;
-      renderApps(currentApps, currentMeta, handleToggleCheck);
+      renderApps(currentApps, currentMeta, handleToggleCheck, handleCopyBarcode);
       handleSearch(currentFilter);
     }
   });
@@ -304,10 +356,12 @@ function setStatusState(state, info) {
 
 function startCooldown(seconds) {
   isCoolingDown = true;
-  btnRefresh.disabled = true;
   let left = Math.max(1, Math.round(seconds));
   if (cooldownTimer) clearInterval(cooldownTimer);
-  btnRefreshText.innerText = left + ' сек...';
+  if (currentMainTab === 'apps') {
+    btnRefresh.disabled = true;
+    btnRefreshText.innerText = left + ' сек...';
+  }
 
   cooldownTimer = setInterval(() => {
     left--;
@@ -315,9 +369,11 @@ function startCooldown(seconds) {
       clearInterval(cooldownTimer);
       cooldownTimer = null;
       isCoolingDown = false;
-      btnRefresh.disabled = false;
-      btnRefreshText.innerText = 'Обновить';
-    } else {
+      if (currentMainTab === 'apps') {
+        btnRefresh.disabled = false;
+        btnRefreshText.innerText = 'Обновить';
+      }
+    } else if (currentMainTab === 'apps') {
       btnRefreshText.innerText = left + ' сек...';
     }
   }, 1000);
@@ -326,10 +382,15 @@ function startCooldown(seconds) {
 async function triggerRefresh() {
   if (currentMainTab === 'competitions') {
     btnRefresh.classList.add('loading');
+    btnRefresh.disabled = true;
     btnRefreshText.innerText = 'Запрос...';
     try { await refreshCompetitions(); }
     catch (_) { showToast('Ошибка обновления соревнований'); }
-    finally { btnRefresh.classList.remove('loading'); btnRefreshText.innerText = 'Обновить'; }
+    finally {
+      btnRefresh.classList.remove('loading');
+      btnRefresh.disabled = currentMainTab === 'apps' ? isCoolingDown : false;
+      if (currentMainTab === 'competitions' || !isCoolingDown) btnRefreshText.innerText = 'Обновить';
+    }
     return;
   }
   if (isCoolingDown) return;
@@ -342,9 +403,13 @@ async function triggerRefresh() {
 }
 
 function showToast(text, duration = 2000) {
+  if (toastTimer) clearTimeout(toastTimer);
   toast.innerText = text;
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), duration);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    toastTimer = null;
+  }, duration);
 }
 
 function showErrorModal(title, desc, hint) {

@@ -213,6 +213,40 @@
   text-decoration: underline;
 }
 
+.btn-copy-barcode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-copy-barcode:hover {
+  color: var(--camel);
+  background: rgba(247, 238, 219, 0.7);
+}
+
+.apps-empty-state {
+  text-align: center;
+  padding: 28px 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.apps-empty-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 3px;
+}
+
 /* Column 4: Status Badge */
 .col-status {
   min-width: 0;

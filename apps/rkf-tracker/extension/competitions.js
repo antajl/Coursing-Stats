@@ -2,12 +2,10 @@
 import { renderCompetitionsList, getCompetitionStatus } from './competitions-render.js';
 import { downloadCompetitionIcs } from './competitions-ics.js';
 import {
-  isValidTrackerPayload,
-  loadBundled2026,
-  fetchNetworkEvents,
-  isMatchDiscipline,
-  getEventDateSortKey,
+  isValidTrackerPayload, loadBundled2026, getSnapshotTimestamp,
+  fetchNetworkEvents, isMatchDiscipline, getEventDateSortKey,
 } from './competitions-data.js';
+import { pushCloudSyncState } from './cloud-sync.js';
 
 const RKF_OFFICIAL_ARTICLE_URL = 'https://info.rkf.online/article/fb2b53ca-bdf2-5e35-bea2-2e973592e2d7';
 
@@ -16,21 +14,56 @@ let currentDiscipline = 'Курсинг борзых';
 let currentFilter = 'all';
 let searchQuery = '';
 let allEvents = [];
+let lastNetworkSyncAt = 0;
 let trackedIds = new Set();
 let showToastCallback = null;
+
+let storageListenerAttached = false;
 
 export async function initCompetitions(showToast) {
   showToastCallback = showToast;
   await loadTrackedFromStorage();
   setupDomListeners();
+  if (!storageListenerAttached && chrome.storage?.onChanged) {
+    storageListenerAttached = true;
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local') return;
+      if (changes.tracked_competitions) {
+        const arr = Array.isArray(changes.tracked_competitions.newValue) ? changes.tracked_competitions.newValue : [];
+        trackedIds = new Set(arr.map(String));
+        updateFilterCounters();
+        applyAndRender();
+      }
+      if (activeYear === 2026 && changes.cached_calendar_2026 && isValidTrackerPayload(changes.cached_calendar_2026.newValue)) {
+        allEvents = changes.cached_calendar_2026.newValue;
+        renderUpdatedAt(changes.cached_calendar_time_2026?.newValue || getSnapshotTimestamp(allEvents));
+        updateDisciplineCounters();
+        updateFilterCounters();
+        applyAndRender();
+      }
+    });
+  }
   await switchYear(activeYear);
 }
 
 async function loadTrackedFromStorage() {
   const data = await chrome.storage.local.get('tracked_competitions');
   const arr = Array.isArray(data.tracked_competitions) ? data.tracked_competitions : [];
-  trackedIds = new Set(arr);
-  updateTrackedBadge();
+  trackedIds = new Set(arr.map(String));
+}
+
+function renderUpdatedAt(tsOrIso) {
+  const el = document.getElementById('comp-updated-at');
+  if (!el) return;
+  const ts = typeof tsOrIso === 'number' ? tsOrIso : Date.parse(tsOrIso || '');
+  if (!Number.isFinite(ts) || ts <= 0) {
+    el.textContent = '';
+    el.title = 'Время обновления календаря';
+    return;
+  }
+  const dt = new Date(ts);
+  el.textContent = `Обн. ${dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
+  el.title = `Календарь обновлён: ${dt.toLocaleString('ru-RU')}`;
 }
 
 function setupDomListeners() {
@@ -41,117 +74,95 @@ function setupDomListeners() {
 
   if (searchBtn && searchWrap && searchInput) {
     searchBtn.addEventListener('click', () => {
-      const isExpanded = searchWrap.classList.toggle('expanded');
-      if (isExpanded) {
-        searchInput.focus();
-      } else if (!searchInput.value.trim()) {
-        searchQuery = '';
-        applyAndRender();
-      }
+      if (searchWrap.classList.toggle('expanded')) searchInput.focus();
+      else if (!searchInput.value.trim()) { searchQuery = ''; applyAndRender(); }
     });
-
     searchInput.addEventListener('input', (e) => {
       searchQuery = (e.target.value || '').trim().toLowerCase();
       if (searchClear) searchClear.style.display = searchQuery ? 'inline-flex' : 'none';
       applyAndRender();
     });
-
     if (searchClear) {
       searchClear.addEventListener('click', () => {
-        searchInput.value = '';
-        searchQuery = '';
-        searchClear.style.display = 'none';
-        searchInput.focus();
+        searchInput.value = ''; searchQuery = '';
+        searchClear.style.display = 'none'; searchInput.focus();
         applyAndRender();
       });
     }
   }
-
   const yearSelect = document.getElementById('comp-year-select');
-  if (yearSelect) {
-    yearSelect.addEventListener('change', (e) => {
-      activeYear = parseInt(e.target.value, 10) || 2026;
-      switchYear(activeYear);
-    });
-  }
-
+  if (yearSelect) yearSelect.addEventListener('change', (e) => { activeYear = parseInt(e.target.value, 10) || 2026; switchYear(activeYear); });
   const discSelect = document.getElementById('comp-discipline-select');
-  if (discSelect) {
-    discSelect.addEventListener('change', (e) => {
-      currentDiscipline = e.target.value || 'Курсинг борзых';
-      updateFilterCounters();
-      applyAndRender();
-    });
-  }
-
+  if (discSelect) discSelect.addEventListener('change', (e) => { currentDiscipline = e.target.value || 'Курсинг борзых'; updateFilterCounters(); applyAndRender(); });
   const statusSelect = document.getElementById('comp-status-select');
-  if (statusSelect) {
-    statusSelect.addEventListener('change', (e) => {
-      currentFilter = e.target.value || 'all';
-      applyAndRender();
-    });
-  }
-
+  if (statusSelect) statusSelect.addEventListener('change', (e) => { currentFilter = e.target.value || 'all'; applyAndRender(); });
   const rkfSourceLink = document.getElementById('link-rkf-source');
-  if (rkfSourceLink) {
-    rkfSourceLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      chrome.tabs.create({ url: RKF_OFFICIAL_ARTICLE_URL });
-    });
-  }
+  if (rkfSourceLink) rkfSourceLink.addEventListener('click', (e) => { e.preventDefault(); chrome.tabs.create({ url: RKF_OFFICIAL_ARTICLE_URL }); });
 }
 
 export async function switchYear(year) {
   activeYear = year;
   allEvents = [];
+  lastNetworkSyncAt = 0;
   await loadAndRenderYear(year, false);
 }
 
 export async function refreshCompetitions() {
-  await loadAndRenderYear(activeYear, true);
-  if (showToastCallback) showToastCallback('Календарь соревнований обновлен');
+  const res = await loadAndRenderYear(activeYear, true);
+  if (showToastCallback) {
+    showToastCallback(res.ok ? 'Календарь соревнований обновлен' : 'Не удалось обновить с сервера — показана копия', res.ok ? 2000 : 3000);
+  }
+  return res;
+}
+
+export async function revalidateCompetitionsIfStale(maxAgeMs = 5 * 60 * 1000) {
+  if (Date.now() - lastNetworkSyncAt >= maxAgeMs) {
+    await loadAndRenderYear(activeYear, false);
+  }
 }
 
 async function loadAndRenderYear(year, forceNetwork = false) {
   const cacheKey = 'cached_calendar_' + year;
   const timeKey = 'cached_calendar_time_' + year;
-
-  // 1. Fast local cache / bundled JSON load (0ms instantaneous render)
   if (!forceNetwork && allEvents.length === 0) {
-    const stored = await chrome.storage.local.get([cacheKey]);
-    const cached = stored[cacheKey];
-    if (isValidTrackerPayload(cached)) {
-      allEvents = cached;
-      updateDisciplineCounters();
-      updateFilterCounters();
-      applyAndRender();
-    } else if (year === 2026) {
+    const stored = await chrome.storage.local.get([cacheKey, timeKey]);
+    const cached = isValidTrackerPayload(stored[cacheKey]) ? stored[cacheKey] : null;
+    if (year === 2026) {
       const bundled = await loadBundled2026();
-      if (bundled.length > 0) {
-        allEvents = bundled;
+      const useBundled = bundled.length > 0 && (!cached || getSnapshotTimestamp(bundled) > getSnapshotTimestamp(cached));
+      const picked = useBundled ? bundled : cached;
+      if (picked) {
+        allEvents = picked;
+        renderUpdatedAt(useBundled ? getSnapshotTimestamp(bundled) : (stored[timeKey] || getSnapshotTimestamp(cached)));
         updateDisciplineCounters();
         updateFilterCounters();
         applyAndRender();
-        chrome.storage.local.set({ [cacheKey]: bundled, [timeKey]: Date.now() });
+        if (useBundled) chrome.storage.local.set({ [cacheKey]: bundled, [timeKey]: Date.now() });
       }
+    } else if (cached) {
+      allEvents = cached;
+      renderUpdatedAt(stored[timeKey] || getSnapshotTimestamp(cached));
+      updateDisciplineCounters();
+      updateFilterCounters();
+      applyAndRender();
     }
   }
-
-  // If still empty (e.g. first load), show loading placeholder
   if (allEvents.length === 0) {
     const container = document.getElementById('comp-list');
     if (container) container.innerHTML = '<div class="comp-loading">Загрузка календаря соревнований...</div>';
   }
-
-  // 2. Network revalidation (with fast timeout)
-  const fresh = await fetchNetworkEvents(year, allEvents);
-  if (Array.isArray(fresh) && fresh.length > 0) {
-    allEvents = fresh;
+  const net = await fetchNetworkEvents(year, { forceNetwork, fallbackEvents: allEvents });
+  if (net.ok && Array.isArray(net.events) && net.events.length > 0) {
+    allEvents = net.events;
+    lastNetworkSyncAt = Date.now();
+    renderUpdatedAt(net.updatedAt || lastNetworkSyncAt);
     updateDisciplineCounters();
     updateFilterCounters();
     applyAndRender();
-    await chrome.storage.local.set({ [cacheKey]: fresh, [timeKey]: Date.now() });
+    await chrome.storage.local.set({ [cacheKey]: net.events, [timeKey]: lastNetworkSyncAt });
+    return { ok: true, source: net.source };
   }
+  return { ok: false, source: null };
 }
 
 function updateDisciplineCounters() {
@@ -193,19 +204,6 @@ function updateFilterCounters() {
     else if (opt.value === 'delayed') opt.textContent = `Задержано (${delayed})`;
     else if (opt.value === 'tracked') opt.textContent = `Отслеживаемые (${tracked})`;
   }
-  updateTrackedBadge();
-}
-
-function updateTrackedBadge() {
-  const badge = document.getElementById('tab-competitions-count');
-  if (badge) {
-    if (trackedIds.size > 0) {
-      badge.textContent = String(trackedIds.size);
-      badge.style.display = 'inline-block';
-    } else {
-      badge.style.display = 'none';
-    }
-  }
 }
 
 function applyAndRender() {
@@ -225,15 +223,8 @@ function applyAndRender() {
 
     if (searchQuery) {
       const haystack = [
-        ev.title,
-        ev.rank,
-        ev.discipline,
-        ev.location,
-        ev.club,
-        ev.reglament,
-        ev.summary,
-        ev.judges,
-        ev.notes
+        ev.title, ev.rank, ev.competition_kind, ev.discipline, ev.location,
+        ev.club, ev.host_club, ev.reglament, ev.rules_file, ev.summary, ev.judges, ev.notes
       ].filter(Boolean).join(' ').toLowerCase();
 
       if (!haystack.includes(searchQuery)) return false;
@@ -252,8 +243,7 @@ function applyAndRender() {
   renderCompetitionsList(container, filtered, trackedIds, handleToggleTrack, handleExportIcs);
 }
 
-function handleExportIcs(eventId) {
-  const ev = allEvents.find((item) => String(item.id) === String(eventId));
+function handleExportIcs(ev) {
   if (!ev) return;
   const ok = downloadCompetitionIcs(ev);
   if (showToastCallback) {
@@ -261,23 +251,27 @@ function handleExportIcs(eventId) {
   }
 }
 
-async function handleToggleTrack(eventId, btn) {
-  const isNowTracked = !trackedIds.has(String(eventId));
+async function handleToggleTrack(eventId) {
+  const key = String(eventId);
+  const isNowTracked = !trackedIds.has(key);
   if (isNowTracked) {
-    trackedIds.add(String(eventId));
-    btn.classList.add('active');
-    btn.title = 'Отслеживается (нажмите для отмены)';
+    trackedIds.add(key);
     if (showToastCallback) showToastCallback('Мероприятие добавлено в мониторинг');
   } else {
-    trackedIds.delete(String(eventId));
-    btn.classList.remove('active');
-    btn.title = 'Отслеживать состязание';
+    trackedIds.delete(key);
     if (showToastCallback) showToastCallback('Мероприятие удалено из мониторинга');
   }
-
-  await chrome.storage.local.set({ tracked_competitions: Array.from(trackedIds) });
+  document.querySelectorAll('.btn-track').forEach((el) => {
+    if (el.getAttribute('data-event-id') === key) {
+      el.classList.toggle('active', isNowTracked);
+      el.title = isNowTracked ? 'Отслеживается (нажмите для отмены)' : 'Отслеживать состязание';
+    }
+  });
+  const nextArr = Array.from(trackedIds);
+  await chrome.storage.local.set({ tracked_competitions: nextArr, cs_sync_updated_at: Date.now() });
+  chrome.storage.local.get(['rkfToken', 'rkf_received_docs']).then((st) => {
+    if (st.rkfToken) pushCloudSyncState(st.rkfToken, Object.keys(st.rkf_received_docs || {}), nextArr).catch(() => {});
+  }).catch(() => {});
   updateFilterCounters();
-  if (currentFilter === 'tracked') {
-    applyAndRender();
-  }
+  if (currentFilter === 'tracked') applyAndRender();
 }

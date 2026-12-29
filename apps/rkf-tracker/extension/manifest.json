@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Coursing-Stats — Заявки РКФ",
-  "version": "1.2.2",
-  "description": "Неофициальный трекер статусов заявок rkf.online и графика состязаний РКФ от Coursing-Stats",
+  "name": "Заявки РКФ Онлайн — трекер | Coursing-Stats",
+  "version": "1.2.3",
+  "description": "Трекер статусов заявок и дипломов на rkf.online (РКФ Онлайн) и графика состязаний от Coursing-Stats. Не связан с СОКО РКФ.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -25,7 +25,8 @@
     "notifications"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "host_permissions": [
     "https://rkf.online/*",
