@@ -11,6 +11,12 @@ import { checkIpRateLimit, constantTimeEqual } from './worker-utils.js';
 
 let cachedBot: ReturnType<typeof createBot> | null = null;
 
+const PUBLIC_COMPETITIONS_CORS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept',
+};
+
 function buildCorsHeaders(request: Request, env: Env): Record<string, string> {
   const origin = request.headers.get('Origin') || '';
   const extraOrigins = (env.ALLOWED_EXTENSION_ORIGINS || '')
@@ -48,12 +54,36 @@ export default {
     const corsHeaders = buildCorsHeaders(request, env);
 
     if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: corsHeaders });
+      const preflightHeaders =
+        url.pathname === '/api/competitions' ? PUBLIC_COMPETITIONS_CORS : corsHeaders;
+      return new Response(null, { headers: preflightHeaders });
     }
 
     // Public privacy policy (Chrome Web Store requirement) — must return 200 without JS
     if (url.pathname === '/privacy' || url.pathname === '/privacy/') {
       return privacyPageResponse();
+    }
+
+    if (url.pathname === '/api/competitions' && request.method === 'GET') {
+      const data = await getLiveCompetitions(env.KV_STORAGE);
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          season: '2026',
+          updatedAt: data.updatedAt,
+          source: data.source,
+          count: data.events.length,
+          events: data.events,
+        }),
+        {
+          status: 200,
+          headers: {
+            ...PUBLIC_COMPETITIONS_CORS,
+            'content-type': 'application/json',
+            'cache-control': 'public, max-age=300',
+          },
+        },
+      );
     }
 
     if (!token) {
@@ -90,28 +120,6 @@ export default {
 
     if (url.pathname === '/api/sync' && (request.method === 'GET' || request.method === 'PUT')) {
       return handleSyncState(request, env, corsHeaders);
-    }
-
-    if (url.pathname === '/api/competitions' && request.method === 'GET') {
-      const data = await getLiveCompetitions(env.KV_STORAGE);
-      return new Response(
-        JSON.stringify({
-          ok: true,
-          season: '2026',
-          updatedAt: data.updatedAt,
-          source: data.source,
-          count: data.events.length,
-          events: data.events,
-        }),
-        {
-          status: 200,
-          headers: {
-            ...corsHeaders,
-            'content-type': 'application/json',
-            'cache-control': 'public, max-age=300',
-          },
-        },
-      );
     }
 
     if (url.pathname === '/health') {
