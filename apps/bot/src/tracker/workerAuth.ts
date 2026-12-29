@@ -3,7 +3,7 @@ import type { KVNamespace as BotKVNamespace } from '../handlers/context';
 import { getTrackerUser, saveTrackerUser, createDefaultTrackerUser } from './storage';
 import { fetchRkfApplications, validateRkfToken } from './rkfApi';
 import { decryptTrackerSecret, encryptTrackerSecret } from './crypto';
-import { getTrackerCompetitions } from './competitions';
+import { getLiveTrackerCompetitions } from './competitions';
 
 const ALLOWED_CORS_ORIGINS = new Set([
   'https://coursing-stats.ru',
@@ -67,15 +67,24 @@ export async function resolveEncryptedTicket(
   ticketId: string,
   encSecret?: string,
 ): Promise<string | undefined> {
-  const raw = await kv.get(`trk:ticket:${ticketId}`);
-  if (!raw) return undefined;
-  await kv.delete(`trk:ticket:${ticketId}`);
-  try {
-    const parsed = JSON.parse(raw) as { token?: string };
-    return parsed.token ? await decryptTrackerSecret(parsed.token, encSecret) : undefined;
-  } catch {
-    return undefined;
+  const cleanId = ticketId.replace(/^tk_/, '');
+  const raw = await kv.get(`trk:ticket:${cleanId}`);
+  if (raw) {
+    await kv.delete(`trk:ticket:${cleanId}`);
+    try {
+      const parsed = JSON.parse(raw) as { token?: string };
+      return parsed.token ? await decryptTrackerSecret(parsed.token, encSecret) : undefined;
+    } catch {
+      return undefined;
+    }
   }
+  const pairKey = `pair:ticket:tk_${cleanId}`;
+  const pairRaw = await kv.get(pairKey);
+  if (pairRaw) {
+    await kv.delete(pairKey);
+    return await decryptTrackerSecret(pairRaw, encSecret);
+  }
+  return undefined;
 }
 
 const authRateBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -120,7 +129,8 @@ export async function handleTrackerHttpRequest(request: Request, env: TrackerWor
   const kv = env.TRACKER_KV || env.CACHE;
 
   if (url.pathname === '/api/competitions' && request.method === 'GET') {
-    return new Response(JSON.stringify({ ok: true, count: getTrackerCompetitions().length, events: getTrackerCompetitions() }), { headers: cors });
+    const events = await getLiveTrackerCompetitions(kv);
+    return new Response(JSON.stringify({ ok: true, count: events.length, events }), { headers: cors });
   }
 
   if (url.pathname === '/api/auth/ticket' && request.method === 'POST') {
@@ -159,13 +169,19 @@ export async function handleTrackerHttpRequest(request: Request, env: TrackerWor
       if (!body.email || !body.password) {
         return new Response(JSON.stringify({ ok: false, error: 'Email and password required' }), { status: 400, headers: cors });
       }
-      const res = await fetch('https://rkf.online/api/auth/login', {
+      const res = await fetch('https://rkf.online/api/Authentication', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email: body.email, password: body.password }),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Origin: 'https://rkf.online',
+          Referer: 'https://rkf.online/login',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        },
+        body: JSON.stringify({ email: body.email.trim(), password: body.password, is_remember_me: true }),
       });
       const json = (await res.json().catch(() => ({}))) as any;
-      const token = json?.token || json?.access_token || json?.result?.token;
+      const token = json?.result?.apikey || json?.apikey || json?.token || json?.access_token || json?.result?.token;
       if (!res.ok || !token) {
         return new Response(JSON.stringify({ ok: false, error: 'Неверный логин или пароль rkf.online' }), { status: 401, headers: cors });
       }

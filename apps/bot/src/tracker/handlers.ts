@@ -8,9 +8,11 @@ import {
   buildTrackerSubscriptionsText,
   filterTrackerCompetitions,
   findTrackerCompetitionById,
+  getLiveTrackerCompetitions,
   getTrackerDisciplineCounts,
   STATUS_RUSSIAN,
 } from './competitions';
+import { escapeHtml } from '../handlers/utils/helpers';
 import {
   getTrackerAppsKeyboard,
   getTrackerAuthKeyboard,
@@ -63,18 +65,32 @@ async function syncTokenToUser(
   };
 }
 
-export function createTracker(cache?: KVNamespace, encSecret?: string): Composer<any> {
+export function extractTicketId(arg: string): string | null {
+  const m = String(arg || '').trim().match(/^(?:bind_tk_|bind_|tk_|ext_)([a-zA-Z0-9_-]+)$/);
+  return m ? m[1] : null;
+}
+
+export function createTracker(
+  trackerKv?: KVNamespace,
+  encSecret?: string,
+  uiCache?: KVNamespace,
+): Composer<any> {
   const trk = new Composer<any>();
+  const cache = trackerKv;
+  const viewCache = uiCache || trackerKv;
 
   async function renderHub(ctx: any) {
     const uid = ctx.from?.id;
     if (!uid) return;
-    const user = await getTrackerUser(cache, uid, encSecret);
+    const [user, liveEvents] = await Promise.all([
+      getTrackerUser(cache, uid, encSecret),
+      getLiveTrackerCompetitions(cache),
+    ]);
     await safeEditOrReply(
       ctx,
-      buildTrackerHubText(user),
+      buildTrackerHubText(user, liveEvents.length),
       { parse_mode: 'HTML', reply_markup: getTrackerMainKeyboard(Boolean(user?.rkfToken), TRACKER_WEBAPP_URL) },
-      cache,
+      viewCache,
     );
   }
 
@@ -88,7 +104,7 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
         ctx,
         getAuthPromptMessage(),
         { parse_mode: 'HTML', reply_markup: getTrackerAuthKeyboard(TRACKER_WEBAPP_URL) },
-        cache,
+        viewCache,
       );
       return;
     }
@@ -102,7 +118,7 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
           ctx,
           empty,
           { parse_mode: 'HTML', reply_markup: getTrackerMainKeyboard(true, TRACKER_WEBAPP_URL) },
-          cache,
+          viewCache,
         );
         return;
       }
@@ -111,20 +127,20 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
       const safePage = Math.min(Math.max(0, page), totalPages - 1);
       const slice = apps.slice(safePage * APPS_PAGE_SIZE, (safePage + 1) * APPS_PAGE_SIZE);
 
-      let text = `📋 <b>Заявки rkf.online (${apps.length})</b> · стр. ${safePage + 1}/${totalPages}\n\n`;
+      let text = `<b>Заявки rkf.online (${apps.length})</b> · стр. ${safePage + 1}/${totalPages}\n\n`;
       slice.forEach((app, i) => {
         const idx = safePage * APPS_PAGE_SIZE + i + 1;
-        const badge = app.statusGroup === 'ready' ? '🏆 ГОТОВО' : app.statusGroup === 'rejected' ? 'ОТКЛОНЕНО' : 'В обработке';
-        const dog = app.dogName ? ` · ${app.dogName}` : '';
+        const badge = app.statusGroup === 'ready' ? 'ГОТОВО' : app.statusGroup === 'rejected' ? 'ОТКЛОНЕНО' : 'В обработке';
+        const dog = app.dogName ? ` · ${escapeHtml(app.dogName)}` : '';
         const rec = app.isReceived ? ' (Забрали)' : '';
-        text += `${idx}. <b>${badge}</b>${rec}\n   ${app.documentName}${dog}\n   № ${app.barcode} · ${app.currentStatus}\n\n`;
+        text += `${idx}. <b>${badge}</b>${rec}\n   ${escapeHtml(app.documentName)}${dog}\n   № ${escapeHtml(app.barcode)} · ${escapeHtml(app.currentStatus)}\n\n`;
       });
 
       await safeEditOrReply(
         ctx,
         text,
         { parse_mode: 'HTML', reply_markup: getTrackerAppsKeyboard(slice, safePage, totalPages, onlyReady, TRACKER_WEBAPP_URL) },
-        cache,
+        viewCache,
       );
     } catch (err: any) {
       const msg =
@@ -135,45 +151,48 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
         ctx,
         msg,
         { parse_mode: 'HTML', reply_markup: getTrackerAuthKeyboard(TRACKER_WEBAPP_URL) },
-        cache,
+        viewCache,
       );
     }
   }
 
   async function renderCompsPage(ctx: any, disc: string, page: number) {
     const uid = ctx.from?.id;
-    const user = uid ? await getTrackerUser(cache, uid, encSecret) : null;
+    const [user, liveEvents] = await Promise.all([
+      uid ? getTrackerUser(cache, uid, encSecret) : Promise.resolve(null),
+      getLiveTrackerCompetitions(cache),
+    ]);
     const subIds = new Set<string>((user?.competitions || []).map((c: any) => c.id));
-    const events = filterTrackerCompetitions(disc);
+    const events = filterTrackerCompetitions(disc, liveEvents);
     const totalPages = Math.max(1, Math.ceil(events.length / COMP_PAGE_SIZE));
     const safePage = Math.min(Math.max(0, page), totalPages - 1);
     const slice = events.slice(safePage * COMP_PAGE_SIZE, (safePage + 1) * COMP_PAGE_SIZE);
 
-    let text = `📅 <b>График РКФ 2026 (${events.length})</b> · стр. ${safePage + 1}/${totalPages}\n\n`;
+    let text = `<b>График РКФ 2026 (${events.length})</b> · стр. ${safePage + 1}/${totalPages}\n\n`;
     slice.forEach((ev, i) => {
       const st = STATUS_RUSSIAN[ev.status] || ev.status;
-      const mark = subIds.has(ev.id) ? ' ⭐' : '';
-      text += `${i + 1}. <b>${ev.dateRaw}</b> · ${ev.location}${mark}\n   ${ev.discipline} (${ev.rank}) · ${st}\n\n`;
+      const mark = subIds.has(ev.id) ? ' *' : '';
+      text += `${i + 1}. <b>${escapeHtml(ev.dateRaw)}</b> · ${escapeHtml(ev.location)}${mark}\n   ${escapeHtml(ev.discipline)} (${escapeHtml(ev.rank)}) · ${escapeHtml(st)}\n\n`;
     });
 
     await safeEditOrReply(
       ctx,
       text,
       { parse_mode: 'HTML', reply_markup: getTrackerCompsPageKeyboard(slice, disc, safePage, totalPages, subIds) },
-      cache,
+      viewCache,
     );
   }
 
   trk.command('start', async (ctx, next) => {
     const arg = (ctx.message?.text || '').replace('/start', '').trim();
-    if (!arg || (!arg.startsWith('tk_') && !arg.startsWith('bind_') && !arg.startsWith('ext_'))) {
+    const ticketId = extractTicketId(arg);
+    if (!ticketId) {
       return next();
     }
     const uid = ctx.from?.id;
     const chatId = ctx.chat?.id;
     if (!uid || !chatId || !cache) return;
 
-    const ticketId = arg.replace(/^(tk_|bind_|ext_)/, '');
     const token = await resolveEncryptedTicket(cache, ticketId, encSecret);
     if (!token) {
       await ctx.reply('Ссылка привязки устарела или уже использована. Создайте новую в веб-кабинете.');
@@ -216,7 +235,7 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
       ctx,
       getAuthPromptMessage(),
       { parse_mode: 'HTML', reply_markup: getTrackerAuthKeyboard(TRACKER_WEBAPP_URL) },
-      cache,
+      viewCache,
     );
   });
 
@@ -246,14 +265,14 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
   trk.callbackQuery('trk_apps', async (ctx) => renderApps(ctx, false, 0));
   trk.callbackQuery('trk_ready', async (ctx) => renderApps(ctx, true, 0));
   trk.callbackQuery('trk_auth', async (ctx) => {
-    await safeEditOrReply(ctx, getAuthPromptMessage(), { parse_mode: 'HTML', reply_markup: getTrackerAuthKeyboard(TRACKER_WEBAPP_URL) }, cache);
+    await safeEditOrReply(ctx, getAuthPromptMessage(), { parse_mode: 'HTML', reply_markup: getTrackerAuthKeyboard(TRACKER_WEBAPP_URL) }, viewCache);
   });
   trk.callbackQuery('trk_auth_ext', async (ctx) => {
     await safeEditOrReply(
       ctx,
       'Откройте rkf.online в браузере или программе для Windows и нажмите «Подключить Telegram». Токен привяжется в 1 клик без пароля.',
       { parse_mode: 'HTML', reply_markup: getTrackerAuthKeyboard(TRACKER_WEBAPP_URL) },
-      cache,
+      viewCache,
     );
   });
   trk.callbackQuery('trk_auth_bm', async (ctx) => {
@@ -261,7 +280,7 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
       ctx,
       `Скопируйте код в адрес закладки браузера и нажмите её на странице rkf.online:\n\n<code>${BOOKMARKLET_SNIPPET}</code>`,
       { parse_mode: 'HTML', reply_markup: getTrackerAuthKeyboard(TRACKER_WEBAPP_URL) },
-      cache,
+      viewCache,
     );
   });
   trk.callbackQuery('trk_logout', async (ctx) => {
@@ -290,12 +309,13 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
     await renderApps(ctx, mode === 'ready', parseInt(pStr, 10) || 0);
   });
   trk.callbackQuery('trk_comps', async (ctx) => {
-    const counts = getTrackerDisciplineCounts();
+    const liveEvents = await getLiveTrackerCompetitions(cache);
+    const counts = getTrackerDisciplineCounts(liveEvents);
     await safeEditOrReply(
       ctx,
-      `📅 <b>График состязаний РКФ 2026</b>\n\nВсего: ${counts.total} · Утверждено: ${counts.approved} · На согласовании: ${counts.pending}`,
+      `<b>График состязаний РКФ 2026</b>\n\nВсего: ${counts.total} · Утверждено: ${counts.approved} · На согласовании: ${counts.pending}`,
       { parse_mode: 'HTML', reply_markup: getTrackerCompsMenuKeyboard() },
-      cache,
+      viewCache,
     );
   });
   trk.callbackQuery('trk_subs', async (ctx) => {
@@ -305,7 +325,7 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
       ctx,
       buildTrackerSubscriptionsText(user?.competitions || []),
       { parse_mode: 'HTML', reply_markup: getTrackerCompsMenuKeyboard() },
-      cache,
+      viewCache,
     );
   });
   trk.callbackQuery(/^trk_disc:([a-z]+)$/, async (ctx) => renderCompsPage(ctx, ctx.match![1], 0));
@@ -317,7 +337,8 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
     if (!uid || !chatId) return;
     const user = (await getTrackerUser(cache, uid, encSecret)) || createDefaultTrackerUser(uid, chatId);
     if (act === 'trk_sub') {
-      const ev = findTrackerCompetitionById(id);
+      const liveEvents = await getLiveTrackerCompetitions(cache);
+      const ev = findTrackerCompetitionById(id, liveEvents);
       if (ev && !user.competitions.some((c) => c.id === id)) {
         user.competitions.push({
           id: ev.id,
@@ -343,7 +364,7 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
     await cache.delete(`trk:rebind:${uid}`);
     const token = raw ? (JSON.parse(raw) as { token?: string }).token : undefined;
     if (!token) {
-      await safeEditOrReply(ctx, 'Срок подтверждения истек.', { reply_markup: getTrackerMainKeyboard(false, TRACKER_WEBAPP_URL) }, cache);
+      await safeEditOrReply(ctx, 'Срок подтверждения истек.', { reply_markup: getTrackerMainKeyboard(false, TRACKER_WEBAPP_URL) }, viewCache);
       return;
     }
     const res = await syncTokenToUser(cache, uid, chatId, token, encSecret);
@@ -351,7 +372,7 @@ export function createTracker(cache?: KVNamespace, encSecret?: string): Composer
       ctx,
       res.ok ? `Аккаунт обновлен. Заявок: ${res.count}.` : 'Не удалось проверить токен.',
       { parse_mode: 'HTML', reply_markup: getTrackerMainKeyboard(res.ok, TRACKER_WEBAPP_URL) },
-      cache,
+      viewCache,
     );
   });
   trk.callbackQuery('trk_rebind_no', renderHub);

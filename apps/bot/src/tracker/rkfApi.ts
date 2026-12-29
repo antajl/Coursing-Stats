@@ -1,17 +1,23 @@
 import type { ApplicationItem, StatusGroup } from './types';
 
 function cleanToken(token: string): string {
-  return String(token || '').replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
+  return String(token || '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/^Bearer\s+/i, '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .trim();
 }
 
 export function determineStatusGroup(status: string): StatusGroup {
   const s = (status || '').toLowerCase();
   if (
+    s.includes('изготовлен') ||
+    s.includes('выдан') ||
     s.includes('выдач') ||
-    s.includes('готов') ||
-    s.includes('передан') ||
-    s.includes('оформлен') ||
-    s.includes('выполнено')
+    s.includes('выполнен') ||
+    s.includes('готов')
   ) {
     return 'ready';
   }
@@ -21,23 +27,39 @@ export function determineStatusGroup(status: string): StatusGroup {
   return 'active';
 }
 
-async function fetchFeed(feedType: number, headers: Record<string, string>): Promise<any[]> {
-  try {
-    const res = await fetch(
-      `https://rkf.online/api/article/articles_feed?type_id=${feedType}&page=1&limit=50`,
-      { headers },
-    );
-    if (!res.ok) return [];
-    const data = (await res.json()) as { result?: any[] };
-    return Array.isArray(data?.result) ? data.result : [];
-  } catch {
-    return [];
+async function fetchFeed(filterType: number, headers: Record<string, string>): Promise<any[]> {
+  const all: any[] = [];
+  let page = 1;
+  let iterations = 0;
+  const MAX_ITERATIONS = 10;
+
+  while (iterations < MAX_ITERATIONS) {
+    iterations++;
+    try {
+      const url = `https://rkf.online/api/article/articles_feed?start_element=${page}&size=50&filter_type=${filterType}`;
+      const res = await fetch(url, { headers });
+      if (!res.ok) break;
+      const data = (await res.json()) as { result?: { articles?: any[]; articles_count?: number } | any[] };
+      const list = Array.isArray(data?.result)
+        ? data.result
+        : Array.isArray(data?.result?.articles)
+          ? data.result.articles
+          : [];
+      if (!list.length) break;
+      all.push(...list);
+      const total = !Array.isArray(data?.result) ? (data?.result?.articles_count || 0) : list.length;
+      if (all.length >= total) break;
+      page += list.length;
+    } catch {
+      break;
+    }
   }
+  return all;
 }
 
 export async function validateRkfToken(token: string): Promise<boolean> {
   const clean = cleanToken(token);
-  if (!clean) return false;
+  if (!clean || clean.length < 10) return false;
   try {
     const res = await fetch('https://rkf.online/api/article/articles_feed_counters', {
       headers: { authorization: `Bearer ${clean}`, accept: 'application/json' },
@@ -78,7 +100,7 @@ export async function fetchRkfApplications(
   const metaMap: Record<string, any> = {};
   for (const doc of (ownerDocsRes as any).result || []) {
     if (doc.barcode) {
-      metaMap[doc.barcode] = {
+      metaMap[String(doc.barcode)] = {
         dogName: doc.dog_name,
         documentName: doc.document_short_name,
         pedigreeNumber: doc.pedigree_number,
@@ -89,7 +111,7 @@ export async function fetchRkfApplications(
   }
   for (const doc of (healthDocsRes as any).result || []) {
     if (doc.barcode) {
-      metaMap[doc.barcode] = {
+      metaMap[String(doc.barcode)] = {
         dogName: doc.dog_name,
         documentName: doc.type_name || 'Проверка на дисплазию',
         pedigreeNumber: doc.pedigree_number,
@@ -117,14 +139,14 @@ export async function fetchRkfApplications(
         dogName: m.dogName || '',
         documentName: docName,
         pedigreeNumber: m.pedigreeNumber || '',
-        currentStatus: status || 'В обработке',
-        lastUpdated: item.create_date || new Date().toISOString(),
-        statusGroup: determineStatusGroup(status || 'В обработке'),
+        currentStatus: m.status || 'В обработке',
+        lastUpdated: m.date || item.create_date || new Date().toISOString(),
+        statusGroup: 'active',
         isReceived: receivedBarcodes.includes(barcode),
         history: [],
       };
     }
-    if (status) apps[barcode].history.push({ date: item.create_date, status });
+    if (status) apps[barcode].history.push({ date: item.create_date || '', status });
   }
 
   if (Object.keys(apps).length === 0) {
@@ -143,7 +165,36 @@ export async function fetchRkfApplications(
     }
   }
 
-  return Object.values(apps).sort(
-    (a, b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime(),
-  );
+  for (const app of Object.values(apps)) {
+    const seen = new Set<string>();
+    const cleanHist = [];
+    for (const h of app.history) {
+      const key = `${h.date}_${h.status}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        cleanHist.push(h);
+      }
+    }
+    cleanHist.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    app.history = cleanHist;
+    const metaFallback = metaMap[app.barcode] || {};
+    app.currentStatus = cleanHist[cleanHist.length - 1]?.status || metaFallback.status || 'В обработке';
+    app.lastUpdated = cleanHist[cleanHist.length - 1]?.date || metaFallback.date || new Date().toISOString();
+    app.statusGroup = determineStatusGroup(app.currentStatus);
+    app.isReceived = receivedBarcodes.includes(app.barcode);
+  }
+
+  const getWeight = (x: ApplicationItem): number => {
+    if (x.statusGroup === 'active') return 1;
+    if (x.statusGroup === 'ready' && !x.isReceived) return 2;
+    if (x.statusGroup === 'rejected') return 3;
+    return 4;
+  };
+
+  return Object.values(apps).sort((a, b) => {
+    const wa = getWeight(a);
+    const wb = getWeight(b);
+    if (wa !== wb) return wa - wb;
+    return new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime();
+  });
 }

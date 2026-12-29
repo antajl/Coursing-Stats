@@ -209,7 +209,7 @@ export default {
 
         await globalBot.init();
 
-        setupHandlers(globalBot, globalApi, env.CACHE, env.TOKEN_ENC_KEY);
+        setupHandlers(globalBot, globalApi, env.CACHE, env.TOKEN_ENC_KEY, env.TRACKER_KV || env.CACHE);
       }
 
       // Handle webhook

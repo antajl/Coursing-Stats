@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getDisplayName } from './helpers';
+import { escapeHtml, getDisplayName } from './helpers';
 import { Rating } from '../../types';
 
 describe('helpers', () => {
@@ -86,6 +86,13 @@ describe('helpers', () => {
         name: 'Dog'
       };
       expect(getDisplayName(rating)).toBe('Рекс');
+    });
+  });
+
+  describe('escapeHtml', () => {
+    it('escapes HTML special characters safely', () => {
+      expect(escapeHtml('A & B <script>"x"</script>')).toBe('A &amp; B &lt;script&gt;"x"&lt;/script&gt;');
+      expect(escapeHtml('')).toBe('');
     });
   });
 });

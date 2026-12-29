@@ -33,21 +33,3 @@ invocation_logs = true
 # Build configuration
 [build]
 command = "tsc"
-
-# Exclude backend and other unrelated files
-exclude = [
-  "backend/**",
-  "frontend/**",
-  "data/**",
-  "docs/**",
-  ".github/**",
-  ".windsurf/**",
-  ".agents/**",
-  ".claude/**",
-  ".devin/**",
-  "node_modules/**",
-  "*.md",
-  "*.lock",
-  "package-lock.json",
-  "yarn.lock"
-]

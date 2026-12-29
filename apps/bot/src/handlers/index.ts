@@ -20,12 +20,18 @@ import type { KVNamespace } from './context';
  * @param api - клиент API Coursing Stats
  * @param cache - опциональное KV хранилище для кэширования
  */
-export function setupHandlers(bot: Bot, api: CoursingStatsAPI, cache?: KVNamespace, encSecret?: string) {
+export function setupHandlers(
+  bot: Bot,
+  api: CoursingStatsAPI,
+  cache?: KVNamespace,
+  encSecret?: string,
+  trackerKv?: KVNamespace,
+) {
   // Setup middleware
   setupMiddleware(bot, cache);
 
   // Install all modules in order
-  bot.use(createTracker(cache, encSecret));
+  bot.use(createTracker(trackerKv || cache, encSecret, cache));
   bot.use(createCommands(api, cache));
   bot.use(createSearch(api, cache));
   bot.use(createRatings(api, cache));

@@ -133,7 +133,12 @@ export function setupNavigationCallbacks(composer: Composer<any>, api: CoursingS
 
   composer.hears(['📅 Календарь', 'Архив'], async (ctx) => {
     const currentYear = new Date().getFullYear();
-    const events = await api.getCalendar(currentYear.toString());
+    let targetYear = currentYear;
+    let events = await api.getCalendar(String(currentYear));
+    if (!events || events.length === 0) {
+      targetYear = currentYear - 1;
+      events = await api.getCalendar(String(targetYear));
+    }
     if (!events || events.length === 0) {
       await safeEditOrReply(ctx, 'Не удалось загрузить архив соревнований', {
         reply_markup: getNavigationButtons('main_menu', 'main_menu'),
@@ -144,7 +149,10 @@ export function setupNavigationCallbacks(composer: Composer<any>, api: CoursingS
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const upcomingEvents = sortEventsByDate(filterUpcomingEvents(events, today));
-    const calendarText = formatCalendarText(upcomingEvents, currentYear, 'all');
+    const displayEvents = upcomingEvents.length > 0
+      ? upcomingEvents
+      : [...events].sort((a, b) => new Date(b.date_start || b.date || '1970-01-01').getTime() - new Date(a.date_start || a.date || '1970-01-01').getTime());
+    const calendarText = formatCalendarText(displayEvents, targetYear, 'all');
     const { getCalendarKeyboard } = await import('../../keyboards');
     await safeEditOrReply(ctx, calendarText, {
       parse_mode: 'HTML',

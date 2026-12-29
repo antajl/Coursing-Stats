@@ -115,19 +115,22 @@ export function setupInlineQueryHandler(composer: Composer<any>, api: CoursingSt
       }
 
       const userId = ctx.from?.id.toString();
-      const results = (
-        await Promise.all(
-          dogs.map(async (dog) => {
-            const dogData = await api.getDogById(dog.id.toString());
-            if (!dogData) return null;
-            const [shows, isFavorite] = await Promise.all([
-              api.getShowSummaryForCompetitionDog(dogData.dog.id),
-              isDogFavorite(cache, userId, dogData.dog.id),
-            ]);
-            return buildInlineDogResult(dogData, { shows, isFavorite });
-          }),
-        )
-      ).filter((r): r is NonNullable<typeof r> => r != null);
+      const loaded = await Promise.all(
+        dogs.map(async (dog) => {
+          const dogData = await api.getDogById(dog.id.toString());
+          if (!dogData) return null;
+          const isFavorite = await isDogFavorite(cache, userId, dogData.dog.id);
+          return { dogData, isFavorite };
+        }),
+      );
+
+      // Load large (~3.8 MB) show dog-details shards sequentially to stay well under Worker 128 MB peak memory
+      const results = [];
+      for (const item of loaded) {
+        if (!item) continue;
+        const shows = await api.getShowSummaryForCompetitionDog(item.dogData.dog.id);
+        results.push(buildInlineDogResult(item.dogData, { shows, isFavorite: item.isFavorite }));
+      }
 
       if (results.length === 0) {
         await ctx.answerInlineQuery([], { cache_time: 0 });

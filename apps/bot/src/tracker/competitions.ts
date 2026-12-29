@@ -1,3 +1,4 @@
+import type { KVNamespace } from '../handlers/context';
 import competitionsData from './competitions-2026.json';
 import type { CompetitionSubscription } from './types';
 
@@ -23,17 +24,51 @@ export const STATUS_RUSSIAN: Record<string, string> = {
   CANCELLED: 'Отменено',
 };
 
+const CALENDAR_KV_KEY = 'calendar:2026:v1';
 const ALL_EVENTS = (Array.isArray(competitionsData) ? competitionsData : []) as TrackerCompetitionEvent[];
 
 export function getTrackerCompetitions(): TrackerCompetitionEvent[] {
   return ALL_EVENTS;
 }
 
-export function findTrackerCompetitionById(id: string): TrackerCompetitionEvent | undefined {
-  return ALL_EVENTS.find((e) => e.id === id);
+function is2026CalendarSnapshot(events: unknown): events is TrackerCompetitionEvent[] {
+  if (!Array.isArray(events) || events.length === 0) return false;
+  let y2026 = 0;
+  let other = 0;
+  for (const ev of events) {
+    const m = String((ev as TrackerCompetitionEvent)?.dateRaw || '').match(/\b(20\d{2})\b/);
+    if (!m) continue;
+    if (Number(m[1]) === 2026) y2026++;
+    else other++;
+  }
+  return y2026 > 0 && y2026 >= other;
 }
 
-export function getTrackerDisciplineCounts() {
+export async function getLiveTrackerCompetitions(kv?: KVNamespace): Promise<TrackerCompetitionEvent[]> {
+  if (kv) {
+    try {
+      const raw = await kv.get(CALENDAR_KV_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { events?: unknown };
+        if (is2026CalendarSnapshot(parsed?.events)) {
+          return parsed.events;
+        }
+      }
+    } catch {
+      // Fallback to static snapshot
+    }
+  }
+  return ALL_EVENTS;
+}
+
+export function findTrackerCompetitionById(
+  id: string,
+  events: TrackerCompetitionEvent[] = ALL_EVENTS,
+): TrackerCompetitionEvent | undefined {
+  return events.find((e) => e.id === id);
+}
+
+export function getTrackerDisciplineCounts(events: TrackerCompetitionEvent[] = ALL_EVENTS) {
   let coursing = 0;
   let racing = 0;
   let bzmp = 0;
@@ -41,7 +76,7 @@ export function getTrackerDisciplineCounts() {
   let pending = 0;
   let delayed = 0;
 
-  for (const ev of ALL_EVENTS) {
+  for (const ev of events) {
     const d = (ev.discipline || '').toLowerCase();
     if (d.includes('курсинг')) coursing++;
     else if (d.includes('приманк') || d.includes('бзмп')) bzmp++;
@@ -52,15 +87,18 @@ export function getTrackerDisciplineCounts() {
     else if (ev.status === 'PENDING') pending++;
   }
 
-  return { total: ALL_EVENTS.length, coursing, racing, bzmp, approved, pending, delayed };
+  return { total: events.length, coursing, racing, bzmp, approved, pending, delayed };
 }
 
-export function filterTrackerCompetitions(discKey: string): TrackerCompetitionEvent[] {
-  if (discKey === 'approved') return ALL_EVENTS.filter((e) => e.status === 'APPROVED');
-  if (discKey === 'coursing') return ALL_EVENTS.filter((e) => (e.discipline || '').toLowerCase().includes('курсинг'));
-  if (discKey === 'racing') return ALL_EVENTS.filter((e) => (e.discipline || '').toLowerCase().includes('бега борзых'));
-  if (discKey === 'bzmp') return ALL_EVENTS.filter((e) => (e.discipline || '').toLowerCase().includes('приманк'));
-  return ALL_EVENTS;
+export function filterTrackerCompetitions(
+  discKey: string,
+  events: TrackerCompetitionEvent[] = ALL_EVENTS,
+): TrackerCompetitionEvent[] {
+  if (discKey === 'approved') return events.filter((e) => e.status === 'APPROVED');
+  if (discKey === 'coursing') return events.filter((e) => (e.discipline || '').toLowerCase().includes('курсинг'));
+  if (discKey === 'racing') return events.filter((e) => (e.discipline || '').toLowerCase().includes('бега борзых'));
+  if (discKey === 'bzmp') return events.filter((e) => (e.discipline || '').toLowerCase().includes('приманк'));
+  return events;
 }
 
 export function buildTrackerSubscriptionsText(subs: CompetitionSubscription[]): string {

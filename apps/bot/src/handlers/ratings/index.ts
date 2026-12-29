@@ -3,8 +3,34 @@ import { CoursingStatsAPI } from '../../api';
 import { getRatingKeyboard, getNavigationButtons, getYearsMenu } from '../../keyboards';
 import { getDisplayName } from '../utils/helpers';
 import { validateYear } from '../utils/validators';
+import { safeEditOrReply } from '../utils/safeEditOrReply';
 import { Rating, RatingItem } from '../../types';
 import type { KVNamespace } from '../context';
+
+async function resolveLatestRatings(
+  api: CoursingStatsAPI,
+  discipline: string,
+  category: string,
+  limit: number,
+): Promise<{ list: Rating[]; year: string }> {
+  const currentYear = new Date().getFullYear();
+  for (const year of [currentYear, currentYear - 1]) {
+    const list = await api.getTopRatings(discipline, category, String(year), limit);
+    if (list.length > 0) return { list, year: String(year) };
+  }
+  return { list: [], year: String(currentYear) };
+}
+
+async function resolveLatestShows(
+  api: CoursingStatsAPI,
+): Promise<{ list: RatingItem[]; year: string }> {
+  const currentYear = new Date().getFullYear();
+  for (const year of [currentYear, currentYear - 1]) {
+    const list = await api.getShows(String(year));
+    if (list && list.length > 0) return { list, year: String(year) };
+  }
+  return { list: [], year: String(currentYear) };
+}
 
 function getRankBadge(index: number): string {
   if (index === 0) return '🥇';
@@ -104,49 +130,42 @@ function formatShowTitles(titles: unknown): string {
 export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
   const ratings = new Composer();
 
+  const reply = (ctx: any, text: string, opts: any = {}) => safeEditOrReply(ctx, text, opts, cache);
+
   // Ratings main menu
   ratings.callbackQuery('ratings', async (ctx) => {
-    await ctx.editMessageText('<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
+    await reply(ctx, '<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
 
-    const currentYear = new Date().getFullYear().toString();
-    let ratingList = await api.getTopRatings('coursing', 'placement', currentYear, 10);
+    let { list: ratingList, year } = await resolveLatestRatings(api, 'coursing', 'placement', 10);
 
     if (ratingList.length === 0) {
-      await ctx.editMessageText(
-        'Не удалось загрузить рейтинг',
-        { reply_markup: getNavigationButtons('main_menu', 'main_menu') }
-      );
+      await reply(ctx, 'Не удалось загрузить рейтинг', { reply_markup: getNavigationButtons('main_menu', 'main_menu') });
       return;
     }
 
     ratingList.sort((a, b) => (b.gold || 0) - (a.gold || 0));
     ratingList = ratingList.slice(0, 5);
 
-    await ctx.editMessageText(formatCoursingRatings(ratingList, 'placement', currentYear), {
+    await reply(ctx, formatCoursingRatings(ratingList, 'placement', year), {
       parse_mode: 'HTML',
-      reply_markup: getRatingKeyboard('coursing', 'placement', currentYear, '0')
+      reply_markup: getRatingKeyboard('coursing', 'placement', year, '0')
     });
   });
 
   // Discipline switchers
   ratings.callbackQuery(/^rating_(coursing|racing|shows)$/, async (ctx) => {
     const discipline = ctx.match![1];
-    await ctx.editMessageText('<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
-
-    const currentYear = new Date().getFullYear().toString();
+    await reply(ctx, '<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
 
     if (discipline === 'shows') {
-      const shows = await api.getShows(currentYear);
+      const { list: shows, year } = await resolveLatestShows(api);
 
       if (!shows || shows.length === 0) {
-        await ctx.editMessageText(
-          'Не удалось загрузить рейтинг выставок',
-          { reply_markup: getNavigationButtons('ratings', 'main_menu') }
-        );
+        await reply(ctx, 'Не удалось загрузить рейтинг выставок', { reply_markup: getNavigationButtons('ratings', 'main_menu') });
         return;
       }
 
-      let text = `<b>Топ-10 выставок (${currentYear})</b>\n\n`;
+      let text = `<b>Топ-10 выставок (${year})</b>\n\n`;
 
       shows.slice(0, 10).forEach((dog: RatingItem, index: number) => {
         const name = dog.name_lat || dog.name_ru || dog.name || 'N/A';
@@ -155,42 +174,36 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
         text += `${index + 1}. ${name}\n   Выставок: ${showCount} | Титулы: ${titleText}\n\n`;
       });
 
-      await ctx.editMessageText(text, {
+      await reply(ctx, text, {
         parse_mode: 'HTML',
-        reply_markup: getRatingKeyboard('shows', 'placement', currentYear, '0')
+        reply_markup: getRatingKeyboard('shows', 'placement', year, '0')
       });
     } else if (discipline === 'racing') {
-      let ratingList = await api.getTopRatings('racing', 'placement', currentYear, 10);
+      let { list: ratingList, year } = await resolveLatestRatings(api, 'racing', 'placement', 10);
       if (ratingList.length === 0) {
-        await ctx.editMessageText(
-          'Не удалось загрузить рейтинг бегов',
-          { reply_markup: getNavigationButtons('ratings', 'main_menu') }
-        );
+        await reply(ctx, 'Не удалось загрузить рейтинг бегов', { reply_markup: getNavigationButtons('ratings', 'main_menu') });
         return;
       }
       ratingList.sort((a, b) => (b.best_speed || 0) - (a.best_speed || 0));
       ratingList = ratingList.slice(0, 5);
-      await ctx.editMessageText(formatRacingRatings(ratingList, currentYear), {
+      await reply(ctx, formatRacingRatings(ratingList, year), {
         parse_mode: 'HTML',
-        reply_markup: getRatingKeyboard('racing', 'placement', currentYear, '0')
+        reply_markup: getRatingKeyboard('racing', 'placement', year, '0')
       });
     } else {
-      let ratingList = await api.getTopRatings('coursing', 'placement', currentYear, 10);
+      let { list: ratingList, year } = await resolveLatestRatings(api, 'coursing', 'placement', 10);
 
       if (ratingList.length === 0) {
-        await ctx.editMessageText(
-          'Не удалось загрузить рейтинг',
-          { reply_markup: getNavigationButtons('ratings', 'main_menu') }
-        );
+        await reply(ctx, 'Не удалось загрузить рейтинг', { reply_markup: getNavigationButtons('ratings', 'main_menu') });
         return;
       }
 
       ratingList.sort((a, b) => (b.gold || 0) - (a.gold || 0));
       ratingList = ratingList.slice(0, 5);
 
-      await ctx.editMessageText(formatCoursingRatings(ratingList, 'placement', currentYear), {
+      await reply(ctx, formatCoursingRatings(ratingList, 'placement', year), {
         parse_mode: 'HTML',
-        reply_markup: getRatingKeyboard('coursing', 'placement', currentYear, '0')
+        reply_markup: getRatingKeyboard('coursing', 'placement', year, '0')
       });
     }
   });
@@ -200,7 +213,7 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     const discipline = ctx.match![1];
     const category = ctx.match![2];
     const categoryTitle = category === 'score' ? 'По очкам' : category === 'elo' ? 'Elo-рейтинг' : 'По местам';
-    await ctx.editMessageText(
+    await reply(ctx, 
       `<b>Рейтинги - ${categoryTitle}</b>\n\nВыберите год:`,
       { parse_mode: 'HTML', reply_markup: getYearsMenu(`rating_${discipline}_${category}`) }
     );
@@ -212,14 +225,14 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     const title = discipline === 'racing'
       ? 'Рейтинги - Бега борзых (скорость)'
       : `Рейтинги - ${category === 'score' ? 'По очкам' : category === 'elo' ? 'Elo-рейтинг' : 'По местам'}`;
-    await ctx.editMessageText(
+    await reply(ctx, 
       `<b>${title}</b>\n\nВыберите год:`,
       { parse_mode: 'HTML', reply_markup: getYearsMenu(`rating_${discipline}_${category}`, true) }
     );
   });
 
   ratings.callbackQuery(/^rating_shows_years$/, async (ctx) => {
-    await ctx.editMessageText(
+    await reply(ctx, 
       '<b>Рейтинги выставок</b>\n\nВыберите год:',
       { parse_mode: 'HTML', reply_markup: getYearsMenu('rating_shows') }
     );
@@ -229,20 +242,20 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     const year = ctx.match![1];
 
     if (!validateYear(year)) {
-      await ctx.editMessageText(
+      await reply(ctx, 
         'Неверный год.\n\nВыберите год из доступных вариантов.',
         { reply_markup: getNavigationButtons('ratings', 'main_menu') }
       );
       return;
     }
 
-    await ctx.editMessageText('<b>Загрузка выставок...</b>', { parse_mode: 'HTML' });
+    await reply(ctx, '<b>Загрузка выставок...</b>', { parse_mode: 'HTML' });
 
     try {
       const shows = await api.getShows(year);
 
       if (!shows || shows.length === 0) {
-        await ctx.editMessageText(
+        await reply(ctx, 
           `Не удалось загрузить данные по выставкам за ${year} год`,
           { reply_markup: getNavigationButtons('ratings', 'main_menu') }
         );
@@ -258,12 +271,12 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
         text += `${index + 1}. ${name}\n   Выставок: ${showCount} | Титулы: ${titleText}\n\n`;
       });
 
-      await ctx.editMessageText(text, {
+      await reply(ctx, text, {
         parse_mode: 'HTML',
         reply_markup: getRatingKeyboard('shows', 'placement', year, '0')
       });
     } catch (error) {
-      await ctx.editMessageText(
+      await reply(ctx, 
         'Произошла ошибка при загрузке выставок',
         { reply_markup: getNavigationButtons('ratings', 'main_menu') }
       );
@@ -276,19 +289,19 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     const year = ctx.match![3];
 
     if (!validateYear(year)) {
-      await ctx.editMessageText(
+      await reply(ctx, 
         'Неверный год.\n\nВыберите год из доступных вариантов.',
         { reply_markup: getNavigationButtons('ratings', 'main_menu') }
       );
       return;
     }
 
-    await ctx.editMessageText('<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
+    await reply(ctx, '<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
 
     let ratingList = await api.getTopRatings(discipline, category, year, 10);
 
     if (ratingList.length === 0) {
-      await ctx.editMessageText(
+      await reply(ctx, 
         'Не удалось загрузить рейтинг',
         { reply_markup: getNavigationButtons('ratings', 'main_menu') }
       );
@@ -298,7 +311,7 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     if (discipline === 'racing') {
       ratingList.sort((a, b) => (b.best_speed || 0) - (a.best_speed || 0));
       ratingList = ratingList.slice(0, 5);
-      await ctx.editMessageText(formatRacingRatings(ratingList, year), {
+      await reply(ctx, formatRacingRatings(ratingList, year), {
         parse_mode: 'HTML',
         reply_markup: getRatingKeyboard('racing', 'placement', year, '0')
       });
@@ -314,7 +327,7 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     }
     ratingList = ratingList.slice(0, 5);
 
-    await ctx.editMessageText(formatCoursingRatings(ratingList, category, year), {
+    await reply(ctx, formatCoursingRatings(ratingList, category, year), {
       parse_mode: 'HTML',
       reply_markup: getRatingKeyboard(discipline, category, year, '0')
     });
@@ -324,12 +337,12 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     const discipline = ctx.match![1];
     const category = ctx.match![2];
 
-    await ctx.editMessageText('<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
+    await reply(ctx, '<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
 
     let ratingList = await api.getTopRatings(discipline, category, 'all', 10);
 
     if (ratingList.length === 0) {
-      await ctx.editMessageText(
+      await reply(ctx, 
         'Не удалось загрузить рейтинг',
         { reply_markup: getNavigationButtons('ratings', 'main_menu') }
       );
@@ -339,7 +352,7 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     if (discipline === 'racing') {
       ratingList.sort((a, b) => (b.best_speed || 0) - (a.best_speed || 0));
       ratingList = ratingList.slice(0, 5);
-      await ctx.editMessageText(formatRacingRatings(ratingList, 'Все года'), {
+      await reply(ctx, formatRacingRatings(ratingList, 'Все года'), {
         parse_mode: 'HTML',
         reply_markup: getRatingKeyboard('racing', 'placement', 'all', '0')
       });
@@ -355,7 +368,7 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     }
     ratingList = ratingList.slice(0, 5);
 
-    await ctx.editMessageText(formatCoursingRatings(ratingList, category, 'Все года'), {
+    await reply(ctx, formatCoursingRatings(ratingList, category, 'Все года'), {
       parse_mode: 'HTML',
       reply_markup: getRatingKeyboard(discipline, category, 'all', '0')
     });
@@ -369,12 +382,12 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     const offset = ctx.match![4];
     const offsetNum = parseInt(offset, 10);
 
-    await ctx.editMessageText('<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
+    await reply(ctx, '<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
 
     let ratingList = await api.getTopRatings(discipline, category, year, 10 + offsetNum);
 
     if (ratingList.length === 0) {
-      await ctx.editMessageText(
+      await reply(ctx, 
         'Не удалось загрузить рейтинг',
         { reply_markup: getNavigationButtons('ratings', 'main_menu') }
       );
@@ -384,7 +397,7 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     if (discipline === 'racing') {
       ratingList.sort((a, b) => (b.best_speed || 0) - (a.best_speed || 0));
       ratingList = ratingList.slice(offsetNum, offsetNum + 5);
-      await ctx.editMessageText(formatRacingRatings(ratingList, year), {
+      await reply(ctx, formatRacingRatings(ratingList, year), {
         parse_mode: 'HTML',
         reply_markup: getRatingKeyboard('racing', 'placement', year, offset)
       });
@@ -400,7 +413,7 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     }
     ratingList = ratingList.slice(offsetNum, offsetNum + 5);
 
-    await ctx.editMessageText(formatCoursingRatings(ratingList, category, year), {
+    await reply(ctx, formatCoursingRatings(ratingList, category, year), {
       parse_mode: 'HTML',
       reply_markup: getRatingKeyboard(discipline, category, year, offset)
     });
@@ -412,12 +425,12 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     const offset = ctx.match![3];
     const offsetNum = parseInt(offset, 10);
 
-    await ctx.editMessageText('<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
+    await reply(ctx, '<b>Загрузка рейтинга...</b>', { parse_mode: 'HTML' });
 
     let ratingList = await api.getTopRatings(discipline, category, 'all', 10 + offsetNum);
 
     if (ratingList.length === 0) {
-      await ctx.editMessageText(
+      await reply(ctx, 
         'Не удалось загрузить рейтинг',
         { reply_markup: getNavigationButtons('ratings', 'main_menu') }
       );
@@ -427,7 +440,7 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     if (discipline === 'racing') {
       ratingList.sort((a, b) => (b.best_speed || 0) - (a.best_speed || 0));
       ratingList = ratingList.slice(offsetNum, offsetNum + 5);
-      await ctx.editMessageText(formatRacingRatings(ratingList, 'Все года'), {
+      await reply(ctx, formatRacingRatings(ratingList, 'Все года'), {
         parse_mode: 'HTML',
         reply_markup: getRatingKeyboard('racing', 'placement', 'all', offset)
       });
@@ -443,7 +456,7 @@ export function createRatings(api: CoursingStatsAPI, cache?: KVNamespace) {
     }
     ratingList = ratingList.slice(offsetNum, offsetNum + 5);
 
-    await ctx.editMessageText(formatCoursingRatings(ratingList, category, 'Все года'), {
+    await reply(ctx, formatCoursingRatings(ratingList, category, 'Все года'), {
       parse_mode: 'HTML',
       reply_markup: getRatingKeyboard(discipline, category, 'all', offset)
     });

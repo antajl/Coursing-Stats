@@ -65,11 +65,38 @@ export async function saveTrackerUser(
 
 export async function getAllTrackerUserIds(kv: KVNamespace | undefined): Promise<number[]> {
   if (!kv) return [];
-  const raw = await kv.get(USERS_INDEX_KEY);
-  if (!raw) return [];
-  try {
-    return JSON.parse(raw) as number[];
-  } catch {
-    return [];
+  const ids = new Set<number>();
+
+  if (typeof kv.list === 'function') {
+    try {
+      let cursor: string | undefined;
+      for (let i = 0; i < 20; i++) {
+        const page = await kv.list({ prefix: USER_PREFIX, cursor, limit: 1000 });
+        for (const key of page.keys || []) {
+          const idNum = Number(key.name.slice(USER_PREFIX.length));
+          if (Number.isInteger(idNum) && idNum > 0) ids.add(idNum);
+        }
+        if (page.list_complete !== false || !page.cursor) break;
+        cursor = page.cursor;
+      }
+    } catch {
+      // Fall back to index key
+    }
   }
+
+  try {
+    const raw = await kv.get(USERS_INDEX_KEY);
+    if (raw) {
+      const legacy = JSON.parse(raw) as number[];
+      if (Array.isArray(legacy)) {
+        for (const id of legacy) {
+          if (Number.isInteger(id) && id > 0) ids.add(id);
+        }
+      }
+    }
+  } catch {
+    // ignore corrupt legacy index
+  }
+
+  return Array.from(ids);
 }

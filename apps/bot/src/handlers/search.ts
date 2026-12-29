@@ -2,7 +2,7 @@ import { Composer } from 'grammy';
 import { CoursingStatsAPI } from '../api';
 import { getNavigationButtons, getDogSelectionKeyboard } from '../keyboards';
 import { sanitizeInput, validateDogId, validateSearchQuery } from './utils/validators';
-import { getDisplayName } from './utils/helpers';
+import { escapeHtml, getDisplayName } from './utils/helpers';
 import { buildDogCardPresentation, handleDogIdSearch } from './utils/presentDogCard';
 import { buildInlineDoninoDogResults, findDoninoDogsByName } from '../inlineQuery';
 import { createCompareStateHandlers } from './middleware';
@@ -35,10 +35,10 @@ async function handleDogNameSearch(ctx: any, dogName: string, api: CoursingStats
   const dogs = await api.searchDogsByName(dogName, undefined, 5);
   
   if (dogs.length > 0) {
-    let text = `<b>🔍 Поиск: ${dogName}</b>\nНайдено собак: ${dogs.length}\n\n`;
+    let text = `<b>🔍 Поиск: ${escapeHtml(dogName)}</b>\nНайдено собак: ${dogs.length}\n\n`;
     
     dogs.forEach((dog: Dog, index: number) => {
-      const name = getDisplayName(dog);
+      const name = escapeHtml(getDisplayName(dog));
       text += `${index + 1}. ${name}\n`;
     });
     

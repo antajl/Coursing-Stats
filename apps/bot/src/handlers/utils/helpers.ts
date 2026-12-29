@@ -2,6 +2,13 @@ import { Rating } from '../../types';
 
 export { formatDogCard } from './dogCard';
 
+export function escapeHtml(text: string): string {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 /**
  * Возвращает отображаемое имя из рейтинга
  * Предпочитает русское имя, затем латинское, затем общее имя
