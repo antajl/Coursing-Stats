@@ -37,56 +37,65 @@ async function resolveCalendarForCurrentYear(
   return { events: [], year: currentYear };
 }
 
-export function createCalendar(api: CoursingStatsAPI, cache?: KVNamespace) {
-  const calendar = new Composer();
+const NO_PREVIEW = { link_preview_options: { is_disabled: true } };
 
-  async function renderCompetitionCalendar(
-    ctx: any,
-    filter: 'all' | 'coursing' | 'racing',
-    offset: number = 0,
-  ) {
-    await safeEditOrReply(ctx, '<b>Загрузка календаря...</b>', {
-      parse_mode: 'HTML',
-      reply_markup: getNavigationButtons('competitions_menu', 'competitions_menu'),
-    }, cache);
+export async function renderCompetitionCalendar(
+  ctx: any,
+  api: CoursingStatsAPI,
+  cache: KVNamespace | undefined,
+  filter: 'all' | 'coursing' | 'racing' = 'all',
+  offset: number = 0,
+): Promise<void> {
+  await safeEditOrReply(ctx, '<b>Загрузка календаря...</b>', {
+    parse_mode: 'HTML',
+    ...NO_PREVIEW,
+    reply_markup: getNavigationButtons('competitions_menu', 'competitions_menu'),
+  }, cache);
 
-    try {
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Timeout')), 10000),
-      );
-      const { events, year } = (await Promise.race([
-        resolveCalendarForCurrentYear(api, false),
-        timeoutPromise,
-      ])) as { events: Competition[]; year: number };
+  try {
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Timeout')), 10000),
+    );
+    const { events, year } = (await Promise.race([
+      resolveCalendarForCurrentYear(api, false),
+      timeoutPromise,
+    ])) as { events: Competition[]; year: number };
 
-      if (events.length === 0) {
-        await safeEditOrReply(ctx, 'Не удалось загрузить календарь', {
-          reply_markup: getNavigationButtons('competitions_menu', 'competitions_menu'),
-        }, cache);
-        return;
-      }
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const filtered = filterByEventType(events, filter);
-      const selected = selectCalendarEvents(filtered, today);
-      const text = formatCalendarText(selected, year, filter, offset);
-
-      await safeEditOrReply(ctx, text, {
-        parse_mode: 'HTML',
-        reply_markup: getCalendarKeyboard(offset, false, filter),
-      }, cache);
-    } catch (error) {
-      console.error(`[calendar:${filter}] Error loading calendar:`, error);
-      await safeEditOrReply(ctx, 'Ошибка при загрузке календаря. Попробуйте позже.', {
+    if (events.length === 0) {
+      await safeEditOrReply(ctx, 'Не удалось загрузить календарь.', {
+        ...NO_PREVIEW,
         reply_markup: getNavigationButtons('competitions_menu', 'competitions_menu'),
       }, cache);
+      return;
     }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const filtered = filterByEventType(events, filter);
+    const selected = selectCalendarEvents(filtered, today);
+    const text = formatCalendarText(selected, year, filter, offset);
+
+    await safeEditOrReply(ctx, text, {
+      parse_mode: 'HTML',
+      ...NO_PREVIEW,
+      reply_markup: getCalendarKeyboard(offset, false, filter, selected.length, year),
+    }, cache);
+  } catch (error) {
+    console.error(`[calendar:${filter}] Error loading calendar:`, error);
+    await safeEditOrReply(ctx, 'Ошибка при загрузке календаря. Попробуйте позже.', {
+      ...NO_PREVIEW,
+      reply_markup: getNavigationButtons('competitions_menu', 'competitions_menu'),
+    }, cache);
   }
+}
+
+export function createCalendar(api: CoursingStatsAPI, cache?: KVNamespace) {
+  const calendar = new Composer();
 
   async function renderShowsCalendar(ctx: any, offset: number = 0) {
     await safeEditOrReply(ctx, '<b>Загрузка календаря выставок...</b>', {
       parse_mode: 'HTML',
+      ...NO_PREVIEW,
       reply_markup: getNavigationButtons('shows_menu', 'main_menu'),
     }, cache);
 
@@ -100,7 +109,8 @@ export function createCalendar(api: CoursingStatsAPI, cache?: KVNamespace) {
       ])) as { events: Competition[]; year: number };
 
       if (events.length === 0) {
-        await safeEditOrReply(ctx, 'Не удалось загрузить календарь выставок', {
+        await safeEditOrReply(ctx, 'Не удалось загрузить календарь выставок.', {
+          ...NO_PREVIEW,
           reply_markup: getNavigationButtons('shows_menu', 'main_menu'),
         }, cache);
         return;
@@ -113,26 +123,38 @@ export function createCalendar(api: CoursingStatsAPI, cache?: KVNamespace) {
 
       await safeEditOrReply(ctx, text, {
         parse_mode: 'HTML',
-        reply_markup: getCalendarKeyboard(offset, true, 'shows'),
+        ...NO_PREVIEW,
+        reply_markup: getCalendarKeyboard(offset, true, 'shows', selected.length, year),
       }, cache);
     } catch (error) {
       console.error('[shows_calendar] Error:', error);
       await safeEditOrReply(ctx, 'Ошибка при загрузке календаря выставок.', {
+        ...NO_PREVIEW,
         reply_markup: getNavigationButtons('shows_menu', 'main_menu'),
       }, cache);
     }
   }
 
-  calendar.callbackQuery('calendar', (ctx) => renderCompetitionCalendar(ctx, 'all', 0));
-  calendar.callbackQuery('filter_all', (ctx) => renderCompetitionCalendar(ctx, 'all', 0));
-  calendar.callbackQuery('filter_coursing', (ctx) => renderCompetitionCalendar(ctx, 'coursing', 0));
-  calendar.callbackQuery('filter_racing', (ctx) => renderCompetitionCalendar(ctx, 'racing', 0));
+  calendar.callbackQuery('calendar', (ctx) => renderCompetitionCalendar(ctx, api, cache, 'all', 0));
+  calendar.callbackQuery('calendar_2027', (ctx) => renderCalendar2027View(ctx, 'all', 0));
+  calendar.callbackQuery('filter_all', (ctx) => renderCompetitionCalendar(ctx, api, cache, 'all', 0));
+  calendar.callbackQuery('filter_coursing', (ctx) => renderCompetitionCalendar(ctx, api, cache, 'coursing', 0));
+  calendar.callbackQuery('filter_racing', (ctx) => renderCompetitionCalendar(ctx, api, cache, 'racing', 0));
+  calendar.callbackQuery(/^cal_page_(\d+)_(all|coursing|racing)$/, (ctx) =>
+    renderCompetitionCalendar(
+      ctx,
+      api,
+      cache,
+      (ctx.match?.[2] || 'all') as 'all' | 'coursing' | 'racing',
+      parseInt(ctx.match?.[1] || '0', 10),
+    ),
+  );
   calendar.callbackQuery(/^filter_(shows)$/, (ctx) => renderShowsCalendar(ctx, 0));
   calendar.callbackQuery(/^shows_calendar(?:_(\d+))?$/, (ctx) =>
     renderShowsCalendar(ctx, parseInt(ctx.match![1] || '0', 10)),
   );
-  calendar.callbackQuery(/^calendar_(\d+)$/, (ctx) =>
-    renderCompetitionCalendar(ctx, 'all', parseInt(ctx.match![1], 10)),
+  calendar.callbackQuery(/^calendar_(?!2027$)(\d+)$/, (ctx) =>
+    renderCompetitionCalendar(ctx, api, cache, 'all', parseInt(ctx.match![1], 10)),
   );
 
   async function renderCalendar2027View(
@@ -170,6 +192,7 @@ export function createCalendar(api: CoursingStatsAPI, cache?: KVNamespace) {
       const text = formatCalendar2027Text(filteredEvents, offset, isSubscribed, filter);
       await safeEditOrReply(ctx, text, {
         parse_mode: 'HTML',
+        ...NO_PREVIEW,
         reply_markup: getCalendar2027Keyboard(isSubscribed, offset, filteredEvents.length, filter),
       }, cache);
     } catch (error) {
@@ -180,7 +203,6 @@ export function createCalendar(api: CoursingStatsAPI, cache?: KVNamespace) {
     }
   }
 
-  calendar.callbackQuery('calendar_2027', (ctx) => renderCalendar2027View(ctx, 'all', 0));
   calendar.callbackQuery(/^filter_2027_(all|coursing|racing)$/, (ctx) =>
     renderCalendar2027View(ctx, (ctx.match?.[1] || 'all') as 'all' | 'coursing' | 'racing', 0),
   );

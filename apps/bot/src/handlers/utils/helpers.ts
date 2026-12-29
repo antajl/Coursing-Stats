@@ -6,7 +6,21 @@ export function escapeHtml(text: string): string {
   return String(text || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Русское склонение числительных: plural(5, 'забег', 'забега', 'забегов') -> 'забегов'
+ */
+export function plural(n: number, one: string, few: string, many: string): string {
+  const abs = Math.abs(Math.floor(Number(n) || 0));
+  const mod100 = abs % 100;
+  if (mod100 >= 11 && mod100 <= 19) return many;
+  const mod10 = abs % 10;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return few;
+  return many;
 }
 
 /**
@@ -30,5 +44,5 @@ export function getDisplayName(rating: Rating): string {
   if (rating.name_lat && rating.name_lat.includes('/')) {
     return rating.name_lat.split('/')[0].trim();
   }
-  return rating.name || 'N/A';
+  return rating.name || 'Без клички';
 }

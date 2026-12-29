@@ -2,6 +2,7 @@ import type { Dog, DogData } from '../types';
 import type { CompactSearchIndex } from './types';
 import type { ApiClient } from './client';
 import { CACHE_TTL } from './constants';
+import { fuzzyMatchDogs } from './dogsFuzzy';
 
 export class DogsApi {
   constructor(private client: ApiClient) {}
@@ -38,12 +39,21 @@ export class DogsApi {
     }
   }
 
+  private matchesBreed(dogBreed: string | undefined, breedQuery: string | undefined): boolean {
+    if (!breedQuery) return true;
+    const q = breedQuery.toLowerCase().trim();
+    if (!q) return true;
+    const actual = (dogBreed || '').toLowerCase();
+    return actual === q || actual.includes(q);
+  }
+
   async searchDogsByName(dogName: string, breed?: string, limit: number = 5): Promise<Dog[]> {
     try {
       const dogNameLower = dogName.toLowerCase();
+      const breedKey = breed?.toLowerCase().trim() || 'all';
 
       // Проверяем кэш для поиска
-      const cacheKey = `search:${dogNameLower}:${breed || 'all'}:${limit}`;
+      const cacheKey = `search:${dogNameLower}:${breedKey}:${limit}`;
       if (this.client.cache) {
         const cached = await this.client.cache.get(cacheKey, 'json');
         if (cached && Array.isArray(cached)) {
@@ -69,7 +79,7 @@ export class DogsApi {
         if (results.length < limit) {
           const prefixResults = this.searchByPrefix(dogNameLower, breed, compactIndex, limit);
           if (prefixResults.length >= results.length) {
-            results = this.mergeAndRankResults(results, prefixResults, limit);
+            results = this.mergeAndRankResults(results, prefixResults, limit, dogNameLower);
           }
         }
       }
@@ -99,11 +109,11 @@ export class DogsApi {
       const nameLat = dog.name_lat || '';
       const nameRu = dog.name_ru || '';
 
-      if (breed && dog.breed !== breed) {
+      if (!this.matchesBreed(dog.breed, breed)) {
         continue;
       }
 
-      if (nameLat.toLowerCase().includes(query) || nameRu.toLowerCase().includes(query)) {
+      if (!query || nameLat.toLowerCase().includes(query) || nameRu.toLowerCase().includes(query)) {
         foundDogs.push({
           id: dog.id,
           name_lat: nameLat,
@@ -121,14 +131,14 @@ export class DogsApi {
     const results: Dog[] = [];
 
     for (const dog of index.popular) {
-      if (breed && dog.breed !== breed) {
+      if (!this.matchesBreed(dog.breed, breed)) {
         continue;
       }
 
       const nameLat = dog.name_lat.toLowerCase();
       const nameRu = dog.name_ru.toLowerCase();
 
-      if (nameLat.includes(query) || nameRu.includes(query)) {
+      if (!query || nameLat.includes(query) || nameRu.includes(query)) {
         results.push({
           id: dog.id,
           name_lat: dog.name_lat,
@@ -137,16 +147,16 @@ export class DogsApi {
           competition_count: dog.activity_score,
         });
       }
-
-      if (results.length >= limit) break;
     }
 
-    return this.sortByRelevance(results, query);
+    return this.sortByRelevance(results, query).slice(0, limit);
   }
 
   private searchByPrefix(query: string, breed: string | undefined, index: CompactSearchIndex, limit: number): Dog[] {
     const results: Dog[] = [];
     const searchedIds = new Set<number>();
+
+    if (!query) return [];
 
     for (let i = 1; i <= Math.min(3, query.length); i++) {
       const prefix = query.substring(0, i);
@@ -159,7 +169,7 @@ export class DogsApi {
 
           const dog = index.popular.find((d) => d.id === dogId);
           if (dog) {
-            if (breed && dog.breed !== breed) {
+            if (!this.matchesBreed(dog.breed, breed)) {
               continue;
             }
 
@@ -176,18 +186,14 @@ export class DogsApi {
               });
             }
           }
-
-          if (results.length >= limit) break;
         }
       }
-
-      if (results.length >= limit) break;
     }
 
-    return this.sortByRelevance(results, query);
+    return this.sortByRelevance(results, query).slice(0, limit);
   }
 
-  private mergeAndRankResults(primary: Dog[], secondary: Dog[], limit: number): Dog[] {
+  private mergeAndRankResults(primary: Dog[], secondary: Dog[], limit: number, query: string = ''): Dog[] {
     const merged = [...primary];
     const seenIds = new Set(primary.map((d) => d.id));
 
@@ -198,7 +204,7 @@ export class DogsApi {
       }
     }
 
-    return this.sortByRelevance(merged, '').slice(0, limit);
+    return this.sortByRelevance(merged, query).slice(0, limit);
   }
 
   private sortByRelevance(dogs: Dog[], query: string): Dog[] {
@@ -222,68 +228,11 @@ export class DogsApi {
   async fuzzySearchDogs(dogName: string, maxDistance: number = 2): Promise<Dog[]> {
     try {
       const dogsIndex = await this.getDogsIndex();
-      if (!dogsIndex) {
-        return [];
-      }
-
-      const dogNameLower = dogName.toLowerCase();
-      const results: { dog: Dog; distance: number }[] = [];
-
-      for (const dog of dogsIndex) {
-        const nameLat = (dog.name_lat || '').toLowerCase();
-        const nameRu = (dog.name_ru || '').toLowerCase();
-
-        const latDistance = this.levenshteinDistance(dogNameLower, nameLat);
-        const ruDistance = this.levenshteinDistance(dogNameLower, nameRu);
-
-        const minDistance = Math.min(latDistance, ruDistance);
-
-        if (minDistance <= maxDistance) {
-          results.push({
-            dog: {
-              id: dog.id,
-              name_lat: dog.name_lat || '',
-              name_ru: dog.name_ru || '',
-              breed: dog.breed || '',
-              competition_count: dog.competition_count || 0,
-            },
-            distance: minDistance,
-          });
-        }
-      }
-
-      results.sort((a, b) => a.distance - b.distance);
-      return results.map((r) => r.dog);
+      if (!dogsIndex) return [];
+      return fuzzyMatchDogs(dogsIndex, dogName, maxDistance);
     } catch {
       return [];
     }
-  }
-
-  private levenshteinDistance(str1: string, str2: string): number {
-    const m = str1.length;
-    const n = str2.length;
-
-    if (m === 0) return n;
-    if (n === 0) return m;
-    if (Math.abs(m - n) > 3) return Math.max(m, n);
-
-    const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-
-    for (let i = 0; i <= m; i++) dp[i][0] = i;
-    for (let j = 0; j <= n; j++) dp[0][j] = j;
-
-    for (let i = 1; i <= m; i++) {
-      for (let j = 1; j <= n; j++) {
-        const cost = str1[i - 1] === str2[j - 1] ? 0 : 1;
-        dp[i][j] = Math.min(
-          dp[i - 1][j] + 1,
-          dp[i][j - 1] + 1,
-          dp[i - 1][j - 1] + cost,
-        );
-      }
-    }
-
-    return dp[m][n];
   }
 
   async getDogById(dogId: string): Promise<DogData | null> {

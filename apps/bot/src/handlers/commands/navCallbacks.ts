@@ -122,41 +122,4 @@ export function setupNavigationCallbacks(composer: Composer<any>, api: CoursingS
       cache,
     );
   });
-
-  composer.hears('🏆 Рейтинги', async (ctx) => {
-    await safeEditOrReply(ctx, '<b>🏆 Рейтинги соревнований</b>\n\nВыберите дисциплину или категорию:', {
-      parse_mode: 'HTML',
-      reply_markup: getCompetitionsMenu(),
-      reaction: '🏆',
-    }, cache);
-  });
-
-  composer.hears(['📅 Календарь', 'Архив'], async (ctx) => {
-    const currentYear = new Date().getFullYear();
-    let targetYear = currentYear;
-    let events = await api.getCalendar(String(currentYear));
-    if (!events || events.length === 0) {
-      targetYear = currentYear - 1;
-      events = await api.getCalendar(String(targetYear));
-    }
-    if (!events || events.length === 0) {
-      await safeEditOrReply(ctx, 'Не удалось загрузить архив соревнований', {
-        reply_markup: getNavigationButtons('main_menu', 'main_menu'),
-      }, cache);
-      return;
-    }
-    const { filterUpcomingEvents, sortEventsByDate, formatCalendarText } = await import('../calendar/filters');
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const upcomingEvents = sortEventsByDate(filterUpcomingEvents(events, today));
-    const displayEvents = upcomingEvents.length > 0
-      ? upcomingEvents
-      : [...events].sort((a, b) => new Date(b.date_start || b.date || '1970-01-01').getTime() - new Date(a.date_start || a.date || '1970-01-01').getTime());
-    const calendarText = formatCalendarText(displayEvents, targetYear, 'all');
-    const { getCalendarKeyboard } = await import('../../keyboards');
-    await safeEditOrReply(ctx, calendarText, {
-      parse_mode: 'HTML',
-      reply_markup: getCalendarKeyboard(0, false, 'all'),
-    }, cache);
-  });
 }

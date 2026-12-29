@@ -2,14 +2,13 @@ import { Composer } from 'grammy';
 import { CoursingStatsAPI } from '../../api';
 import { getNavigationButtons } from '../../keyboards';
 import { safeEditOrReply } from '../commands';
+import { escapeHtml } from '../utils/helpers';
 import type { KVNamespace } from '../context';
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
+const GUIDE_OPTS = {
+  parse_mode: 'HTML' as const,
+  link_preview_options: { is_disabled: true },
+};
 
 function renderSportTitles(guide: any): string {
   const ladder = Array.isArray(guide?.sport?.title_ladder) ? guide.sport.title_ladder : [];
@@ -52,7 +51,7 @@ ${ladderText}
 <blockquote expandable><b>Нормативы и условия:</b>
 ${reqText}</blockquote>
 
-<a href="https://coursing-stats.ru/guide?tab=titles">🌐 Полный регламент титулов на сайте</a>
+<a href="https://coursing-stats.ru/guide/?tab=titles">🌐 Полный регламент титулов на сайте</a>
 `.trim();
 }
 
@@ -70,20 +69,32 @@ function renderShowTitles(guide: any): string {
     { abbr: 'CW', desc: 'Class Winner — победитель своего класса' },
   ];
 
-  const awardsText = awards.length > 0
-    ? awards
-        .slice(0, 7)
-        .map((a: any, i: number) => `${i + 1}. <b>${escapeHtml(a.abbr || '')}</b> — ${escapeHtml(a.title || '')}`)
-        .join('\n')
+  const formattedAwards = awards
+    .slice(0, 7)
+    .map((a: any, i: number) => {
+      const badge = a.badge || a.abbr || '';
+      const label = a.name || a.title || '';
+      return badge && label ? `${i + 1}. <b>${escapeHtml(badge)}</b> — ${escapeHtml(label)}` : '';
+    })
+    .filter(Boolean);
+
+  const awardsText = formattedAwards.length > 0
+    ? formattedAwards.join('\n')
     : mainAwards
         .map((a, i) => `${i + 1}. <b>${a.abbr}</b> — ${a.desc}`)
         .join('\n');
 
-  const titlesText = titles.length > 0
-    ? titles
-        .slice(0, 5)
-        .map((t: any) => `• <b>${escapeHtml(t.abbr || '')}</b> — ${escapeHtml(t.title || '')}`)
-        .join('\n')
+  const formattedTitles = titles
+    .slice(0, 5)
+    .map((t: any) => {
+      const badge = t.badge || t.abbr || '';
+      const label = t.name || t.title || '';
+      return badge && label ? `• <b>${escapeHtml(badge)}</b> — ${escapeHtml(label)}` : '';
+    })
+    .filter(Boolean);
+
+  const titlesText = formattedTitles.length > 0
+    ? formattedTitles.join('\n')
     : [
         '• <b>ACH RUS</b> — Абсолютный чемпион России (CH RUS + GCH RUS + C.I.B.)',
         '• <b>GCH RUS</b> — Гранд чемпион России',
@@ -101,7 +112,7 @@ ${awardsText}
 <blockquote expandable><b>Выставочные титулы карьеры:</b>
 ${titlesText}</blockquote>
 
-<a href="https://coursing-stats.ru/guide?tab=shows">🌐 Полный регламент выставок на сайте</a>
+<a href="https://coursing-stats.ru/guide/?tab=shows">🌐 Полный регламент выставок на сайте</a>
 `.trim();
 }
 
@@ -110,7 +121,13 @@ function renderProtocolGuide(guide: any): string {
 
   const critText = criteria.length > 0
     ? criteria
-        .map((c: any) => `• <b>${escapeHtml(c.key || '')} — ${escapeHtml(c.name || '')} (до 20 б.):</b> ${escapeHtml(c.summary || '')}`)
+        .map((c: any) => {
+          const title = c.key
+            ? `${escapeHtml(c.key)} — ${escapeHtml(c.name || '')}`
+            : escapeHtml(c.name || '');
+          const maxPts = c.maxPoints || 20;
+          return `• <b>${title} (до ${maxPts} б.):</b> ${escapeHtml(c.summary || '')}`;
+        })
         .join('\n')
     : [
         '• <b>М — Маневренность (до 20 б.):</b> смена направления за приманкой, преодоление препятствий, чистота работы.',
@@ -133,7 +150,7 @@ ${critText}
 • <b>НК</b> — Не квалифицирован (&lt; 50% баллов)
 • <b>DQ</b> — Дисквалификация за помеху или отказ от преследования</blockquote>
 
-<a href="https://coursing-stats.ru/guide?tab=protocol">🌐 Подробнее о протоколах на сайте</a>
+<a href="https://coursing-stats.ru/guide/?tab=protocol">🌐 Подробнее о протоколах на сайте</a>
 `.trim();
 }
 
@@ -155,7 +172,7 @@ function renderRatingGuide(): string {
 <blockquote expandable><b>Динамический рейтинг Elo:</b>
 Рассчитывается индивидуально по результатам парных забегов (стартовый рейтинг 1000). Победа над более сильным соперником даёт больше очков, чем над аутсайдером.</blockquote>
 
-<a href="https://coursing-stats.ru/guide?tab=rating">🌐 Формулы и методология на сайте</a>
+<a href="https://coursing-stats.ru/guide/?tab=rating">🌐 Формулы и методология на сайте</a>
 `.trim();
 }
 
@@ -171,11 +188,11 @@ function renderSiteGuide(): string {
 • <b>Донино</b> — замеры скорости (км/ч) и спринт 350м (сек)
 
 <b>Платформа:</b>
-• Сайт: <a href="https://coursing-stats.ru">coursing-stats.ru</a>
+• Сайт: <a href="https://coursing-stats.ru/">coursing-stats.ru</a>
 • Телеграм-канал / Бот: @coursing_stats_bot
 • Исходный код: Open Source
 
-<a href="https://coursing-stats.ru/guide?tab=site">🌐 Открыть энциклопедию на сайте</a>
+<a href="https://coursing-stats.ru/guide/?tab=site">🌐 Открыть энциклопедию на сайте</a>
 `.trim();
 }
 
@@ -193,7 +210,7 @@ function renderDoninoGuide(): string {
 • Точный хронометраж дистанции 350 м (секунды + расчётная средняя скорость).
 • Система 3 соревновательных лиг (Прогресс, Чемпионов, Абсолют) с переходами между этапами.
 
-<a href="https://coursing-stats.ru/guide?tab=donino">🌐 Регламент Донино на сайте</a>
+<a href="https://coursing-stats.ru/guide/?tab=donino">🌐 Регламент Донино на сайте</a>
 `.trim();
 }
 
@@ -215,7 +232,7 @@ export function createGuide(api: CoursingStatsAPI, cache?: KVNamespace) {
     const text = renderSportTitles(guideData);
     
     await safeEditOrReply(ctx, text, {
-      parse_mode: 'HTML',
+      ...GUIDE_OPTS,
       reply_markup: getNavigationButtons('guide_menu', 'main_menu')
     }, cache);
   });
@@ -228,7 +245,7 @@ export function createGuide(api: CoursingStatsAPI, cache?: KVNamespace) {
     const text = renderShowTitles(guideData);
     
     await safeEditOrReply(ctx, text, {
-      parse_mode: 'HTML',
+      ...GUIDE_OPTS,
       reply_markup: getNavigationButtons('guide_menu', 'main_menu')
     }, cache);
   });
@@ -240,7 +257,7 @@ export function createGuide(api: CoursingStatsAPI, cache?: KVNamespace) {
     const text = renderDoninoGuide();
 
     await safeEditOrReply(ctx, text, {
-      parse_mode: 'HTML',
+      ...GUIDE_OPTS,
       reply_markup: getNavigationButtons('guide_menu', 'main_menu')
     }, cache);
   });
@@ -253,7 +270,7 @@ export function createGuide(api: CoursingStatsAPI, cache?: KVNamespace) {
     const text = renderProtocolGuide(guideData);
     
     await safeEditOrReply(ctx, text, {
-      parse_mode: 'HTML',
+      ...GUIDE_OPTS,
       reply_markup: getNavigationButtons('guide_menu', 'main_menu')
     }, cache);
   });
@@ -265,7 +282,7 @@ export function createGuide(api: CoursingStatsAPI, cache?: KVNamespace) {
     const text = renderRatingGuide();
     
     await safeEditOrReply(ctx, text, {
-      parse_mode: 'HTML',
+      ...GUIDE_OPTS,
       reply_markup: getNavigationButtons('guide_menu', 'main_menu')
     }, cache);
   });
@@ -277,7 +294,7 @@ export function createGuide(api: CoursingStatsAPI, cache?: KVNamespace) {
     const text = renderSiteGuide();
     
     await safeEditOrReply(ctx, text, {
-      parse_mode: 'HTML',
+      ...GUIDE_OPTS,
       reply_markup: getNavigationButtons('guide_menu', 'main_menu')
     }, cache);
   });

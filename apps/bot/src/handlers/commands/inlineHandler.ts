@@ -100,6 +100,21 @@ export function setupInlineQueryHandler(composer: Composer<any>, api: CoursingSt
       return;
     }
 
+    // Empty query: show useful starter cards (Donino tops)
+    if (!query) {
+      try {
+        const records = await api.getSpeedRecords();
+        const starter = buildInlineDoninoResults(records.speed, records.coursing);
+        await ctx.answerInlineQuery(starter, {
+          cache_time: 60,
+          button: { text: '🔍 Найти собаку в боте', start_parameter: 'inline' },
+        });
+      } catch {
+        await ctx.answerInlineQuery([], { cache_time: 0 });
+      }
+      return;
+    }
+
     // Validate dog search query
     if (!validateSearchQuery(query)) {
       await ctx.answerInlineQuery([], { cache_time: 0 });

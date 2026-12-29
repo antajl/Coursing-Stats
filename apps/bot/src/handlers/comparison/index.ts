@@ -24,10 +24,13 @@ export function createComparison(api: CoursingStatsAPI, cache?: KVNamespace) {
       await setCompareState(userId, dogId);
     }
 
-    await ctx.answerCallbackQuery('Первая собака выбрана. Введите кличку второй собаки для сравнения.');
-    await safeEditOrReply(ctx, '📊 Режим сравнения включен. Введите кличку второй собаки:', {
-      reply_markup: getCompareKeyboard(dogId)
-    }, cache);
+    await ctx.answerCallbackQuery('Введите кличку второй собаки');
+    await safeEditOrReply(
+      ctx,
+      '⚖️ <b>Режим сравнения</b>\n\nВведите кличку второй собаки:',
+      { parse_mode: 'HTML', reply_markup: getCompareKeyboard(dogId) },
+      cache,
+    );
   });
 
   comparison.callbackQuery('compare_cancel', async (ctx) => {
@@ -74,8 +77,9 @@ export function createComparison(api: CoursingStatsAPI, cache?: KVNamespace) {
       }
 
       const text =
-        `<b>Сравнение</b>\n\n——— Собака 1 ———\n${formatDogCard(dog1, { shows: shows1 })}\n\n` +
-        `——— Собака 2 ———\n${formatDogCard(dog2, { shows: shows2 })}`;
+        `<b>⚖️ Сравнение собак</b>\n\n` +
+        `<b>1.</b> ${formatDogCard(dog1, { shows: shows1 })}\n\n` +
+        `<b>2.</b> ${formatDogCard(dog2, { shows: shows2 })}`;
 
       await safeEditOrReply(ctx, text, {
         parse_mode: 'HTML',

@@ -6,6 +6,21 @@ import { buildDogCardPresentation } from '../utils/presentDogCard';
 import { safeEditOrReply } from '../commands';
 import type { KVNamespace } from '../context';
 
+function extractBackCallback(ctx: any): string {
+  const rows = ctx.callbackQuery?.message?.reply_markup?.inline_keyboard;
+  if (!Array.isArray(rows)) return 'main_menu';
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i];
+    if (!Array.isArray(row)) continue;
+    for (const btn of row) {
+      if (btn && typeof btn.callback_data === 'string' && typeof btn.text === 'string' && btn.text.includes('Назад')) {
+        return btn.callback_data;
+      }
+    }
+  }
+  return 'main_menu';
+}
+
 /**
  * Обработчики профилей собак
  */
@@ -88,9 +103,10 @@ export function createDogs(api: CoursingStatsAPI, cache?: KVNamespace) {
       await ctx.answerCallbackQuery('Уже в избранном');
     }
 
+    const backCallback = extractBackCallback(ctx);
     try {
       await ctx.editMessageReplyMarkup({
-        reply_markup: getDogCardKeyboard(dogId, 'main_menu', { isFavorite: true }),
+        reply_markup: getDogCardKeyboard(dogId, backCallback, { isFavorite: true }),
       });
     } catch {
       // Message may be too old / not editable — ignore
@@ -124,9 +140,10 @@ export function createDogs(api: CoursingStatsAPI, cache?: KVNamespace) {
       await ctx.answerCallbackQuery('Не в избранном');
     }
 
+    const backCallback = extractBackCallback(ctx);
     try {
       await ctx.editMessageReplyMarkup({
-        reply_markup: getDogCardKeyboard(dogId, 'main_menu', { isFavorite: false }),
+        reply_markup: getDogCardKeyboard(dogId, backCallback, { isFavorite: false }),
       });
     } catch {
       // Message may be too old / not editable — ignore

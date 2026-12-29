@@ -1,4 +1,5 @@
 import { Competition } from '../../types';
+import { escapeHtml, plural } from '../utils/helpers';
 
 /**
  * Форматирует дату в русский формат (ДД.ММ.ГГГГ)
@@ -115,31 +116,23 @@ export function formatCalendarText(
     } else {
       page.forEach((event, index) => {
         const date = formatDateRussian(event.date_start || event.date || '');
-        const name = event.title || event.name || 'Название не указано';
+        const name = escapeHtml(event.title || event.name || 'Название не указано');
         if (event.id) {
           const eventUrl = type === 'shows'
-            ? `https://coursing-stats.ru/shows/exhibition/${event.id}`
-            : `https://coursing-stats.ru/event/${event.id}`;
+            ? `https://coursing-stats.ru/shows/exhibition/${event.id}/`
+            : `https://coursing-stats.ru/event/${event.id}/`;
           text += `${offset + index + 1}. ${date} — <a href="${eventUrl}">${name}</a>\n`;
         } else {
           text += `${offset + index + 1}. ${date} — ${name}\n`;
         }
       });
-      if (events.length > offset + 10) {
+      if (events.length > 10) {
         text += `\n<i>Показано ${offset + 1}–${offset + page.length} из ${events.length}</i>`;
       }
     }
   }
   
   return text;
-}
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 /**
@@ -162,13 +155,14 @@ export function formatCalendar2027Text(
 
   const subBadge = isSubscribed ? '🔔 Подписка активна' : '🔕 Подписка не активна';
   let text = '<b>📅 План состязаний 2027 (РКФ)</b>\n';
-  text += `Всего: <b>${total}</b> стартов (${filterLabels[filter] || 'Все'}) | ${subBadge}\n\n`;
+  text += `Всего: <b>${total}</b> ${plural(total, 'старт', 'старта', 'стартов')} (${filterLabels[filter] || 'Все'}) | ${subBadge}\n\n`;
 
   if (page.length === 0) {
     text += 'Состязаний не найдено.';
     return text;
   }
 
+  let hasPendingOnPage = false;
   page.forEach((event, index) => {
     const num = offset + index + 1;
     let title = escapeHtml(event.title || event.name || 'Состязание').replace(/\s+/g, ' ').trim();
@@ -177,17 +171,24 @@ export function formatCalendar2027Text(
     }
     const startStr = formatDateRussian(event.date_start || event.date || '');
     const isPending = Boolean(event.notes && event.notes.toLowerCase().includes('согласовани'));
+    if (isPending) hasPendingOnPage = true;
     const pendingMarker = isPending ? ' ⚠️' : '';
-    const eventUrl = `https://coursing-stats.ru/event/${event.id || 0}`;
+    const eventUrl = event.id ? `https://coursing-stats.ru/event/${event.id}/` : '';
 
-    text += `${num}. ${startStr} — <a href="${eventUrl}">${title}</a>${pendingMarker}\n`;
+    if (eventUrl) {
+      text += `${num}. ${startStr} — <a href="${eventUrl}">${title}</a>${pendingMarker}\n`;
+    } else {
+      text += `${num}. ${startStr} — ${title}${pendingMarker}\n`;
+    }
   });
 
   const pageNum = Math.floor(offset / 10) + 1;
   const totalPages = Math.max(1, Math.ceil(total / 10));
-  text += '\n⚠️ <i>— на согласовании комиссии</i>\n';
+  if (hasPendingOnPage) {
+    text += '\n⚠️ <i>— на согласовании комиссии</i>\n';
+  }
   if (total > 10) {
-    text += `<i>Стр. ${pageNum} из ${totalPages} (${offset + 1}–${offset + page.length} из ${total})</i>`;
+    text += `\n<i>Стр. ${pageNum} из ${totalPages} (${offset + 1}–${offset + page.length} из ${total})</i>`;
   }
 
   return text;

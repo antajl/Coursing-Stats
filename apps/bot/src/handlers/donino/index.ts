@@ -5,46 +5,50 @@ import { formatDoninoTopChatText } from '../../inlineQuery';
 import type { KVNamespace } from '../context';
 import { safeEditOrReply } from '../commands';
 
-async function editDoninoList(ctx: any, text: string, kind: 'speed' | 'coursing', cache?: KVNamespace) {
+const DONINO_SEARCH_HINT =
+  '\n\n<i>Поиск по породе или кличке в любом чате: <code>@coursing_stats_bot донино салюки</code></i>';
+
+async function editDoninoList(ctx: any, text: string, kind: 'speed' | 'coursing', cache?: KVNamespace, reaction?: string) {
   const reply_markup = getDoninoKeyboard(kind);
-  await safeEditOrReply(ctx, text, { parse_mode: 'HTML', reply_markup }, cache);
+  await safeEditOrReply(
+    ctx,
+    text,
+    {
+      parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
+      reply_markup,
+      ...(reaction ? { reaction } : {}),
+    },
+    cache,
+  );
 }
 
-/**
- * Обработчики рекордов Донино
- * @param api - клиент API Coursing Stats
- * @param cache - опциональное KV хранилище для кэширования
- * @returns экземпляр Composer с обработчиками рекордов Донино
- */
 export function createDonino(api: CoursingStatsAPI, cache?: KVNamespace) {
   const donino = new Composer();
 
-  // Donino records main menu — same tops as inline «донино курсинг»
   donino.callbackQuery('donino_records', async (ctx) => {
     const records = await api.getSpeedRecords();
-    const text = formatDoninoTopChatText(records.speed, records.coursing, { only: 'speed' });
-
-    const reply_markup = getDoninoKeyboard('speed');
-    await safeEditOrReply(ctx, text, { parse_mode: 'HTML', reply_markup, reaction: '⏱' }, cache);
+    const text = formatDoninoTopChatText(records.speed, records.coursing, { only: 'speed' }) + DONINO_SEARCH_HINT;
+    await editDoninoList(ctx, text, 'speed', cache, '⏱');
   });
 
   donino.callbackQuery('donino_speed', async (ctx) => {
     const records = await api.getSpeedRecords();
     if (records.speed.length === 0) {
-      await editDoninoList(ctx, 'Не удалось загрузить рекорды скорости', 'speed', cache);
+      await editDoninoList(ctx, 'Не удалось загрузить рекорды скорости.', 'speed', cache);
       return;
     }
-    const text = formatDoninoTopChatText(records.speed, records.coursing, { only: 'speed' });
+    const text = formatDoninoTopChatText(records.speed, records.coursing, { only: 'speed' }) + DONINO_SEARCH_HINT;
     await editDoninoList(ctx, text, 'speed', cache);
   });
 
   donino.callbackQuery('donino_coursing', async (ctx) => {
     const records = await api.getSpeedRecords();
     if (records.coursing.length === 0) {
-      await editDoninoList(ctx, 'Не удалось загрузить рекорды рейсинга 350м', 'coursing', cache);
+      await editDoninoList(ctx, 'Не удалось загрузить рекорды рейсинга 350 м.', 'coursing', cache);
       return;
     }
-    const text = formatDoninoTopChatText(records.speed, records.coursing, { only: 'racing' });
+    const text = formatDoninoTopChatText(records.speed, records.coursing, { only: 'racing' }) + DONINO_SEARCH_HINT;
     await editDoninoList(ctx, text, 'coursing', cache);
   });
 
