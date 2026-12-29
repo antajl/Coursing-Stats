@@ -1,0 +1,10 @@
+# Telegram Bot (`@coursing_stats_bot`) UX, Routing & Cloud Sync Invariants
+
+Вынесено из [ops-deploy.md](../ops-deploy.md) для соблюдения лимита `< 40 КБ`.
+
+1. **Приоритет точных callback-маршрутов:** В `apps/bot/src/handlers/calendar/index.ts` точный маршрут `calendar_2027` регистрируется до числового regex (`/^calendar_(?!2027$)(\d+)$/`), иначе план 2027 перехватывается как смещение архива 2026.
+2. **Схемы JSON для бота:** В `data/v1/guide.json` элементы `shows.awards`/`shows.titles` имеют поля `{ badge, name }` (не `abbr`/`title`), а `sport.criteria` — `{ name, maxPoints, summary }` (без `key`); в `data/v1/shows/indexes/judges.json` используются `display_name`, `total_judged`, `excellent_rate`.
+3. **Trailing slash и отключение превью:** Все ссылки бота на `coursing-stats.ru` обязаны заканчиваться на `/` (`/dog/{id}/`, `/event/{id}/`, `/guide/?tab=...`, `/speed-records/`), чтобы 302-редирект S3 не срезал query-параметры; ответы передают `link_preview_options: { is_disabled: true }`.
+4. **Двусторонний cloud sync и уведомления 2027:** `apps/bot/src/tracker/cloudSync.ts` синхронизирует `receivedBarcodes` и `subscribedCompetitions` напрямую с `sync:<sha256(rkfToken)>` в общем `TRACKER_KV` (единое состояние с `/tracker/` и Chrome-расширением), а `checkCalendar2027Updates` в `poller.ts` раз в 6 часов рассылает обновления `2027-changelog.json` подписчикам `subscribers:cal:2027`.
+5. **Контракты и file-budget `< 300` строк:** Все `callback_data` из `keyboards*.ts` и `tracker/keyboards.ts` обязаны соответствовать `HANDLER_CALLBACK_PATTERNS` (`constants.ts`, проверяется `keyboards.contract.test.ts`); регрессии экранов проверяются оффлайн-тестом `screens.smoke.test.ts`.
+6. **Политика эмодзи в боте:** По решению владельца проекта в `@coursing_stats_bot` допустимы сдержанные функциональные UI-эмодзи в едином стиле (`apps/bot/src/icons.ts`, кнопки меню и разделов, включая `Elo` в `getRatingKeyboard`). На веб-сайте (`frontend/`), в расширении, тестах и git-коммитах по-прежнему строго 0 эмодзи.

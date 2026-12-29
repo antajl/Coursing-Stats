@@ -54,7 +54,9 @@ description: Правила инфраструктуры: Yandex Object Storage 
 - Hub Prerender Data Parity, Seasonal Isolation & Async Infinite Scroll (L245-L251)
 - Unified Apps Directory & CI Path Sync Invariant (L252-L255)
 - Token-Efficient UI Verification & E2E Isolation (L256-L259)
-- Domain Forbidden Rules (L263-L272)
+- Shows Hub Canonical & Meta Parity Invariant (L261-L265)
+- Telegram Bot UX, Routing & Cloud Sync Invariants (L267-L273)
+- Domain Forbidden Rules (L275-L285)
 
 ---
 
@@ -225,7 +227,7 @@ Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton
 1. **Строгий `tsc --noEmit` и CI test gate:** Команда `build` в `frontend/package.json` строго выполняет `tsc --noEmit && vite build`, а `.github/workflows/deploy.yml` ставит зависимости через `--frozen-lockfile` (root + `apps/bot/` + `apps/rkf-tracker/bot/`; `frontend` — workspace) перед `yarn test -- --maxWorkers=2`. Воркфлоу ботов (`deploy-bot.yml`, `deploy-tracker-bot.yml`) используют `sparse-checkout`, `concurrency`, `timeout-minutes: 10`, Node 24 экшены (`checkout@v7`, `setup-node@v7`, `wrangler-action@v4`) и post-deploy проверки `/health`. Тесты обязаны читать канонические данные из `data/v1/` (не из gitignored `frontend/public/data/v1/`), а `loadExhibitionsByYear` (`sitemap.ts`) при отсутствии локальной SQLite `data/local/exhibitions-rkf-archive.sqlite` опирается на закоммиченные `frontend/public/sitemap-shows-*.xml`.
 2. **Единый календарь РКФ (`yarn sync-tracker`):** Файл `rkf-competitions-2026.json` синхронизируется во все клиенты (`apps/bot/src/tracker/`, `apps/rkf-tracker/{web,extension,bot}/`) строго через `apps/rkf-tracker/shared/sync-tracker-calendar.cjs`, без унификации визуального дизайна разных платформ (сайт vs расширение).
 3. **Безопасность и лимиты объединённого Telegram-бота (`apps/bot/src/tracker/`):** Токены `rkfToken` шифруются в KV алгоритмом AES-GCM (`enc:v1:`), WebApp-авторизация проверяется по HMAC-SHA256, а крон-опрос (`*/15 * * * *`) ограничен round-robin квотой `MAX_RKF_POLLS_PER_CRON = 8` (пакеты по 4).
-4. **Стиль маркеров в Telegram-боте:** Допустимы только сдержанные функциональные маркеры (`🥇🥈🥉🏆📅📋🔍🏅⭐`), запрещены избыточные декоративные эмодзи (`🎪`, `❌`, `🏠`, `⏳`, `💡`) и неработающие пункты меню (кнопка `rating_elo` удалена). Запрещено смешивать UI-эмодзи сайта (в веб-фронтенде по-прежнему строго 0 эмодзи).
+4. **Стиль маркеров в Telegram-боте:** См. [references/ops-telegram-bot.md](references/ops-telegram-bot.md) (в `@coursing_stats_bot` допустимы сдержанные функциональные UI-эмодзи; сайт, расширение, тесты и коммиты — строго 0 эмодзи).
 5. **Очистка наследия Turso и одноразовых скриптов:** Зависимости `@libsql/client`, `@tursodatabase/api`, `turso:*` команды и устаревшие одноразовые скрипты (`backend/scripts/repair/`, `tmp-*`, `check-*`, `test-*.js`) удалены из репозитория.
 
 ### Monthly S3 Push Cadence, Deploy Billing Guard & Bucket Hygiene
@@ -260,11 +262,15 @@ Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton
 1) Безгодовые маршруты выставок (`/shows/`, `/shows/ranking/`, `/shows/archive/`, `/shows/judges/`) должны канонизироваться на актуальный сезон (`/shows/<tab>/2026/`) и в `frontend/src/pages/Shows.tsx`, и в `backend/scripts/seo/prerender-pages.ts` (`HUB_CANONICAL_OVERRIDES`), чтобы не создавать каннибализацию.
 2) `title`, `description` и `<h1>` в `Shows.tsx` обязаны динамически соответствовать активной вкладке и году и совпадать с `backend/scripts/seo/entities/hub-seo.ts`, чтобы гидратация React не подменяла метаданные пререндера.
 
+### Telegram Bot UX, Routing & Cloud Sync Invariants
+
+См. [references/ops-telegram-bot.md](references/ops-telegram-bot.md).
+
 ---
 
 ## Domain Forbidden Rules
 
-- ZERO эмодзи в коде, коммитах, тестах и PR.
+- ZERO эмодзи на сайте, в расширении, тестах и git-коммитах (в UI `@coursing_stats_bot` допустимы сдержанные функциональные эмодзи).
 - Запрет на авто-push при «лёрн и коммит» (только локально; push по прямому запросу).
 - S3 vs Cloudflare: сайт/данные (`frontend/**`, `data/v1/**`) пушатся раз в ~28–30 дней с проверкой `git log -1 origin/main`; `apps/**` игнорируются S3 (`paths-ignore`) и деплоятся в Workers бесплатно.
 - Все `.md` в `docs/` и скиллах — строго < 40 КБ.
