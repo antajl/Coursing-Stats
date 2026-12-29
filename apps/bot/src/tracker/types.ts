@@ -37,6 +37,7 @@ export interface TrackerUserRecord {
   receivedBarcodes: string[];
   cachedApps: Record<string, { status: string; statusGroup: StatusGroup; lastUpdated: string }>;
   competitions: CompetitionSubscription[];
+  cloudSyncedAt?: string;
   authExpiredNotifiedAt?: string;
   createdAt?: string;
 }

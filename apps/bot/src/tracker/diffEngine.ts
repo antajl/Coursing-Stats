@@ -1,3 +1,4 @@
+import { escapeHtml } from '../handlers/utils/helpers';
 import type { ApplicationItem, StatusGroup } from './types';
 
 export interface StatusChangeNotification {
@@ -56,11 +57,11 @@ export function formatChangeMessage(change: StatusChangeNotification): string {
     change.statusGroup === 'ready'
       ? '🏆 <b>Документ готов к выдаче</b>'
       : change.statusGroup === 'rejected'
-        ? '<b>Документ отклонён</b>'
+        ? '❌ <b>Документ отклонён</b>'
         : '📋 <b>Обновление статуса заявки РКФ</b>';
 
-  const dog = change.dogName ? `\nСобака: ${change.dogName}` : '';
-  const oldSt = change.oldStatus ? `\nПредыдущий статус: ${change.oldStatus}` : '';
+  const dog = change.dogName ? `\nСобака: ${escapeHtml(change.dogName)}` : '';
+  const oldSt = change.oldStatus ? `\nПредыдущий статус: ${escapeHtml(change.oldStatus)}` : '';
 
-  return `${badge}\nДокумент: ${change.documentName} (№ ${change.barcode})${dog}${oldSt}\nНовый статус: <b>${change.newStatus}</b>`;
+  return `${badge}\nДокумент: ${escapeHtml(change.documentName)} (№ ${escapeHtml(change.barcode)})${dog}${oldSt}\nНовый статус: <b>${escapeHtml(change.newStatus)}</b>`;
 }

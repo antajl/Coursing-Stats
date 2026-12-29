@@ -1,20 +1,19 @@
 import type { KVNamespace } from '../handlers/context';
+import { escapeHtml } from '../handlers/utils/helpers';
+import type { CalendarChangelog } from '../types';
 import type { TrackerUserRecord, TrackerWorkerEnv } from './types';
 import { getAllTrackerUserIds, getTrackerUser, saveTrackerUser } from './storage';
 import { fetchRkfApplications } from './rkfApi';
 import { detectStatusChanges, formatChangeMessage } from './diffEngine';
 import { getLiveTrackerCompetitions, STATUS_RUSSIAN } from './competitions';
+import { pullCloudSyncIntoUser } from './cloudSync';
 
 const MAX_RKF_POLLS_PER_CRON = 8;
 const POLL_BATCH_SIZE = 4;
 const CURSOR_KEY = 'trk:poll_cursor';
-
-function escapeHtml(text: string): string {
-  return String(text || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
+const CAL2027_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const CAL2027_LAST_CHECK_KEY = 'cal2027:last_check';
+const CAL2027_LAST_VERSION_KEY = 'cal2027:last_version';
 
 async function sendTelegramNotification(botToken: string, chatId: number, text: string): Promise<void> {
   if (!botToken) return;
@@ -77,6 +76,10 @@ export async function runTrackerCron(env: TrackerWorkerEnv): Promise<void> {
     await Promise.allSettled(
       batch.map(async ({ user, pollRkf }) => {
         let modified = false;
+
+        if (user.rkfToken && (await pullCloudSyncIntoUser(kv, user, liveEvents))) {
+          modified = true;
+        }
 
         if (pollRkf && user.rkfToken) {
           try {
@@ -145,5 +148,56 @@ export async function runTrackerCron(env: TrackerWorkerEnv): Promise<void> {
         }
       }),
     );
+  }
+
+  await checkCalendar2027Updates(env);
+}
+
+export async function checkCalendar2027Updates(env: TrackerWorkerEnv): Promise<void> {
+  const cache = env.CACHE;
+  if (!cache || !env.BOT_TOKEN) return;
+
+  try {
+    const subsRaw = await cache.get('subscribers:cal:2027');
+    if (!subsRaw) return;
+    const subscribers = JSON.parse(subsRaw) as number[];
+    if (!Array.isArray(subscribers) || subscribers.length === 0) return;
+
+    const lastCheckRaw = await cache.get(CAL2027_LAST_CHECK_KEY);
+    if (lastCheckRaw && Date.now() - Number(lastCheckRaw) < CAL2027_CHECK_INTERVAL_MS) {
+      return;
+    }
+    await cache.put(CAL2027_LAST_CHECK_KEY, String(Date.now()));
+
+    const siteUrl = (env.SITE_URL || 'https://coursing-stats.ru').replace(/\/+$/, '');
+    const resp = await fetch(`${siteUrl}/data/v1/calendar/2027-changelog.json`);
+    if (!resp.ok) return;
+
+    const changelog = (await resp.json()) as CalendarChangelog;
+    const latest = changelog?.entries?.[0];
+    if (!latest?.version) return;
+
+    const lastVersion = await cache.get(CAL2027_LAST_VERSION_KEY);
+    if (!lastVersion) {
+      await cache.put(CAL2027_LAST_VERSION_KEY, latest.version);
+      return;
+    }
+    if (lastVersion === latest.version) return;
+
+    await cache.put(CAL2027_LAST_VERSION_KEY, latest.version);
+    const changesList = Array.isArray(latest.changes)
+      ? latest.changes.slice(0, 5).map((c) => `• ${escapeHtml(c)}`).join('\n')
+      : '';
+    const msg =
+      `<b>📅 Обновление плана состязаний 2027</b>\n` +
+      `Версия ${escapeHtml(latest.version)} (${escapeHtml(latest.date || '')})\n` +
+      `${escapeHtml(latest.title || '')}` +
+      (changesList ? `\n\n${changesList}` : '');
+
+    for (const chatId of subscribers) {
+      await sendTelegramNotification(env.BOT_TOKEN, chatId, msg);
+    }
+  } catch (err) {
+    console.error('[cal2027-notifier] failed:', err);
   }
 }

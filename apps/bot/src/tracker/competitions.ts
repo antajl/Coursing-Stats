@@ -1,4 +1,5 @@
 import type { KVNamespace } from '../handlers/context';
+import { escapeHtml } from '../handlers/utils/helpers';
 import competitionsData from './competitions-2026.json';
 import type { CompetitionSubscription } from './types';
 
@@ -95,6 +96,7 @@ export function filterTrackerCompetitions(
   events: TrackerCompetitionEvent[] = ALL_EVENTS,
 ): TrackerCompetitionEvent[] {
   if (discKey === 'approved') return events.filter((e) => e.status === 'APPROVED');
+  if (discKey === 'delayed') return events.filter((e) => e.status === 'DELAYED');
   if (discKey === 'coursing') return events.filter((e) => (e.discipline || '').toLowerCase().includes('курсинг'));
   if (discKey === 'racing') return events.filter((e) => (e.discipline || '').toLowerCase().includes('бега борзых'));
   if (discKey === 'bzmp') return events.filter((e) => (e.discipline || '').toLowerCase().includes('приманк'));
@@ -104,17 +106,18 @@ export function filterTrackerCompetitions(
 export function buildTrackerSubscriptionsText(subs: CompetitionSubscription[]): string {
   if (subs.length === 0) {
     return (
-      `📋 <b>Подписки на состязания РКФ 2026</b>\n` +
+      `⭐ <b>Подписки на состязания РКФ 2026</b>\n\n` +
       `У вас пока нет активных подписок на согласование РКФ.\n\n` +
-      `Выберите дисциплину ниже, чтобы подписаться в 1 клик.`
+      `Откройте график состязаний ниже и выберите турнир.`
     );
   }
-  let text = `📋 <b>Отслеживаемые состязания (${subs.length})</b>\n\n`;
+  let text = `⭐ <b>Отслеживаемые состязания (${subs.length})</b>\n\n`;
   subs.forEach((s, idx) => {
-    const city = s.city ? `, ${s.city}` : '';
-    const date = s.date ? ` (${s.date})` : '';
-    const st = STATUS_RUSSIAN[s.lastStatus] || s.lastStatus;
-    text += `${idx + 1}. <b>${s.title}</b>${city}${date}\n   Статус: ${st}\n   Отписаться: /untrack ${s.id}\n\n`;
+    const city = s.city ? `, ${escapeHtml(s.city)}` : '';
+    const date = s.date ? ` (${escapeHtml(s.date)})` : '';
+    const st = escapeHtml(STATUS_RUSSIAN[s.lastStatus] || s.lastStatus);
+    text += `${idx + 1}. <b>${escapeHtml(s.title)}</b>${city}${date}\n   Статус: ${st}\n\n`;
   });
+  text += 'Нажмите кнопку ниже, чтобы отписаться:';
   return text;
 }

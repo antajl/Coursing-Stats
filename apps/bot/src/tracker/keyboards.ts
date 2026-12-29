@@ -1,5 +1,5 @@
 import { InlineKeyboard } from 'grammy';
-import type { ApplicationItem } from './types';
+import type { ApplicationItem, CompetitionSubscription } from './types';
 import type { TrackerCompetitionEvent } from './competitions';
 
 const DEFAULT_WEBAPP_URL = 'https://coursing-stats.ru/tracker/';
@@ -12,18 +12,18 @@ export function getTrackerMainKeyboard(isLinked: boolean, webAppUrl = DEFAULT_WE
     kb.text('🔑 Подключить rkf.online', 'trk_auth').row();
   }
   kb.text('📅 График РКФ 2026', 'trk_comps').text('⭐ Подписки', 'trk_subs').row();
-  kb.webApp('Веб-кабинет', webAppUrl);
-  if (isLinked) kb.text('Выйти из РКФ', 'trk_logout');
+  kb.webApp('🌐 Веб-кабинет', webAppUrl);
+  if (isLinked) kb.text('🚪 Выйти из РКФ', 'trk_logout');
   kb.row().text('← Главное меню', 'main_menu');
   return kb;
 }
 
 export function getTrackerAuthKeyboard(webAppUrl = DEFAULT_WEBAPP_URL): InlineKeyboard {
   return new InlineKeyboard()
-    .webApp('Войти через WebApp', webAppUrl)
+    .webApp('🌐 Войти через WebApp', webAppUrl)
     .row()
-    .text('Привязка с компьютера', 'trk_auth_ext')
-    .text('Умная закладка', 'trk_auth_bm')
+    .text('🔗 Привязка с компьютера', 'trk_auth_ext')
+    .text('🔖 Умная закладка', 'trk_auth_bm')
     .row()
     .text('← Назад', 'tracker_menu');
 }
@@ -40,7 +40,7 @@ export function getTrackerAppsKeyboard(
 
   for (const app of slice) {
     if (app.statusGroup === 'ready') {
-      const label = app.isReceived ? `Забрали #${app.barcode}` : `Отметить #${app.barcode}`;
+      const label = app.isReceived ? `✅ Забрали #${app.barcode}` : `☐ Отметить #${app.barcode}`;
       const action = app.isReceived ? `trk_unrec:${app.barcode}:${mode}:${page}` : `trk_rec:${app.barcode}:${mode}:${page}`;
       kb.text(label, action).row();
     }
@@ -53,7 +53,7 @@ export function getTrackerAppsKeyboard(
     kb.row();
   }
 
-  return kb.webApp('Открыть кабинет', webAppUrl).row().text('← Назад', 'tracker_menu');
+  return kb.webApp('🌐 Открыть кабинет', webAppUrl).row().text('← Назад', 'tracker_menu');
 }
 
 export function getTrackerCompsMenuKeyboard(): InlineKeyboard {
@@ -62,11 +62,24 @@ export function getTrackerCompsMenuKeyboard(): InlineKeyboard {
     .text('Бега борзых', 'trk_disc:racing')
     .row()
     .text('БЗМП', 'trk_disc:bzmp')
-    .text('Утвержденные', 'trk_disc:approved')
+    .text('✅ Утверждено', 'trk_disc:approved')
     .row()
+    .text('⏳ Задерживаются', 'trk_disc:delayed')
     .text('Все состязания', 'trk_disc:all')
-    .text('Мои подписки', 'trk_subs')
     .row()
+    .text('⭐ Мои подписки', 'trk_subs')
+    .text('← Назад', 'tracker_menu');
+}
+
+export function getTrackerSubsKeyboard(subs: CompetitionSubscription[]): InlineKeyboard {
+  const kb = new InlineKeyboard();
+  subs.forEach((s) => {
+    const raw = s.city ? `${s.title} · ${s.city}` : s.title;
+    const shortTitle = raw.length > 26 ? `${raw.slice(0, 25)}…` : raw;
+    kb.text(`✕ Отписаться: ${shortTitle}`, `trk_unsub_sub:${s.id}`).row();
+  });
+  return kb
+    .text('📅 График РКФ 2026', 'trk_comps')
     .text('← Назад', 'tracker_menu');
 }
 
@@ -80,7 +93,7 @@ export function getTrackerCompsPageKeyboard(
   const kb = new InlineKeyboard();
   events.forEach((ev, idx) => {
     const isSub = subIds.has(ev.id);
-    const label = isSub ? `${idx + 1}. Отписаться` : `${idx + 1}. Отслеживать`;
+    const label = isSub ? `${idx + 1}. 🔕 Отписаться` : `${idx + 1}. 🔔 Отслеживать`;
     const prefix = isSub ? 'trk_unsub' : 'trk_sub';
     kb.text(label, `${prefix}:${ev.id}:${disc}:${page}`).row();
   });
@@ -97,6 +110,6 @@ export function getTrackerCompsPageKeyboard(
 
 export function getTrackerRebindKeyboard(): InlineKeyboard {
   return new InlineKeyboard()
-    .text('Заменить аккаунт', 'trk_rebind_ok')
-    .text('Отмена', 'trk_rebind_no');
+    .text('✅ Заменить аккаунт', 'trk_rebind_ok')
+    .text('✕ Отмена', 'trk_rebind_no');
 }
