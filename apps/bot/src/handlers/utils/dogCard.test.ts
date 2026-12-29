@@ -114,4 +114,20 @@ describe('formatDogCard', () => {
     expect(repeat).toContain('Безопасность на трассе');
     expect(repeat).toContain('Повторная агрессия (рецидив: 3)');
   });
+
+  it('escapes HTML in dog name and breed and preserves mixed case', () => {
+    const text = formatDogCard(sampleDog({ name_lat: 'Star <One> & Co', breed: 'Saluki "Test"' }));
+    expect(text).toContain('Star &lt;One&gt; &amp; Co');
+    expect(text).toContain('Saluki &quot;Test&quot;');
+  });
+
+  it('shows empty-activity fallback when dog has no starts or shows', () => {
+    const text = formatDogCard(
+      sampleDog({
+        coursing_stats: { total_starts: 0, best_score: null, best_judge_score: null, gold: 0, silver: 0, bronze: 0 },
+        racing_stats: { total_starts: 0, best_speed: null, gold: 0, silver: 0, bronze: 0 },
+      }),
+    );
+    expect(text).toContain('В базе пока нет записей об участиях.');
+  });
 });

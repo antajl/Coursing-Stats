@@ -15,10 +15,12 @@ import {
   getDogCardKeyboard,
   getFavoritesKeyboard,
   getCompareKeyboard,
+  getInlineDogCardKeyboard,
   getNavigationButtons,
   getCalendar2027Keyboard,
   getCalendarChangelogKeyboard,
 } from './keyboards';
+import { getTrackerCompsMenuKeyboard, getTrackerSubsKeyboard } from './tracker/keyboards';
 import { matchesHandlerCallback } from './constants';
 
 type KeyboardButton = {
@@ -47,15 +49,24 @@ function collectProductionKeyboardCallbacks(): { callback: string; source: strin
     { source: 'getDoninoMenu', keyboard: getDoninoMenu() },
     { source: 'getDoninoKeyboard(speed)', keyboard: getDoninoKeyboard('speed') },
     { source: 'getJudgesMenu', keyboard: getJudgesMenu() },
-    { source: 'getJudgesKeyboard(competition)', keyboard: getJudgesKeyboard('competition') },
-    { source: 'getJudgesKeyboard(shows)', keyboard: getJudgesKeyboard('shows') },
-    { source: 'getRatingKeyboard(coursing)', keyboard: getRatingKeyboard('coursing', 'placement', year, '0') },
-    { source: 'getRatingKeyboard(racing)', keyboard: getRatingKeyboard('racing', 'placement', year, '0') },
-    { source: 'getRatingKeyboard(shows)', keyboard: getRatingKeyboard('shows', 'placement', year, '0') },
-    { source: 'getCalendarKeyboard(competitions)', keyboard: getCalendarKeyboard(0, false, 'all') },
-    { source: 'getCalendarKeyboard(shows)', keyboard: getCalendarKeyboard(0, true, 'shows') },
-    { source: 'getCalendarKeyboard(page 10)', keyboard: getCalendarKeyboard(10, false, 'coursing') },
+    { source: 'getJudgesKeyboard(competition)', keyboard: getJudgesKeyboard('competition', 0, 25) },
+    { source: 'getJudgesKeyboard(shows)', keyboard: getJudgesKeyboard('shows', 10, 25) },
+    { source: 'getRatingKeyboard(coursing)', keyboard: getRatingKeyboard('coursing', 'placement', year, '0', { hasMore: true }) },
+    { source: 'getRatingKeyboard(racing)', keyboard: getRatingKeyboard('racing', 'placement', year, '0', { hasMore: true }) },
+    { source: 'getRatingKeyboard(shows)', keyboard: getRatingKeyboard('shows', 'placement', year, '0', { hasMore: true, pageSize: 10 }) },
+    { source: 'getCalendarKeyboard(competitions)', keyboard: getCalendarKeyboard(0, false, 'all', 30) },
+    { source: 'getCalendarKeyboard(shows)', keyboard: getCalendarKeyboard(0, true, 'shows', 30) },
+    { source: 'getCalendarKeyboard(page 10)', keyboard: getCalendarKeyboard(10, false, 'coursing', 30) },
     { source: 'getDogCardKeyboard', keyboard: getDogCardKeyboard('42', 'favorites') },
+    { source: 'getInlineDogCardKeyboard', keyboard: getInlineDogCardKeyboard('42') },
+    { source: 'getCompareKeyboard', keyboard: getCompareKeyboard('42') },
+    { source: 'getTrackerCompsMenuKeyboard', keyboard: getTrackerCompsMenuKeyboard() },
+    {
+      source: 'getTrackerSubsKeyboard',
+      keyboard: getTrackerSubsKeyboard([
+        { id: 'ev_1', query: 'Москва', title: 'Курсинг', city: 'Москва', date: '01.05.2026', lastStatus: 'PENDING', createdAt: '' },
+      ]),
+    },
     { source: 'getFavoritesKeyboard', keyboard: getFavoritesKeyboard([{ id: 10 }, { id: 20 }]) },
     { source: 'getNavigationButtons', keyboard: getNavigationButtons('ratings', 'main_menu') },
     { source: 'getCalendar2027Keyboard(sub=false)', keyboard: getCalendar2027Keyboard(false, 0, 42) },

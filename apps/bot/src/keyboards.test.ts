@@ -98,13 +98,15 @@ describe('Keyboards', () => {
       const favorite = buttons.find((b) => 'callback_data' in b && b.callback_data === 'add_favorite:123');
       const site = buttons.find(
         (b) =>
-          ('web_app' in b && (b as any).web_app?.url === 'https://coursing-stats.ru/dog/123') ||
-          ('url' in b && b.url === 'https://coursing-stats.ru/dog/123')
+          ('web_app' in b && (b as any).web_app?.url === 'https://coursing-stats.ru/dog/123/') ||
+          ('url' in b && b.url === 'https://coursing-stats.ru/dog/123/')
       );
       expect(favorite).toBeDefined();
-      expect(favorite && 'text' in favorite ? favorite.text : null).toBe('В избранное');
+      expect(favorite && 'text' in favorite ? favorite.text : null).toBe('☆ В избранное');
       expect(site).toBeDefined();
-      expect(site && 'text' in site ? site.text : null).toBe('Профиль на сайте');
+      expect(site && 'text' in site ? site.text : null).toBe('🌐 Профиль на сайте');
+      expect(buttons.some((b) => 'callback_data' in b && b.callback_data === 'compare_start_123')).toBe(true);
+      expect(buttons.some((b) => 'callback_data' in b && b.callback_data === 'main_menu')).toBe(true);
     });
 
     it('shows favorite state when already saved', () => {
@@ -146,19 +148,20 @@ describe('Keyboards', () => {
   describe('getDogSelectionKeyboard', () => {
     it('should return keyboard with dog selection buttons', () => {
       const dogs = [
-        { id: 1, name: 'Dog1' },
-        { id: 2, name: 'Dog2' },
-        { id: 3, name: 'Dog3' },
-        { id: 4, name: 'Dog4' },
-        { id: 5, name: 'Dog5' },
-      ];
+        { id: 1, name_ru: 'Dog1' },
+        { id: 2, name_ru: 'Dog2' },
+        { id: 3, name_ru: 'Dog3' },
+        { id: 4, name_ru: 'Dog4' },
+        { id: 5, name_ru: 'Dog5' },
+      ] as any;
       const keyboard = getDogSelectionKeyboard(dogs);
       expect(keyboard).toBeDefined();
       const inlineKeyboard = keyboard.inline_keyboard;
       expect(inlineKeyboard).toBeDefined();
 
-      // Should have 2 rows of 3 buttons + cancel row
-      expect(inlineKeyboard.length).toBe(3);
+      // Should have 5 dog rows + cancel row
+      expect(inlineKeyboard.length).toBe(6);
+      expect(inlineKeyboard[0][0].text).toBe('1. Dog1');
     });
 
     it('should have cancel button', () => {
@@ -205,7 +208,7 @@ describe('Keyboards', () => {
       const paginationButton = allButtons.find(btn => 'callback_data' in btn && btn.callback_data === 'rating_coursing_score_2026_5');
       expect(paginationButton).toBeDefined();
       if (paginationButton && 'callback_data' in paginationButton) {
-        expect(paginationButton.text).toBe('Ещё 5');
+        expect(paginationButton.text).toBe('Ещё 5 »');
       }
     });
 
@@ -218,7 +221,7 @@ describe('Keyboards', () => {
       const paginationButton = allButtons.find(btn => 'callback_data' in btn && btn.callback_data === 'rating_coursing_score_2026_0');
       expect(paginationButton).toBeDefined();
       if (paginationButton && 'callback_data' in paginationButton) {
-        expect(paginationButton.text).toBe('Назад');
+        expect(paginationButton.text).toBe('« Назад');
       }
     });
 
@@ -231,8 +234,12 @@ describe('Keyboards', () => {
       const toggleButton = allButtons.find(btn => 'callback_data' in btn && btn.callback_data === 'rating_coursing_placement_2026');
       expect(toggleButton).toBeDefined();
       if (toggleButton && 'callback_data' in toggleButton) {
-        expect(toggleButton.text).toBe('По медалям');
+        expect(toggleButton.text).toBe('Медали');
       }
+      const eloButton = allButtons.find(btn => 'callback_data' in btn && btn.callback_data === 'rating_coursing_elo_2026');
+      expect(eloButton).toBeDefined();
+      const backButton = allButtons.find(btn => 'callback_data' in btn && btn.callback_data === 'competitions_menu');
+      expect(backButton).toBeDefined();
     });
   });
 
@@ -245,10 +252,10 @@ describe('Keyboards', () => {
 
       // Check pagination button
       const allButtons = inlineKeyboard.flat();
-      const paginationButton = allButtons.find(btn => 'callback_data' in btn && btn.callback_data === 'calendar_10');
+      const paginationButton = allButtons.find(btn => 'callback_data' in btn && btn.callback_data === 'cal_page_10_all');
       expect(paginationButton).toBeDefined();
       if (paginationButton && 'callback_data' in paginationButton) {
-        expect(paginationButton.text).toBe('Ещё 10');
+        expect(paginationButton.text).toBe('Ещё 10 »');
       }
     });
 
@@ -258,10 +265,10 @@ describe('Keyboards', () => {
       expect(inlineKeyboard).toBeDefined();
 
       const allButtons = inlineKeyboard.flat();
-      const paginationButton = allButtons.find(btn => 'callback_data' in btn && btn.callback_data === 'calendar_0');
+      const paginationButton = allButtons.find(btn => 'callback_data' in btn && btn.callback_data === 'cal_page_0_all');
       expect(paginationButton).toBeDefined();
       if (paginationButton && 'callback_data' in paginationButton) {
-        expect(paginationButton.text).toBe('Назад');
+        expect(paginationButton.text).toBe('« Назад');
       }
     });
   });

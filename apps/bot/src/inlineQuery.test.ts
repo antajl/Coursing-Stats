@@ -53,10 +53,10 @@ describe('inlineQuery', () => {
     expect(result.input_message_content.message_text).not.toContain('Бега борзых');
 
     const buttons = result.reply_markup!.inline_keyboard.flat();
-    const site = buttons.find((b) => 'url' in b && b.url === 'https://coursing-stats.ru/dog/123');
+    const site = buttons.find((b) => 'url' in b && b.url === 'https://coursing-stats.ru/dog/123/');
     const favorite = buttons.find((b) => 'callback_data' in b && b.callback_data === 'add_favorite:123');
     expect(site).toBeDefined();
-    expect(site && 'text' in site ? site.text : null).toBe('Профиль на сайте');
+    expect(site && 'text' in site ? site.text : null).toBe('🌐 Профиль на сайте');
     expect(favorite).toBeDefined();
   });
 
@@ -100,7 +100,7 @@ describe('inlineQuery', () => {
       },
     );
 
-    expect(result.description).toContain('Выставки: YKCHP');
+    expect(result.description).toContain('Выставки: ЮКЧП');
     expect(result.input_message_content.message_text).toContain('ЮКЧП, ВКЧП');
   });
 
@@ -253,7 +253,7 @@ describe('inlineQuery', () => {
 
     const buttons = results[0].reply_markup!.inline_keyboard.flat();
     expect(buttons.some((b) => 'url' in b && b.url === botStartLink('donino'))).toBe(true);
-    expect(buttons.some((b) => 'url' in b && b.url === 'https://coursing-stats.ru/speed-records')).toBe(true);
+    expect(buttons.some((b) => 'url' in b && b.url === 'https://coursing-stats.ru/speed-records/')).toBe(true);
     expect(buttons.some((b) => 'url' in b && b.url === 'https://runningdog.ru/')).toBe(true);
     expect(buttons.map((b) => ('text' in b ? b.text : '')).sort()).toEqual([
       'Открыть Курсинг Донино',
@@ -293,5 +293,27 @@ describe('inlineQuery', () => {
   it('reads speed from extended field names', () => {
     expect(getSpeedKmh({ name: 'A', breed: 'B', speed_kmh: 40, date: '' })).toBe(40);
     expect(getSpeedKmh({ name: 'A', breed: 'B', speed_km_h: 41, date: '' } as never)).toBe(41);
+  });
+
+  it('keeps coursing and racing medals separated in inline description', () => {
+    const result = buildInlineDogResult({
+      schema: 'test',
+      exported_at: '2026-01-01',
+      dog: {
+        id: 77,
+        dog_key: '77',
+        name_lat: 'STORM',
+        name_ru: 'Шторм',
+        breed: 'Салюки',
+        sex: 'M',
+        owner: null,
+        pedigree_url: null,
+        coursing_stats: { total_starts: 5, best_score: 280, gold: 2, silver: 1, bronze: 0 },
+        racing_stats: { total_starts: 3, best_speed: 55.5, gold: 1, silver: 0, bronze: 0 },
+      },
+    });
+    expect(result.description).toContain('Курсинг: 5 (🥇2 🥈1)');
+    expect(result.description).toContain('Бега: 55.5 км/ч (🥇1)');
+    expect(result.description).not.toContain('🥇2 🥇1');
   });
 });

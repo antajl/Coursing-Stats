@@ -1,98 +1,40 @@
 import { describe, it, expect } from 'vitest';
-import { escapeHtml, getDisplayName } from './helpers';
-import { Rating } from '../../types';
+import { plural, escapeHtml } from './helpers';
+import { formatShowTitlesInline, formatShowAward } from './showBadges';
 
 describe('helpers', () => {
-  describe('getDisplayName', () => {
-    it('should prefer Russian name without slash', () => {
-      const rating: Rating = {
-        name_ru: 'Рекс',
-        name_lat: 'Rex',
-        name: 'Dog'
-      };
-      expect(getDisplayName(rating)).toBe('Рекс');
-    });
-
-    it('should prefer Latin name without slash if Russian has slash', () => {
-      const rating: Rating = {
-        name_ru: 'Рекс/Тор',
-        name_lat: 'Rex',
-        name: 'Dog'
-      };
-      expect(getDisplayName(rating)).toBe('Rex');
-    });
-
-    it('should take Russian part before slash if both have slash', () => {
-      const rating: Rating = {
-        name_ru: 'Рекс/Тор',
-        name_lat: 'Rex/Thor',
-        name: 'Dog'
-      };
-      expect(getDisplayName(rating)).toBe('Рекс');
-    });
-
-    it('should take Latin part before slash if only Latin has slash', () => {
-      const rating: Rating = {
-        name_ru: 'Рекс',
-        name_lat: 'Rex/Thor',
-        name: 'Dog'
-      };
-      expect(getDisplayName(rating)).toBe('Рекс');
-    });
-
-    it('should use generic name if both names have slash', () => {
-      const rating: Rating = {
-        name_ru: 'Рекс/Тор',
-        name_lat: 'Rex/Thor',
-        name: 'Dog'
-      };
-      expect(getDisplayName(rating)).toBe('Рекс');
-    });
-
-    it('should use generic name if Russian name is missing', () => {
-      const rating: Rating = {
-        name_lat: 'Rex',
-        name: 'Dog'
-      };
-      expect(getDisplayName(rating)).toBe('Rex');
-    });
-
-    it('should use generic name if Latin name is missing', () => {
-      const rating: Rating = {
-        name_ru: 'Рекс',
-        name: 'Dog'
-      };
-      expect(getDisplayName(rating)).toBe('Рекс');
-    });
-
-    it('should return N/A if no name is available', () => {
-      const rating: Rating = {};
-      expect(getDisplayName(rating)).toBe('N/A');
-    });
-
-    it('should handle empty Russian name', () => {
-      const rating: Rating = {
-        name_ru: '',
-        name_lat: 'Rex',
-        name: 'Dog'
-      };
-      expect(getDisplayName(rating)).toBe('Rex');
-    });
-
-    it('should handle empty Latin name', () => {
-      const rating: Rating = {
-        name_ru: 'Рекс',
-        name_lat: '',
-        name: 'Dog'
-      };
-      expect(getDisplayName(rating)).toBe('Рекс');
-    });
+  it('pluralizes Russian nouns correctly', () => {
+    expect(plural(1, 'забег', 'забега', 'забегов')).toBe('забег');
+    expect(plural(2, 'забег', 'забега', 'забегов')).toBe('забега');
+    expect(plural(5, 'забег', 'забега', 'забегов')).toBe('забегов');
+    expect(plural(11, 'забег', 'забега', 'забегов')).toBe('забегов');
+    expect(plural(21, 'забег', 'забега', 'забегов')).toBe('забег');
+    expect(plural(24, 'забег', 'забега', 'забегов')).toBe('забега');
+    expect(plural(0, 'ринг', 'ринга', 'рингов')).toBe('рингов');
   });
 
-  describe('escapeHtml', () => {
-    it('escapes HTML special characters safely', () => {
-      expect(escapeHtml('A & B <script>"x"</script>')).toBe('A &amp; B &lt;script&gt;"x"&lt;/script&gt;');
-      expect(escapeHtml('')).toBe('');
-    });
+  it('escapes HTML special characters', () => {
+    expect(escapeHtml('<a href="x">&</a>')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');
+  });
+});
+
+describe('showBadges', () => {
+  it('translates English title keys to Russian badges in prestige order', () => {
+    expect(formatShowAward('CHRKF')).toBe('ЧРКФ');
+    expect(formatShowAward('P_RUSSIA')).toBe('П «России»');
+    expect(
+      formatShowTitlesInline({ KCHK: 2, CHRKF: 3, BIS: 1, LYU: 1 }),
+    ).toBe('BIS, ЛЮ, ЧРКФ ×3, КЧК ×2');
+  });
+
+  it('truncates titles when maxItems is exceeded', () => {
+    expect(
+      formatShowTitlesInline({ BIS: 1, BIG: 2, BOB: 3, CAC: 4 }, 2),
+    ).toBe('BIS, BIG ×2…');
+  });
+
+  it('returns dash for empty titles', () => {
+    expect(formatShowTitlesInline(null)).toBe('—');
+    expect(formatShowTitlesInline({})).toBe('—');
   });
 });
