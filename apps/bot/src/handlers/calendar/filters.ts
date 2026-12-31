@@ -155,7 +155,7 @@ export function formatCalendar2027Text(
 
   const subBadge = isSubscribed ? '🔔 Подписка активна' : '🔕 Подписка не активна';
   let text = '<b>📅 План состязаний 2027 (РКФ)</b>\n';
-  text += `Всего: <b>${total}</b> ${plural(total, 'старт', 'старта', 'стартов')} (${filterLabels[filter] || 'Все'}) | ${subBadge}\n\n`;
+  text += `Всего: <b>${total}</b> ${plural(total, 'турнир', 'турнира', 'турниров')} (${filterLabels[filter] || 'Все'}) | ${subBadge}\n\n`;
 
   if (page.length === 0) {
     text += 'Состязаний не найдено.';

@@ -52,10 +52,11 @@ export async function renderCompetitionCalendar(
     reply_markup: getNavigationButtons('competitions_menu', 'competitions_menu'),
   }, cache);
 
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
   try {
-    const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Timeout')), 10000),
-    );
+    const timeoutPromise = new Promise((_, reject) => {
+      timeoutId = setTimeout(() => reject(new Error('Timeout')), 10000);
+    });
     const { events, year } = (await Promise.race([
       resolveCalendarForCurrentYear(api, false),
       timeoutPromise,
@@ -86,6 +87,8 @@ export async function renderCompetitionCalendar(
       ...NO_PREVIEW,
       reply_markup: getNavigationButtons('competitions_menu', 'competitions_menu'),
     }, cache);
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
   }
 }
 
@@ -99,10 +102,11 @@ export function createCalendar(api: CoursingStatsAPI, cache?: KVNamespace) {
       reply_markup: getNavigationButtons('shows_menu', 'main_menu'),
     }, cache);
 
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Timeout')), 10000),
-      );
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('Timeout')), 10000);
+      });
       const { events, year } = (await Promise.race([
         resolveCalendarForCurrentYear(api, true),
         timeoutPromise,
@@ -132,6 +136,8 @@ export function createCalendar(api: CoursingStatsAPI, cache?: KVNamespace) {
         ...NO_PREVIEW,
         reply_markup: getNavigationButtons('shows_menu', 'main_menu'),
       }, cache);
+    } finally {
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
     }
   }
 

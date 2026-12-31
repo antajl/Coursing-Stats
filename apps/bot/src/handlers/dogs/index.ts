@@ -1,6 +1,6 @@
 import { Composer } from 'grammy';
 import { CoursingStatsAPI } from '../../api';
-import { getNavigationButtons, getDogCardKeyboard } from '../../keyboards';
+import { getNavigationButtons, getDogCardKeyboard, getInlineDogCardKeyboard } from '../../keyboards';
 import { validateDogId } from '../utils/validators';
 import { buildDogCardPresentation } from '../utils/presentDogCard';
 import { safeEditOrReply } from '../commands';
@@ -93,20 +93,36 @@ export function createDogs(api: CoursingStatsAPI, cache?: KVNamespace) {
 
     const favoritesKey = `favorites:${userId}`;
     const favoritesData = await cache.get(favoritesKey);
-    const dogIds = favoritesData ? JSON.parse(favoritesData) as number[] : [];
+    let dogIds: number[] = [];
+    if (favoritesData) {
+      try {
+        const parsed = JSON.parse(favoritesData);
+        if (Array.isArray(parsed)) dogIds = parsed.filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
+      } catch {
+        dogIds = [];
+      }
+    }
 
-    if (!dogIds.includes(parseInt(dogId))) {
-      dogIds.push(parseInt(dogId));
-      await cache.put(favoritesKey, JSON.stringify(dogIds));
+    const parsedId = parseInt(dogId, 10);
+    if (!dogIds.includes(parsedId)) {
+      if (dogIds.length >= 20) {
+        await ctx.answerCallbackQuery('Максимум 20 собак в избранном');
+        return;
+      }
+      dogIds.push(parsedId);
+      await cache.put(favoritesKey, JSON.stringify(dogIds), { expirationTtl: 60 * 60 * 24 * 30 });
       await ctx.answerCallbackQuery('Добавлено в избранное');
     } else {
       await ctx.answerCallbackQuery('Уже в избранном');
     }
 
+    const isInlineMessage = Boolean(ctx.callbackQuery?.inline_message_id);
     const backCallback = extractBackCallback(ctx);
     try {
       await ctx.editMessageReplyMarkup({
-        reply_markup: getDogCardKeyboard(dogId, backCallback, { isFavorite: true }),
+        reply_markup: isInlineMessage
+          ? getInlineDogCardKeyboard(dogId, { isFavorite: true })
+          : getDogCardKeyboard(dogId, backCallback, { isFavorite: true }),
       });
     } catch {
       // Message may be too old / not editable — ignore
@@ -129,21 +145,32 @@ export function createDogs(api: CoursingStatsAPI, cache?: KVNamespace) {
 
     const favoritesKey = `favorites:${userId}`;
     const favoritesData = await cache.get(favoritesKey);
-    const dogIds = favoritesData ? JSON.parse(favoritesData) as number[] : [];
+    let dogIds: number[] = [];
+    if (favoritesData) {
+      try {
+        const parsed = JSON.parse(favoritesData);
+        if (Array.isArray(parsed)) dogIds = parsed.filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
+      } catch {
+        dogIds = [];
+      }
+    }
 
-    const index = dogIds.indexOf(parseInt(dogId));
+    const index = dogIds.indexOf(parseInt(dogId, 10));
     if (index > -1) {
       dogIds.splice(index, 1);
-      await cache.put(favoritesKey, JSON.stringify(dogIds));
+      await cache.put(favoritesKey, JSON.stringify(dogIds), { expirationTtl: 60 * 60 * 24 * 30 });
       await ctx.answerCallbackQuery('Удалено из избранного');
     } else {
       await ctx.answerCallbackQuery('Не в избранном');
     }
 
+    const isInlineMessage = Boolean(ctx.callbackQuery?.inline_message_id);
     const backCallback = extractBackCallback(ctx);
     try {
       await ctx.editMessageReplyMarkup({
-        reply_markup: getDogCardKeyboard(dogId, backCallback, { isFavorite: false }),
+        reply_markup: isInlineMessage
+          ? getInlineDogCardKeyboard(dogId, { isFavorite: false })
+          : getDogCardKeyboard(dogId, backCallback, { isFavorite: false }),
       });
     } catch {
       // Message may be too old / not editable — ignore
