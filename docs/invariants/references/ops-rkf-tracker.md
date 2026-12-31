@@ -66,3 +66,9 @@ description: Архитектура изоляции, безопасность �
    - **Безопасность, память и UX:** пользовательский ввод в `parse_mode: 'HTML'` экранируется через `escapeHtml` (`handlers/utils/helpers.ts`); в `inlineHandler.ts` шарды `dog-details` (~3.8 МБ) грузятся последовательно; `judges/index.ts` выводит «рингов» (не «колец»).
 
 
+
+## Security Hardening Invariants (2027-01-01)
+
+1. **Шифрование rebind и fail-closed секреты:** В `apps/rkf-tracker/bot/src/handlers/{auth-link,auth-rebind}.ts` временный токен `rebind:pending:${userId}` шифруется AES-GCM через `TOKEN_ENC_KEY` (без открытого текста и с отказом, если ключ отсутствует); `local-dev.ts` не логирует фрагменты `BOT_TOKEN`.
+2. **Узкие права расширения и чистка logout:** `apps/rkf-tracker/extension/manifest.json` не использует wildcard `https://*.coursing-stats.ru/*`; `clearStoredAuth()` в `frontend/src/pages/Tracker/trackerData.ts` удаляет также `cs_rkf_applications` и `cs_rkf_last_sync`.
+3. **Защита локального прокси и XSS:** `apps/rkf-tracker/web/server.cjs` проверяет containment пути через `path.resolve` + `path.sep` (запрет `\`), ограничивает CORS `http://localhost:4200`/`http://127.0.0.1:4200`, ставит таймаут 15с и лимит тела 1 МБ. В `extension/popup.js`, `extension/competitions-render.js` и `web/approvalsRow.js` все подстановки экранируются / пишутся через DOM-узлы без `innerHTML`.

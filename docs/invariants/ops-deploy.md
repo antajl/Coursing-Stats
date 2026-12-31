@@ -264,7 +264,7 @@ Single-Bubble навигация через `ctx.editMessageText()`, `MenuButton
 
 ### Telegram Bot UX, Routing & Cloud Sync Invariants
 
-См. [references/ops-telegram-bot.md](references/ops-telegram-bot.md).
+См. [references/ops-telegram-bot.md](references/ops-telegram-bot.md) и [references/ops-quality-gates.md](references/ops-quality-gates.md).
 
 ---
 
