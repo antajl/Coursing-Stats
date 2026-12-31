@@ -77,6 +77,7 @@ def upload_one(
 ) -> None:
     local_path = os.path.join(root_dir, *rel_key.split("/"))
     if not os.path.isfile(local_path):
+        print(f"[s3_apply_delta] WARNING: missing local file skipped: {rel_key}", file=sys.stderr)
         return
     with open(local_path, "rb") as f:
         body = f.read()
