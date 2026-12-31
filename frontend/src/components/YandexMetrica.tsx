@@ -22,18 +22,24 @@ export function YandexMetrica() {
   useEffect(() => {
     if (import.meta.env.DEV || isLocalhost) return
 
-    // Первый рендер уже фиксируется init-скриптом Метрики и тегом GA4 в index.html
+    // Первый рендер уже фиксируется init-скриптом Метрики в index.html
     if (isFirstRender.current) {
       isFirstRender.current = false
       return
     }
 
-    // При виртуальных переходах в SPA (React Router) отправляем hit в Метрику и page_view в GA4
-    const url = window.location.href
-    const path = location.pathname + location.search
+    // Очищаем устаревший пререндеренный JSON-LD при переходе на страницы без <JsonLd />
+    const staleJsonLd = document.head.querySelectorAll('script[type="application/ld+json"]:not([data-rh])')
+    staleJsonLd.forEach((node) => node.remove())
 
-    // Откладываем на такт микротаски, чтобы тег <title> успел обновиться через Helmet/SEO
-    const timer = setTimeout(() => {
+    // При виртуальных переходах в SPA ждём обновления <title> (но не дольше 500мс)
+    const url = window.location.href
+    const prevTitle = document.title
+    let sent = false
+
+    const sendHit = () => {
+      if (sent) return
+      sent = true
       try {
         if (typeof window.ym === 'function') {
           window.ym(YANDEX_METRICA_ID, 'hit', url, {
@@ -41,19 +47,33 @@ export function YandexMetrica() {
             referer: document.referrer,
           })
         }
-        if (typeof window.gtag === 'function') {
-          window.gtag('event', 'page_view', {
-            page_title: document.title,
-            page_location: url,
-            page_path: path,
-          })
-        }
       } catch (err) {
         console.warn('Analytics SPA hit error:', err)
       }
-    }, 50)
+    }
 
-    return () => clearTimeout(timer)
+    let observer: MutationObserver | null = null
+    const timer = setTimeout(() => {
+      observer?.disconnect()
+      sendHit()
+    }, 500)
+
+    const titleEl = document.head.querySelector('title')
+    if (titleEl) {
+      observer = new MutationObserver(() => {
+        if (document.title !== prevTitle) {
+          clearTimeout(timer)
+          observer?.disconnect()
+          sendHit()
+        }
+      })
+      observer.observe(titleEl, { childList: true, characterData: true, subtree: true })
+    }
+
+    return () => {
+      clearTimeout(timer)
+      observer?.disconnect()
+    }
   }, [location.pathname, location.search, isLocalhost])
 
   if (import.meta.env.DEV || isLocalhost) {

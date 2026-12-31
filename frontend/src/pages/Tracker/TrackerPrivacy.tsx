@@ -5,7 +5,7 @@ import { SEO } from '../../components/SEO';
 
 export default function TrackerPrivacy() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen min-h-dvh flex flex-col">
       <SEO
         title="Политика конфиденциальности — РКФ Трекер"
         description="Порядок обработки данных браузерным расширением «CoursingStats • Заявки РКФ» и веб-интерфейсом РКФ Трекера на coursing-stats.ru."
