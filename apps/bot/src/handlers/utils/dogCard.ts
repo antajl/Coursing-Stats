@@ -114,10 +114,10 @@ export function formatDogCard(dogData: DogData, options: FormatDogCardOptions = 
 
   if (shows && shows.total_shows > 0) {
     hasAnyBlock = true;
-    const titleLines = formatShowTitleLines(shows);
+    const titleLines = formatShowTitleLines(shows).map((line) => escapeHtml(line));
     const showsBlock = [
       '<b>Выставки РКФ</b>',
-      '• Участий: ' + shows.total_shows + ' · Высшая награда: ' + formatShowAward(shows.best_award),
+      '• Участий: ' + shows.total_shows + ' · Высшая награда: ' + escapeHtml(formatShowAward(shows.best_award)),
       ...(titleLines.length > 0 ? ['• Титулы: ' + titleLines.join(', ')] : []),
     ].join('\n');
     const quoteTag = titleLines.length > 0 ? 'blockquote expandable' : 'blockquote';

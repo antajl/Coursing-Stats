@@ -193,19 +193,25 @@ export class ShowsApi {
     if (!Number.isFinite(idNum) || idNum <= 0) return null;
 
     try {
-      const shard = String(Math.abs(idNum) % 256).padStart(3, '0');
-      const pack = await this.client.fetchJSON(
+      const links = (await this.client.fetchJSON(
+        `${this.client.baseApiUrl}/shows/indexes/competition-links.json`,
+        CACHE_TTL.SHOWS,
+      )) as { byCompetitionId?: Record<string, string> } | null;
+      const showDogId = links?.byCompetitionId?.[String(idNum)];
+      if (!showDogId) return null;
+
+      const shard = this.client.cdnPackShardKey(showDogId);
+      const pack = (await this.client.fetchJSON(
         `${this.client.baseApiUrl}/shows/indexes/dog-details/${shard}.json`,
         CACHE_TTL.SHOWS,
-      );
+      )) as Record<string, Record<string, unknown>> | null;
       if (!pack || typeof pack !== 'object') return null;
 
-      const entries = Object.values(pack as Record<string, Record<string, unknown>>);
-      const dog =
-        entries.find((d) => Number(d.competition_dog_id) === idNum) ||
-        (pack as Record<string, Record<string, unknown>>)[String(idNum)];
-
+      const dog = pack[String(showDogId)];
       if (!dog) return null;
+      if (dog.competition_dog_id != null && Number(dog.competition_dog_id) !== idNum) {
+        return null;
+      }
       return extractShowSummary(dog);
     } catch {
       return null;

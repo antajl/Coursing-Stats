@@ -15,16 +15,22 @@ const CAL2027_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const CAL2027_LAST_CHECK_KEY = 'cal2027:last_check';
 const CAL2027_LAST_VERSION_KEY = 'cal2027:last_version';
 
-async function sendTelegramNotification(botToken: string, chatId: number, text: string): Promise<void> {
-  if (!botToken) return;
+async function sendTelegramNotification(botToken: string, chatId: number, text: string): Promise<boolean> {
+  if (!botToken) return false;
   try {
-    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
     });
+    if (!res.ok) {
+      console.error('[tracker-poller] Telegram notify HTTP error:', res.status, chatId);
+      return false;
+    }
+    return true;
   } catch (err) {
     console.error('[tracker-poller] Telegram notify failed:', err);
+    return false;
   }
 }
 
@@ -54,21 +60,23 @@ export async function runTrackerCron(env: TrackerWorkerEnv): Promise<void> {
 
   const pollQueue: Array<{ user: TrackerUserRecord; pollRkf: boolean }> = [];
   let rkfPolls = 0;
-  let maxStepScanned = 0;
+  let lastPolledStep = 0;
 
   for (let i = 0; i < orderedIds.length; i++) {
-    maxStepScanned = i + 1;
     const u = await getTrackerUser(kv, orderedIds[i], env.TOKEN_ENC_KEY);
     if (!u) continue;
     const wantsRkf = Boolean(u.rkfToken) && rkfPolls < MAX_RKF_POLLS_PER_CRON;
     const wantsComps = Array.isArray(u.competitions) && u.competitions.length > 0;
-    if (wantsRkf) rkfPolls++;
+    if (wantsRkf) {
+      rkfPolls++;
+      lastPolledStep = i + 1;
+    }
     if (wantsRkf || wantsComps) {
       pollQueue.push({ user: u, pollRkf: wantsRkf });
     }
   }
 
-  const nextCursor = total > 0 ? (cursor + maxStepScanned) % total : 0;
+  const nextCursor = total > 0 && lastPolledStep > 0 ? (cursor + lastPolledStep) % total : 0;
   await kv.put(CURSOR_KEY, String(nextCursor)).catch(() => {});
 
   for (let i = 0; i < pollQueue.length; i += POLL_BATCH_SIZE) {
@@ -90,17 +98,24 @@ export async function runTrackerCron(env: TrackerWorkerEnv): Promise<void> {
               user.receivedBarcodes || [],
             );
 
+            const failedBarcodes = new Set<string>();
             for (const ch of changes) {
-              await sendTelegramNotification(env.BOT_TOKEN, user.chatId, formatChangeMessage(ch));
+              const sent = await sendTelegramNotification(env.BOT_TOKEN, user.chatId, formatChangeMessage(ch));
+              if (!sent && ch.barcode) failedBarcodes.add(ch.barcode);
             }
 
+            const prevCached = user.cachedApps || {};
             user.cachedApps = {};
             for (const app of currentApps) {
-              user.cachedApps[app.barcode] = {
-                status: app.currentStatus,
-                statusGroup: app.statusGroup,
-                lastUpdated: app.lastUpdated,
-              };
+              if (failedBarcodes.has(app.barcode) && prevCached[app.barcode]) {
+                user.cachedApps[app.barcode] = prevCached[app.barcode];
+              } else {
+                user.cachedApps[app.barcode] = {
+                  status: app.currentStatus,
+                  statusGroup: app.statusGroup,
+                  lastUpdated: app.lastUpdated,
+                };
+              }
             }
             user.lastCheckedAt = new Date().toISOString();
             user.authExpiredNotifiedAt = undefined;
@@ -136,9 +151,11 @@ export async function runTrackerCron(env: TrackerWorkerEnv): Promise<void> {
                 (ev.dateRaw ? `Дата: ${escapeHtml(ev.dateRaw)}\n` : '') +
                 (ev.location ? `Место: ${escapeHtml(ev.location)}\n` : '') +
                 `Было: ${escapeHtml(oldLabel)}\nСтало: <b>${escapeHtml(newLabel)}</b>`;
-              await sendTelegramNotification(env.BOT_TOKEN, user.chatId, msg);
-              sub.lastStatus = ev.status;
-              modified = true;
+              const sent = await sendTelegramNotification(env.BOT_TOKEN, user.chatId, msg);
+              if (sent) {
+                sub.lastStatus = ev.status;
+                modified = true;
+              }
             }
           }
         }
@@ -184,7 +201,6 @@ export async function checkCalendar2027Updates(env: TrackerWorkerEnv): Promise<v
     }
     if (lastVersion === latest.version) return;
 
-    await cache.put(CAL2027_LAST_VERSION_KEY, latest.version);
     const changesList = Array.isArray(latest.changes)
       ? latest.changes.slice(0, 5).map((c) => `• ${escapeHtml(c)}`).join('\n')
       : '';
@@ -194,8 +210,14 @@ export async function checkCalendar2027Updates(env: TrackerWorkerEnv): Promise<v
       `${escapeHtml(latest.title || '')}` +
       (changesList ? `\n\n${changesList}` : '');
 
+    let deliveredCount = 0;
     for (const chatId of subscribers) {
-      await sendTelegramNotification(env.BOT_TOKEN, chatId, msg);
+      if (await sendTelegramNotification(env.BOT_TOKEN, chatId, msg)) {
+        deliveredCount++;
+      }
+    }
+    if (deliveredCount > 0) {
+      await cache.put(CAL2027_LAST_VERSION_KEY, latest.version);
     }
   } catch (err) {
     console.error('[cal2027-notifier] failed:', err);

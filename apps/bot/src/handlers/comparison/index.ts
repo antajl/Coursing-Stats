@@ -64,22 +64,24 @@ export function createComparison(api: CoursingStatsAPI, cache?: KVNamespace) {
     }
 
     try {
-      const [dog1, dog2, shows1, shows2] = await Promise.all([
-        api.getDogById(firstDogId),
-        api.getDogById(secondDogId),
-        api.getShowSummaryForCompetitionDog(firstDogId),
-        api.getShowSummaryForCompetitionDog(secondDogId),
-      ]);
+      const dog1 = await api.getDogById(firstDogId);
+      const dog2 = await api.getDogById(secondDogId);
+      // Sequential loads keep peak Worker RAM low when dog-details shards are large (~3.8 MB each)
+      const shows1 = await api.getShowSummaryForCompetitionDog(firstDogId);
+      const shows2 = await api.getShowSummaryForCompetitionDog(secondDogId);
 
       if (!dog1 || !dog2) {
         await ctx.answerCallbackQuery('Не удалось загрузить данные собак');
         return;
       }
 
-      const text =
+      let text =
         `<b>⚖️ Сравнение собак</b>\n\n` +
         `<b>1.</b> ${formatDogCard(dog1, { shows: shows1 })}\n\n` +
         `<b>2.</b> ${formatDogCard(dog2, { shows: shows2 })}`;
+      if (text.length > 4096) {
+        text = text.slice(0, 4090) + '…';
+      }
 
       await safeEditOrReply(ctx, text, {
         parse_mode: 'HTML',

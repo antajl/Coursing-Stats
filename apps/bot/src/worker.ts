@@ -101,27 +101,26 @@ export default {
         return trackerResponse;
       }
 
-      // Health check: CDN reachable + KV writable
+      // Health check: CDN reachable + KV readable (avoid burning KV write quota)
       if (url.pathname === '/health') {
         const siteUrl = (env.SITE_URL || 'https://coursing-stats.ru').replace(/\/$/, '');
         const checks: { cdn: boolean; kv: boolean; error?: string } = { cdn: false, kv: false };
 
         try {
           const cdnRes = await fetch(`${siteUrl}/data/v1/manifest.json`, {
-            method: 'GET',
+            method: 'HEAD',
             headers: { Accept: 'application/json' },
           });
           checks.cdn = cdnRes.ok;
+          void cdnRes.body?.cancel();
         } catch (e) {
           console.error('[health] CDN check failed:', e instanceof Error ? e.message : String(e));
           checks.error = 'cdn fetch failed';
         }
 
         try {
-          const probeKey = 'health:probe';
-          await env.CACHE.put(probeKey, String(Date.now()), { expirationTtl: 60 });
-          const got = await env.CACHE.get(probeKey);
-          checks.kv = Boolean(got);
+          await env.CACHE.get('health:probe');
+          checks.kv = true;
         } catch (e) {
           console.error('[health] KV check failed:', e instanceof Error ? e.message : String(e));
           checks.error = 'kv failed';
@@ -198,32 +197,46 @@ export default {
         return new Response('Failed to set webhook', { status: 500 });
       }
 
-      // Initialize bot and API instances only once
-      if (!globalBot || !globalApi) {
-        globalApi = new CoursingStatsAPI(env.CACHE, env.SITE_URL);
-        globalBot = new Bot(env.BOT_TOKEN);
-
-        globalBot.catch((err) => {
-          console.error(`[bot.catch] Error in update ${err.ctx.update.update_id}:`, err.error);
-        });
-
-        await globalBot.init();
-
-        setupHandlers(globalBot, globalApi, env.CACHE, env.TOKEN_ENC_KEY, env.TRACKER_KV || env.CACHE);
-      }
-
       // Handle webhook
       if (request.method === 'POST' && (url.pathname === '/webhook' || url.pathname === '/')) {
         if (!isValidWebhookSecret(request, env)) {
           return new Response('Unauthorized', { status: 401 });
         }
 
+        const contentLength = Number(request.headers.get('content-length') || 0);
+        if (contentLength > 1_048_576) {
+          return new Response('Payload Too Large', { status: 413 });
+        }
+
         const body = await request.text();
+        if (body.length > 1_048_576) {
+          return new Response('Payload Too Large', { status: 413 });
+        }
+
+        // Initialize bot and API instances lazily only for webhook traffic
+        if (!globalBot || !globalApi) {
+          const api = new CoursingStatsAPI(env.CACHE, env.SITE_URL);
+          const bot = new Bot(env.BOT_TOKEN);
+
+          bot.catch((err) => {
+            console.error(`[bot.catch] Error in update ${err.ctx.update.update_id}:`, err.error);
+          });
+
+          await bot.init();
+          setupHandlers(bot, api, env.CACHE, env.TOKEN_ENC_KEY, env.TRACKER_KV || env.CACHE);
+          globalApi = api;
+          globalBot = bot;
+        }
 
         try {
           const update = JSON.parse(body) as Update;
 
-          const userId = update.message?.from?.id || update.callback_query?.from?.id;
+          const userId =
+            update.message?.from?.id ||
+            update.edited_message?.from?.id ||
+            update.callback_query?.from?.id ||
+            update.inline_query?.from?.id ||
+            update.chosen_inline_result?.from?.id;
           if (userId) {
             const rateLimitResult = await checkRateLimit(userId.toString(), env.CACHE);
             if (!rateLimitResult.allowed) {
@@ -257,6 +270,7 @@ export default {
 
       return new Response('Not found', { status: 404 });
     } catch (error) {
+      console.error('[worker] Unhandled error:', error instanceof Error ? error.message : String(error));
       return new Response('Internal Server Error', { status: 500 });
     }
   },

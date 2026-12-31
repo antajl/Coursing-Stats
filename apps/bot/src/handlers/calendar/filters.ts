@@ -165,10 +165,11 @@ export function formatCalendar2027Text(
   let hasPendingOnPage = false;
   page.forEach((event, index) => {
     const num = offset + index + 1;
-    let title = escapeHtml(event.title || event.name || 'Состязание').replace(/\s+/g, ' ').trim();
-    if (title.length > 46) {
-      title = `${title.slice(0, 44)}…`;
+    let rawTitle = String(event.title || event.name || 'Состязание').replace(/\s+/g, ' ').trim();
+    if (rawTitle.length > 46) {
+      rawTitle = `${rawTitle.slice(0, 44)}…`;
     }
+    const title = escapeHtml(rawTitle);
     const startStr = formatDateRussian(event.date_start || event.date || '');
     const isPending = Boolean(event.notes && event.notes.toLowerCase().includes('согласовани'));
     if (isPending) hasPendingOnPage = true;

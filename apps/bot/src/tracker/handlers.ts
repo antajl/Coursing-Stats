@@ -3,6 +3,7 @@ import type { KVNamespace } from '../handlers/context';
 import { safeEditOrReply } from '../handlers/utils/safeEditOrReply';
 import { escapeHtml } from '../handlers/utils/helpers';
 import { createDefaultTrackerUser, getTrackerUser, saveTrackerUser } from './storage';
+import { decryptTrackerSecret, encryptTrackerSecret } from './crypto';
 import { resolveEncryptedTicket } from './workerAuth';
 import { pushUserToCloudSync } from './cloudSync';
 import {
@@ -48,7 +49,12 @@ export function createTracker(
 
     const existing = await getTrackerUser(cache, uid, encSecret);
     if (existing?.rkfToken && existing.rkfToken !== token) {
-      await cache.put(`trk:rebind:${uid}`, JSON.stringify({ token }), { expirationTtl: 600 });
+      if (!encSecret) {
+        await safeEditOrReply(ctx, 'Сервер временно не может выполнить смену профиля (не настроен ключ шифрования).', {}, viewCache);
+        return;
+      }
+      const encryptedToken = await encryptTrackerSecret(token, encSecret);
+      await cache.put(`trk:rebind:${uid}`, JSON.stringify({ token: encryptedToken }), { expirationTtl: 600 });
       await safeEditOrReply(ctx, 'К этому профилю Telegram уже привязан другой аккаунт rkf.online. Заменить?', {
         reply_markup: getTrackerRebindKeyboard(),
       }, viewCache);
@@ -76,6 +82,15 @@ export function createTracker(
     const chatId = ctx.chat?.id;
     if (raw && uid && chatId) {
       await ctx.deleteMessage().catch(() => {});
+      if (ctx.chat?.type !== 'private') {
+        await safeEditOrReply(
+          ctx,
+          'В целях безопасности отправьте /auth с токеном только в личные сообщения боту.',
+          {},
+          viewCache,
+        );
+        return;
+      }
       const res = await syncTokenToUser(cache, uid, chatId, raw, encSecret);
       await safeEditOrReply(
         ctx,
@@ -235,7 +250,15 @@ export function createTracker(
     if (!uid || !chatId || !cache) return;
     const raw = await cache.get(`trk:rebind:${uid}`);
     await cache.delete(`trk:rebind:${uid}`);
-    const token = raw ? (JSON.parse(raw) as { token?: string }).token : undefined;
+    let storedToken: string | undefined;
+    if (raw) {
+      try {
+        storedToken = (JSON.parse(raw) as { token?: string }).token;
+      } catch {
+        storedToken = undefined;
+      }
+    }
+    const token = storedToken ? await decryptTrackerSecret(storedToken, encSecret) : undefined;
     if (!token) {
       await safeEditOrReply(ctx, 'Срок подтверждения истек.', {
         reply_markup: getTrackerMainKeyboard(false, TRACKER_WEBAPP_URL),
