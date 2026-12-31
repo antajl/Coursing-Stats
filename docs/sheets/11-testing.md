@@ -16,8 +16,8 @@ verified: 2026-11-08
 | Site / data | `yarn run build-all-data` OK + `yarn test` |
 | Parsers | `yarn run test-parser-fixtures` (+ `test-parser`) |
 | Bot | `cd apps/bot; yarn run build` + `cd apps/bot; yarn test:run` |
-| Security | `yarn run security:scan` без critical |
-| Data integrity | `yarn run data:quick` |
+| Security | `yarn run security:audit` без critical |
+| Data integrity | `yarn run data:check` |
 | Performance | `yarn run perf:measure` |
 | Integrity | `yarn run data:validate` (целостность данных) |
 | Publish | `yarn run publish-gates` |
@@ -36,7 +36,7 @@ yarn run publish-gates
 - SEO & SPA prerender: `backend/tests/prerender-seo.test.ts` (Schema.org ItemPage, ISO-даты, SPA fallback)
 - Dedupe: `backend/tests/show-dog-dedupe.test.ts`, `backend/tests/show-judge-name-dedupe.test.ts`
 - PDF shows tests: `backend/tests/parse-rkf-certificate-pdf.test.ts`, `show-grades.test.ts`
-- Publish slim: `backend/tests/publish-exclude.test.ts`, `backend/tests/cdn-packs.test.ts`, `spa-fallback-redirects.test.ts`
+- Publish slim: `backend/tests/publish-exclude.test.ts`, `backend/tests/cdn-packs.test.ts`, `backend/tests/deploy-cost-guard.test.ts`
 - WCAG AA contrast: `backend/tests/wcag-contrast.test.ts` (автотест палитры Old Money)
 - CI: static-indexes / publish-gates tests в workflow
 

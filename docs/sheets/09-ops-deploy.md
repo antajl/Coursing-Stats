@@ -18,7 +18,7 @@ verified: 2026-11-08
 | CDN корень | `https://coursing-stats.ru/data/v1/` |
 | Публичный runtime | **Отсутствует** (чистый статический хостинг + CDN JSON, без D1/Workers на проде сайта) |
 | Пайплайн деплоя сайта | **GitHub Actions** (`.github/workflows/deploy.yml`) по пушу в `main` |
-| Деплой бота | **Manual only**: `cd apps/bot; yarn run build; yarn run deploy` (Cloudflare Workers) |
+| Деплой бота | **GitHub Actions** (`deploy-bot.yml` / `deploy-tracker-bot.yml`) по пушу в `apps/**` или вручную (`yarn run deploy`) |
 | Cron обновления Донино | `.github/workflows/update-speed-records.yml` (2 раза в день: 05:00 и 17:00 UTC) |
 | Локальная разработка | `yarn run dev` → Vite SPA на `http://localhost:5173` |
 | Секреты сайта | GitHub Repository Secrets (`AWS_*`, `S3_BUCKET`) |
@@ -35,20 +35,20 @@ verified: 2026-11-08
        ▼
 GitHub Actions (deploy.yml)
        │
-       ├── 1. yarn install && cd frontend && yarn install
+       ├── 1. yarn install --frozen-lockfile (root workspace)
        ├── 2. cd frontend && yarn build  -> frontend/dist/
-       ├── 3. aws s3 sync frontend/dist/ -> s3://$S3_BUCKET/ (Yandex Object Storage)
+       ├── 3. python3 backend/scripts/ops/s3_apply_delta.py -> s3://$S3_BUCKET/ (Yandex Object Storage)
        └── 4. If data/v1/ changed:
-              aws s3 sync data/v1/ -> s3://$S3_BUCKET/data/v1/ (Yandex Object Storage)
+              s3_apply_delta.py (--gzip-json, filtered via publish-exclude.js) -> s3://$S3_BUCKET/data/v1/
 ```
 
 ---
 
 ### Защита от лишних списаний биллинга (Incremental Delta, `/assets/loader.js` & S3 Cost Guard)
 В CI-скрипте `deploy.yml` реализован инкрементальный деплой с защитой от массовых PUT-операций:
-1. **Отвязка ~127 000 entity-страниц через `/assets/loader.js`:** Хэшированные чанки Vite вынесены в стабильный `/assets/loader.js` (`max-age=0, must-revalidate`). Обычные правки React/CSS меняют только ~180 хабов и новые чанки (~200 PUT, < 0,25 ₽ за деплой); **запрещено** менять `frontend/index.html` или `html-shell.ts` без необходимости (это инвалидирует SHA-256 всех 127k страниц).
+1. **Отвязка ~25 000 entity-страниц через `/assets/loader.js`:** Хэшированные чанки Vite вынесены в стабильный `/assets/loader.js` (`max-age=0, must-revalidate`). Обычные правки React/CSS меняют только ~180 хабов и новые чанки (~200 PUT, < 0,25 ₽ за деплой); **запрещено** менять `frontend/index.html` или `html-shell.ts` без необходимости (это инвалидирует SHA-256 всех entity-страниц).
 2. **Fail-closed `_seo-state.json.gz` и `S3 Cost Guard` (`MAX_SAFE_SEO_DELTA=5000`):** Перед скачиванием `_seo-state.json.gz` проверяется через `aws s3api head-object`, чтобы сбой сети не сбросил кэш хэшей в `{}`. Перед любыми S3 PUT-операциями шаг `S3 Cost Guard` блокирует деплой при `entity_delta > 5000`, если не указан явный флаг `full_prerender: true` (`[allow large seo]` / `[seo full]`). Для аудита без записи в S3 используется `dry_run: true`.
-3. **Инкрементальная дельта данных (`_data-deploy-sha.txt` + `--size-only`):** `data/v1/` до 4 000 файлов заливается через `s3_apply_delta.py` строго по `git diff` (архивный кэш `7d` через `ARCHIVE_DATA_RE` охватывает `2015–2025`, `.woff2`/`.avif` включены в `CONTENT_TYPES`), при fallback в `mode=full` обязателен `--size-only` и `--exclude "shows/protocols/*"`, чтобы не удалять с S3 56 225 выгруженных протоколов выставок, не хранящихся в Git.
+3. **Инкрементальная дельта данных (`_data-deploy-sha.txt` + `publish-exclude.js`):** `data/v1/` заливается через `s3_apply_delta.py` строго по `git diff` с фильтрацией через `shouldExcludePublishPath` из `backend/scripts/publish/publish-exclude.js` (архивный кэш `7d` через динамический `ARCHIVE_DATA_RE` охватывает завершённые годы `< currentUtcYear`, `.woff2`/`.avif` включены в `CONTENT_TYPES`). При `mode=full` список собирается локально через тот же `publish-exclude.js` (исключая `shows/protocols/` и `shows/indexes/show-dog-lookup/`).
 4. **Точечный синк Донино (`update-speed-records.yml`):** Заливаются только файлы, фактически изменённые в коммите (`git diff-tree`), без `--recursive`.
 
 ---
@@ -63,7 +63,7 @@ Yandex Object Storage (как и любой S3-бакет) **не сжимает
    `--content-encoding gzip --content-type "text/css; charset=utf-8"`
 3. `aws s3 sync` заливает JS-файлы с параметрами:
    `--content-encoding gzip --content-type "application/javascript; charset=utf-8"`
-4. В `<head>` входного `frontend/index.html` вшит критический baseline-CSS (фон `#FAF8F4`, системный шрифт и базовые стили `#root > main`), что полностью устраняет вспышку нестилизованного контента (FOUC) и обеспечивает мгновенный First Contentful Paint (FCP) в пределах 250–350 мс.
+4. В `<head>` входного `frontend/index.html` вшит критический baseline-CSS (фон `#f5f1e8`, системный шрифт и базовые стили `#root > main`), что полностью устраняет вспышку нестилизованного контента (FOUC) и обеспечивает мгновенный First Contentful Paint (FCP) в пределах 250–350 мс.
 
 ---
 
@@ -75,7 +75,7 @@ Yandex Object Storage (как и любой S3-бакет) **не сжимает
 |---|---|---|---|
 | Хэшированные чанки JS/CSS | `/assets/*` | `public, max-age=31536000, immutable` | Кэш на 1 год: имена содержат контентный хэш и build-stamp, повторная загрузка исключена |
 | Статические медиа | `/assets/hero/*`, баннеры, фавиконки, `/assets/errors/*` | `public, max-age=604800` | Кэш на 1 неделю (нехэшированные имена — без `immutable`; при замене `.png` -> `.webp` синхронно обновлять `verify-live-deploy.ts` и удалять старые ключи с S3 после деплоя) |
-| Корневые мета-файлы | `robots.txt`, `llms.txt`, `sitemap*.xml` | `public, max-age=604800` | Корневые директивы для поисковых краулеров и LLM-агентов (живут в `frontend/public/`) |
+| Корневые мета-файлы | `robots.txt`, `llms.txt`, `sitemap*.xml` | `public, max-age=3600, must-revalidate` | Корневые директивы для поисковых краулеров и LLM-агентов (живут в `frontend/public/`) |
 | Входные HTML | `index.html`, `404.html` | `public, max-age=0, must-revalidate` | Мгновенное применение новых версий без задержки |
 | SPA Fallback | S3 `--error-document 404.html` | — | Отдаёт HTTP 404 с сохранёнными скриптами SPA для клиентского роутинга редких профилей и честного 404 |
 | Данные CDN | `/data/v1/*` | `public, max-age=3600, must-revalidate` | Кэш на 1 час для экономии трафика мобильных клиентов |
@@ -107,9 +107,8 @@ Yandex Object Storage (как и любой S3-бакет) **не сжимает
 
 ## Деплой Telegram-бота
 
-Бот хостится на **Cloudflare Workers**:
-- **Запрещено** деплоить бота автоматически в CI сайта.
-- Деплой выполняется исключительно вручную разработчиком после проверки тестов:
+Бот хостится на **Cloudflare Workers** (`deploy-bot.yml` / `deploy-tracker-bot.yml` запускаются автоматически при пуше в `apps/**`, сайт на S3 игнорирует `apps/**`):
+- Ручной деплой после проверки тестов:
 
 ```bash
 cd apps/bot

@@ -1,11 +1,11 @@
 # AGENTS.md — AI Agent Entry Point & Invariant Router
 
-> Start here → **[docs/MAP.md](docs/MAP.md)** (task → sheet). Domain rules live in **[docs/invariants/](docs/invariants/)**. Code is the source of truth.
+> Start here → **[docs/MAP.md](docs/MAP.md)** (task → sheet). Domain rules: **[docs/invariants/](docs/invariants/)**. Code is the source of truth.
 
 ## Quick Links
 
 - [docs/ROADMAP.md](docs/ROADMAP.md) — стратегия и текущий фокус
-- [docs/MAP.md](docs/MAP.md) — навигатор задача → шпаргалка (`docs/sheets/00–16`)
+- [docs/MAP.md](docs/MAP.md) — навигатор задача → шпаргалка (`docs/sheets/02–16`)
 - [docs/invariants/](docs/invariants/) — 7 каталогов доменных инвариантов (читай `## Index` сверху → только нужный блок по строкам)
 - [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/decisions/](docs/decisions/) · `.agents/skills/*/SKILL.md`
 
@@ -47,7 +47,7 @@
 
 ## Universal Forbidden Rules
 
-- **ZERO эмодзи** на сайте (`frontend/`), в браузерном расширении, коде сайта, тестах и git-коммитах; в Telegram-боте (`@coursing_stats_bot`) допустимы сдержанные функциональные UI-эмодзи (единый стиль интерфейса), а в `docs/`, `README.md` и GitHub Issues/PR — редкие функциональные маркеры.
+- **ZERO эмодзи** в `frontend/`, расширении, коде сайта, тестах и коммитах; в боте допустимы сдержанные UI-эмодзи, в `docs/`/README/Issues — редкие маркеры.
 - **Нет авто-push:** «лёрн и коммит» делает только локальные коммиты. `git push origin main` — только по отдельному прямому запросу с учётом 28-дневного правила S3.
 - **Никаких серверных БД** (Turso, D1, Postgres) в публичном рантайме сайта — только статический CDN.
 - **Нет живых HTTP-запросов** в юнит-тестах (только оффлайн-фикстуры или моки).

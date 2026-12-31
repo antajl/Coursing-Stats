@@ -18,7 +18,7 @@ Telegram-бот `@coursing_stats_bot`: те же CDN-данные, что сай
 - Language: TypeScript
 - Framework: Grammy
 - Tests: Vitest
-- Deploy: **вручную** (`yarn run deploy`)
+- Deploy: **CI** (`.github/workflows/deploy-bot.yml` по пушу в `apps/bot/**`) или вручную (`yarn run deploy`)
 
 ## Setup
 
@@ -32,11 +32,12 @@ yarn install
 ```bash
 wrangler secret put BOT_TOKEN
 wrangler secret put WEBHOOK_SECRET
+wrangler secret put TOKEN_ENC_KEY
 ```
 
 Локально: `apps/bot/.dev.vars` (gitignored).
 
-`wrangler.toml` — KV binding `CACHE`, `SITE_URL`.
+`wrangler.toml` — KV bindings `CACHE`, `TRACKER_KV`, `SITE_URL`.
 
 ```bash
 yarn run dev          # wrangler dev
@@ -45,10 +46,10 @@ yarn run test:run
 yarn run deploy       # только по явной команде / после build+test
 ```
 
-Webhook:
+Webhook (секрет строго в заголовке `X-Admin-Secret` или `Authorization: Bearer`, query-string `?secret=` отвергается):
 
-```
-https://<worker>.workers.dev/set-webhook?secret=<WEBHOOK_SECRET>
+```bash
+curl -X POST -H "X-Admin-Secret: <WEBHOOK_SECRET>" https://<worker>.workers.dev/set-webhook
 ```
 
 Health: `GET /health`

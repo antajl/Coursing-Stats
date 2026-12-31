@@ -23,7 +23,7 @@
       <img src="https://img.shields.io/badge/React-19-087ea4?style=flat-square&logo=react&logoColor=white" alt="React 19" />
     </a>
     <a href="https://www.typescriptlang.org">
-      <img src="https://img.shields.io/badge/TypeScript-5.4+-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+      <img src="https://img.shields.io/badge/TypeScript-6.0+-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
     </a>
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/License-MIT-c5a880?style=flat-square" alt="MIT License" />
@@ -56,7 +56,7 @@
 - **Векторные протоколы РКФ:** Встроенный генератор эталонных печатных протоколов соревнований в векторный HTML и PDF по нормативам РКФ.
 - **Serverless Telegram-бот:** Бот на базе Cloudflare Workers и Grammy с многоуровневым KV-кэшированием и отдачей карточек собак.
 - **Old Money Design System:** Интерфейс в сдержанной песочно-бежевой палитре (Camel/Sand), типографика Montserrat, SVG-иконки Lucide и полный запрет на эмодзи в оформлении.
-- **AI-Ready репозиторий:** Кодовая база структурирована для работы автономных AI-агентов (`AGENTS.md`, 13 предметных навыков в `.agents/skills/`, 17 инженерных шпаргалок в `docs/sheets/`).
+- **AI-Ready репозиторий:** Кодовая база структурирована для работы автономных AI-агентов (`AGENTS.md`, 13 предметных навыков в `.agents/skills/`, 13 инженерных шпаргалок в `docs/sheets/`).
 
 ---
 
@@ -65,10 +65,10 @@
 | Направление | Объем данных | Особенности хранения и обработки |
 |:---|---:|:---|
 | Выставки РКФ | 60 000+ выставок | Архивы рингов за 2019–2026 гг. |
-| Записи в протоколах рингов | ~18 000 000 записей | 51 000+ сжатых gzip протоколов на S3 CDN |
-| Спортивные турниры (курсинг, бега, БЗМП) | 157 состязаний | Официальные турниры с 2015 года |
-| Спортивные собаки в базе | 2 341 собака | Профили, родословные, история баллов |
-| Результаты забегов | 9 082 записи | Детализация по пускам и судейским оценкам |
+| Записи в протоколах рингов | ~18 000 000 записей | 56 225 сжатых gzip протоколов на S3 CDN |
+| Спортивные турниры (курсинг, бега, БЗМП) | 193 состязания | Турниры с 2015 года |
+| Спортивные собаки в базе | 2 700+ собак | Профили, титулы, история баллов |
+| Результаты забегов | 11 352 записи | Детализация по пускам и судейским оценкам |
 | Замеры скорости Донино | 300+ результатов | Радарная скорость (км/ч) и время 350 м (сек) |
 
 ---
@@ -91,7 +91,7 @@ flowchart LR
 
     subgraph Storage[3. Статический CDN]
         CDN[CDN /data/v1/ Yandex S3]
-        Protocols[51k+ Gzip протоколов S3]
+        Protocols[56k+ Gzip протоколов S3]
     end
 
     subgraph Clients[4. Интерфейсы]
@@ -120,11 +120,11 @@ flowchart LR
 # Топ-100 собак в общем зачёте выставок РКФ:
 curl -s https://coursing-stats.ru/data/v1/shows/indexes/dog-ranking-all-time-page0.json | jq '.[0]'
 
-# Профиль спортивной собаки со стартами и титулами:
-curl -s https://coursing-stats.ru/data/v1/dogs/by-id/721.json
+# Профиль спортивной собаки (CDN-пак, шард по dog_id % 256):
+curl -s https://coursing-stats.ru/data/v1/indexes/dog-profiles/pack-209.json | jq '.byId["721"]'
 
 # Спринтерские рекорды пород (Донино):
-curl -s https://coursing-stats.ru/data/v1/donino/speed-records.json
+curl -s https://coursing-stats.ru/data/v1/donino/speed_records.json
 ```
 
 ---
@@ -132,7 +132,7 @@ curl -s https://coursing-stats.ru/data/v1/donino/speed-records.json
 ## Стек технологий
 
 - **Фронтенд:** React 19, TypeScript, Vite, Tailwind CSS, TanStack React Query, GSAP, Lucide Icons.
-- **Пайплайн данных:** Node.js, TSX, Vitest, Cheerio, ExcelJS, PDF parsing (pdfjs, paddle-ocr), Zod.
+- **Пайплайн данных:** Node.js, TSX, Vitest, Cheerio, `pdfjs-dist`, `better-sqlite3`, Zod.
 - **Инфраструктура:** Yandex Object Storage (Static CDN S3), Cloudflare Workers & KV, GitHub Actions CI/CD.
 
 ---
@@ -158,7 +158,7 @@ yarn install
 yarn run dev
 ```
 
-Приложение доступно по адресу `http://localhost:5173`. Данные загружаются напрямую из продакшен CDN.
+Приложение доступно по адресу `http://localhost:5173`. В dev-режиме Vite раздаёт локальные файлы из `data/v1/` (без запросов к внешнему CDN).
 
 <details>
 <summary><strong>Команды обработки данных и тестирования</strong></summary>
@@ -199,10 +199,10 @@ yarn run deploy  # деплой в Cloudflare Workers
 
 ## Документация
 
-- **[ROADMAP.md](docs/ROADMAP.md)** — Стратегический план развития и 4 ветки рефакторинга.
+- **[ROADMAP.md](docs/ROADMAP.md)** — Актуальный план задач и приоритеты развития.
 - **[MAP.md](docs/MAP.md)** — Маршрутизатор по кодовой базе («Задача → 1 файл»).
-- **[Архитектурные решения (ADR)](docs/decisions/)** — Инженерные решения и их обоснование (ADR-001 — ADR-016).
-- **[Шпаргалки по разделам](docs/sheets/)** — 17 технических руководств по компонентам системы (00–16).
+- **[Архитектурные решения (ADR)](docs/decisions/)** — Инженерные решения и их обоснование (`ADR-014` и др.).
+- **[Шпаргалки по разделам](docs/sheets/)** — 13 технических руководств по компонентам системы (`02–16`).
 - **[AGENTS.md](AGENTS.md)** — Правила и системный контекст для работы AI-ассистентов.
 
 ---
