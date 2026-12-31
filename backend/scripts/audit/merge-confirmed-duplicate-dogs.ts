@@ -390,7 +390,7 @@ function main() {
   // Step 5: Rebuild indexes if requested
   if (rebuild) {
     console.log(`\nRebuilding indexes (yarn run build-all-data)…`)
-    execSync('npm run build-all-data', { cwd: ROOT, stdio: 'inherit' })
+    execSync('yarn run build-all-data', { cwd: ROOT, stdio: 'inherit' })
     console.log(`Running tests (yarn test)…`)
     execSync('yarn test', { cwd: ROOT, stdio: 'inherit' })
     console.log(`✓ All merges applied, indexes rebuilt, tests passed!`)

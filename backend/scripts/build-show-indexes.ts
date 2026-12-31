@@ -1167,8 +1167,9 @@ async function main() {
   console.log('Loading RKF exhibitions from SQLite...')
   const rkfStore = getExhibitionsRkfStore()
   
-  // Get all years from RKF data (2016-2026)
-  const years = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  // Get all years from RKF data (2016 through current year)
+  const maxYear = Math.max(2026, new Date().getUTCFullYear())
+  const years = Array.from({ length: maxYear - 2016 + 1 }, (_, i) => 2016 + i)
   let rkfProcessed = 0
   
   for (const year of years) {

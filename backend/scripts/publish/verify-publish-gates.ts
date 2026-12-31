@@ -181,13 +181,23 @@ function main() {
   const season = currentSeasonYear()
   const seasonRel = `indexes/top-placement-${season}.json`
   const seasonFull = path.join(dataRoot, seasonRel)
+  const seasonCompsDir = path.join(dataRoot, 'competitions', String(season))
+  const hasSeasonCompetitions =
+    fs.existsSync(seasonCompsDir) &&
+    fs.readdirSync(seasonCompsDir).some((f) => f.endsWith('.json'))
   if (fs.existsSync(seasonFull)) {
     const n = indexArrayLength(dataRoot, seasonRel, 'items')
-    if (n == null || n <= 0) {
+    if ((n == null || n <= 0) && hasSeasonCompetitions) {
       gates.push({
         ok: false,
         label: `top-placement-${season}`,
-        detail: `${seasonRel} exists but is empty — current season ranking broken`,
+        detail: `${seasonRel} exists but is empty while competitions/${season} has results — current season ranking broken`,
+      })
+    } else if (n == null || n <= 0) {
+      gates.push({
+        ok: true,
+        label: `top-placement-${season}`,
+        detail: `${seasonRel} empty (no competitions/${season} results yet)`,
       })
     } else {
       gates.push({ ok: true, label: `top-placement-${season}`, detail: `${n} dogs` })
@@ -224,6 +234,7 @@ function main() {
   const showIndexesDir = path.join(dataRoot, 'shows/indexes')
   if (fs.existsSync(showDetailsDir) && fs.existsSync(showIndexesDir)) {
     const aliasSet = new Set<string>()
+    const readErrors: string[] = []
     for (let i = 0; i < 256; i++) {
       const shard = String(i).padStart(3, '0')
       const file = path.join(showDetailsDir, `${shard}.json`)
@@ -233,7 +244,9 @@ function main() {
         for (const [id, val] of Object.entries(pack)) {
           if ((val as any).alias_to) aliasSet.add(id)
         }
-      } catch {}
+      } catch (err) {
+        readErrors.push(`dog-details/${shard}.json: ${err instanceof Error ? err.message : String(err)}`)
+      }
     }
 
     let aliasRankingViolations = 0
@@ -247,10 +260,18 @@ function main() {
             aliasRankingViolations++
           }
         }
-      } catch {}
+      } catch (err) {
+        readErrors.push(`${f}: ${err instanceof Error ? err.message : String(err)}`)
+      }
     }
 
-    if (aliasRankingViolations === 0) {
+    if (readErrors.length > 0) {
+      gates.push({
+        ok: false,
+        label: 'show_ranking_canonical_integrity',
+        detail: `${readErrors.length} JSON read/parse errors (first: ${readErrors[0]})`,
+      })
+    } else if (aliasRankingViolations === 0) {
       gates.push({
         ok: true,
         label: 'show_ranking_canonical_integrity',

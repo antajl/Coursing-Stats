@@ -115,7 +115,11 @@ async function main() {
   const allUrls = Array.from(new Set([...CORE_URLS, ...protocolUrls]));
 
   console.log(`IndexNow: prepared ${allUrls.length} URLs (${CORE_URLS.length} core, ${protocolUrls.length} protocols)`);
-  await submitToIndexNow(allUrls);
+  const ok = await submitToIndexNow(allUrls);
+  if (!ok) {
+    console.error('IndexNow: all endpoints failed');
+    process.exit(1);
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

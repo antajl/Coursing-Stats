@@ -138,7 +138,8 @@ async function main() {
     execSync('aws configure set default.s3.max_concurrent_requests 50', { stdio: 'ignore' })
   } catch {}
 
-  const years = year ? [year] : [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]
+  const maxYear = Math.max(2026, new Date().getUTCFullYear())
+  const years = year ? [year] : Array.from({ length: maxYear - 2019 + 1 }, (_, i) => maxYear - i)
 
   for (const y of years) {
     syncYear(db, y, limit, dryRun)

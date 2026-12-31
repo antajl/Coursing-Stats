@@ -24,11 +24,56 @@ export type SitemapUrlSources = {
   showJudgeIds: string[]
 }
 
-const COMPETITION_SEASONS = [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015]
-const SHOW_SEASONS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]
-const SPEED_SEASONS = [2026, 2025]
+const CURRENT_YEAR = new Date().getUTCFullYear()
+
+function listAvailableYears(dir: string, pattern: RegExp, fallback: number[]): number[] {
+  try {
+    if (!fs.existsSync(dir)) return fallback
+    const years = fs
+      .readdirSync(dir)
+      .map((name) => {
+        const m = name.match(pattern)
+        return m ? Number(m[1]) : NaN
+      })
+      .filter((y) => Number.isFinite(y) && y >= 2015 && y <= CURRENT_YEAR + 1)
+    if (years.length === 0) return fallback
+    return Array.from(new Set(years)).sort((a, b) => b - a)
+  } catch {
+    return fallback
+  }
+}
+
+const COMPETITION_RESULT_SEASONS = listAvailableYears(
+  path.join(ROOT, 'data/v1/competitions'),
+  /^(\d{4})$/,
+  [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015],
+)
+const COMPETITION_CALENDAR_SEASONS = listAvailableYears(
+  path.join(ROOT, 'data/v1/calendar'),
+  /^(\d{4})\.json$/,
+  [2027, 2026],
+)
+const COMPETITION_SEASONS = Array.from(
+  new Set([...COMPETITION_RESULT_SEASONS, ...COMPETITION_CALENDAR_SEASONS]),
+).sort((a, b) => b - a)
+const SHOW_SEASONS = listAvailableYears(
+  path.join(ROOT, 'data/v1/shows/calendar-rkf'),
+  /^(\d{4})\.json$/,
+  [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019],
+)
+const SPEED_SEASONS = Array.from(
+  new Set([2026, 2025, ...(CURRENT_YEAR >= 2027 && fs.existsSync(path.join(ROOT, `data/v1/indexes/top-speed-${CURRENT_YEAR}.json`)) ? (() => {
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(ROOT, `data/v1/indexes/top-speed-${CURRENT_YEAR}.json`), 'utf8'))
+      return Array.isArray(raw?.items) && raw.items.length > 0 ? [CURRENT_YEAR] : []
+    } catch {
+      return []
+    }
+  })() : [])]),
+).sort((a, b) => b - a)
 
 const SITEMAP_TODAY = new Date().toISOString().slice(0, 10)
+const isCurrentSeason = (year: number) => year >= CURRENT_YEAR - 1
 
 function buildYearStaticPages(): SitemapUrl[] {
   const pages: SitemapUrl[] = []
@@ -36,7 +81,7 @@ function buildYearStaticPages(): SitemapUrl[] {
   // Competitions Archive & Ranking
   pages.push({ loc: '/competitions/archive/', lastmod: SITEMAP_TODAY })
   for (const year of COMPETITION_SEASONS) {
-    const isCurrent = year === 2027 || year === 2026
+    const isCurrent = isCurrentSeason(year)
     pages.push({
       loc: `/competitions/archive/${year}/`,
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
@@ -45,8 +90,8 @@ function buildYearStaticPages(): SitemapUrl[] {
   pages.push({ loc: '/competitions/archive/all/' })
 
   pages.push({ loc: '/competitions/ranking/', lastmod: SITEMAP_TODAY })
-  for (const year of COMPETITION_SEASONS.filter((y) => y !== 2027)) {
-    const isCurrent = year === 2026
+  for (const year of COMPETITION_RESULT_SEASONS) {
+    const isCurrent = isCurrentSeason(year)
     pages.push({
       loc: `/competitions/ranking/${year}/`,
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
@@ -54,8 +99,8 @@ function buildYearStaticPages(): SitemapUrl[] {
   }
   pages.push({ loc: '/competitions/ranking/all/' })
   pages.push({ loc: '/competitions/judges/', lastmod: SITEMAP_TODAY })
-  for (const year of COMPETITION_SEASONS.filter((y) => y !== 2027)) {
-    const isCurrent = year === 2026
+  for (const year of COMPETITION_RESULT_SEASONS) {
+    const isCurrent = isCurrentSeason(year)
     pages.push({
       loc: `/competitions/judges/${year}/`,
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
@@ -66,7 +111,7 @@ function buildYearStaticPages(): SitemapUrl[] {
   // Shows Archive & Ranking
   pages.push({ loc: '/shows/archive/', lastmod: SITEMAP_TODAY })
   for (const year of SHOW_SEASONS) {
-    const isCurrent = year === 2026
+    const isCurrent = isCurrentSeason(year)
     pages.push({
       loc: `/shows/archive/${year}/`,
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
@@ -76,7 +121,7 @@ function buildYearStaticPages(): SitemapUrl[] {
 
   pages.push({ loc: '/shows/ranking/', lastmod: SITEMAP_TODAY })
   for (const year of SHOW_SEASONS) {
-    const isCurrent = year === 2026
+    const isCurrent = isCurrentSeason(year)
     pages.push({
       loc: `/shows/ranking/${year}/`,
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
@@ -85,7 +130,7 @@ function buildYearStaticPages(): SitemapUrl[] {
   pages.push({ loc: '/shows/ranking/all/' })
   pages.push({ loc: '/shows/judges/', lastmod: SITEMAP_TODAY })
   for (const year of SHOW_SEASONS) {
-    const isCurrent = year === 2026
+    const isCurrent = isCurrentSeason(year)
     pages.push({
       loc: `/shows/judges/${year}/`,
       ...(isCurrent ? { lastmod: SITEMAP_TODAY } : {}),
@@ -97,7 +142,7 @@ function buildYearStaticPages(): SitemapUrl[] {
   for (const year of SPEED_SEASONS) {
     pages.push({
       loc: `/speed-records/${year}/`,
-      ...(year === 2026 ? { lastmod: SITEMAP_TODAY } : {}),
+      ...(isCurrentSeason(year) ? { lastmod: SITEMAP_TODAY } : {}),
     })
   }
   pages.push({ loc: '/speed-records/all/' })

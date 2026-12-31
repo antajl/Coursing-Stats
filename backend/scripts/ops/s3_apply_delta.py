@@ -2,6 +2,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 import gzip
 import mimetypes
 import os
@@ -29,8 +30,11 @@ CONTENT_TYPES = {
 
 UNCOMPRESSED_HTML_KEYS = {"index.html", "404.html", "spa-shell/index.html"}
 
+_ARCHIVE_MAX_YEAR = max(2025, datetime.now(timezone.utc).year - 1)
+_ARCHIVE_YEARS_PATTERN = "|".join(str(y) for y in range(2015, _ARCHIVE_MAX_YEAR + 1))
+
 ARCHIVE_DATA_RE = re.compile(
-    r"^data/v1/(competitions/(?:201[5-9]|202[0-5])/|calendar/(?:201[5-9]|202[0-5])\.json$|shows/indexes/(dog-ranking-(?:201[5-9]|202[0-5])-|exhibitions-(?:201[5-9]|202[0-5])\.json$|top-dogs-(?:201[5-9]|202[0-5])\.json$)|indexes/(top-placement-(?:201[5-9]|202[0-5])\.json$|top-speed-(?:201[5-9]|202[0-5])\.json$))"
+    rf"^data/v1/(competitions/(?:{_ARCHIVE_YEARS_PATTERN})/|calendar/(?:{_ARCHIVE_YEARS_PATTERN})\.json$|shows/indexes/(dog-ranking-(?:{_ARCHIVE_YEARS_PATTERN})-|exhibitions-(?:{_ARCHIVE_YEARS_PATTERN})\.json$|top-dogs-(?:{_ARCHIVE_YEARS_PATTERN})\.json$)|indexes/(top-placement-(?:{_ARCHIVE_YEARS_PATTERN})\.json$|top-speed-(?:{_ARCHIVE_YEARS_PATTERN})\.json$))"
 )
 
 

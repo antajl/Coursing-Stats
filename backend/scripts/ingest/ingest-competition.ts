@@ -358,7 +358,7 @@ export async function ingestCompetition(
   // 5. Optional rebuild
   if (options.rebuild) {
     console.log(`\nRebuilding indexes (yarn run build-all-data)…`);
-    execSync('npm run build-all-data', { cwd: ROOT, stdio: 'inherit' });
+    execSync('yarn run build-all-data', { cwd: ROOT, stdio: 'inherit' });
     console.log(`Running tests (yarn test)…`);
     execSync('yarn test', { cwd: ROOT, stdio: 'inherit' });
     console.log(`✓ Rebuild and tests successful!`);

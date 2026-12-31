@@ -247,7 +247,7 @@ async function main() {
 async function runAutoProcess(year: string) {
   const { exec } = await import('node:child_process')
   return new Promise<void>((resolve, reject) => {
-    const process = exec('npm run auto-process-pdf', { cwd: ROOT }, (error, stdout, stderr) => {
+    const process = exec('yarn run auto-process-pdf', { cwd: ROOT }, (error, stdout, stderr) => {
       if (error) {
         console.error('Auto-process failed:', error)
         reject(error)

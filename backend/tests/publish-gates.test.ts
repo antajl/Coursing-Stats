@@ -32,8 +32,12 @@ describe('publish gates', () => {
     expect(Object.values(manifest.gates).every((g) => g.ok)).toBe(true)
   }, 30000)
 
-  it.skipIf(skipIfMissing)('current-season top-placement is non-empty when file exists', () => {
+  it.skipIf(skipIfMissing)('current-season top-placement is non-empty when season has results', () => {
     const year = new Date().getFullYear()
+    const compsDir = path.join(DATA_V1, `competitions/${year}`)
+    const hasSeasonResults =
+      fs.existsSync(compsDir) && fs.readdirSync(compsDir).some((f) => f.endsWith('.json'))
+    if (!hasSeasonResults) return
     const rel = path.join(DATA_V1, `indexes/top-placement-${year}.json`)
     if (!fs.existsSync(rel)) return
     const doc = JSON.parse(fs.readFileSync(rel, 'utf-8')) as { items: unknown[]; count?: number }

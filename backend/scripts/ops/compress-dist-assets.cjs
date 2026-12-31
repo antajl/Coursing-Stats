@@ -13,8 +13,18 @@ let totalOriginal = 0;
 let totalCompressed = 0;
 let count = 0;
 
+let skippedAlreadyGzipped = 0;
+
+function isGzipped(buf) {
+  return buf.length >= 2 && buf[0] === 0x1f && buf[1] === 0x8b;
+}
+
 function compressFile(fullPath) {
   const content = fs.readFileSync(fullPath);
+  if (isGzipped(content)) {
+    skippedAlreadyGzipped++;
+    return;
+  }
   totalOriginal += content.length;
 
   const compressed = zlib.gzipSync(content, { level: 9 });

@@ -1,6 +1,6 @@
 /**
- * Shared publish-exclude rules for CDN (Cloudflare Pages).
- * Used by frontend/scripts/copy-data.js and verify-publish-gates.ts
+ * Shared publish-exclude rules for CDN (Yandex Object Storage S3).
+ * Used by frontend/scripts/copy-data.js, verify-publish-gates.ts, and deploy.yml
  */
 
 export const PUBLISH_EXCLUDE_PATTERNS = [
@@ -28,10 +28,12 @@ export const PUBLISH_EXCLUDE_PATTERNS = [
   'shows/indexes/dog-ranking-21.json',
   'shows/indexes/dog-ranking-unknown.json',
   'shows/indexes/show-dog-lookup.json',
+  'shows/indexes/show-dog-lookup',
   'shows/indexes/year-data',
   'shows/exhibitions-rkf',
-  // Bulk RKF protocols → Turso; LC files from shows/index.json copied separately
+  // Bulk RKF protocols stored separately on S3; LC files from shows/index.json copied separately
   'shows/exhibitions',
+  'shows/protocols',
   // Site reads indexes/dog-profiles only
   'dogs/by-id',
   'dogs/registry.json',

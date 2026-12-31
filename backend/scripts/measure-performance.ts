@@ -67,7 +67,7 @@ console.log('Measuring Coursing Stats performance...\n');
 // 1. Parser fixtures test
 tracker.measureOperation('Parser fixtures test', () => {
   try {
-    execSync('npm run test-parser-fixtures', { 
+    execSync('yarn run test-parser-fixtures', { 
       encoding: 'utf8',
       stdio: 'pipe',
       timeout: 30000
@@ -80,7 +80,7 @@ tracker.measureOperation('Parser fixtures test', () => {
 // 2. Type check bot
 tracker.measureOperation('Bot type check', () => {
   try {
-    execSync('cd bot && npm run build', { 
+    execSync('yarn --cwd apps/bot run build', { 
       encoding: 'utf8',
       stdio: 'pipe',
       timeout: 30000
@@ -93,7 +93,7 @@ tracker.measureOperation('Bot type check', () => {
 // 3. Data validation
 tracker.measureOperation('Data validation', () => {
   try {
-    execSync('npm run data:validate', { 
+    execSync('yarn run data:validate', { 
       encoding: 'utf8',
       stdio: 'pipe',
       timeout: 30000

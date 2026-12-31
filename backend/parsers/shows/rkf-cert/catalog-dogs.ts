@@ -378,7 +378,12 @@ export async function parseCertificatePdf(pdfPath: string): Promise<ParseCertifi
   if (hasMainRing && mainRingItems && mainRingItems.length > 0) {
     try {
       mainRing = parseMainRingItems(mainRingItems)
-    } catch {}
+    } catch (err) {
+      console.warn(
+        `[rkf-cert] parseMainRingItems failed for ${pdfPath}:`,
+        err instanceof Error ? err.message : String(err),
+      )
+    }
   }
 
   return {

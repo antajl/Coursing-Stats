@@ -151,7 +151,8 @@ function main() {
     }>
     years = rows.map((r) => r.year)
   } else {
-    years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    const maxYear = Math.max(2026, new Date().getUTCFullYear())
+    years = Array.from({ length: maxYear - 2019 + 1 }, (_, i) => 2019 + i)
   }
 
   fs.mkdirSync(OUT_DIR, { recursive: true })

@@ -43,7 +43,8 @@ interface Args {
 }
 
 function parseArgs(argv: string[]): Args {
-  let years = [2026]
+  const defaultYear = Math.max(2026, new Date().getUTCFullYear())
+  let years = [defaultYear]
   let limit = 0
   let concurrency = 3
   let pauseMs = 15
