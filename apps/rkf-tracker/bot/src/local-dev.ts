@@ -68,7 +68,7 @@ if (!token) {
 }
 
 console.log('--- CoursingStats RKF Tracker Bot Local Runner ---');
-console.log('Using bot token:', token.slice(0, 10) + '...' + token.slice(-5));
+console.log('Bot token loaded from environment (value redacted).');
 
 const bot = createBot(token, {
   KV_STORAGE: mockKV,

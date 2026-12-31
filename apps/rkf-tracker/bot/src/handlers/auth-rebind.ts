@@ -2,6 +2,7 @@
 import type { Composer } from 'grammy';
 import type { BotContext } from '../types.js';
 import { getUser, createDefaultUser } from '../storage/index.js';
+import { decryptSecret } from '../crypto.js';
 import { getMainMenuKeyboard } from '../keyboards.js';
 import { renderSingleBubble } from './render-bubble.js';
 import { linkUserToken } from './auth-link.js';
@@ -28,12 +29,24 @@ export function registerRebindHandlers(composer: Composer<BotContext>): void {
     }
 
     await ctx.env.KV_STORAGE.delete(`rebind:pending:${userId}`);
-    let pending: any = {};
+    let pending: { token?: string; sourceLabel?: string } = {};
     try {
       pending = JSON.parse(rawPending);
     } catch {}
+    const encSecret = ctx.env.TOKEN_ENC_KEY?.trim();
+    const decryptedToken = pending.token ? await decryptSecret(pending.token, encSecret) : undefined;
+    if (!decryptedToken) {
+      const user = (await getUser(ctx.env.KV_STORAGE, userId)) || createDefaultUser(userId, chatId);
+      await renderSingleBubble(
+        ctx,
+        user,
+        `[ОШИБКА] Не удалось расшифровать запрос на смену профиля.\nПожалуйста, повторите привязку заново.`,
+        getMainMenuKeyboard(webAppUrl, Boolean(user.rkfToken))
+      );
+      return;
+    }
 
-    const linkRes = await linkUserToken(ctx, userId, chatId, pending.token, pending.sourceLabel || 'Смена профиля');
+    const linkRes = await linkUserToken(ctx, userId, chatId, decryptedToken, pending.sourceLabel || 'Смена профиля');
     const user = (await getUser(ctx.env.KV_STORAGE, userId)) || createDefaultUser(userId, chatId);
 
     if (linkRes.ok) {

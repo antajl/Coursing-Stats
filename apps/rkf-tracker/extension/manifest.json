@@ -32,7 +32,6 @@
     "https://rkf.online/*",
     "https://*.rkf.online/*",
     "https://coursing-stats.ru/*",
-    "https://*.coursing-stats.ru/*",
     "http://localhost/*",
     "http://127.0.0.1/*"
   ],
@@ -48,7 +47,6 @@
     {
       "matches": [
         "https://coursing-stats.ru/*",
-        "https://*.coursing-stats.ru/*",
         "http://localhost/*",
         "http://127.0.0.1/*"
       ],

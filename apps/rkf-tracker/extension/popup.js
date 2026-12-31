@@ -348,7 +348,12 @@ function setStatusState(state, info) {
   const lblTime = document.getElementById('lbl-time');
   if (state === 'maintenance') {
     statusDot.title = 'Сервера РКФ Онлайн временно недоступны (регламент)';
-    if (lblTime && info) lblTime.innerHTML = `РКФ регламент &bull; <strong>копия ${info}</strong>`;
+    if (lblTime && info) {
+      lblTime.textContent = 'РКФ регламент • ';
+      const strong = document.createElement('strong');
+      strong.textContent = `копия ${info}`;
+      lblTime.appendChild(strong);
+    }
   } else if (state === 'ok') {
     statusDot.title = 'Связь с РКФ Онлайн активна';
   }

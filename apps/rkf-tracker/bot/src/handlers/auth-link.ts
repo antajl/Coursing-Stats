@@ -1,6 +1,7 @@
 // Token linking service logic for RKF Tracker (Strict Zero Emoji & File Budget)
 import type { BotContext } from '../types.js';
 import { getUser, saveUser, createDefaultUser } from '../storage/index.js';
+import { encryptSecret } from '../crypto.js';
 import { validateRkfToken, fetchRkfApplications } from '../services/rkf-api.js';
 import {
   getMainMenuKeyboard,
@@ -88,9 +89,20 @@ export async function handleTokenBinding(
       return;
     }
 
+    const encSecret = ctx.env.TOKEN_ENC_KEY?.trim();
+    if (!encSecret) {
+      await renderSingleBubble(
+        ctx,
+        user,
+        `[ОШИБКА] Смена профиля временно недоступна (не настроен ключ шифрования).`,
+        getMainMenuKeyboard(webAppUrl, true)
+      );
+      return;
+    }
+    const encryptedToken = await encryptSecret(clean, encSecret);
     await ctx.env.KV_STORAGE.put(
       `rebind:pending:${userId}`,
-      JSON.stringify({ token: clean, sourceLabel }),
+      JSON.stringify({ token: encryptedToken, sourceLabel }),
       { expirationTtl: 600 }
     );
 
