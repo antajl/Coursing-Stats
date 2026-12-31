@@ -2,6 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { shouldExcludePublishPath } from '../scripts/publish/publish-exclude.js'
+
 const ROOT = path.resolve(__dirname, '../..')
 
 describe('Yandex S3 deploy cost guard invariants', () => {
@@ -42,8 +44,14 @@ describe('Yandex S3 deploy cost guard invariants', () => {
     )
     expect(fullSyncSection).toContain('s3_apply_delta.py')
     expect(fullSyncSection).toContain('--gzip-json')
-    expect(fullSyncSection).toContain('shows\\/protocols\\/')
+    expect(fullSyncSection).toContain('publish-exclude.js')
+    expect(fullSyncSection).toContain('shouldExcludePublishPath')
     expect(fullSyncSection).not.toContain('aws s3 sync data/v1/')
+
+    expect(shouldExcludePublishPath('shows/protocols/1.json')).toBe(true)
+    expect(shouldExcludePublishPath('shows/indexes/show-dog-lookup/0.json')).toBe(true)
+    expect(shouldExcludePublishPath('shows/indexes/dog-ranking-2026.json')).toBe(false)
+    expect(shouldExcludePublishPath('shows/indexes/dog-ranking-01.json')).toBe(true)
 
     const incSyncSection = deployYml.slice(
       deployYml.indexOf('name: Deploy changed data files (Incremental)'),

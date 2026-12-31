@@ -46,12 +46,17 @@ out/
 *.tsbuildinfo
 .wrangler/
 .tmp-auth-worker/
+.superpowers/
 
 # ==========================================
 # Local SQLite & Working DB Copies
 # ==========================================
 **/*.sqlite
 **/*.sqlite-journal
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.db-journal
 data/*.db
 data/*.db-shm
 data/*.db-wal

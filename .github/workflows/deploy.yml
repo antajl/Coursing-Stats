@@ -59,10 +59,7 @@ jobs:
           cache: 'yarn'
       
       - name: Install dependencies
-        run: |
-          yarn install --frozen-lockfile
-          (cd apps/bot && yarn install --frozen-lockfile)
-          (cd apps/rkf-tracker/bot && yarn install --frozen-lockfile)
+        run: yarn install --frozen-lockfile
 
       - name: Verify Publish Gates
         run: yarn run publish-gates
@@ -230,8 +227,18 @@ jobs:
             echo "mode=none" >> $GITHUB_OUTPUT
             echo "No data files changed since ${LAST_DATA_SHA}. Skipping data deploy step."
           else
-            git -c core.quotepath=false diff --name-only --diff-filter=d "$LAST_DATA_SHA" HEAD -- data/v1/ | grep -Ev '^data/v1/(dogs/by-id/|dogs/registry\.json|judges/registry\.json|shows/exhibitions/|shows/exhibitions-rkf/|shows/indexes/year-data/|shows/indexes/show-dog-lookup/|shows/indexes/show-dog-lookup\.json|shows/indexes/dog-ranking(-[0-9]+|-unknown)?\.json|shows/protocols/|pc-db\.sqlite|audit/|README\.md|publish-manifest\.json)' > /tmp/changed_files.txt || true
-            git -c core.quotepath=false diff --name-only --diff-filter=D "$LAST_DATA_SHA" HEAD -- data/v1/ | grep -Ev '^data/v1/(dogs/by-id/|dogs/registry\.json|judges/registry\.json|shows/exhibitions/|shows/exhibitions-rkf/|shows/indexes/year-data/|shows/indexes/show-dog-lookup/|shows/indexes/show-dog-lookup\.json|shows/indexes/dog-ranking(-[0-9]+|-unknown)?\.json|shows/protocols/|pc-db\.sqlite|audit/|README\.md|publish-manifest\.json)' > /tmp/deleted_files.txt || true
+            LAST_DATA_SHA="$LAST_DATA_SHA" node --input-type=module -e '
+              import fs from "node:fs";
+              import { execFileSync } from "node:child_process";
+              import { shouldExcludePublishPath } from "./backend/scripts/publish/publish-exclude.js";
+              const base = process.env.LAST_DATA_SHA;
+              const filter = (mode) => {
+                const raw = execFileSync("git", ["-c", "core.quotepath=false", "diff", "--name-only", `--diff-filter=${mode}`, base, "HEAD", "--", "data/v1/"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+                return raw.split(/\r?\n/).filter((f) => f && !shouldExcludePublishPath(f.replace(/^data\/v1\//, "")));
+              };
+              fs.writeFileSync("/tmp/changed_files.txt", filter("d").join("\n") + "\n");
+              fs.writeFileSync("/tmp/deleted_files.txt", filter("D").join("\n") + "\n");
+            '
 
             CHANGED_COUNT=$(grep -c -v '^$' /tmp/changed_files.txt || true)
             DELETED_COUNT=$(grep -c -v '^$' /tmp/deleted_files.txt || true)
@@ -299,18 +306,19 @@ jobs:
         if: inputs.dry_run != true && steps.data-diff.outputs.mode == 'full'
         run: |
           echo "Collecting publishable data/v1/ files locally (0 S3 LIST calls, excluding shows/protocols/*)..."
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const excludeRe = /^data\/v1\/(dogs\/by-id\/|dogs\/registry\.json|judges\/registry\.json|shows\/exhibitions\/|shows\/exhibitions-rkf\/|shows\/indexes\/year-data\/|shows\/indexes\/show-dog-lookup\/|shows\/indexes\/show-dog-lookup\.json|shows\/indexes\/dog-ranking(-[0-9]+|-unknown)?\.json|shows\/protocols\/|pc-db\.sqlite|audit\/|README\.md|publish-manifest\.json)/;
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import path from "node:path";
+            import { shouldExcludePublishPath } from "./backend/scripts/publish/publish-exclude.js";
             const out = [];
             function walk(dir) {
               for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
                 const full = path.join(dir, entry.name);
                 const rel = full.replace(/\\/g, "/");
+                const sub = rel.replace(/^data\/v1\//, "");
                 if (entry.isDirectory()) {
-                  if (!excludeRe.test(rel + "/")) walk(full);
-                } else if (entry.isFile() && !excludeRe.test(rel)) {
+                  if (!shouldExcludePublishPath(sub)) walk(full);
+                } else if (entry.isFile() && !shouldExcludePublishPath(sub)) {
                   out.push(rel);
                 }
               }

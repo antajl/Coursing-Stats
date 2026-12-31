@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 test.describe('Winter snow ledges', () => {
   test('stay locked to cards during scroll and clear cleanly across route transitions', async ({ page }) => {
     await page.goto('/dog/5727/', { waitUntil: 'domcontentloaded' })
+    const isWinterTheme = await page.evaluate(() => document.documentElement.dataset.theme === 'winter')
+    test.skip(!isWinterTheme, 'Winter seasonal theme is disabled')
     await page.waitForSelector('[data-snow-frost="1"]', { timeout: 10_000 })
     await page.waitForFunction(() => {
       const layer = document.getElementById('winter-snow-ledge-layer')
