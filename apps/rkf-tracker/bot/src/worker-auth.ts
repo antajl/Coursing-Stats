@@ -130,7 +130,7 @@ export async function handleAuthTicket(request: Request, env: Env, corsHeaders: 
       });
     }
 
-    const encSecret = env.TOKEN_ENC_KEY || env.BOT_TOKEN || env.TELEGRAM_BOT_TOKEN;
+    const encSecret = env.TOKEN_ENC_KEY?.trim();
     if (!encSecret) {
       return new Response(JSON.stringify({ ok: false, error: 'Ошибка конфигурации сервера' }), {
         status: 500,

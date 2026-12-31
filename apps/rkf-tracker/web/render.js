@@ -52,6 +52,10 @@ export function renderCardHtml(app) {
   const safeBarcode = escapeHtml(app.barcode || '');
   const hrefBarcode = encodeURIComponent(String(app.barcode || ''));
   const safePedigree = escapeHtml(app.pedigreeNumber || '—');
+  const userUuid = typeof localStorage !== 'undefined' ? (localStorage.getItem('cs_rkf_user_uuid') || '') : '';
+  const rkfLink = userUuid
+    ? `https://rkf.online/user/${encodeURIComponent(userUuid)}/documents/application/registry?barcode=${hrefBarcode}`
+    : 'https://rkf.online';
   const safeBadgeText = escapeHtml(badgeText || '');
   const updatedDate = escapeHtml(
     app.lastUpdated ? new Date(app.lastUpdated).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) : '—'
@@ -77,7 +81,7 @@ export function renderCardHtml(app) {
         <div class="col-doc">
           <div class="doc-title" title="${formattedDoc}">${formattedDoc}</div>
           <div class="doc-meta">
-            <a href="https://rkf.online/article/${hrefBarcode}" target="_blank" rel="noopener noreferrer" class="barcode-link" title="Открыть в РКФ Онлайн">
+            <a href="${escapeHtml(rkfLink)}" target="_blank" rel="noopener noreferrer" class="barcode-link" title="Открыть в РКФ Онлайн">
               № ${safeBarcode}
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>

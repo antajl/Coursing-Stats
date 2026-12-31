@@ -89,7 +89,7 @@ export default {
     if (!token) {
       return new Response('BOT_TOKEN is not configured', { status: 500 });
     }
-    setTokenEncryptionSecret(env.TOKEN_ENC_KEY || token);
+    setTokenEncryptionSecret(env.TOKEN_ENC_KEY?.trim());
 
     // Auth API endpoints for WebApp and Extension
     if (url.pathname === '/api/auth/login' && request.method === 'POST') {
