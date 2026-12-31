@@ -9,6 +9,7 @@ export type ApiResult<T> =
   | { success: true; data: T; source?: string }
   | { success: false; error: string; data?: undefined }
 
+const MAX_CACHE_ENTRIES = 256
 const jsonCache = new Map<string, Promise<unknown>>()
 
 /** Сброс кэша JSON (после локального rebuild индексов — иначе SPA держит старые titles). */
@@ -24,7 +25,7 @@ export function fetchJson<T>(relativePath: string): Promise<T | null> {
     })
       .then(async (res) => {
         if (!res.ok) return null
-        // SPA fallback на Pages отдаёт index.html с 200 — не парсим как JSON
+        // SPA fallback на S3/Pages отдаёт index.html с 200 — не парсим как JSON
         const ct = res.headers.get('content-type') || ''
         if (!ct.includes('application/json') && !ct.includes('text/json')) return null
         return res.json() as Promise<T>
@@ -34,10 +35,26 @@ export function fetchJson<T>(relativePath: string): Promise<T | null> {
   // В DEV не кэшируем в памяти: build-show-indexes / parse часто обновляют JSON на диске.
   if (import.meta.env.DEV) return load()
 
-  if (!jsonCache.has(relativePath)) {
-    jsonCache.set(relativePath, load())
+  const cached = jsonCache.get(relativePath)
+  if (cached) {
+    // Refresh insertion order for basic LRU eviction
+    jsonCache.delete(relativePath)
+    jsonCache.set(relativePath, cached)
+    return cached as Promise<T | null>
   }
-  return jsonCache.get(relativePath) as Promise<T | null>
+
+  const pending = load().then((data) => {
+    if (data === null) {
+      jsonCache.delete(relativePath)
+    }
+    return data
+  })
+  jsonCache.set(relativePath, pending)
+  if (jsonCache.size > MAX_CACHE_ENTRIES) {
+    const oldestKey = jsonCache.keys().next().value
+    if (oldestKey !== undefined) jsonCache.delete(oldestKey)
+  }
+  return pending
 }
 
 export { sortPlacementItems, sortScoreItems } from '../../../../backend/lib/data-logic/sort-top'

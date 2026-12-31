@@ -339,7 +339,7 @@ export async function getShowFeatured(
 }
 
 export async function getShowExhibition(exhibitionId: string): Promise<ApiResult<ShowExhibition>> {
-  console.debug('[getShowExhibition] Loading exhibition:', exhibitionId)
+  if (import.meta.env.DEV) console.debug('[getShowExhibition] Loading exhibition:', exhibitionId)
 
   // 1. Try static JSON protocol from S3 / CDN (zero latency in РФ)
   try {

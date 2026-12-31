@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import PageLoader from './components/PageLoader';
 import { isLocalDev } from './lib/env';
+import { fetchJson } from './lib/staticData/core';
 
 import Home from './pages/Home';
 const Competitions = lazy(() => import('./pages/Competitions'));
@@ -202,11 +203,10 @@ function ShowDogIdRedirect() {
     
     let cancelled = false;
     
-    // Load migrations and check if this ID needs redirect
-    fetch('/data/v1/shows/id-migrations.json')
-      .then(res => (res.ok ? res.json() : []))
-      .then((migrations: Array<{ old_id: string; new_id: string }>) => {
-        if (cancelled) return;
+    // Load migrations via cached fetchJson and check if this ID needs redirect
+    fetchJson<Array<{ old_id: string; new_id: string }>>('shows/id-migrations.json')
+      .then((migrations) => {
+        if (cancelled || !Array.isArray(migrations)) return;
         const migration = migrations.find(m => m.old_id === id);
         if (migration) {
           setRedirectId(migration.new_id);

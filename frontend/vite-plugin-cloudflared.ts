@@ -1,7 +1,10 @@
 import { spawn, execSync, type ChildProcess } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 function resolveCloudflaredBin(): string | null {
   const candidates = [
@@ -45,7 +48,7 @@ export function cloudflareTunnelPlugin(): Plugin {
     name: 'vite-plugin-cloudflared',
     apply: 'serve',
     configureServer(server) {
-      if (process.env.NO_TUNNEL === '1' || process.env.CI) {
+      if (process.env.TUNNEL !== '1' || process.env.CI) {
         return
       }
 

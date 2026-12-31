@@ -277,6 +277,6 @@ export const doninoDatasetSchema = {
       contentUrl: 'https://coursing-stats.ru/data/v1/donino/coursing_records.json',
     },
   ],
-  temporalCoverage: '2017/2026',
+  temporalCoverage: `2017/${Math.max(2026, new Date().getUTCFullYear())}`,
   spatialCoverage: 'Донино, Раменский район, Московская область, Россия',
 }

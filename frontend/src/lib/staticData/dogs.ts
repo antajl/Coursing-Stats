@@ -12,15 +12,8 @@ interface DogProfileFile {
   elo_low_data?: boolean
 }
 
-const packCache = new Map<string, Promise<DogProfilePackFile | null>>()
-
 async function loadDogProfilePack(shard: string): Promise<DogProfilePackFile | null> {
-  let pending = packCache.get(shard)
-  if (!pending) {
-    pending = fetchJson<DogProfilePackFile>(dogProfilePackPath(shard))
-    packCache.set(shard, pending)
-  }
-  return pending
+  return fetchJson<DogProfilePackFile>(dogProfilePackPath(shard))
 }
 
 async function loadDogProfileFile(dogId: string): Promise<DogProfileFile | null> {

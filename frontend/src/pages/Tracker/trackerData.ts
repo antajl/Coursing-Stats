@@ -74,6 +74,8 @@ export function clearStoredAuth(): void {
   localStorage.removeItem('cs_rkf_token');
   localStorage.removeItem('cs_rkf_user_email');
   localStorage.removeItem('cs_rkf_user_uuid');
+  localStorage.removeItem('cs_rkf_applications');
+  localStorage.removeItem('cs_rkf_last_sync');
 }
 
 export async function authenticateRkf(

@@ -2,10 +2,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin, type PluginOption } from 'vite'
 import react from '@vitejs/plugin-react'
-import { homePhotosPlugin } from './vite-plugin-home-photos.ts'
-import { cloudflareTunnelPlugin } from './vite-plugin-cloudflared.ts'
+import { homePhotosPlugin } from './vite-plugin-home-photos'
+import { cloudflareTunnelPlugin } from './vite-plugin-cloudflared'
 import { visualizer } from 'rollup-plugin-visualizer'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -67,10 +67,18 @@ function serveDataV1(): Plugin {
     const url = req.url?.split('?')[0] ?? ''
     if (!url.startsWith('/data/v1/')) return next()
 
-    const relativePath = decodeURIComponent(url.slice('/data/v1/'.length))
-    const filePath = path.join(DATA_V1_ROOT, relativePath)
+    let relativePath: string
+    try {
+      relativePath = decodeURIComponent(url.slice('/data/v1/'.length))
+    } catch {
+      res.statusCode = 400
+      res.end('Bad request')
+      return
+    }
+    const filePath = path.resolve(DATA_V1_ROOT, relativePath)
+    const rootWithSep = DATA_V1_ROOT.endsWith(path.sep) ? DATA_V1_ROOT : DATA_V1_ROOT + path.sep
 
-    if (!filePath.startsWith(DATA_V1_ROOT) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    if (!filePath.startsWith(rootWithSep) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
       if (relativePath.startsWith('shows/protocols/')) {
         const id = path.basename(relativePath, '.json').replace(/\.0$/, '')
         const sqlitePath = path.resolve(__dirname, '../data/local/exhibitions-rkf-archive.sqlite')
@@ -107,6 +115,15 @@ function serveDataV1(): Plugin {
     enforce: 'pre',
     configureServer(server) {
       server.middlewares.use(middleware)
+      server.httpServer?.once('close', () => {
+        try {
+          devArchiveDb?.close?.()
+        } catch {
+          // ignore close errors on shutdown
+        }
+        devArchiveDb = null
+        devArchiveSelectStmt = null
+      })
     },
     configurePreviewServer(server) {
       server.middlewares.use(middleware)
@@ -123,7 +140,7 @@ function serveDataV1(): Plugin {
 const cacheBust = process.env.VITE_FORCE_CACHE_BUST ? `-${process.env.VITE_FORCE_CACHE_BUST}` : ''
 
 export default defineConfig(({ mode }) => {
-  const plugins: Plugin[] = [
+  const plugins: PluginOption[] = [
     react(),
     syncBotBanners(),
     serveDataV1(),
@@ -142,7 +159,7 @@ export default defineConfig(({ mode }) => {
         open: true,
         gzipSize: true,
         brotliSize: true,
-      })
+      }) as PluginOption
     )
   }
 

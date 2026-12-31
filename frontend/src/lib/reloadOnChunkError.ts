@@ -49,7 +49,7 @@ function reloadOnce(): void {
 }
 
 function isChunkLoadFailure(message: string): boolean {
-  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to load module script|MIME type of ["']text\/html|reading ['"]default['"]/i.test(
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to load module script|MIME type of ["']text\/html/i.test(
     message,
   )
 }

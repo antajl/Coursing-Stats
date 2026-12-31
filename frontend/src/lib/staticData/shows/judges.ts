@@ -3,15 +3,8 @@ import { type ShowGradeKey } from '../../../../../backend/lib/show-grades'
 import { type ApiResult, fetchJson, judgeDetailKey } from '../core'
 import { resolveShowJudgeLegacyId, resolveShowJudgeNumericId } from '../../judgeIdMap.generated'
 
-const showJudgePackCache = new Map<string, Promise<ShowJudgeDetailPackFile | null>>()
-
 async function loadShowJudgePack(shard: string): Promise<ShowJudgeDetailPackFile | null> {
-  let pending = showJudgePackCache.get(shard)
-  if (!pending) {
-    pending = fetchJson<ShowJudgeDetailPackFile>(showJudgeDetailPackPath(shard))
-    showJudgePackCache.set(shard, pending)
-  }
-  return pending
+  return fetchJson<ShowJudgeDetailPackFile>(showJudgeDetailPackPath(shard))
 }
 
 export interface ShowJudge {

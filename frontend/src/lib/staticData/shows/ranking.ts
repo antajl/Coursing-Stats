@@ -117,9 +117,9 @@ export async function getShowDogRanking(year = ''): Promise<ApiResult<ShowDog[]>
     return { success: true, data: file.map(hydrateRankingDog) }
   }
   const targetYear = year
-  console.debug('[getShowDogRanking] Requested year:', year, 'targetYear:', targetYear)
+  if (import.meta.env.DEV) console.debug('[getShowDogRanking] Requested year:', year, 'targetYear:', targetYear)
   const ranking = await loadShowDogRankingYear(targetYear)
-  console.debug('[getShowDogRanking] Year ranking loaded:', ranking ? ranking.length : 'null')
+  if (import.meta.env.DEV) console.debug('[getShowDogRanking] Year ranking loaded:', ranking ? ranking.length : 'null')
   if (!ranking) return { success: false, error: `Dog ranking for year ${targetYear} unavailable` }
   return { success: true, data: ranking }
 }
@@ -146,17 +146,11 @@ type ShowDogLookup = {
   byNameBreed?: Record<string, string>
 }
 
-let competitionLinksCache: Promise<Record<string, string> | null> | null = null
-
 async function getCompetitionShowLinks(): Promise<Record<string, string> | null> {
-  if (!competitionLinksCache) {
-    competitionLinksCache = fetchJson<{ byCompetitionId?: Record<string, string> }>(
-      'shows/indexes/competition-links.json',
-    )
-      .then((file) => file?.byCompetitionId ?? null)
-      .catch(() => null)
-  }
-  return competitionLinksCache
+  const file = await fetchJson<{ byCompetitionId?: Record<string, string> }>(
+    'shows/indexes/competition-links.json',
+  )
+  return file?.byCompetitionId ?? null
 }
 
 async function getShowDogLookup(): Promise<ShowDogLookup | null> {
@@ -169,18 +163,18 @@ async function getShowDogLookup(): Promise<ShowDogLookup | null> {
 export async function getShowDogDetail(id: string, depth = 0): Promise<ApiResult<ShowDog>> {
   if (depth > 3) return { success: false, error: `Show dog alias loop detected for ${id}` }
   const shard = showDogDetailShard(id)
-  console.debug('[getShowDogDetail] Loading shard:', shard, 'for ID:', id)
+  if (import.meta.env.DEV) console.debug('[getShowDogDetail] Loading shard:', shard, 'for ID:', id)
   const pack = await fetchJson<Record<string, ShowDog | { alias_to: string }>>(`shows/indexes/dog-details/${shard}.json`)
-  console.debug('[getShowDogDetail] Shard loaded, keys:', pack ? Object.keys(pack).length : 'null')
+  if (import.meta.env.DEV) console.debug('[getShowDogDetail] Shard loaded, keys:', pack ? Object.keys(pack).length : 'null')
   const raw = pack?.[id]
   if (!raw) {
-    console.debug('[getShowDogDetail] Dog not found in shard:', id)
+    if (import.meta.env.DEV) console.debug('[getShowDogDetail] Dog not found in shard:', id)
     return { success: false, error: `Show dog ${id} not found` }
   }
   if ('alias_to' in raw && (raw as any).alias_to) {
     return getShowDogDetail(String((raw as any).alias_to), depth + 1)
   }
-  console.debug('[getShowDogDetail] Dog found:', (raw as ShowDog).name_lat)
+  if (import.meta.env.DEV) console.debug('[getShowDogDetail] Dog found:', (raw as ShowDog).name_lat)
   return { success: true, data: hydrateShowDogDetail(raw as ShowDog) }
 }
 

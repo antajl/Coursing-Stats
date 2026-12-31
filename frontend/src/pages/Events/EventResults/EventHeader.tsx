@@ -29,7 +29,15 @@ export default function EventHeader({
   showSeriesNav = true,
   className = 'mb-3',
 }: EventHeaderProps) {
-  const trackSchemes: TrackScheme[] = event.track_schemes ? JSON.parse(event.track_schemes) : []
+  let trackSchemes: TrackScheme[] = []
+  if (event.track_schemes) {
+    try {
+      const parsed = JSON.parse(event.track_schemes)
+      if (Array.isArray(parsed)) trackSchemes = parsed
+    } catch {
+      trackSchemes = []
+    }
+  }
   const title = getEventHeadline({
     id: 0,
     date_start: event.date_start || '',

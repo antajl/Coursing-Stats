@@ -64,7 +64,7 @@ export function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
   const handleClearCacheAndReload = useCallback(() => {
     try {
       sessionStorage.clear();
-      localStorage.removeItem('cs:error-reload');
+      sessionStorage.removeItem('cs:error-reload');
     } catch {
       // Ignore storage errors in restricted contexts
     }
@@ -296,17 +296,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       errorBoundary: true,
     });
 
-    // Auto-recover once on client version mismatch, stale chunk, or React lifecycle desync
+    // Auto-recover once only on stale lazy chunk load failure (never mask React lifecycle bugs)
     try {
       const msg = error?.message || '';
-      const isDesync =
-        msg.includes('Minified React error #310') ||
-        msg.includes('Minified React error #300') ||
-        msg.includes('Minified React error #185') ||
+      const isChunkError =
         msg.includes('Failed to fetch dynamically imported module') ||
         msg.includes('dynamically imported module');
 
-      if (isDesync) {
+      if (isChunkError) {
         const KEY = 'cs:error-reload';
         const now = Date.now();
         const prev = Number(sessionStorage.getItem(KEY) || 0);
