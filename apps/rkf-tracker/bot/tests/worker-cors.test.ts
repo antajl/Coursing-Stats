@@ -1,65 +1,38 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/worker.js';
-import type { Env } from '../src/types.js';
 
-const CWS_ORIGIN = 'chrome-extension://aogffckhjlajjplpoehclmijjjnacjjl';
-const UNPACKED_ORIGIN = 'chrome-extension://unpackedlocaldevid12345678901234';
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
-function createMockEnv(): Env {
-  const mockKv = {
-    get: async () => null,
-    put: async () => {},
-    delete: async () => {},
-    list: async () => ({ keys: [], list_complete: true, cacheStatus: null }),
-  } as unknown as KVNamespace;
-
-  return {
-    KV_STORAGE: mockKv,
-    BOT_TOKEN: '123456:test',
-    ALLOWED_EXTENSION_ORIGINS: CWS_ORIGIN,
-  };
-}
-
-describe('Tracker Worker CORS policy', () => {
-  it('allows public GET /api/competitions from unpacked extension origin', async () => {
-    const req = new Request('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/competitions', {
-      method: 'GET',
-      headers: { Origin: UNPACKED_ORIGIN },
-    });
-    const res = await worker.fetch(req, createMockEnv());
+describe('Tracker compatibility proxy worker', () => {
+  it('answers /health locally with proxy status', async () => {
+    const req = new Request('https://coursing-stats-tracker-bot.antajltube.workers.dev/health');
+    const res = await worker.fetch(req, { UPSTREAM_ORIGIN: 'https://coursing-stats-bot.antajltube.workers.dev' });
     expect(res.status).toBe(200);
-    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
-
-    const payload = (await res.json()) as { ok: boolean; events: unknown[] };
-    expect(payload.ok).toBe(true);
-    expect(payload.events.length).toBe(72);
+    const data = (await res.json()) as { status: string; mode: string; upstream: string };
+    expect(data.status).toBe('ok');
+    expect(data.mode).toBe('proxy');
+    expect(data.upstream).toBe('https://coursing-stats-bot.antajltube.workers.dev');
   });
 
-  it('allows public OPTIONS /api/competitions from unpacked extension origin', async () => {
-    const req = new Request('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/competitions', {
-      method: 'OPTIONS',
-      headers: { Origin: UNPACKED_ORIGIN },
-    });
-    const res = await worker.fetch(req, createMockEnv());
-    expect(res.status).toBe(200);
-    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
-  });
+  it('forwards /api/* and /privacy requests to coursing-stats-bot', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
 
-  it('keeps OPTIONS /api/auth/ticket strictly restricted for unpacked origin', async () => {
-    const req = new Request('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/auth/ticket', {
-      method: 'OPTIONS',
-      headers: { Origin: UNPACKED_ORIGIN },
+    const apiReq = new Request('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/competitions?foo=1', {
+      headers: { Origin: 'chrome-extension://aogffckhjlajjplpoehclmijjjnacjjl' },
     });
-    const res = await worker.fetch(req, createMockEnv());
-    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://coursing-stats.ru');
-  });
+    const apiRes = await worker.fetch(apiReq, { UPSTREAM_ORIGIN: 'https://coursing-stats-bot.antajltube.workers.dev' });
+    expect(apiRes.status).toBe(200);
+    const forwardedApi = fetchMock.mock.calls[0][0] as Request;
+    expect(forwardedApi.url).toBe('https://coursing-stats-bot.antajltube.workers.dev/api/competitions?foo=1');
+    expect(forwardedApi.headers.get('Origin')).toBe('chrome-extension://aogffckhjlajjplpoehclmijjjnacjjl');
 
-  it('echoes allowed CWS origin on OPTIONS /api/auth/ticket', async () => {
-    const req = new Request('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/auth/ticket', {
-      method: 'OPTIONS',
-      headers: { Origin: CWS_ORIGIN },
-    });
-    const res = await worker.fetch(req, createMockEnv());
-    expect(res.headers.get('Access-Control-Allow-Origin')).toBe(CWS_ORIGIN);
+    const privReq = new Request('https://coursing-stats-tracker-bot.antajltube.workers.dev/privacy');
+    const privRes = await worker.fetch(privReq);
+    expect(privRes.status).toBe(200);
+    const forwardedPriv = fetchMock.mock.calls[1][0] as Request;
+    expect(forwardedPriv.url).toBe('https://coursing-stats-bot.antajltube.workers.dev/privacy');
   });
 });

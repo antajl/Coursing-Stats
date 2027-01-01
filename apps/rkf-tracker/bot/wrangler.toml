@@ -3,16 +3,11 @@ main = "src/worker.ts"
 compatibility_date = "2025-11-01"
 
 [vars]
-WEBAPP_URL = "https://coursing-stats.ru/tracker/"
-SITE_URL = "https://coursing-stats.ru"
-BOT_USERNAME = "coursing_stats_bot"
+UPSTREAM_ORIGIN = "https://coursing-stats-bot.antajltube.workers.dev"
 
-[[kv_namespaces]]
-binding = "KV_STORAGE"
-id = "dc8298e10534438898ab1f56c6ffc0c6"
-
-[triggers]
-crons = ["0 * * * *"]
+[[services]]
+binding = "MAIN_BOT"
+service = "coursing-stats-bot"
 
 [observability]
 enabled = true
