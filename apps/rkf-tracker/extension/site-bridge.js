@@ -6,8 +6,8 @@
 
   const targetOrigin = window.location.origin;
   const extVersion = (typeof chrome !== 'undefined' && chrome.runtime?.getManifest)
-    ? (chrome.runtime.getManifest().version || '1.2.3')
-    : '1.2.3';
+    ? (chrome.runtime.getManifest().version || '1.2.4')
+    : '1.2.4';
   const isTrackerPath = () => window.location.pathname.startsWith('/tracker');
 
   // Inform the web page that extension is present
