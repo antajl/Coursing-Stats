@@ -45,21 +45,33 @@ function is2026CalendarSnapshot(events: unknown): events is TrackerCompetitionEv
   return y2026 > 0 && y2026 >= other;
 }
 
-export async function getLiveTrackerCompetitions(kv?: KVNamespace): Promise<TrackerCompetitionEvent[]> {
+export async function getLiveTrackerCompetitionsMeta(kv?: KVNamespace): Promise<{
+  events: TrackerCompetitionEvent[];
+  updatedAt: string | null;
+  source: 'kv' | 'static';
+}> {
   if (kv) {
     try {
       const raw = await kv.get(CALENDAR_KV_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as { events?: unknown };
+        const parsed = JSON.parse(raw) as { events?: unknown; updatedAt?: string };
         if (is2026CalendarSnapshot(parsed?.events)) {
-          return parsed.events;
+          return {
+            events: parsed.events,
+            updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
+            source: 'kv',
+          };
         }
       }
     } catch {
       // Fallback to static snapshot
     }
   }
-  return ALL_EVENTS;
+  return { events: ALL_EVENTS, updatedAt: null, source: 'static' };
+}
+
+export async function getLiveTrackerCompetitions(kv?: KVNamespace): Promise<TrackerCompetitionEvent[]> {
+  return (await getLiveTrackerCompetitionsMeta(kv)).events;
 }
 
 export function findTrackerCompetitionById(

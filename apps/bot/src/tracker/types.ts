@@ -49,6 +49,7 @@ export interface TrackerWorkerEnv {
   ADMIN_SECRET?: string;
   TOKEN_ENC_KEY?: string;
   BOT_USERNAME?: string;
+  ALLOWED_EXTENSION_ORIGINS?: string;
   CACHE: KVNamespace;
   TRACKER_KV?: KVNamespace;
 }

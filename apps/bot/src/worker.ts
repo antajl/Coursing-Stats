@@ -4,6 +4,7 @@ import { setupHandlers } from './handlers/index';
 import { CoursingStatsAPI } from './api';
 import { handleTrackerHttpRequest } from './tracker/workerAuth';
 import { runTrackerCron } from './tracker/poller';
+import { privacyPageResponse } from './tracker/privacyPage';
 
 // Global bot instance to avoid recreation on each request
 let globalBot: Bot | null = null;
@@ -16,6 +17,7 @@ export interface Env {
   CACHE: KVNamespace;
   TRACKER_KV?: KVNamespace;
   TOKEN_ENC_KEY?: string;
+  ALLOWED_EXTENSION_ORIGINS?: string;
 }
 
 // Rate limiting configuration
@@ -95,6 +97,10 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
       const url = new URL(request.url);
+
+      if (url.pathname === '/privacy' || url.pathname === '/privacy/') {
+        return privacyPageResponse();
+      }
 
       const trackerResponse = await handleTrackerHttpRequest(request, env);
       if (trackerResponse) {

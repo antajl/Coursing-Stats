@@ -4,7 +4,7 @@ import type { TrackerUserRecord } from './types';
 export const TRACKER_WEBAPP_URL = 'https://coursing-stats.ru/tracker/';
 
 export const BOOKMARKLET_SNIPPET =
-  `javascript:(function(){var k=(localStorage.getItem('apikey')||'').replace(/['"]/g,'').trim();if(!k){alert('Сначала войдите в аккаунт на rkf.online, затем нажмите эту закладку.');return;}fetch('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/auth/ticket',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apikey:k})}).then(function(r){return r.json()}).then(function(d){if(d&&d.ok&&d.botUrl){window.location.href=d.botUrl;}else{alert('Не удалось создать ссылку привязки.');}}).catch(function(){alert('Ошибка сети.');});})();`;
+  `javascript:(function(){var k=(localStorage.getItem('apikey')||'').replace(/['"]/g,'').trim();if(!k){alert('Сначала войдите в аккаунт на rkf.online, затем нажмите эту закладку.');return;}fetch('https://coursing-stats-bot.antajltube.workers.dev/api/auth/ticket',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apikey:k})}).then(function(r){return r.json()}).then(function(d){if(d&&d.ok&&d.botUrl){window.location.href=d.botUrl;}else{alert('Не удалось создать ссылку привязки.');}}).catch(function(){alert('Ошибка сети.');});})();`;
 
 export function buildTrackerHubText(user: TrackerUserRecord | null, totalEventsOverride?: number): string {
   const totalEvents = totalEventsOverride ?? getTrackerCompetitions().length;
