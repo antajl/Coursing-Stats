@@ -5,7 +5,7 @@ import { getUserIndex, getUser, saveUser, setTokenEncryptionSecret } from '../st
 import { fetchRkfApplications } from './rkf-api.js';
 import { detectStatusChanges, formatChangeMessage } from './diff-engine.js';
 import { formatApprovalAlert, formatCompetitionStatusChangeAlert, type CompetitionEvent } from './competition-tracker.js';
-import { syncRkfCalendar, getLiveCompetitions } from './calendar-sync.js';
+import { getLiveCompetitions } from './calendar-sync.js';
 
 const POLL_CURSOR_KEY = 'poll:rkf_cursor';
 const MAX_RKF_POLLS_PER_CRON = 8;
@@ -21,16 +21,9 @@ export async function runBackgroundPolling(env: Env): Promise<{ checkedUsers: nu
   const encSecret = env.TOKEN_ENC_KEY || token;
   setTokenEncryptionSecret(encSecret);
 
-  // 0. Sync latest RKF 2026 calendar ONCE per cron cycle
-  let liveEvents: CompetitionEvent[] = [];
-  try {
-    const snap = await syncRkfCalendar(env.KV_STORAGE);
-    liveEvents = snap.events;
-  } catch (err) {
-    console.warn('[Poller] Calendar sync failed, falling back to cached:', err);
-    const cached = await getLiveCompetitions(env.KV_STORAGE);
-    liveEvents = cached.events;
-  }
+  // 0. Read latest RKF 2026 calendar synced into KV by GitHub Actions (no XLSX parsing in Worker)
+  const cachedCalendar = await getLiveCompetitions(env.KV_STORAGE);
+  const liveEvents: CompetitionEvent[] = cachedCalendar.events;
   const eventMap = new Map(liveEvents.map((ev) => [ev.id, ev]));
 
   const userIds = await getUserIndex(env.KV_STORAGE);

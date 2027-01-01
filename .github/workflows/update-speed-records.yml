@@ -48,6 +48,13 @@ jobs:
         continue-on-error: true
         run: npx tsx backend/scripts/competitions/check-rkf-2027.ts --year 2026 --merge --apply
 
+      - name: Sync RKF tracker calendar snapshot to Cloudflare KV
+        continue-on-error: true
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx tsx backend/scripts/competitions/sync-tracker-calendar-kv.ts
+
       - name: Validate Donino data integrity
         run: npx vitest run backend/tests/donino-records.test.ts
 
