@@ -245,78 +245,78 @@
 /* ========== Compact Static Dashboard ========== */
 @media (min-width: 1024px) {
   .home-v2-static {
-    height: calc(100dvh - var(--cs-nav-offset)) !important;
-    max-height: calc(100dvh - var(--cs-nav-offset)) !important;
-    overflow: hidden !important;
-    padding-bottom: 0 !important;
+    height: calc(100dvh - var(--cs-nav-offset));
+    max-height: calc(100dvh - var(--cs-nav-offset));
+    overflow: hidden;
+    padding-bottom: 0;
   }
 
   .home-v2-static .home-v2-stage {
-    display: flex !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    max-height: 100% !important;
-    overflow: hidden !important;
-    padding-bottom: 0 !important;
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    padding-bottom: 0;
   }
 
   .home-v2-season-top--compact .home-v2-columns {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    gap: 12px 16px !important;
-    width: 100% !important;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 16px;
+    width: 100%;
   }
 }
 
 .home-v2-season-top--compact {
-  margin-bottom: 0 !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
+  margin-bottom: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 .home-v2-season-top--compact [role="tablist"].tab-track-default {
-  height: 34px !important;
-  box-sizing: border-box !important;
-  padding: 3px !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.65) 100%) !important;
-  backdrop-filter: blur(14px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
-  border-radius: 12px !important;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 3px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.65) 100%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 12px;
   box-shadow:
     inset 0 1.5px 1px 0 #ffffff,
     inset 0 0 0 1px rgba(255, 250, 235, 0.90),
     0 2px 10px 0 rgba(70, 45, 15, 0.05),
-    0 1px 3px 0 rgba(70, 45, 15, 0.03) !important;
+    0 1px 3px 0 rgba(70, 45, 15, 0.03);
 }
 
 .home-v2-season-top--compact [role="tablist"].tab-track-default button {
-  height: 100% !important;
-  border: none !important;
-  outline: none !important;
-  box-sizing: border-box !important;
+  height: 100%;
+  border: none;
+  outline: none;
+  box-sizing: border-box;
 }
 
 .home-v2-season-top--compact [role="tablist"].tab-track-default button[aria-selected="true"] {
-  background: #ffffff !important;
-  border: none !important;
-  border-radius: 9px !important;
-  color: #17120a !important;
-  font-weight: 600 !important;
+  background: #ffffff;
+  border: none;
+  border-radius: 9px;
+  color: #17120a;
+  font-weight: 600;
   box-shadow:
     0 1px 2px 0 rgba(45, 30, 15, 0.08),
-    0 1px 1px 0 rgba(45, 30, 15, 0.04) !important;
+    0 1px 1px 0 rgba(45, 30, 15, 0.04);
 }
 
 .home-v2-season-top--compact [role="tablist"].tab-track-default button[aria-selected="false"] {
-  color: #5a4f40 !important;
-  border: none !important;
-  border-radius: 9px !important;
-  background: transparent !important;
+  color: #5a4f40;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
 }
 @media (hover: hover) {
   .home-v2-season-top--compact [role="tablist"].tab-track-default button[aria-selected="false"]:hover {
-    color: #17120a !important;
-    background: rgba(255, 255, 255, 0.45) !important;
+    color: #17120a;
+    background: rgba(255, 255, 255, 0.45);
   }
 }
 
@@ -328,168 +328,168 @@
 
 .home-v2-season-top--compact,
 .home-v2-monolith-shell {
-  height: 316px !important;
-  min-height: 316px !important;
-  max-height: 316px !important;
-  border-radius: 16px !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%) !important;
-  backdrop-filter: blur(14px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  height: 316px;
+  min-height: 316px;
+  max-height: 316px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   box-shadow:
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
     inset 0 0 0 1px rgba(255, 255, 255, 0.70),
     0 4px 20px 0 rgba(60, 40, 15, 0.06),
-    0 1px 4px 0 rgba(60, 40, 15, 0.03) !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
+    0 1px 4px 0 rgba(60, 40, 15, 0.03);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 @media (min-width: 1920px) {
   .home-v2-season-top--compact,
   .home-v2-monolith-shell {
-    height: 336px !important;
-    min-height: 336px !important;
-    max-height: 336px !important;
+    height: 336px;
+    min-height: 336px;
+    max-height: 336px;
   }
 }
 
 /* Mobile Monolith Shell (< 768px) */
 .home-v2-season-top--mobile {
-  border-radius: 16px !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%) !important;
-  backdrop-filter: blur(14px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   box-shadow:
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
     inset 0 0 0 1px rgba(255, 255, 255, 0.70),
     0 4px 20px 0 rgba(60, 40, 15, 0.06),
-    0 1px 4px 0 rgba(60, 40, 15, 0.03) !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  margin-bottom: 0 !important;
+    0 1px 4px 0 rgba(60, 40, 15, 0.03);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-bottom: 0;
 }
 
 /* Master Header (Mobile & Desktop): integrated seamlessly into the top edge of the card */
 .home-v2-season-top--compact .home-v2-stats-cockpit-tab,
 .home-v2-season-top--mobile .home-v2-stats-cockpit-tab,
 .home-v2-monolith-shell .home-v2-stats-cockpit-tab {
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
-  margin-bottom: 0 !important;
-  border: none !important;
-  border-bottom: 1px solid rgba(195, 168, 128, 0.45) !important;
-  border-radius: 0 !important;
-  background: linear-gradient(180deg, rgba(252, 248, 240, 0.95) 0%, rgba(246, 239, 228, 0.82) 100%) !important;
-  box-shadow: inset 0 1px 0 0 #ffffff !important;
-  padding: 0 14px !important;
-  box-sizing: border-box !important;
-  flex-shrink: 0 !important;
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  margin-bottom: 0;
+  border: none;
+  border-bottom: 1px solid rgba(195, 168, 128, 0.45);
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(252, 248, 240, 0.95) 0%, rgba(246, 239, 228, 0.82) 100%);
+  box-shadow: inset 0 1px 0 0 #ffffff;
+  padding: 0 14px;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 /* Frameless inner columns inside the master monolith on desktop */
 .home-v2-season-top--compact .home-v2-col,
 .home-v2-season-top--mobile .home-v2-col {
-  border: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-radius: 0 !important;
-  height: 100% !important;
-  max-height: none !important;
-  min-height: 0 !important;
-  flex: 1 1 0px !important;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 0;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  flex: 1 1 0px;
 }
 
 /* Remove horizontal gap between the two wings inside the monolith */
 .home-v2-season-top--compact .md\:gap-6 {
-  gap: 0 !important;
+  gap: 0;
 }
 
 /* Vertical divider between Left Wing and Right Wing */
 .home-v2-season-top--compact .md\:grid-cols-2 > div:first-child {
-  border-right: 1px solid rgba(195, 168, 128, 0.40) !important;
+  border-right: 1px solid rgba(195, 168, 128, 0.40);
 }
 
 /* Inside the right monolith: .home-v2-stats-cockpit is also frameless */
 .home-v2-monolith-shell .home-v2-stats-cockpit {
-  border: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-radius: 0 !important;
-  height: 100% !important;
-  max-height: none !important;
-  min-height: 0 !important;
-  flex: 1 1 0px !important;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 0;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  flex: 1 1 0px;
 }
 
 /* Subheaders (Zone 1b): exactly 32px (34px at 1920px) on ALL columns */
 .home-v2-season-top--compact .home-v2-col-head,
 .home-v2-season-top--mobile .home-v2-col-head,
 .home-v2-monolith-shell .home-v2-col-head {
-  height: 32px !important;
-  min-height: 32px !important;
-  max-height: 32px !important;
-  padding: 0 12px !important;
-  display: flex !important;
-  align-items: center !important;
-  box-sizing: border-box !important;
-  font-size: 13px !important;
-  line-height: 1.4 !important;
-  background: linear-gradient(180deg, rgba(247, 238, 222, 0.70) 0%, rgba(240, 226, 202, 0.45) 100%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.8) !important;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.9) !important;
-  flex-shrink: 0 !important;
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  font-size: 13px;
+  line-height: 1.4;
+  background: linear-gradient(180deg, rgba(247, 238, 222, 0.70) 0%, rgba(240, 226, 202, 0.45) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  flex-shrink: 0;
 }
 
 @media (min-width: 1920px) {
   .home-v2-season-top--compact .home-v2-col-head,
   .home-v2-monolith-shell .home-v2-col-head {
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
-    padding: 0 14px !important;
-    font-size: 13.5px !important;
+    height: 34px;
+    min-height: 34px;
+    max-height: 34px;
+    padding: 0 14px;
+    font-size: 13.5px;
   }
 }
 
 /* Middle Content: exactly 210px (226px at 1920px) divided across 3 rows = 70px per row */
 .home-v2-season-top--compact a.group {
-  height: 70px !important;
-  min-height: 70px !important;
-  max-height: 70px !important;
-  padding-top: 2px !important;
-  padding-bottom: 2px !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  align-items: center !important;
+  height: 70px;
+  min-height: 70px;
+  max-height: 70px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
 }
 
 .home-v2-season-top--compact .donino-home-row {
-  height: 70px !important;
-  min-height: 70px !important;
-  max-height: 70px !important;
-  padding: 2px 12px !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  align-items: center !important;
+  height: 70px;
+  min-height: 70px;
+  max-height: 70px;
+  padding: 2px 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
 }
 
 @media (min-width: 1920px) {
   .home-v2-season-top--compact a.group,
   .home-v2-season-top--compact .donino-home-row {
-    height: 75.3px !important;
-    min-height: 75.3px !important;
-    max-height: 75.3px !important;
+    height: 75.3px;
+    min-height: 75.3px;
+    max-height: 75.3px;
   }
 }
 
@@ -497,37 +497,37 @@
 .home-v2-season-top--compact .home-breed-pager-wrapper,
 .home-v2-season-top--mobile .home-breed-pager-wrapper,
 .home-v2-monolith-shell .home-v2-stats-cockpit-footer {
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  align-items: center !important;
-  padding: 0 10px !important;
-  margin-top: auto !important;
-  border-top: 1px solid rgba(195, 168, 128, 0.40) !important;
-  background: rgba(250, 246, 238, 0.70) !important;
-  flex-shrink: 0 !important;
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  margin-top: auto;
+  border-top: 1px solid rgba(195, 168, 128, 0.40);
+  background: rgba(250, 246, 238, 0.70);
+  flex-shrink: 0;
 }
 
 @media (min-width: 1920px) {
   .home-v2-season-top--compact .home-breed-pager-wrapper,
   .home-v2-monolith-shell .home-v2-stats-cockpit-footer {
-    height: 38px !important;
-    min-height: 38px !important;
-    max-height: 38px !important;
+    height: 38px;
+    min-height: 38px;
+    max-height: 38px;
   }
 }
 
 .home-v2-season-top--compact .home-breed-pager-nav {
-  height: 100% !important;
-  display: flex !important;
-  align-items: center !important;
-  padding: 0 !important;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0;
 }
 
 @media (min-width: 1920px) {
   .home-v2-season-top--compact .home-breed-pager-wrapper {
-    height: 38px !important;
+    height: 38px;
   }
 }
