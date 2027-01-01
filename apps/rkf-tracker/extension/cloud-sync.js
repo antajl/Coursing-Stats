@@ -1,7 +1,7 @@
 // Cloud Sync Service for Received Barcodes & Tracked Competitions (ES Module, SW-safe)
 import { normalizeRkfToken } from './formatters.js';
 
-const SYNC_URL = 'https://coursing-stats-tracker-bot.antajltube.workers.dev/api/sync';
+const SYNC_URL = 'https://coursing-stats-bot.antajltube.workers.dev/api/sync';
 const SYNC_TIMEOUT_MS = 5000;
 
 async function fetchJsonWithTimeout(url, options = {}, timeoutMs = SYNC_TIMEOUT_MS) {

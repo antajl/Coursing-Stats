@@ -155,7 +155,7 @@ async function connectTelegramBot(btn) {
     showToast('Открываем Telegram... Нажмите «Запустить» в боте', 3500);
     if (btn) btn.disabled = true;
 
-    const resp = await fetch('https://coursing-stats-tracker-bot.antajltube.workers.dev/api/auth/ticket', {
+    const resp = await fetch('https://coursing-stats-bot.antajltube.workers.dev/api/auth/ticket', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ apikey: store.rkfToken })

@@ -151,7 +151,7 @@ export async function fetchNetworkEvents(year, opts = {}) {
 
   if (year === 2026) {
     const workerRes = await fetchWithTimeout(
-      'https://coursing-stats-tracker-bot.antajltube.workers.dev/api/competitions',
+      'https://coursing-stats-bot.antajltube.workers.dev/api/competitions',
       6000,
       { cache: cacheMode }
     );
